@@ -146,8 +146,10 @@ extern "C" {
 		TPBRT_ERROR_DUPLICATE_MEDIUM_NAME					  = 62,
 		/// @brief Invalid scattering builtin.
 		TPBRT_ERROR_INVALID_SCATTERING_BUILTIN				  = 63,
+		/// @brief Invalid load options (unknown flag, too few segments or size smaller than the first two fields).
+		TPBRT_ERROR_INVALID_LOAD_OPTIONS					  = 64,
 		/// @brief Count of available error codes.
-		TPBRT_ERROR_MAX_NUM									  = 64,
+		TPBRT_ERROR_MAX_NUM									  = 65,
 	} tpbrt_error_t;
 
 	/**

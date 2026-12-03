@@ -1,0 +1,124 @@
+#pragma once
+#ifndef _TINYPBRT_LOAD_OPTIONS_H_
+#define _TINYPBRT_LOAD_OPTIONS_H_
+
+#include <tinypbrt/detail/fwd.h>
+
+#include <tinypbrt/detail/common.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+	/**
+	 * @defgroup load-options-public Load Options
+	 * @ingroup tinypbrt-public
+	 * @brief Options changing how a scene is loaded (tpbrt_scene_load_from_file_ex(), tpbrt_scene_load_from_memory_ex()).
+	 */
+
+	/**
+	 * @brief Flags of tpbrt_load_options_t::flags (combine with |).
+	 * @details Every shape produced by a conversion is a triangle mesh with positions, indices, normals and (except loop
+	 * subdivision) texture coordinates. Its winding gives the same geometric normal as the original shape, the other shape
+	 * values (transform, material, area light, media, alpha, reverse_orientation) are kept.
+	 * @ingroup load-options-public
+	 */
+	typedef enum tpbrt_load_option_flag_t {
+		/// @brief Default behavior.
+		TPBRT_LOAD_OPTION_FLAG_NONE									  = 0,
+		/// @brief Replace every bilinear mesh with an equivalent triangle mesh (two triangles per patch).
+		TPBRT_LOAD_OPTION_FLAG_CONVERT_BILINEAR_MESH_TO_TRIANGLE_MESH = 1u << 0,
+		/// @brief Replace every curve with an equivalent triangle mesh.
+		TPBRT_LOAD_OPTION_FLAG_CONVERT_CURVE_TO_TRIANGLE_MESH		  = 1u << 1,
+		/// @brief Replace every cylinder with an equivalent triangle mesh (see tpbrt_load_options_t::cylinder_u_segments).
+		TPBRT_LOAD_OPTION_FLAG_CONVERT_CYLINDER_TO_TRIANGLE_MESH	  = 1u << 2,
+		/// @brief Replace every disk with an equivalent triangle mesh (see tpbrt_load_options_t::disk_u_segments).
+		TPBRT_LOAD_OPTION_FLAG_CONVERT_DISK_TO_TRIANGLE_MESH		  = 1u << 3,
+		/// @brief Replace every sphere with an equivalent triangle mesh (see tpbrt_load_options_t::sphere_u_segments).
+		TPBRT_LOAD_OPTION_FLAG_CONVERT_SPHERE_TO_TRIANGLE_MESH		  = 1u << 4,
+		/// @brief Replace every loop subdivision surface with a triangle mesh subdivided "levels" times and moved to the
+		/// limit surface.
+		TPBRT_LOAD_OPTION_FLAG_APPLY_LOOP_SUBDIVISION				  = 1u << 5,
+		/// @brief Reverse the winding and the normals of triangle meshes (also those produced by the other flags) created
+		/// with ReverseOrientation, and clear their reverse_orientation. Other shapes keep reverse_orientation.
+		TPBRT_LOAD_OPTION_FLAG_APPLY_REVERSE_ORIENTATION			  = 1u << 6,
+		/// @brief Loads ply mesh to triangle mesh.
+		TPBRT_LOAD_OPTION_FLAG_LOAD_PLY_MESHES						  = 1u << 7,
+		/// @brief Replaces all instances into list of shapes.
+		TPBRT_LOAD_OPTION_FLAG_FLATTEN_INSTANCES					  = 1u << 8,
+		/// @brief Applies all transformations matrices to vertices.
+		TPBRT_LOAD_OPTION_FLAG_BAKE_TRANSFORMS						  = 1u << 9,
+		/// @brief Ignores unknown directives instead of throwing any error.
+		TPBRT_LOAD_OPTION_FLAG_IGNORE_UNKNOWN_DIRECTIVES			  = 1u << 10,
+		/// @brief Ignores unknown parameters instead of throwing any error.
+		TPBRT_LOAD_OPTION_FLAG_IGNORE_UNKNOWN_PARAMETERS			  = 1u << 11,
+		/// @brief Resolves file paths in pbrt file.
+		TPBRT_LOAD_OPTION_FLAG_RESOLVE_FILE_PATHS					  = 1u << 12,
+		/// @brief Computes inverse transforms.
+		TPBRT_LOAD_OPTION_FLAG_COMPUTE_INVERSE_TRANSFORMS			  = 1u << 13,
+		/// @brief Converts spectrum and blackbody values to rgb.
+		TPBRT_LOAD_OPTION_FLAG_CONVERT_SPECTRA_TO_RGB				  = 1u << 14,
+		/// @brief Skips materials
+		TPBRT_LOAD_OPTION_FLAG_SKIP_MATERIALS						  = 1u << 15,
+		/// @brief Skips textures.
+		TPBRT_LOAD_OPTION_FLAG_SKIP_TEXTURES						  = 1u << 16,
+		/// @brief Skips lights.
+		TPBRT_LOAD_OPTION_FLAG_SKIP_LIGHTS							  = 1u << 17,
+		/// @brief Skips shapes.
+		TPBRT_LOAD_OPTION_FLAG_SKIP_SHAPES							  = 1u << 18,
+		/// @brief Converts LHS to RHS transform matrices.
+		TPBRT_LOAD_OPTION_FLAG_CONVERT_TO_RHS						  = 1u << 19,
+		/// @brief All flags known by this version of the library.
+		TPBRT_LOAD_OPTION_FLAG_ALL									  = (1u << 20) - 1u,
+	} tpbrt_load_option_flag_t;
+
+	typedef struct tpbrt_allocator_t {
+		void* (*alloc)(void* user_data, size_t size);
+		void* (*realloc)(void* user_data, void* ptr, size_t old_size, size_t new_size);
+		void (*free)(void* user_data, void* ptr, size_t size);
+		void* user_data;
+	} tpbrt_allocator_t;
+
+	/**
+	 * @brief Options for loading a scene.
+	 * @details Initialize with TPBRT_LOAD_OPTIONS_INIT. Every field equal to 0 means the default value. New fields are only
+	 * appended at the end, size tells the library which fields the caller knows (the others get their default values).
+	 *
+	 * The u and v segments follow the parameterization of pbrt-v4: u goes around the z axis (phi, up to phimax), v goes
+	 * along the height of a cylinder (zmin to zmax), from the outer to the inner radius of a disk and from zmin to zmax of
+	 * a sphere (theta). Segments are counted over the covered range, so a half sphere with 16 v segments gets 16 rows.
+	 * @ingroup load-options-public
+	 */
+	typedef struct tpbrt_load_options_t {
+		/// @brief Size of the structure in bytes (sizeof(tpbrt_load_options_t)), set by TPBRT_LOAD_OPTIONS_INIT.
+		tpbrt_uint_t size;
+		/// @brief Combination of tpbrt_load_option_flag_t values.
+		tpbrt_uint_t flags;
+		tpbrt_uint_t curve_segments;
+		tpbrt_uint_t curve_width_segments;
+		/// @brief Segments around the axis of a converted cylinder, at least 3 (0 = 32).
+		tpbrt_uint_t cylinder_u_segments;
+		/// @brief Segments along the height of a converted cylinder, at least 1 (0 = 1).
+		tpbrt_uint_t cylinder_v_segments;
+		/// @brief Segments around the center of a converted disk, at least 3 (0 = 32).
+		tpbrt_uint_t disk_u_segments;
+		/// @brief Rings between the outer and the inner radius of a converted disk, at least 1 (0 = 1).
+		tpbrt_uint_t disk_v_segments;
+		/// @brief Segments around the axis of a converted sphere, at least 3 (0 = 32).
+		tpbrt_uint_t sphere_u_segments;
+		/// @brief Segments from zmin to zmax of a converted sphere, at least 2 (0 = 16).
+		tpbrt_uint_t sphere_v_segments;
+		tpbrt_allocator_t* allocator;
+	} tpbrt_load_options_t;
+
+/**
+ * @brief Initializer of tpbrt_load_options_t with default values.
+ * @ingroup load-options-public
+ */
+#define TPBRT_LOAD_OPTIONS_INIT                                                                               \
+	{ sizeof(tpbrt_load_options_t), TPBRT_LOAD_OPTION_FLAG_NONE, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, TPBRT_NULL }
+
+#ifdef __cplusplus
+}
+#endif
+#endif // _TINYPBRT_LOAD_OPTIONS_H_

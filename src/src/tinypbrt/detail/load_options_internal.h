@@ -1,0 +1,66 @@
+#pragma once
+#ifndef _TINYPBRT_LOAD_OPTIONS_INTERNAL_H_
+#define _TINYPBRT_LOAD_OPTIONS_INTERNAL_H_
+
+#include <tinypbrt/detail/fwd_internal.h>
+
+#include <tinypbrt/detail/error.h>
+#include <tinypbrt/detail/load_options.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+	/**
+	 * @defgroup load-options-private Load Options
+	 * @ingroup tinypbrt-private
+	 */
+
+	/**
+	 * @brief Load options resolved once per load: defaults applied and values validated, so the loader never checks them.
+	 * @ingroup load-options-private
+	 */
+	typedef struct tpbrt_load_settings_t {
+		/// @brief Combination of tpbrt_load_option_flag_t values.
+		tpbrt_uint_t flags;
+		tpbrt_uint_t curve_segments;
+		tpbrt_uint_t curve_width_segments;
+		/// @brief Segments around the axis of a converted cylinder (>= 3).
+		tpbrt_uint_t cylinder_u_segments;
+		/// @brief Segments along the height of a converted cylinder (>= 1).
+		tpbrt_uint_t cylinder_v_segments;
+		/// @brief Segments around the center of a converted disk (>= 3).
+		tpbrt_uint_t disk_u_segments;
+		/// @brief Rings of a converted disk (>= 1).
+		tpbrt_uint_t disk_v_segments;
+		/// @brief Segments around the axis of a converted sphere (>= 3).
+		tpbrt_uint_t sphere_u_segments;
+		/// @brief Segments from zmin to zmax of a converted sphere (>= 2).
+		tpbrt_uint_t sphere_v_segments;
+	} tpbrt_load_settings_t;
+
+	/**
+	 * @brief Resolves public load options to load settings.
+	 * @param options Load options, TPBRT_NULL for the default options. Only fields within options->size are read.
+	 * @param settings Output load settings.
+	 * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_INVALID_LOAD_OPTIONS, TPBRT_ERROR_NONE).
+	 * @ingroup load-options-private
+	 */
+	tpbrt_error_t tpbrt_load_settings_init(const tpbrt_load_options_t* options, tpbrt_load_settings_t* settings);
+
+	/**
+	 * @brief Checks if the given flag is set.
+	 * @param settings Load settings.
+	 * @param flag Flag to check.
+	 * @return TPBRT_TRUE if the flag is set else TPBRT_FALSE.
+	 * @ingroup load-options-private
+	 */
+	static inline tpbrt_bool_t tpbrt_load_settings_has(const tpbrt_load_settings_t* const settings,
+	  const tpbrt_load_option_flag_t flag) {
+		return (settings->flags & (tpbrt_uint_t)flag) != 0u ? TPBRT_TRUE : TPBRT_FALSE;
+	}
+
+#ifdef __cplusplus
+}
+#endif
+#endif // _TINYPBRT_LOAD_OPTIONS_INTERNAL_H_

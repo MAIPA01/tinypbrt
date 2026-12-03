@@ -302,7 +302,7 @@ if(TINYPBRT_INSTALL)
         write_basic_package_version_file(
                 "${CMAKE_CURRENT_BINARY_DIR}/${TARGET}ConfigVersion.cmake"
                 VERSION ${PROJECT_VERSION}
-                COMPATIBILITY AnyNewerVersion
+                COMPATIBILITY SameMajorVersion
         )
 
         install(FILES

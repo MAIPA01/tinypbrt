@@ -498,6 +498,11 @@ void tpbrt_shape_free(tpbrt_shape_t* const shape) {
 		if (shape == TPBRT_NULL) { return; }
 
 	tpbrt_texture_handle_free(&shape->alpha);
+	tpbrt_shape_free_params(shape);
+}
+
+void tpbrt_shape_free_params(tpbrt_shape_t* const shape) {
+		if (shape == TPBRT_NULL) { return; }
 
 		switch (shape->type) {
 			case TPBRT_SHAPE_TYPE_BILINEAR_MESH: {

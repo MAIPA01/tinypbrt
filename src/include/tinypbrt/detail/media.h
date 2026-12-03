@@ -56,9 +56,9 @@ extern "C" {
 		tpbrt_point3_t p1;
 		/// @brief Parameter that controls how wispy the cloud density is.
 		tpbrt_float_t wispiness;
-		/// @brief The cloud's absorption cross section.
+		/// @brief The cloud's absorption cross-section.
 		tpbrt_spectrum_t sigma_a;
-		/// @brief The cloud's scattering cross section.
+		/// @brief The cloud's scattering cross-section.
 		tpbrt_spectrum_t sigma_s;
 	} tpbrt_media_cloud_params_t;
 
@@ -83,9 +83,9 @@ extern "C" {
 		/// @brief Scattering value dependent on type value.
 		union {
 			struct {
-				/// @brief The absorption cross section.
+				/// @brief The absorption cross-section.
 				tpbrt_spectrum_t a;
-				/// @brief The scattering cross section.
+				/// @brief The scattering cross-section.
 				tpbrt_spectrum_t s;
 			} sigma;
 
@@ -110,7 +110,7 @@ extern "C" {
 		tpbrt_spectrum_t le;
 		/// @brief Homogeneous scattering value.
 		tpbrt_media_scattering_t scattering;
-		/// @brief Scale factor applied to the absorption and scattering cross sections.
+		/// @brief Scale factor applied to the absorption and scattering cross-sections.
 		tpbrt_float_t scale;
 	} tpbrt_media_homogeneous_params_t;
 
@@ -123,9 +123,9 @@ extern "C" {
 		tpbrt_float_t g;
 		/// @brief Scale factor applied to the medium's emitted radiance.
 		tpbrt_float_t le_scale;
-		/// @brief The absorption cross section; this value is scaled by the NanoVDB volume's density at each point.
+		/// @brief The absorption cross-section; this value is scaled by the NanoVDB volume's density at each point.
 		tpbrt_spectrum_t sigma_a;
-		/// @brief The scattering cross section; this value is scaled by the NanoVDB volume's density at each point.
+		/// @brief The scattering cross-section; this value is scaled by the NanoVDB volume's density at each point.
 		tpbrt_spectrum_t sigma_s;
 		/// @brief Filename of the NanoVDB volume.
 		tpbrt_string_t file_name;
@@ -133,7 +133,7 @@ extern "C" {
 		tpbrt_float_t temperature_offset;
 		/// @brief Scale factor applied to the offset emission temperature to get a temperature in kelvin before the blackbody emission is determined.
 		tpbrt_float_t temperature_scale;
-		/// @brief Additional scale factor applied to the absorption and scattering cross sections.
+		/// @brief Additional scale factor applied to the absorption and scattering cross-sections.
 		tpbrt_float_t scale;
 	} tpbrt_media_nano_vdb_params_t;
 
@@ -152,11 +152,11 @@ extern "C" {
 		tpbrt_point3_t p1;
 		/// @brief The medium's Henyey-Greenstein phase function asymmetry parameter.
 		tpbrt_float_t g;
-		/// @brief nx*ny*nz RGB colors that specify the grid of absorption cross sections.
+		/// @brief nx*ny*nz RGB colors that specify the grid of absorption cross-sections.
 		tpbrt_rgb_array_t sigma_a;
-		/// @brief nx*ny*nz RGB colors that specify the grid of scattering cross sections.
+		/// @brief nx*ny*nz RGB colors that specify the grid of scattering cross-sections.
 		tpbrt_rgb_array_t sigma_s;
-		/// @brief Scale factor applied to the absorption and scattering cross sections.
+		/// @brief Scale factor applied to the absorption and scattering cross-sections.
 		tpbrt_float_t scale;
 		/// @brief Grid size in x-coordinates.
 		tpbrt_uint_t nx;
@@ -189,7 +189,7 @@ extern "C" {
 		tpbrt_uint_t nz;
 		/// @brief Scattering value.
 		tpbrt_media_scattering_t scattering;
-		/// @brief Scale factor applied to the absorption and scattering cross sections.
+		/// @brief Scale factor applied to the absorption and scattering cross-sections.
 		tpbrt_float_t scale;
 		/// @brief The medium's Henyey-Greenstein phase function asymmetry parameter.
 		tpbrt_float_t g;

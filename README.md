@@ -42,6 +42,7 @@ if (const auto scene = tpbrt::load_scene_from_file("scene.pbrt")) {
     - [Static or shared library](#static-or-shared-library)
 - [Quick start](#quick-start)
 - [Using the scene](#using-the-scene)
+- [Load options](#load-options)
 - [Error handling](#error-handling)
 - [C++ wrapper](#c-wrapper)
 - [CMake options](#cmake-options)
@@ -323,6 +324,33 @@ Things worth knowing:
   wavelength/value pairs, a built-in name, a file name or a constant.
 - **External files** (PLY meshes, images, spectra, NanoVDB grids, lens files) are not opened; their paths are stored as
   written in the scene file.
+
+## Load options
+
+`tpbrt_scene_load_from_file_ex` and `tpbrt_scene_load_from_memory_ex` take `tpbrt_load_options_t` (`TPBRT_NULL` = the
+same as the functions without `_ex`). They convert shapes for renderers that only handle triangles:
+
+```c
+tpbrt_load_options_t options = TPBRT_LOAD_OPTIONS_INIT;   // sets options.size, everything else = defaults
+options.flags = TPBRT_LOAD_OPTION_FLAG_CONVERT_SPHERE_TO_TRIANGLE_MESH | TPBRT_LOAD_OPTION_FLAG_APPLY_LOOP_SUBDIVISION;
+options.sphere_u_segments = 64;                           // 0 = default (32 x 16 for a sphere)
+
+tpbrt_scene_t scene;
+tpbrt_error_t err = tpbrt_scene_load_from_file_ex("scene.pbrt", &options, &scene);
+```
+
+| Flag                                                | Effect                                                                                                        |
+|-----------------------------------------------------|---------------------------------------------------------------------------------------------------------------|
+| `..._CONVERT_BILINEAR_MESH_TO_TRIANGLE_MESH`        | two triangles per patch; without `uv` every patch gets its own vertices with patch uvs                        |
+| `..._CONVERT_CYLINDER/DISK/SPHERE_TO_TRIANGLE_MESH` | tessellation respecting `zmin`/`zmax`/`phimax`/`innerradius`, with normals and uvs (pbrt-v4 parameterization) |
+| `..._APPLY_LOOP_SUBDIVISION`                        | `loopsubdiv` subdivided `levels` times, moved to the limit surface, with normals                              |
+| `..._APPLY_REVERSE_ORIENTATION`                     | triangle meshes created with `ReverseOrientation` get reversed winding and normals                            |
+
+Converted shapes keep everything else (transform, material, area light, media, alpha) and the geometric normal of the
+original shape. Shapes inside `ObjectBegin` and included files are converted too. Invalid options (unknown flag, too
+few segments, `size` not set) fail with `TPBRT_ERROR_INVALID_LOAD_OPTIONS`. New fields are only appended to the
+structure and `size` tells the library which fields the caller knows, so a program built against an older header keeps
+working with a newer shared library.
 
 ## Error handling
 

@@ -28,45 +28,25 @@ extern "C" {
 	 * @brief Array of bool values.
 	 * @ingroup math-public
 	 */
-	typedef struct tpbrt_bool_array_t {
-		/// @brief Array data.
-		tpbrt_bool_t* data;
-		/// @brief Array items count.
-		tpbrt_size_t count;
-	} tpbrt_bool_array_t;
+	TPBRT_DECLARE_ARRAY(bool);
 
 	/**
 	 * @brief Array of int values.
 	 * @ingroup math-public
 	 */
-	typedef struct tpbrt_int_array_t {
-		/// @brief Array data.
-		tpbrt_int_t* data;
-		/// @brief Array items count.
-		tpbrt_size_t count;
-	} tpbrt_int_array_t;
+	TPBRT_DECLARE_ARRAY(int);
 
 	/**
 	 * @brief Array of uint values.
 	 * @ingroup math-public
 	 */
-	typedef struct tpbrt_uint_array_t {
-		/// @brief Array data.
-		tpbrt_uint_t* data;
-		/// @brief Array items count.
-		tpbrt_size_t count;
-	} tpbrt_uint_array_t;
+	TPBRT_DECLARE_ARRAY(uint);
 
 	/**
 	 * @brief Array of float values.
 	 * @ingroup math-public
 	 */
-	typedef struct tpbrt_float_array_t {
-		/// @brief Array data.
-		tpbrt_float_t* data;
-		/// @brief Array items count.
-		tpbrt_size_t count;
-	} tpbrt_float_array_t;
+	TPBRT_DECLARE_ARRAY(float);
 
 	/**
 	 * @brief 2 component vector.
@@ -156,23 +136,13 @@ extern "C" {
 	 * @brief Array of 2 component vectors.
 	 * @ingroup math-public
 	 */
-	typedef struct tpbrt_vec2_array_t {
-		/// @brief Array data.
-		tpbrt_vec2_t* data;
-		/// @brief Array items count.
-		tpbrt_size_t count;
-	} tpbrt_vec2_array_t;
+	TPBRT_DECLARE_ARRAY(vec2);
 
 	/**
 	 * @brief Array of 3 component vectors.
 	 * @ingroup math-public
 	 */
-	typedef struct tpbrt_vec3_array_t {
-		/// @brief Array data.
-		tpbrt_vec3_t* data;
-		/// @brief Array items count.
-		tpbrt_size_t count;
-	} tpbrt_vec3_array_t;
+	TPBRT_DECLARE_ARRAY(vec3);
 
 	/**
 	 * @brief 4 by 4 row-major matrix.

@@ -51,6 +51,12 @@ namespace tpbrt_test {
 			_err = tpbrt_scene_load_from_memory(_source.c_str(), working_directory, &_scene);
 		}
 
+		Scene(const std::string& source, const tpbrt_load_options_t* const options, const char* const working_directory = ".")
+			: _source(source) {
+			std::memset(&_scene, 0, sizeof(_scene));
+			_err = tpbrt_scene_load_from_memory_ex(_source.c_str(), working_directory, options, &_scene);
+		}
+
 		static Scene from_file(const std::string& path) {
 			Scene s;
 			s._err = tpbrt_scene_load_from_file(path.c_str(), &s._scene);

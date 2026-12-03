@@ -76,6 +76,22 @@ int main(void) {
 	CHECK(tpbrt_scene_load_from_memory("WorldBegin\nShape \"torus\"\n", ".", &broken) == TPBRT_ERROR_INVALID_SHAPE_TYPE);
 	CHECK(tpbrt_scene_load_from_file("this/file/does/not/exist.pbrt", &broken) == TPBRT_ERROR_FILE_NOT_FOUND);
 
+	// load options: initializer macro and flags must work in strict C11
+	tpbrt_load_options_t options = TPBRT_LOAD_OPTIONS_INIT;
+	options.flags = TPBRT_LOAD_OPTION_FLAG_CONVERT_SPHERE_TO_TRIANGLE_MESH | TPBRT_LOAD_OPTION_FLAG_APPLY_REVERSE_ORIENTATION;
+	options.sphere_u_segments = 8u;
+	options.sphere_v_segments = 4u;
+	tpbrt_scene_t converted;
+	CHECK(tpbrt_scene_load_from_memory_ex("WorldBegin\nShape \"sphere\"\n", ".", &options, &converted) == TPBRT_ERROR_NONE);
+	CHECK(converted.shapes.count == 1u);
+		if (converted.shapes.count == 1u) {
+			CHECK(converted.shapes.shapes[0].type == TPBRT_SHAPE_TYPE_TRIANGLE_MESH);
+			CHECK(converted.shapes.shapes[0].as.triangle_mesh.p.count == 9u * 5u);
+		}
+	tpbrt_scene_free(&converted);
+	options.flags = 1u << 30;
+	CHECK(tpbrt_scene_load_from_memory_ex("WorldBegin\n", ".", &options, &broken) == TPBRT_ERROR_INVALID_LOAD_OPTIONS);
+
 	// NOLINTNEXTLINE(readability-magic-numbers)
 	char message[64];
 	CHECK(tpbrt_get_error_message(TPBRT_ERROR_FILE_NOT_FOUND, message, sizeof(message)) > 0u);

@@ -12,6 +12,7 @@
 #include <tinypbrt/detail/filter.h>
 #include <tinypbrt/detail/integrator.h>
 #include <tinypbrt/detail/light.h>
+#include <tinypbrt/detail/load_options.h>
 #include <tinypbrt/detail/material.h>
 #include <tinypbrt/detail/media.h>
 #include <tinypbrt/detail/object.h>
@@ -92,6 +93,29 @@ extern "C" {
 	 */
 	TPBRT_API tpbrt_error_t tpbrt_scene_load_from_memory(const tpbrt_char_t* data, const tpbrt_char_t* working_directory,
 	  tpbrt_scene_t* out_scene);
+	/**
+	 * @brief Loads scene from given file with load options.
+	 * @param filepath Filepath to scene file.
+	 * @param options Load options initialized with TPBRT_LOAD_OPTIONS_INIT, TPBRT_NULL for the default options.
+	 * @param out_scene Pointer to result scene structure.
+	 * @return Error code (TPBRT_ERROR_INVALID_LOAD_OPTIONS if options are invalid). If not TPBRT_ERROR_NONE then
+	 * out_scene is not initialized.
+	 * @ingroup scene-public
+	 */
+	TPBRT_API tpbrt_error_t tpbrt_scene_load_from_file_ex(const tpbrt_char_t* filepath, const tpbrt_load_options_t* options,
+	  tpbrt_scene_t* out_scene);
+	/**
+	 * @brief Loads scene from memory (provided string) with load options.
+	 * @param data Scene string (must end with '\0').
+	 * @param working_directory Directory which will be used if Include or Import will be used.
+	 * @param options Load options initialized with TPBRT_LOAD_OPTIONS_INIT, TPBRT_NULL for the default options.
+	 * @param out_scene Pointer to result scene structure.
+	 * @return Error code (TPBRT_ERROR_INVALID_LOAD_OPTIONS if options are invalid). If not TPBRT_ERROR_NONE then
+	 * out_scene is not initialized.
+	 * @ingroup scene-public
+	 */
+	TPBRT_API tpbrt_error_t tpbrt_scene_load_from_memory_ex(const tpbrt_char_t* data, const tpbrt_char_t* working_directory,
+	  const tpbrt_load_options_t* options, tpbrt_scene_t* out_scene);
 	/**
 	 * @brief Free all scene resources. Nothing happens if TPBRT_NULL is provided.
 	 * @param scene Scene resources to free.

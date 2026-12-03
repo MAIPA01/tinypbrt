@@ -21,6 +21,7 @@
 #include <tinypbrt/detail/filter.h>
 #include <tinypbrt/detail/integrator.h>
 #include <tinypbrt/detail/light.h>
+#include <tinypbrt/detail/load_options.h>
 #include <tinypbrt/detail/material.h>
 #include <tinypbrt/detail/math.h>
 #include <tinypbrt/detail/media.h>

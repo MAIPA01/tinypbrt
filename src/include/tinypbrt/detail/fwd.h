@@ -268,6 +268,10 @@ extern "C" {
 	typedef struct tpbrt_scene_t tpbrt_scene_t;
 #pragma endregion
 
+#pragma region LOAD_OPTIONS
+	typedef struct tpbrt_load_options_t tpbrt_load_options_t;
+#pragma endregion
+
 #pragma region SAMPLER
 	typedef struct tpbrt_sampler_t tpbrt_sampler_t;
 #pragma endregion

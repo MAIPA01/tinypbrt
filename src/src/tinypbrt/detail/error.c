@@ -76,6 +76,7 @@ tpbrt_size_t tpbrt_get_error_message(const tpbrt_error_t error, tpbrt_char_t* co
 		TPBRT_STRING_INIT("Named material redefined"),		 // TPBRT_ERROR_DUPLICATE_MATERIAL_NAME
 		TPBRT_STRING_INIT("Named medium redefined"),		 // TPBRT_ERROR_DUPLICATE_MEDIUM_NAME
 		TPBRT_STRING_INIT("Unsupported scattering builtin"), // TPBRT_ERROR_INVALID_SCATTERING_BUILTIN
+		TPBRT_STRING_INIT("Invalid load options"),			 // TPBRT_ERROR_INVALID_LOAD_OPTIONS
 		TPBRT_STRING_INIT("Undefined error"),				 // DEFAULT
 	};
 

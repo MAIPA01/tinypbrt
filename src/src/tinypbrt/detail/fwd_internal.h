@@ -30,6 +30,14 @@ extern "C" {
 	typedef struct tpbrt_token_t tpbrt_token_t;
 #pragma endregion
 
+#pragma region LOAD_OPTIONS
+	/**
+	 * @brief Resolved load options type.
+	 * @ingroup load-options-private
+	 */
+	typedef struct tpbrt_load_settings_t tpbrt_load_settings_t;
+#pragma endregion
+
 #pragma region STATE
 	/**
 	 * @brief State type.

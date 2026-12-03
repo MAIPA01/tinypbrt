@@ -69,6 +69,21 @@ extern "C" {
 	 * @ingroup shape-private
 	 */
 	void tpbrt_shape_free(tpbrt_shape_t* shape);
+	/**
+	 * @brief Frees the type dependent parameters of the shape (everything in shape->as), other values stay untouched.
+	 * @param shape Shape data containing parameters to free.
+	 * @ingroup shape-private
+	 */
+	void tpbrt_shape_free_params(tpbrt_shape_t* shape);
+	/**
+	 * @brief Applies load settings to a just created shape (conversions to triangle meshes, reverse orientation).
+	 * @param shape Shape to convert in place. On error the shape is unchanged and still owns its data.
+	 * @param settings Load settings.
+	 * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_OUT_OF_MEMORY,
+	 * TPBRT_ERROR_INVALID_PARAM_VALUE, TPBRT_ERROR_INDEX_OUT_OF_RANGE, TPBRT_ERROR_NONE).
+	 * @ingroup shape-private
+	 */
+	tpbrt_error_t tpbrt_shape_apply_load_settings(tpbrt_shape_t* shape, const tpbrt_load_settings_t* settings);
 
 #pragma endregion
 
