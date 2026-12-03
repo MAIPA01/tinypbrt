@@ -42,34 +42,32 @@ extern "C" {
 		/// @brief Reverse the winding and the normals of triangle meshes (also those produced by the other flags) created
 		/// with ReverseOrientation, and clear their reverse_orientation. Other shapes keep reverse_orientation.
 		TPBRT_LOAD_OPTION_FLAG_APPLY_REVERSE_ORIENTATION			  = 1u << 6,
-		/// @brief Loads ply mesh to triangle mesh.
-		TPBRT_LOAD_OPTION_FLAG_LOAD_PLY_MESHES						  = 1u << 7,
 		/// @brief Replaces all instances into list of shapes.
-		TPBRT_LOAD_OPTION_FLAG_FLATTEN_INSTANCES					  = 1u << 8,
+		TPBRT_LOAD_OPTION_FLAG_FLATTEN_INSTANCES					  = 1u << 7,
 		/// @brief Applies all transformations matrices to vertices.
-		TPBRT_LOAD_OPTION_FLAG_BAKE_TRANSFORMS						  = 1u << 9,
+		TPBRT_LOAD_OPTION_FLAG_BAKE_TRANSFORMS						  = 1u << 8,
 		/// @brief Ignores unknown directives instead of throwing any error.
-		TPBRT_LOAD_OPTION_FLAG_IGNORE_UNKNOWN_DIRECTIVES			  = 1u << 10,
+		TPBRT_LOAD_OPTION_FLAG_IGNORE_UNKNOWN_DIRECTIVES			  = 1u << 9,
 		/// @brief Ignores unknown parameters instead of throwing any error.
-		TPBRT_LOAD_OPTION_FLAG_IGNORE_UNKNOWN_PARAMETERS			  = 1u << 11,
+		TPBRT_LOAD_OPTION_FLAG_IGNORE_UNKNOWN_PARAMETERS			  = 1u << 10,
 		/// @brief Resolves file paths in pbrt file.
-		TPBRT_LOAD_OPTION_FLAG_RESOLVE_FILE_PATHS					  = 1u << 12,
+		TPBRT_LOAD_OPTION_FLAG_RESOLVE_FILE_PATHS					  = 1u << 11,
 		/// @brief Computes inverse transforms.
-		TPBRT_LOAD_OPTION_FLAG_COMPUTE_INVERSE_TRANSFORMS			  = 1u << 13,
+		TPBRT_LOAD_OPTION_FLAG_COMPUTE_INVERSE_TRANSFORMS			  = 1u << 12,
 		/// @brief Converts spectrum and blackbody values to rgb.
-		TPBRT_LOAD_OPTION_FLAG_CONVERT_SPECTRA_TO_RGB				  = 1u << 14,
+		TPBRT_LOAD_OPTION_FLAG_CONVERT_SPECTRA_TO_RGB				  = 1u << 13,
 		/// @brief Skips materials
-		TPBRT_LOAD_OPTION_FLAG_SKIP_MATERIALS						  = 1u << 15,
+		TPBRT_LOAD_OPTION_FLAG_SKIP_MATERIALS						  = 1u << 14,
 		/// @brief Skips textures.
-		TPBRT_LOAD_OPTION_FLAG_SKIP_TEXTURES						  = 1u << 16,
+		TPBRT_LOAD_OPTION_FLAG_SKIP_TEXTURES						  = 1u << 15,
 		/// @brief Skips lights.
-		TPBRT_LOAD_OPTION_FLAG_SKIP_LIGHTS							  = 1u << 17,
+		TPBRT_LOAD_OPTION_FLAG_SKIP_LIGHTS							  = 1u << 16,
 		/// @brief Skips shapes.
-		TPBRT_LOAD_OPTION_FLAG_SKIP_SHAPES							  = 1u << 18,
+		TPBRT_LOAD_OPTION_FLAG_SKIP_SHAPES							  = 1u << 17,
 		/// @brief Converts LHS to RHS transform matrices.
-		TPBRT_LOAD_OPTION_FLAG_CONVERT_TO_RHS						  = 1u << 19,
+		TPBRT_LOAD_OPTION_FLAG_CONVERT_TO_RHS						  = 1u << 18,
 		/// @brief All flags known by this version of the library.
-		TPBRT_LOAD_OPTION_FLAG_ALL									  = (1u << 20) - 1u,
+		TPBRT_LOAD_OPTION_FLAG_ALL									  = (1u << 19) - 1u,
 	} tpbrt_load_option_flag_t;
 
 	typedef struct tpbrt_allocator_t {
