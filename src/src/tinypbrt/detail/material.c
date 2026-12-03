@@ -63,7 +63,9 @@ static tpbrt_error_t tpbrt_material_read_bump_map(tpbrt_material_bump_map_params
 	  &DisplacementDefault, &bump_map->as.displacement);
 		if (err != TPBRT_ERROR_NONE) { return err; }
 
-		if (err == TPBRT_ERROR_NONE) {
+		if (bump_map->as.displacement.value_type != TPBRT_TEXTURE_HANDLE_VALUE_TYPE_TEXTURE_IDX ||
+			(bump_map->as.displacement.value_type == TPBRT_TEXTURE_HANDLE_VALUE_TYPE_TEXTURE_IDX &&
+			  bump_map->as.displacement.as.texture_idx != TPBRT_TEXTURE_IDX_INVALID)) {
 			bump_map->type = TPBRT_MATERIAL_BUMP_MAP_TYPE_DISPLACEMENT;
 			return TPBRT_ERROR_NONE;
 		}
