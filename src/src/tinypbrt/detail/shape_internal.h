@@ -76,6 +76,31 @@ extern "C" {
 	 */
 	void tpbrt_shape_free_params(tpbrt_shape_t* shape);
 	/**
+	 * @brief Makes a deep copy of the shape (arrays, strings and constant spectra are duplicated).
+	 * @param dst Output shape (zeroed on error).
+	 * @param src Shape to copy.
+	 * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_OUT_OF_MEMORY, TPBRT_ERROR_NONE).
+	 * @ingroup shape-private
+	 */
+	tpbrt_error_t tpbrt_shape_copy(tpbrt_shape_t* dst, const tpbrt_shape_t* src);
+	/**
+	 * @brief Reverses the winding and the normals of a triangle mesh created with ReverseOrientation and clears its
+	 * reverse_orientation (nothing for other shapes).
+	 * @param shape Shape to change.
+	 * @ingroup shape-private
+	 */
+	void tpbrt_shape_apply_reverse_orientation(tpbrt_shape_t* shape);
+	/**
+	 * @brief Applies a static transform to the vertices of a mesh shape (triangle mesh, bilinear mesh, loop subdivision
+	 * surface): positions, normals (inverse transpose, normalized) and tangents. Meshes without normals get
+	 * reverse_orientation toggled when the transform swaps handedness, so the geometric normal stays the same.
+	 * @param shape Shape to change (other types are left untouched).
+	 * @param transform Transform to apply.
+	 * @return TPBRT_TRUE if the shape was changed, TPBRT_FALSE for other types or a degenerate transform.
+	 * @ingroup shape-private
+	 */
+	tpbrt_bool_t tpbrt_shape_bake_transform(tpbrt_shape_t* shape, const tpbrt_mat4_t* transform);
+	/**
 	 * @brief Applies load settings to a just created shape (conversions to triangle meshes, reverse orientation).
 	 * @param shape Shape to convert in place. On error the shape is unchanged and still owns its data.
 	 * @param settings Load settings.

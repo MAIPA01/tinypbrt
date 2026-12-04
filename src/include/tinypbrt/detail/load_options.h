@@ -40,11 +40,19 @@ extern "C" {
 		/// limit surface.
 		TPBRT_LOAD_OPTION_FLAG_APPLY_LOOP_SUBDIVISION				  = 1u << 5,
 		/// @brief Reverse the winding and the normals of triangle meshes (also those produced by the other flags) created
-		/// with ReverseOrientation, and clear their reverse_orientation. Other shapes keep reverse_orientation.
+		/// with ReverseOrientation, and clear their reverse_orientation. Other shapes keep reverse_orientation. Applied at
+		/// the end of loading, after TPBRT_LOAD_OPTION_FLAG_BAKE_TRANSFORMS.
 		TPBRT_LOAD_OPTION_FLAG_APPLY_REVERSE_ORIENTATION			  = 1u << 6,
-		/// @brief Replaces all instances into list of shapes (not implemented yet).
+		/// @brief Replaces every ObjectInstance with copies of the object shapes in the scene shapes list (transform =
+		/// instance transform * shape transform), then removes all objects and instances. For renderers without
+		/// instancing; the last instance of every object takes its shapes without a copy.
 		TPBRT_LOAD_OPTION_FLAG_FLATTEN_INSTANCES					  = 1u << 7,
-		/// @brief Applies all transformations matrices to vertices (not implemented yet).
+		/// @brief Applies static transforms of meshes (triangle meshes, also converted shapes, bilinear meshes, loop
+		/// subdivision surfaces) to their vertices, normals and tangents; their transform becomes identity. Animated
+		/// transforms, other shapes and degenerate transforms are kept. Meshes without normals get reverse_orientation
+		/// toggled when the transform swaps handedness, so the geometric normal stays as in pbrt-v4 (with
+		/// TPBRT_LOAD_OPTION_FLAG_APPLY_REVERSE_ORIENTATION it then becomes reversed winding). Shapes of objects get their
+		/// own transform baked, instance transforms are kept (use TPBRT_LOAD_OPTION_FLAG_FLATTEN_INSTANCES to bake them).
 		TPBRT_LOAD_OPTION_FLAG_BAKE_TRANSFORMS						  = 1u << 8,
 		/// @brief Skips unknown directives (a capitalized word that is not a pbrt-v4 directive) with all their arguments up
 		/// to the next directive, instead of returning TPBRT_ERROR_INVALID_DIRECTIVE.

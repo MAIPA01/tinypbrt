@@ -327,10 +327,11 @@ TEST(load_options, loop_subdivision_levels) {
 
 TEST(load_options, loop_subdivision_boundary_stays_planar) {
 	const tpbrt_load_options_t options = options_with(TPBRT_LOAD_OPTION_FLAG_APPLY_LOOP_SUBDIVISION);
-	const Scene
-	  s("WorldBegin\nShape \"loopsubdiv\" \"point3 P\" [ 0 0 0  4 0 0  0 4 0 ] \"integer indices\" [ 0 1 2 ] " "\"integer "
-																											   "levels\" " "1\n",
-		&options);
+	const Scene s(
+	  "WorldBegin\nShape \"loopsubdiv\" \"point3 P\" [ 0 0 0  4 0 0  0 4 0 ] \"integer indices\" [ 0 1 2 ] " "\"integer " "levels"
+																														  "\" " "1\n",
+	  &options
+	);
 	ASSERT_TRUE(s.ok()) << s.error();
 	const tpbrt_shape_triangle_mesh_params_t& m = s->shapes.shapes[0].as.triangle_mesh;
 	EXPECT_EQ(m.p.count, 6u);
@@ -350,10 +351,12 @@ TEST(load_options, loop_subdivision_errors) {
 	EXPECT_EQ(out_of_range.error(), TPBRT_ERROR_INDEX_OUT_OF_RANGE);
 
 	// three triangles sharing the edge 0-1
-	const Scene
-	  non_manifold("WorldBegin\nShape \"loopsubdiv\" \"point3 P\" [ 0 0 0 1 0 0 0 1 0 0 -1 0 0 0 1 ]" " \"integer indices\" [ 0 "
-																									  "1 2  1 0 3  0 " "1 4 ]\n",
-		&options);
+	const Scene non_manifold(
+	  "WorldBegin\nShape \"loopsubdiv\" \"point3 P\" [ 0 0 0 1 0 0 0 1 0 0 -1 0 0 0 1 ]" " \"integer indices\" [ 0 " "1 2  1 0 3 "
+																													 " 0 " "1 4 "
+																														   "]\n",
+	  &options
+	);
 	EXPECT_EQ(non_manifold.error(), TPBRT_ERROR_INVALID_PARAM_VALUE);
 
 	const Scene without_flag(std::string("WorldBegin\n") + Tetrahedron + "\n");
@@ -526,8 +529,10 @@ TEST(load_options, ignore_unknown_directives) {
 }
 
 TEST(load_options, ignore_unknown_parameters) {
-	const std::string source = "Option \"vector5 future\" [ 1 2 3 4 5 ]\nWorldBegin\n" "Material \"diffuse\" \"color Kd\" [ 1 0 "
-																					   "0 ] \"rgb reflectance\" [ 0 1 0 ]\n";
+	const std::string source =
+	  "Option \"vector5 future\" [ 1 2 3 4 5 ]\nWorldBegin\n" "Material \"diffuse\" \"color Kd\" [ 1 0 " "0 ] \"rgb "
+																										 "reflectance\" [ 0 1 0 "
+																										 "]\n";
 	const Scene strict(source);
 	EXPECT_EQ(strict.error(), TPBRT_ERROR_INVALID_PARAM_TYPE);
 
@@ -635,7 +640,6 @@ TEST(load_options, skip_everything) {
 
 TEST(load_options, not_implemented_options_are_rejected) {
 	const tpbrt_uint_t not_implemented[] = { TPBRT_LOAD_OPTION_FLAG_CONVERT_CURVE_TO_TRIANGLE_MESH,
-		TPBRT_LOAD_OPTION_FLAG_FLATTEN_INSTANCES, TPBRT_LOAD_OPTION_FLAG_BAKE_TRANSFORMS,
 		TPBRT_LOAD_OPTION_FLAG_CONVERT_SPECTRA_TO_RGB, TPBRT_LOAD_OPTION_FLAG_CONVERT_TO_RHS };
 		for (const tpbrt_uint_t flag : not_implemented) {
 			const tpbrt_load_options_t options = options_with(flag);
@@ -649,3 +653,189 @@ TEST(load_options, not_implemented_options_are_rejected) {
 	const Scene s("WorldBegin\n", &options);
 	EXPECT_EQ(s.error(), TPBRT_ERROR_INVALID_LOAD_OPTIONS);
 }
+
+// region FLATTEN_AND_BAKE
+namespace {
+	tpbrt_mat4_t matrix_of(const tpbrt_scene_t& scene, const tpbrt_transform_handle_t handle) {
+		const tpbrt_mat4_t* m = nullptr;
+		EXPECT_EQ(tpbrt_get_transform(&scene.transforms, handle, &m), TPBRT_ERROR_NONE);
+		return m != nullptr ? *m : tpbrt_mat4_t {};
+	}
+
+	bool is_identity(const tpbrt_mat4_t& m) {
+			for (int r = 0; r < 4; ++r) {
+					for (int c = 0; c < 4; ++c) {
+							if (m.m[r * 4 + c] != (r == c ? 1.0f : 0.0f)) { return false; }
+					}
+			}
+		return true;
+	}
+
+	/* clang-format off */
+	const char* const InstancedScene =
+		"WorldBegin\n"
+		"Shape \"sphere\"\n"
+		"ObjectBegin \"tree\"\n"
+		"  Translate 0 1 0\n"
+		"  Shape \"trianglemesh\" \"point3 P\" [ 0 0 0  1 0 0  0 1 0 ] \"integer indices\" [ 0 1 2 ]\n"
+		"  Shape \"sphere\" \"float radius\" 0.5\n"
+		"ObjectEnd\n"
+		"ObjectBegin \"unused\"\nShape \"disk\"\nObjectEnd\n"
+		"AttributeBegin\nTranslate 10 0 0\nObjectInstance \"tree\"\nAttributeEnd\n"
+		"ObjectInstance \"tree\"\n";
+	/* clang-format on */
+} // namespace
+
+TEST(load_options, flatten_instances) {
+	const tpbrt_load_options_t options = options_with(TPBRT_LOAD_OPTION_FLAG_FLATTEN_INSTANCES);
+	const Scene s(InstancedScene, &options);
+	ASSERT_TRUE(s.ok()) << s.error();
+	EXPECT_EQ(s->objects.count, 0u);
+	EXPECT_EQ(s->instances.count, 0u);
+	ASSERT_EQ(s->shapes.count, 5u) << "1 world shape + 2 instances x 2 shapes, the unused object is dropped";
+
+	// first instance: Translate 10 0 0 * Translate 0 1 0
+	const tpbrt_mat4_t first = matrix_of(*s, s->shapes.shapes[1].transform.start_transform);
+	EXPECT_FLOAT_EQ(first.m03, 10.0f);
+	EXPECT_FLOAT_EQ(first.m13, 1.0f);
+	// second instance: identity * Translate 0 1 0
+	const tpbrt_mat4_t second = matrix_of(*s, s->shapes.shapes[3].transform.start_transform);
+	EXPECT_FLOAT_EQ(second.m03, 0.0f);
+	EXPECT_FLOAT_EQ(second.m13, 1.0f);
+
+	const tpbrt_shape_triangle_mesh_params_t& copy = s->shapes.shapes[1].as.triangle_mesh;
+	const tpbrt_shape_triangle_mesh_params_t& last = s->shapes.shapes[3].as.triangle_mesh;
+	ASSERT_EQ(copy.p.count, 3u);
+	ASSERT_EQ(last.p.count, 3u);
+	EXPECT_NE(copy.p.data, last.p.data) << "every instance owns its own copy";
+	EXPECT_FLOAT_EQ(copy.p.data[1].x, last.p.data[1].x);
+	EXPECT_FLOAT_EQ(s->shapes.shapes[2].as.sphere.radius, 0.5f);
+}
+
+TEST(load_options, flatten_animated_instance) {
+	tpbrt_load_options_t options = options_with(TPBRT_LOAD_OPTION_FLAG_FLATTEN_INSTANCES);
+	const Scene s("WorldBegin\nObjectBegin \"o\"\nShape \"sphere\"\nObjectEnd\n" "ActiveTransform EndTime\nTranslate 5 0 "
+																				 "0\nActiveTransform All\nObjectInstance \"o\"\n",
+	  &options);
+	ASSERT_TRUE(s.ok()) << s.error();
+	ASSERT_EQ(s->shapes.count, 1u);
+	EXPECT_FLOAT_EQ(matrix_of(*s, s->shapes.shapes[0].transform.start_transform).m03, 0.0f);
+	EXPECT_FLOAT_EQ(matrix_of(*s, s->shapes.shapes[0].transform.end_transform).m03, 5.0f);
+}
+
+TEST(load_options, bake_transforms) {
+	const tpbrt_load_options_t options = options_with(TPBRT_LOAD_OPTION_FLAG_BAKE_TRANSFORMS);
+	/* clang-format off */
+	const Scene s("WorldBegin\nTranslate 1 2 3\nScale 2 4 1\n"
+				  "Shape \"trianglemesh\" \"point3 P\" [ 0 0 0  1 0 0  0 1 0 ] \"integer indices\" [ 0 1 2 ]"
+				  " \"normal N\" [ 1 1 0  1 1 0  1 1 0 ] \"vector3 S\" [ 1 0 0  1 0 0  1 0 0 ]\n"
+				  "Shape \"sphere\"\n", &options);
+	/* clang-format on */
+	ASSERT_TRUE(s.ok()) << s.error();
+	const tpbrt_shape_t& mesh = s->shapes.shapes[0];
+	EXPECT_TRUE(is_identity(matrix_of(*s, mesh.transform.start_transform)));
+	EXPECT_EQ(mesh.transform.start_transform.transform_idx, mesh.transform.end_transform.transform_idx);
+	const tpbrt_shape_triangle_mesh_params_t& m = mesh.as.triangle_mesh;
+	EXPECT_FLOAT_EQ(m.p.data[0].x, 1.0f);
+	EXPECT_FLOAT_EQ(m.p.data[1].x, 3.0f);
+	EXPECT_FLOAT_EQ(m.p.data[2].y, 6.0f);
+	EXPECT_FLOAT_EQ(m.p.data[2].z, 3.0f);
+	// normals use the inverse transpose: (1, 1, 0) / (2, 4, 1) -> (0.5, 0.25, 0), normalized
+	EXPECT_NEAR(m.n.data[0].x, 0.5 / std::hypot(0.5, 0.25), 1e-6);
+	EXPECT_NEAR(m.n.data[0].y, 0.25 / std::hypot(0.5, 0.25), 1e-6);
+	EXPECT_FLOAT_EQ(m.s.data[0].x, 2.0f) << "tangents are vectors (no translation)";
+	EXPECT_FALSE(mesh.reverse_orientation);
+
+	EXPECT_FALSE(is_identity(matrix_of(*s, s->shapes.shapes[1].transform.start_transform))) << "quadrics keep the transform";
+}
+
+TEST(load_options, bake_mirror_keeps_orientation) {
+	const std::string
+	  mirrored = "WorldBegin\nScale -1 1 1\n" "Shape \"trianglemesh\" \"point3 P\" [ 0 0 0  1 0 0  0 1 0 ] \"integer indices\" [ "
+											  "0 1 2 ]\n" "Shape \"trianglemesh\" \"point3 P\" [ 0 0 0  1 0 0  0 1 0 ] \"integer "
+														  "indices\" [ 0 1 2 ]" " \"normal N\" [ 0 0 1  0 0 1  0 0 1 ]\n";
+
+	// pbrt-v4: without normals the geometric normal is flipped when the transform swaps handedness
+	const tpbrt_load_options_t bake = options_with(TPBRT_LOAD_OPTION_FLAG_BAKE_TRANSFORMS);
+	const Scene baked(mirrored, &bake);
+	ASSERT_TRUE(baked.ok()) << baked.error();
+	EXPECT_TRUE(baked->shapes.shapes[0].reverse_orientation) << "the flip of the transform moves to reverse_orientation";
+	EXPECT_FALSE(baked->shapes.shapes[1].reverse_orientation) << "meshes with normals follow their normals";
+	EXPECT_FLOAT_EQ(baked->shapes.shapes[1].as.triangle_mesh.n.data[0].z, 1.0f);
+	EXPECT_FLOAT_EQ(baked->shapes.shapes[0].as.triangle_mesh.p.data[1].x, -1.0f);
+
+	// with reverse orientation applied the flip ends up in the winding
+	const tpbrt_load_options_t both =
+	  options_with(TPBRT_LOAD_OPTION_FLAG_BAKE_TRANSFORMS | TPBRT_LOAD_OPTION_FLAG_APPLY_REVERSE_ORIENTATION);
+	const Scene applied(mirrored, &both);
+	ASSERT_TRUE(applied.ok()) << applied.error();
+	const tpbrt_shape_triangle_mesh_params_t& m = applied->shapes.shapes[0].as.triangle_mesh;
+	EXPECT_FALSE(applied->shapes.shapes[0].reverse_orientation);
+	EXPECT_EQ(m.indices.data[1], 2u);
+	// world positions (0,0,0) (-1,0,0) (0,1,0) give -z, pbrt-v4 flips it because the mirror swaps handedness -> +z
+	EXPECT_GT(face_normal(m, 0).z, 0.0);
+
+	// ReverseOrientation and the mirror cancel each other
+	const Scene cancelled("WorldBegin\nReverseOrientation\nScale -1 1 1\n" "Shape \"trianglemesh\" \"point3 P\" [ 0 0 0  1 0 0  "
+																		   "0 1 0 ] \"integer indices\" [ 0 1 2 ]\n",
+	  &both);
+	ASSERT_TRUE(cancelled.ok()) << cancelled.error();
+	EXPECT_FALSE(cancelled->shapes.shapes[0].reverse_orientation);
+	EXPECT_LT(face_normal(cancelled->shapes.shapes[0].as.triangle_mesh, 0).z, 0.0) << "no flip: -z from the world winding";
+}
+
+TEST(load_options, bake_skips_animated_transforms) {
+	const tpbrt_load_options_t options = options_with(TPBRT_LOAD_OPTION_FLAG_BAKE_TRANSFORMS);
+	const Scene s("WorldBegin\nActiveTransform EndTime\nTranslate 1 0 0\nActiveTransform All\n" "Shape \"trianglemesh\" \"point3 "
+																								"P\" [ 0 0 0  1 0 0  0 1 0 ] "
+																								"\"integer indices\" [ 0 1 2 ]\n",
+	  &options);
+	ASSERT_TRUE(s.ok()) << s.error();
+	EXPECT_FLOAT_EQ(matrix_of(*s, s->shapes.shapes[0].transform.end_transform).m03, 1.0f);
+	EXPECT_FLOAT_EQ(s->shapes.shapes[0].as.triangle_mesh.p.data[1].x, 1.0f) << "vertices unchanged";
+}
+
+TEST(load_options, bake_converted_and_subdivided_meshes) {
+	const tpbrt_load_options_t options =
+	  options_with(TPBRT_LOAD_OPTION_FLAG_BAKE_TRANSFORMS | TPBRT_LOAD_OPTION_FLAG_CONVERT_SPHERE_TO_TRIANGLE_MESH);
+	const Scene s("WorldBegin\nTranslate 0 0 5\nShape \"sphere\"\nShape \"bilinearmesh\" \"point3 P\" [ 0 0 0 1 0 0 0 1 0 1 1 0 "
+				  "]\n" "Shape \"loopsubdiv\" \"point3 P\" [ 0 0 0 1 0 0 0 1 0 ] \"integer indices\" [ 0 1 2 ]\n",
+	  &options);
+	ASSERT_TRUE(s.ok()) << s.error();
+		for (tpbrt_size_t i = 0; i < 3; ++i) {
+			EXPECT_TRUE(is_identity(matrix_of(*s, s->shapes.shapes[i].transform.start_transform)));
+		}
+	const tpbrt_shape_triangle_mesh_params_t& sphere = s->shapes.shapes[0].as.triangle_mesh;
+		for (std::size_t v = 0; v < sphere.p.count; ++v) {
+			EXPECT_NEAR(length({ sphere.p.data[v].x, sphere.p.data[v].y, sphere.p.data[v].z - 5.0 }), 1.0, 1e-5);
+		}
+	EXPECT_FLOAT_EQ(s->shapes.shapes[1].as.bilinear_mesh.p.data[0].z, 5.0f);
+	EXPECT_FLOAT_EQ(s->shapes.shapes[2].as.loop_subdiv.p.data[0].z, 5.0f);
+}
+
+TEST(load_options, bake_object_shapes_without_flatten) {
+	const tpbrt_load_options_t options = options_with(TPBRT_LOAD_OPTION_FLAG_BAKE_TRANSFORMS);
+	const Scene s(InstancedScene, &options);
+	ASSERT_TRUE(s.ok()) << s.error();
+	ASSERT_EQ(s->objects.count, 2u);
+	const tpbrt_shape_t& child = s->objects.objects[0].children.shapes[0];
+	EXPECT_TRUE(is_identity(matrix_of(*s, child.transform.start_transform)));
+	EXPECT_FLOAT_EQ(child.as.triangle_mesh.p.data[0].y, 1.0f) << "object transform baked";
+	EXPECT_FLOAT_EQ(matrix_of(*s, s->instances.instances[0].transform.start_transform).m03, 10.0f) << "instance kept";
+}
+
+TEST(load_options, flatten_and_bake_everything_to_world) {
+	const tpbrt_load_options_t options =
+	  options_with(TPBRT_LOAD_OPTION_FLAG_FLATTEN_INSTANCES | TPBRT_LOAD_OPTION_FLAG_BAKE_TRANSFORMS);
+	const Scene s(InstancedScene, &options);
+	ASSERT_TRUE(s.ok()) << s.error();
+	ASSERT_EQ(s->shapes.count, 5u);
+	const tpbrt_shape_triangle_mesh_params_t& first	 = s->shapes.shapes[1].as.triangle_mesh;
+	const tpbrt_shape_triangle_mesh_params_t& second = s->shapes.shapes[3].as.triangle_mesh;
+	EXPECT_FLOAT_EQ(first.p.data[0].x, 10.0f);
+	EXPECT_FLOAT_EQ(first.p.data[0].y, 1.0f);
+	EXPECT_FLOAT_EQ(second.p.data[0].x, 0.0f);
+	EXPECT_FLOAT_EQ(second.p.data[0].y, 1.0f);
+}
+
+// endregion

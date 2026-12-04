@@ -3,6 +3,7 @@
 #include <tinypbrt/detail/name_index_internal.h>
 #include <tinypbrt/detail/shape_internal.h>
 
+#include <tinypbrt/detail/color_internal.h>
 #include <tinypbrt/detail/common_internal.h>
 #include <tinypbrt/detail/math_internal.h>
 #include <tinypbrt/detail/param_internal.h>
@@ -499,6 +500,156 @@ void tpbrt_shape_free(tpbrt_shape_t* const shape) {
 
 	tpbrt_texture_handle_free(&shape->alpha);
 	tpbrt_shape_free_params(shape);
+}
+
+/**
+ * @brief Duplicates an array of trivially copyable items.
+ * @param src Source data.
+ * @param count Number of items.
+ * @param item_size Size of one item.
+ * @return Copy (TPBRT_NULL for an empty array or when out of memory).
+ * @ingroup shape-private
+ */
+static void* tpbrt_shape_dup_items(const void* const src, const tpbrt_size_t count, const tpbrt_size_t item_size) {
+		if (count == 0u || src == TPBRT_NULL || count > SIZE_MAX / item_size) { return TPBRT_NULL; }
+
+	void* const dst = malloc(count * item_size);
+		if (dst != TPBRT_NULL) { memcpy(dst, src, count * item_size); }
+	return dst;
+}
+
+/**
+ * @brief Copies the data of an array structure ({ data, count }) of trivially copyable items (count is set by the caller).
+ * @ingroup shape-private
+ */
+#define TPBRT_SHAPE_COPY_ARRAY(dst_array, src_array)                                                                \
+	((((dst_array).data = tpbrt_shape_dup_items((src_array).data, (src_array).count, sizeof(*(src_array).data))) == \
+		 TPBRT_NULL &&                                                                                              \
+	   (src_array).count > 0u) ?                                                                                    \
+		TPBRT_ERROR_OUT_OF_MEMORY :                                                                                 \
+		TPBRT_ERROR_NONE)
+
+/**
+ * @brief Copies a texture handle (a constant spectrum may own memory).
+ * @ingroup shape-private
+ */
+static tpbrt_error_t tpbrt_shape_copy_texture_handle(tpbrt_texture_handle_t* const dst, const tpbrt_texture_handle_t* const src) {
+	*dst = *src;
+		if (src->value_type != TPBRT_TEXTURE_HANDLE_VALUE_TYPE_SPECTRUM) { return TPBRT_ERROR_NONE; }
+	return tpbrt_spectrum_copy(&dst->as.spectrum, &src->as.spectrum);
+}
+
+/**
+ * @brief Copies bilinear mesh arrays (dst arrays are empty on error, counts are set only on success).
+ * @ingroup shape-private
+ */
+static tpbrt_error_t tpbrt_shape_copy_bilinear_mesh(tpbrt_shape_bilinear_mesh_params_t* const d,
+  const tpbrt_shape_bilinear_mesh_params_t* const s) {
+	memset(d, 0, sizeof(*d));
+	tpbrt_error_t err = TPBRT_SHAPE_COPY_ARRAY(d->indices, s->indices);
+		if (err == TPBRT_ERROR_NONE) { err = TPBRT_SHAPE_COPY_ARRAY(d->p, s->p); }
+		if (err == TPBRT_ERROR_NONE) { err = TPBRT_SHAPE_COPY_ARRAY(d->n, s->n); }
+		if (err == TPBRT_ERROR_NONE) { err = TPBRT_SHAPE_COPY_ARRAY(d->uv, s->uv); }
+		if (err != TPBRT_ERROR_NONE) { return err; }
+
+	d->indices.count = s->indices.count;
+	d->p.count		 = s->p.count;
+	d->n.count		 = s->n.count;
+	d->uv.count		 = s->uv.count;
+	return TPBRT_ERROR_NONE;
+}
+
+/**
+ * @brief Copies triangle mesh arrays (dst arrays are empty on error, counts are set only on success).
+ * @ingroup shape-private
+ */
+static tpbrt_error_t tpbrt_shape_copy_triangle_mesh(tpbrt_shape_triangle_mesh_params_t* const d,
+  const tpbrt_shape_triangle_mesh_params_t* const s) {
+	memset(d, 0, sizeof(*d));
+	tpbrt_error_t err = TPBRT_SHAPE_COPY_ARRAY(d->indices, s->indices);
+		if (err == TPBRT_ERROR_NONE) { err = TPBRT_SHAPE_COPY_ARRAY(d->p, s->p); }
+		if (err == TPBRT_ERROR_NONE) { err = TPBRT_SHAPE_COPY_ARRAY(d->n, s->n); }
+		if (err == TPBRT_ERROR_NONE) { err = TPBRT_SHAPE_COPY_ARRAY(d->s, s->s); }
+		if (err == TPBRT_ERROR_NONE) { err = TPBRT_SHAPE_COPY_ARRAY(d->uv, s->uv); }
+		if (err != TPBRT_ERROR_NONE) { return err; }
+
+	d->indices.count = s->indices.count;
+	d->p.count		 = s->p.count;
+	d->n.count		 = s->n.count;
+	d->s.count		 = s->s.count;
+	d->uv.count		 = s->uv.count;
+	return TPBRT_ERROR_NONE;
+}
+
+/**
+ * @brief Copies loop subdivision arrays (dst arrays are empty on error, counts are set only on success).
+ * @ingroup shape-private
+ */
+static tpbrt_error_t tpbrt_shape_copy_loop_subdiv(tpbrt_shape_loop_subdiv_params_t* const d,
+  const tpbrt_shape_loop_subdiv_params_t* const s) {
+	*d				  = *s;
+	d->indices		  = (tpbrt_uint_array_t) { .data = TPBRT_NULL, .count = 0u };
+	d->p			  = (tpbrt_vec3_array_t) { .data = TPBRT_NULL, .count = 0u };
+	tpbrt_error_t err = TPBRT_SHAPE_COPY_ARRAY(d->indices, s->indices);
+		if (err == TPBRT_ERROR_NONE) { err = TPBRT_SHAPE_COPY_ARRAY(d->p, s->p); }
+		if (err != TPBRT_ERROR_NONE) { return err; }
+
+	d->indices.count = s->indices.count;
+	d->p.count		 = s->p.count;
+	return TPBRT_ERROR_NONE;
+}
+
+/**
+ * @brief Copies PLY mesh parameters.
+ * @ingroup shape-private
+ */
+static tpbrt_error_t tpbrt_shape_copy_ply_mesh(tpbrt_shape_ply_mesh_params_t* const d,
+  const tpbrt_shape_ply_mesh_params_t* const s) {
+	*d				  = *s;
+	d->file_name	  = TPBRT_EMPTY_STRING;
+	d->displacement	  = TPBRT_TEXTURE_HANDLE_INVALID;
+	tpbrt_error_t err = tpbrt_string_copy(&d->file_name, s->file_name);
+		if (err == TPBRT_ERROR_NONE) { err = tpbrt_shape_copy_texture_handle(&d->displacement, &s->displacement); }
+	return err;
+}
+
+tpbrt_error_t tpbrt_shape_copy(tpbrt_shape_t* const dst, const tpbrt_shape_t* const src) {
+		if (dst == TPBRT_NULL || src == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
+
+	// plain values first, then every owned array is replaced by a copy; on error everything copied so far is freed
+	*dst			  = *src;
+	dst->alpha		  = TPBRT_TEXTURE_HANDLE_INVALID;
+	tpbrt_error_t err = TPBRT_ERROR_NONE;
+
+		switch (src->type) {
+			case TPBRT_SHAPE_TYPE_BILINEAR_MESH: {
+				err = tpbrt_shape_copy_bilinear_mesh(&dst->as.bilinear_mesh, &src->as.bilinear_mesh);
+				break;
+			}
+			case TPBRT_SHAPE_TYPE_TRIANGLE_MESH: {
+				err = tpbrt_shape_copy_triangle_mesh(&dst->as.triangle_mesh, &src->as.triangle_mesh);
+				break;
+			}
+			case TPBRT_SHAPE_TYPE_PLY_MESH: {
+				err = tpbrt_shape_copy_ply_mesh(&dst->as.ply_mesh, &src->as.ply_mesh);
+				break;
+			}
+			case TPBRT_SHAPE_TYPE_LOOP_SUBDIV: {
+				err = tpbrt_shape_copy_loop_subdiv(&dst->as.loop_subdiv, &src->as.loop_subdiv);
+				break;
+			}
+		// curve, cylinder, disk and sphere own no memory
+		default: break;
+		}
+
+		if (err == TPBRT_ERROR_NONE) { err = tpbrt_shape_copy_texture_handle(&dst->alpha, &src->alpha); }
+
+		if (err != TPBRT_ERROR_NONE) {
+			// counts of partially copied arrays are 0, so free only releases what was allocated
+			tpbrt_shape_free(dst);
+			memset(dst, 0, sizeof(*dst));
+		}
+	return err;
 }
 
 void tpbrt_shape_free_params(tpbrt_shape_t* const shape) {

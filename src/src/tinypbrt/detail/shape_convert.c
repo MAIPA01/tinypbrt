@@ -769,7 +769,11 @@ static tpbrt_error_t tpbrt_shape_apply_loop_subdivision(tpbrt_shape_t* const sha
  * normal when there are no normals.
  * @ingroup shape-private
  */
-static void tpbrt_shape_apply_reverse_orientation(tpbrt_shape_t* const shape) {
+void tpbrt_shape_apply_reverse_orientation(tpbrt_shape_t* const shape) {
+		if (shape == TPBRT_NULL || shape->type != TPBRT_SHAPE_TYPE_TRIANGLE_MESH || shape->reverse_orientation == TPBRT_FALSE) {
+			return;
+		}
+
 	const tpbrt_shape_triangle_mesh_params_t* const mesh = &shape->as.triangle_mesh;
 
 		for (tpbrt_size_t i = 0u; i + 2u < mesh->indices.count; i += 3u) {
@@ -826,12 +830,126 @@ tpbrt_error_t tpbrt_shape_apply_load_settings(tpbrt_shape_t* const shape, const 
 		default: break;
 		}
 
-		if (err != TPBRT_ERROR_NONE) { return err; }
+	// reverse orientation is applied at the end of loading, after transforms are baked (they can toggle it)
+	return err;
+}
 
-		if (shape->type == TPBRT_SHAPE_TYPE_TRIANGLE_MESH && shape->reverse_orientation == TPBRT_TRUE &&
-			tpbrt_load_settings_has(settings, TPBRT_LOAD_OPTION_FLAG_APPLY_REVERSE_ORIENTATION) == TPBRT_TRUE) {
-			tpbrt_shape_apply_reverse_orientation(shape);
+#pragma region BAKE_TRANSFORM
+
+/**
+ * @brief Transforms a point (with the perspective divide when the transform is projective).
+ * @ingroup shape-private
+ */
+static tpbrt_vec3_t tpbrt_bake_point(const tpbrt_mat4_t* const m, const tpbrt_vec3_t p) {
+	const double x = (double)m->m00 * p.x + (double)m->m01 * p.y + (double)m->m02 * p.z + (double)m->m03;
+	const double y = (double)m->m10 * p.x + (double)m->m11 * p.y + (double)m->m12 * p.z + (double)m->m13;
+	const double z = (double)m->m20 * p.x + (double)m->m21 * p.y + (double)m->m22 * p.z + (double)m->m23;
+	const double w = (double)m->m30 * p.x + (double)m->m31 * p.y + (double)m->m32 * p.z + (double)m->m33;
+		if (w != 1.0 && w != 0.0) { return TPBRT_VEC3((tpbrt_float_t)(x / w), (tpbrt_float_t)(y / w), (tpbrt_float_t)(z / w)); }
+	return TPBRT_VEC3((tpbrt_float_t)x, (tpbrt_float_t)y, (tpbrt_float_t)z);
+}
+
+/**
+ * @brief 3x3 matrix in double precision (upper left part of a transform).
+ * @ingroup shape-private
+ */
+typedef struct tpbrt_bake_mat3_t {
+	/// @brief Rows.
+	double m[3][3];
+} tpbrt_bake_mat3_t;
+
+/**
+ * @brief Multiplies a vector by a 3x3 matrix.
+ * @ingroup shape-private
+ */
+static tpbrt_vec3_t tpbrt_bake_vector(const tpbrt_bake_mat3_t* const a, const tpbrt_vec3_t v, const tpbrt_bool_t normalize) {
+	double x = a->m[0][0] * v.x + a->m[0][1] * v.y + a->m[0][2] * v.z;
+	double y = a->m[1][0] * v.x + a->m[1][1] * v.y + a->m[1][2] * v.z;
+	double z = a->m[2][0] * v.x + a->m[2][1] * v.y + a->m[2][2] * v.z;
+		if (normalize == TPBRT_TRUE) {
+			const double length = sqrt(x * x + y * y + z * z);
+				if (length > 0.0) {
+					x /= length;
+					y /= length;
+					z /= length;
+				}
+		}
+	return TPBRT_VEC3((tpbrt_float_t)x, (tpbrt_float_t)y, (tpbrt_float_t)z);
+}
+
+tpbrt_bool_t tpbrt_shape_bake_transform(tpbrt_shape_t* const shape, const tpbrt_mat4_t* const transform) {
+		if (shape == TPBRT_NULL || transform == TPBRT_NULL) { return TPBRT_FALSE; }
+
+	tpbrt_vec3_array_t* positions = TPBRT_NULL;
+	tpbrt_vec3_array_t* normals	  = TPBRT_NULL;
+	tpbrt_vec3_array_t* tangents  = TPBRT_NULL;
+		switch (shape->type) {
+			case TPBRT_SHAPE_TYPE_TRIANGLE_MESH: {
+				positions = &shape->as.triangle_mesh.p;
+				normals	  = &shape->as.triangle_mesh.n;
+				tangents  = &shape->as.triangle_mesh.s;
+				break;
+			}
+			case TPBRT_SHAPE_TYPE_BILINEAR_MESH: {
+				positions = &shape->as.bilinear_mesh.p;
+				normals	  = &shape->as.bilinear_mesh.n;
+				break;
+			}
+			case TPBRT_SHAPE_TYPE_LOOP_SUBDIV: {
+				// Loop subdivision is affine invariant, so the control cage can be transformed before subdividing
+				positions = &shape->as.loop_subdiv.p;
+				break;
+			}
+		default: return TPBRT_FALSE;
 		}
 
-	return TPBRT_ERROR_NONE;
+	// upper 3x3 part (vectors) and its cofactors: inverse transpose = cofactors / det (for normals)
+	tpbrt_bake_mat3_t a;
+	tpbrt_bake_mat3_t cof;
+		for (tpbrt_size_t r = 0u; r < 3u; ++r) {
+				for (tpbrt_size_t c = 0u; c < 3u; ++c) { a.m[r][c] = (double)transform->rows[r].v[c]; }
+		}
+		for (tpbrt_size_t r = 0u; r < 3u; ++r) {
+				for (tpbrt_size_t c = 0u; c < 3u; ++c) {
+					// cofactor (r, c): determinant of the 2x2 minor, the cyclic order gives the sign
+					const tpbrt_size_t r1 = (r + 1u) % 3u;
+					const tpbrt_size_t r2 = (r + 2u) % 3u;
+					const tpbrt_size_t c1 = (c + 1u) % 3u;
+					const tpbrt_size_t c2 = (c + 2u) % 3u;
+					cof.m[r][c]			  = a.m[r1][c1] * a.m[r2][c2] - a.m[r1][c2] * a.m[r2][c1];
+				}
+		}
+	const double det = a.m[0][0] * cof.m[0][0] + a.m[0][1] * cof.m[0][1] + a.m[0][2] * cof.m[0][2];
+		// a degenerate transform (e.g. scale 0) has no inverse for normals: the shape keeps its transform
+		if (det == 0.0) { return TPBRT_FALSE; }
+
+	tpbrt_bake_mat3_t normal_matrix;
+		for (tpbrt_size_t r = 0u; r < 3u; ++r) {
+				for (tpbrt_size_t c = 0u; c < 3u; ++c) { normal_matrix.m[r][c] = cof.m[r][c] / det; }
+		}
+
+		for (tpbrt_size_t i = 0u; i < positions->count; ++i) {
+			positions->data[i] = tpbrt_bake_point(transform, positions->data[i]);
+		}
+		if (normals != TPBRT_NULL) {
+				for (tpbrt_size_t i = 0u; i < normals->count; ++i) {
+					normals->data[i] = tpbrt_bake_vector(&normal_matrix, normals->data[i], TPBRT_TRUE);
+				}
+		}
+		if (tangents != TPBRT_NULL) {
+				for (tpbrt_size_t i = 0u; i < tangents->count; ++i) {
+					tangents->data[i] = tpbrt_bake_vector(&a, tangents->data[i], TPBRT_FALSE);
+				}
+		}
+
+		// pbrt-v4 flips the geometric normal of a mesh without normals when its transform swaps handedness (XOR with
+		// ReverseOrientation); the baked mesh has no such transform any more, so the flip moves to reverse_orientation.
+		// Meshes with normals follow their normals, which were transformed above. Loop subdivision computes its normals
+		// from the winding, so it behaves like a mesh without normals.
+		if (det < 0.0 && (normals == TPBRT_NULL || normals->count == 0u)) {
+			shape->reverse_orientation = shape->reverse_orientation == TPBRT_TRUE ? TPBRT_FALSE : TPBRT_TRUE;
+		}
+	return TPBRT_TRUE;
 }
+
+#pragma endregion

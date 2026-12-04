@@ -6,6 +6,7 @@
 
 #include <tinypbrt/detail/error.h>
 #include <tinypbrt/detail/load_options.h>
+#include <tinypbrt/detail/transform_internal.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -50,6 +51,19 @@ extern "C" {
 	 * @ingroup load-options-private
 	 */
 	tpbrt_error_t tpbrt_load_settings_init(const tpbrt_load_options_t* options, tpbrt_load_settings_t* settings);
+
+	/**
+	 * @brief Applies the options that work on the whole loaded scene, in this order: TPBRT_LOAD_OPTION_FLAG_FLATTEN_INSTANCES,
+	 * TPBRT_LOAD_OPTION_FLAG_BAKE_TRANSFORMS, TPBRT_LOAD_OPTION_FLAG_APPLY_REVERSE_ORIENTATION (baking can change
+	 * reverse_orientation, so it is applied last).
+	 * @param settings Load settings.
+	 * @param transforms_list_builder Builder of the scene transforms (new matrices are deduplicated like the others).
+	 * @param scene Loaded scene.
+	 * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_OUT_OF_MEMORY, TPBRT_ERROR_NONE).
+	 * @ingroup load-options-private
+	 */
+	tpbrt_error_t tpbrt_load_settings_apply_to_scene(const tpbrt_load_settings_t* settings,
+	  tpbrt_transforms_list_builder_t* transforms_list_builder, tpbrt_scene_t* scene);
 
 	/**
 	 * @brief Checks if the given flag is set.

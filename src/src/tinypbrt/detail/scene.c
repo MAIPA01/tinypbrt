@@ -1836,6 +1836,10 @@ static tpbrt_error_t tpbrt_scene_load(const tpbrt_char_t* const data, const tpbr
 		if (last_error == TPBRT_ERROR_NONE && camera_created == TPBRT_FALSE) {
 			last_error = tpbrt_scene_create_camera(&camera_create_info, &transforms_list_builder, out_scene);
 		}
+		// options working on the whole scene (instances, final transforms)
+		if (last_error == TPBRT_ERROR_NONE) {
+			last_error = tpbrt_load_settings_apply_to_scene(settings, &transforms_list_builder, out_scene);
+		}
 		if (last_error == TPBRT_ERROR_NONE) { last_error = tpbrt_scene_shrink_to_fit(out_scene); }
 	tpbrt_camera_create_info_free(&camera_create_info);
 

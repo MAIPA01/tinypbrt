@@ -1,0 +1,190 @@
+#include <tinypbrt/pch.h>
+
+#include <tinypbrt/detail/load_options_internal.h>
+
+#include <tinypbrt/detail/math_internal.h>
+#include <tinypbrt/detail/object_instance_internal.h>
+#include <tinypbrt/detail/object_internal.h>
+#include <tinypbrt/detail/scene.h>
+#include <tinypbrt/detail/shape_internal.h>
+
+// Load options applied to the whole scene after the last directive (they need instances and the final transforms).
+
+#pragma region FLATTEN_INSTANCES
+
+/**
+ * @brief Reads an animated transform (copies, the list can grow while new matrices are appended).
+ * @ingroup load-options-private
+ */
+static tpbrt_error_t tpbrt_postprocess_get_animated(const tpbrt_transforms_list_t* const list,
+  const tpbrt_transform_animated_t transform, tpbrt_mat4_animated_t* const out) {
+	const tpbrt_mat4_t* start = TPBRT_NULL;
+	const tpbrt_mat4_t* end	  = TPBRT_NULL;
+	tpbrt_error_t err		  = tpbrt_transforms_list_get(list, transform.start_transform, &start);
+		if (err == TPBRT_ERROR_NONE) { err = tpbrt_transforms_list_get(list, transform.end_transform, &end); }
+		if (err != TPBRT_ERROR_NONE) { return err; }
+	out->start = *start;
+	out->end   = *end;
+	return TPBRT_ERROR_NONE;
+}
+
+/**
+ * @brief Transform of a shape of an instance: instance transform * shape transform, separately for the start and the end
+ * time (exact at both ends of the shutter interval).
+ * @ingroup load-options-private
+ */
+static tpbrt_error_t tpbrt_postprocess_compose(tpbrt_transforms_list_builder_t* const builder,
+  const tpbrt_transform_animated_t instance, const tpbrt_transform_animated_t shape, tpbrt_transform_animated_t* const out) {
+	tpbrt_mat4_animated_t a;
+	tpbrt_mat4_animated_t b;
+	tpbrt_error_t err = tpbrt_postprocess_get_animated(builder->list, instance, &a);
+		if (err == TPBRT_ERROR_NONE) { err = tpbrt_postprocess_get_animated(builder->list, shape, &b); }
+		if (err != TPBRT_ERROR_NONE) { return err; }
+
+	tpbrt_mat4_animated_t product;
+	tpbrt_mat4_multiply(&product.start, &a.start, &b.start);
+	tpbrt_mat4_multiply(&product.end, &a.end, &b.end);
+	return tpbrt_transforms_list_builder_append_animated(builder, &product, out);
+}
+
+/**
+ * @brief Replaces object instances with copies of the object shapes in the scene shapes list. The last instance of every
+ * object takes the shapes of the object instead of copying them, so an object used once costs no copy.
+ * @ingroup load-options-private
+ */
+static tpbrt_error_t tpbrt_postprocess_flatten_instances(tpbrt_transforms_list_builder_t* const builder,
+  tpbrt_scene_t* const scene) {
+	tpbrt_objects_list_t* const objects		   = &scene->objects;
+	tpbrt_objects_instances_list_t* const list = &scene->instances;
+
+	tpbrt_size_t* const remaining			   = objects->count > 0u ? calloc(objects->count, sizeof(tpbrt_size_t)) : TPBRT_NULL;
+		if (objects->count > 0u && remaining == TPBRT_NULL) { return TPBRT_ERROR_OUT_OF_MEMORY; }
+		for (tpbrt_size_t i = 0u; i < list->count; ++i) {
+			const tpbrt_object_idx_t idx = list->instances[i].object.object_idx;
+				if (idx < objects->count) { ++remaining[idx]; }
+		}
+
+	tpbrt_error_t err = TPBRT_ERROR_NONE;
+		for (tpbrt_size_t i = 0u; i < list->count && err == TPBRT_ERROR_NONE; ++i) {
+			const tpbrt_object_instance_t* const instance = &list->instances[i];
+				if (instance->object.object_idx >= objects->count) { continue; }
+
+			tpbrt_object_t* const object = &objects->objects[instance->object.object_idx];
+			const tpbrt_bool_t last		 = --remaining[instance->object.object_idx] == 0u ? TPBRT_TRUE : TPBRT_FALSE;
+
+				for (tpbrt_size_t c = 0u; c < object->children.count && err == TPBRT_ERROR_NONE; ++c) {
+					tpbrt_shape_t* const child = &object->children.shapes[c];
+					tpbrt_transform_animated_t transform;
+					err = tpbrt_postprocess_compose(builder, instance->transform, child->transform, &transform);
+						if (err != TPBRT_ERROR_NONE) { break; }
+
+					tpbrt_shape_t shape;
+						if (last == TPBRT_TRUE) {
+							shape = *child;
+							// the child gives its data away and is left as a shape without memory
+							memset(child, 0, sizeof(*child));
+							child->type = TPBRT_SHAPE_TYPE_SPHERE;
+						}
+						else {
+							err = tpbrt_shape_copy(&shape, child);
+								if (err != TPBRT_ERROR_NONE) { break; }
+						}
+
+					shape.transform = transform;
+					err				= tpbrt_shapes_list_append(&scene->shapes, &shape);
+						if (err != TPBRT_ERROR_NONE) { tpbrt_shape_free(&shape); }
+				}
+		}
+
+	free(remaining);
+		if (err != TPBRT_ERROR_NONE) { return err; }
+
+	// everything is in the shapes list now
+	tpbrt_objects_instances_list_free(list);
+	tpbrt_objects_list_free(objects);
+	return TPBRT_ERROR_NONE;
+}
+
+#pragma endregion
+
+#pragma region BAKE_TRANSFORMS
+
+/**
+ * @brief Bakes the transform of a mesh shape into its vertices when it is not animated and replaces it with identity.
+ * @ingroup load-options-private
+ */
+static tpbrt_error_t tpbrt_postprocess_bake(tpbrt_transforms_list_builder_t* const builder,
+  const tpbrt_transform_animated_t identity, tpbrt_shape_t* const shape) {
+		// animated: the shape would need a different position for every time
+		if (shape->transform.start_transform.transform_idx != shape->transform.end_transform.transform_idx) {
+			return TPBRT_ERROR_NONE;
+		}
+		if (shape->transform.start_transform.transform_idx == identity.start_transform.transform_idx) { return TPBRT_ERROR_NONE; }
+
+	const tpbrt_mat4_t* matrix = TPBRT_NULL;
+	const tpbrt_error_t err	   = tpbrt_transforms_list_get(builder->list, shape->transform.start_transform, &matrix);
+		if (err != TPBRT_ERROR_NONE) { return err; }
+
+	const tpbrt_mat4_t transform = *matrix;
+		if (tpbrt_shape_bake_transform(shape, &transform) == TPBRT_TRUE) { shape->transform = identity; }
+	return TPBRT_ERROR_NONE;
+}
+
+#pragma endregion
+
+/**
+ * @brief Applies baking and reverse orientation to every shape of the list.
+ * @ingroup load-options-private
+ */
+static tpbrt_error_t tpbrt_postprocess_shapes(const tpbrt_load_settings_t* const settings,
+  tpbrt_transforms_list_builder_t* const builder, const tpbrt_transform_animated_t identity, tpbrt_shapes_list_t* const shapes) {
+	const tpbrt_bool_t bake	   = tpbrt_load_settings_has(settings, TPBRT_LOAD_OPTION_FLAG_BAKE_TRANSFORMS);
+	const tpbrt_bool_t reverse = tpbrt_load_settings_has(settings, TPBRT_LOAD_OPTION_FLAG_APPLY_REVERSE_ORIENTATION);
+
+		for (tpbrt_size_t i = 0u; i < shapes->count; ++i) {
+				if (bake == TPBRT_TRUE) {
+					const tpbrt_error_t err = tpbrt_postprocess_bake(builder, identity, &shapes->shapes[i]);
+						if (err != TPBRT_ERROR_NONE) { return err; }
+				}
+				if (reverse == TPBRT_TRUE) { tpbrt_shape_apply_reverse_orientation(&shapes->shapes[i]); }
+		}
+	return TPBRT_ERROR_NONE;
+}
+
+tpbrt_error_t tpbrt_load_settings_apply_to_scene(const tpbrt_load_settings_t* const settings,
+  tpbrt_transforms_list_builder_t* const transforms_list_builder, tpbrt_scene_t* const scene) {
+		if (settings == TPBRT_NULL || transforms_list_builder == TPBRT_NULL || scene == TPBRT_NULL) {
+			return TPBRT_ERROR_INVALID_POINTER;
+		}
+
+	tpbrt_error_t err = TPBRT_ERROR_NONE;
+		if (tpbrt_load_settings_has(settings, TPBRT_LOAD_OPTION_FLAG_FLATTEN_INSTANCES) == TPBRT_TRUE) {
+			err = tpbrt_postprocess_flatten_instances(transforms_list_builder, scene);
+				if (err != TPBRT_ERROR_NONE) { return err; }
+		}
+
+		if (tpbrt_load_settings_has(settings, TPBRT_LOAD_OPTION_FLAG_BAKE_TRANSFORMS) == TPBRT_FALSE &&
+			tpbrt_load_settings_has(settings, TPBRT_LOAD_OPTION_FLAG_APPLY_REVERSE_ORIENTATION) == TPBRT_FALSE) {
+			return TPBRT_ERROR_NONE;
+		}
+
+	// baked shapes share one identity matrix (deduplicated by the builder)
+	tpbrt_mat4_animated_t identity_matrix;
+	tpbrt_mat4_identity(&identity_matrix.start);
+	tpbrt_mat4_identity(&identity_matrix.end);
+	tpbrt_transform_animated_t identity;
+		if (tpbrt_load_settings_has(settings, TPBRT_LOAD_OPTION_FLAG_BAKE_TRANSFORMS) == TPBRT_TRUE) {
+			err = tpbrt_transforms_list_builder_append_animated(transforms_list_builder, &identity_matrix, &identity);
+				if (err != TPBRT_ERROR_NONE) { return err; }
+		}
+		else {
+			identity = (tpbrt_transform_animated_t) { TPBRT_TRANSFORM_HANDLE_INVALID_INIT, TPBRT_TRANSFORM_HANDLE_INVALID_INIT };
+		}
+
+	err = tpbrt_postprocess_shapes(settings, transforms_list_builder, identity, &scene->shapes);
+		// shapes of objects (not flattened): only the transform inside the object is baked, instances keep theirs
+		for (tpbrt_size_t i = 0u; i < scene->objects.count && err == TPBRT_ERROR_NONE; ++i) {
+			err = tpbrt_postprocess_shapes(settings, transforms_list_builder, identity, &scene->objects.objects[i].children);
+		}
+	return err;
+}

@@ -349,6 +349,8 @@ tpbrt_error_t err = tpbrt_scene_load_from_file_ex("scene.pbrt", &options, &scene
 | `..._IGNORE_UNKNOWN_DIRECTIVES`                     | unknown directives are skipped with their arguments instead of an error                                                                                                         |
 | `..._IGNORE_UNKNOWN_PARAMETERS`                     | parameters of unknown type (e.g. `"color Kd"` from pbrt-v3) are skipped instead of an error                                                                                     |
 | `..._SKIP_MATERIALS/TEXTURES/LIGHTS/SHAPES`         | the directives are only parsed; handles pointing to skipped elements are invalid, `SKIP_LIGHTS` includes area lights, `SKIP_SHAPES` includes objects and instances              |
+| `..._FLATTEN_INSTANCES`                             | every `ObjectInstance` becomes copies of the object shapes (transform = instance * shape), objects and instances are removed                                                    |
+| `..._BAKE_TRANSFORMS`                               | static transforms of meshes are applied to vertices, normals and tangents (transform becomes identity); a handedness flip moves to `reverse_orientation` like in pbrt-v4        |
 
 Converted shapes keep everything else (transform, material, area light, media, alpha) and the geometric normal of the
 original shape. Shapes inside `ObjectBegin` and included files are converted too. Invalid options (unknown or not yet
