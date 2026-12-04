@@ -37,6 +37,9 @@ extern "C" {
 		tpbrt_uint_t sphere_u_segments;
 		/// @brief Segments from zmin to zmax of a converted sphere (>= 2).
 		tpbrt_uint_t sphere_v_segments;
+		/// @brief Absolute directory relative file paths are resolved against (TPBRT_LOAD_OPTION_FLAG_RESOLVE_FILE_PATHS),
+		/// empty with data TPBRT_NULL when the flag is not set. Owned by the loading function.
+		tpbrt_string_t base_directory;
 	} tpbrt_load_settings_t;
 
 	/**

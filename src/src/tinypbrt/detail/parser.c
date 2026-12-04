@@ -31,6 +31,8 @@ void tpbrt_element_free(tpbrt_element_t* const element) {
 tpbrt_error_t tpbrt_parser_init(tpbrt_parser_t* const parser, const tpbrt_string_t str) {
 		if (parser == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
+	parser->ignore_unknown_directives = TPBRT_FALSE;
+	parser->ignore_unknown_parameters = TPBRT_FALSE;
 	return tpbrt_tokenizer_init(&parser->tokenizer, str);
 }
 
@@ -239,6 +241,8 @@ static tpbrt_error_t tpbrt_read_param_list_token(tpbrt_parser_t* const parser, t
 
 			tpbrt_param_t param;
 			err = tpbrt_read_param_token(parser, &param);
+				// the value was already read, so an unknown type only drops this parameter
+				if (err == TPBRT_ERROR_INVALID_PARAM_TYPE && parser->ignore_unknown_parameters == TPBRT_TRUE) { continue; }
 				if (err != TPBRT_ERROR_NONE) {
 					tpbrt_params_list_free(out_list);
 					return err;
@@ -514,16 +518,87 @@ static tpbrt_error_t tpbrt_parser_read_medium_interface(tpbrt_parser_t* const pa
 	return TPBRT_ERROR_NONE;
 }
 
+static tpbrt_error_t tpbrt_parser_read_directive(tpbrt_parser_t* parser, const tpbrt_token_t* token_ptr,
+  tpbrt_element_t* out_element);
+
+/**
+ * @brief Skips an unknown directive: everything up to the next known directive or the end of the file.
+ * @param parser Parser data.
+ * @return Error code (possible errors TPBRT_ERROR_INVALID_TOKEN, TPBRT_ERROR_NONE).
+ * @ingroup parser-private
+ */
+static tpbrt_error_t tpbrt_parser_skip_unknown_directive(tpbrt_parser_t* const parser) {
+	tpbrt_token_t next;
+		while (tpbrt_tokenizer_peek(&parser->tokenizer, &next) == TPBRT_TRUE && tpbrt_token_is_directive(&next) == TPBRT_FALSE) {
+			const tpbrt_error_t err = tpbrt_read_token(parser, &next);
+				if (err != TPBRT_ERROR_NONE) { return err; }
+		}
+	return TPBRT_ERROR_NONE;
+}
+
+/**
+ * @brief Reads the next element.
+ * @param parser Parser data.
+ * @param out_element Output parsed element.
+ * @param out_skipped Set to TPBRT_TRUE when an unknown directive or an Option with unknown parameter type was skipped.
+ * @return Error code.
+ * @ingroup parser-private
+ */
+static tpbrt_error_t tpbrt_parser_next_element(tpbrt_parser_t* const parser, tpbrt_element_t* const out_element,
+  tpbrt_bool_t* const out_skipped) {
+	*out_skipped = TPBRT_FALSE;
+
+	tpbrt_token_t token;
+	tpbrt_error_t err = tpbrt_read_token(parser, &token);
+		if (err != TPBRT_ERROR_NONE) { return err; }
+
+		if (tpbrt_token_is_directive(&token) == TPBRT_FALSE) {
+				// a capitalized word is a directive this library does not know (other tokens are syntax errors)
+				if (parser->ignore_unknown_directives == TPBRT_TRUE && tpbrt_token_is_single(&token) == TPBRT_TRUE &&
+					token.value.size > 0u && token.value.data[0] >= 'A' && token.value.data[0] <= 'Z') {
+					*out_skipped = TPBRT_TRUE;
+					return tpbrt_parser_skip_unknown_directive(parser);
+				}
+			return TPBRT_ERROR_INVALID_DIRECTIVE;
+		}
+
+		if (token.directive == TPBRT_DIRECTIVE_OPTION) {
+			out_element->type = token.directive;
+			err				  = tpbrt_parser_read_option(parser, out_element);
+				if (err == TPBRT_ERROR_INVALID_PARAM_TYPE && parser->ignore_unknown_parameters == TPBRT_TRUE) {
+					*out_skipped = TPBRT_TRUE;
+					return TPBRT_ERROR_NONE;
+				}
+			return err;
+		}
+
+	return tpbrt_parser_read_directive(parser, &token, out_element);
+}
+
 tpbrt_error_t tpbrt_parser_next(tpbrt_parser_t* const parser, tpbrt_element_t* const out_element) {
 		if (parser == TPBRT_NULL || out_element == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	tpbrt_token_t token;
-	const tpbrt_error_t err = tpbrt_read_token(parser, &token);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+	tpbrt_bool_t skipped = TPBRT_TRUE;
+	tpbrt_error_t err	 = TPBRT_ERROR_NONE;
+		while (skipped == TPBRT_TRUE && err == TPBRT_ERROR_NONE) {
+			err = tpbrt_parser_next_element(parser, out_element, &skipped);
+		}
+	return err;
+}
 
-		if (tpbrt_token_is_directive(&token) == TPBRT_FALSE) { return TPBRT_ERROR_INVALID_DIRECTIVE; }
+/**
+ * @brief Reads arguments of a known directive.
+ * @param parser Parser data.
+ * @param token_ptr Directive token.
+ * @param out_element Output parsed element.
+ * @return Error code.
+ * @ingroup parser-private
+ */
+static tpbrt_error_t tpbrt_parser_read_directive(tpbrt_parser_t* const parser, const tpbrt_token_t* const token_ptr,
+  tpbrt_element_t* const out_element) {
+	const tpbrt_token_t token = *token_ptr;
 
-	out_element->type = token.directive;
+	out_element->type		  = token.directive;
 
 		switch (token.directive) {
 		case TPBRT_DIRECTIVE_INCLUDE:

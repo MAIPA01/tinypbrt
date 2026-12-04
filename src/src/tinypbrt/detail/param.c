@@ -152,7 +152,9 @@ tpbrt_error_t tpbrt_param_as_string(const tpbrt_param_t* const param, tpbrt_stri
 			tpbrt_error_t err = tpbrt_param_as_strings_of_size(param, 1u, &strings);
 				if (err != TPBRT_ERROR_NONE) { return err; }
 
-			err = tpbrt_string_copy_unescaped(out_val, strings.data[0]);
+			// tpbrt_param_as_strings() already unescaped the values, take the first one as it is
+			*out_val		= strings.data[0];
+			strings.data[0] = TPBRT_EMPTY_STRING;
 			tpbrt_string_array_free(&strings);
 			return err;
 		}
@@ -929,6 +931,12 @@ tpbrt_error_t tpbrt_param_as_texture(const tpbrt_param_t* const param, const tpb
 						*out_val = TPBRT_TEXTURE_HANDLE_INVALID;
 						return err;
 					}
+				// no textures list: textures are skipped (TPBRT_LOAD_OPTION_FLAG_SKIP_TEXTURES), references become invalid
+					if (textures_list == TPBRT_NULL) {
+						tpbrt_string_free(&temp_string);
+						*out_val = TPBRT_TEXTURE_HANDLE_INVALID;
+						return TPBRT_ERROR_NONE;
+					}
 				err = tpbrt_textures_list_get_handle(textures_list, temp_string, out_val);
 				tpbrt_string_free(&temp_string);
 				return err;
@@ -966,6 +974,12 @@ tpbrt_error_t tpbrt_param_as_texture_of_type(const tpbrt_param_t* const param, c
 					if (err != TPBRT_ERROR_NONE) {
 						*out_val = TPBRT_TEXTURE_HANDLE_INVALID;
 						return err;
+					}
+				// no textures list: textures are skipped (TPBRT_LOAD_OPTION_FLAG_SKIP_TEXTURES), references become invalid
+					if (textures_list == TPBRT_NULL) {
+						tpbrt_string_free(&temp_string);
+						*out_val = TPBRT_TEXTURE_HANDLE_INVALID;
+						return TPBRT_ERROR_NONE;
 					}
 				err = tpbrt_textures_list_get_handle_with_type(textures_list, temp_string, texture_type, out_val);
 				tpbrt_string_free(&temp_string);
@@ -1129,7 +1143,7 @@ enum {
 	TPBRT_PARAM_TYPES_WAVELENGTHS = TPBRT_PARAM_BIT(TPBRT_PARAM_TYPE_SPECTRUM),
 	/// @brief Spectrum types bitmask.
 	TPBRT_PARAM_TYPES_SPECTRUM	  = TPBRT_PARAM_BIT(TPBRT_PARAM_TYPE_SPECTRUM) | TPBRT_PARAM_TYPES_RGB |
-									TPBRT_PARAM_BIT(TPBRT_PARAM_TYPE_BLACKBODY) | TPBRT_PARAM_TYPES_FLOAT,
+	  TPBRT_PARAM_BIT(TPBRT_PARAM_TYPE_BLACKBODY) | TPBRT_PARAM_TYPES_FLOAT,
 	/// @brief Texture types bitmask.
 	TPBRT_PARAM_TYPES_TEXTURE = TPBRT_PARAM_TYPES_SPECTRUM | TPBRT_PARAM_BIT(TPBRT_PARAM_TYPE_TEXTURE) | TPBRT_PARAM_TYPES_STRING,
 };

@@ -42,38 +42,52 @@ extern "C" {
 		/// @brief Reverse the winding and the normals of triangle meshes (also those produced by the other flags) created
 		/// with ReverseOrientation, and clear their reverse_orientation. Other shapes keep reverse_orientation.
 		TPBRT_LOAD_OPTION_FLAG_APPLY_REVERSE_ORIENTATION			  = 1u << 6,
-		/// @brief Replaces all instances into list of shapes.
+		/// @brief Replaces all instances into list of shapes (not implemented yet).
 		TPBRT_LOAD_OPTION_FLAG_FLATTEN_INSTANCES					  = 1u << 7,
-		/// @brief Applies all transformations matrices to vertices.
+		/// @brief Applies all transformations matrices to vertices (not implemented yet).
 		TPBRT_LOAD_OPTION_FLAG_BAKE_TRANSFORMS						  = 1u << 8,
-		/// @brief Ignores unknown directives instead of throwing any error.
+		/// @brief Skips unknown directives (a capitalized word that is not a pbrt-v4 directive) with all their arguments up
+		/// to the next directive, instead of returning TPBRT_ERROR_INVALID_DIRECTIVE.
 		TPBRT_LOAD_OPTION_FLAG_IGNORE_UNKNOWN_DIRECTIVES			  = 1u << 9,
-		/// @brief Ignores unknown parameters instead of throwing any error.
+		/// @brief Skips parameters of unknown type (e.g. "color Kd" from pbrt-v3) instead of returning
+		/// TPBRT_ERROR_INVALID_PARAM_TYPE. Parameters with unknown names are always ignored.
 		TPBRT_LOAD_OPTION_FLAG_IGNORE_UNKNOWN_PARAMETERS			  = 1u << 10,
-		/// @brief Resolves file paths in pbrt file.
+		/// @brief Replaces relative paths of input files (textures, PLY meshes, spectra, lens and aperture files, normal maps,
+		/// light images, measured materials, NanoVDB media, MSE reference image) with absolute normalized paths. They are
+		/// resolved against the directory of the main scene file, like Include (load from memory: working_directory). The
+		/// output image (Film "filename") is kept as written.
 		TPBRT_LOAD_OPTION_FLAG_RESOLVE_FILE_PATHS					  = 1u << 11,
-		/// @brief Computes inverse transforms.
-		TPBRT_LOAD_OPTION_FLAG_COMPUTE_INVERSE_TRANSFORMS			  = 1u << 12,
-		/// @brief Converts spectrum and blackbody values to rgb.
-		TPBRT_LOAD_OPTION_FLAG_CONVERT_SPECTRA_TO_RGB				  = 1u << 13,
-		/// @brief Skips materials
-		TPBRT_LOAD_OPTION_FLAG_SKIP_MATERIALS						  = 1u << 14,
-		/// @brief Skips textures.
-		TPBRT_LOAD_OPTION_FLAG_SKIP_TEXTURES						  = 1u << 15,
-		/// @brief Skips lights.
-		TPBRT_LOAD_OPTION_FLAG_SKIP_LIGHTS							  = 1u << 16,
-		/// @brief Skips shapes.
-		TPBRT_LOAD_OPTION_FLAG_SKIP_SHAPES							  = 1u << 17,
-		/// @brief Converts LHS to RHS transform matrices.
-		TPBRT_LOAD_OPTION_FLAG_CONVERT_TO_RHS						  = 1u << 18,
+		/// @brief Converts spectrum and blackbody values to rgb (not implemented yet).
+		TPBRT_LOAD_OPTION_FLAG_CONVERT_SPECTRA_TO_RGB				  = 1u << 12,
+		/// @brief Skips Material and MakeNamedMaterial; material handles of shapes are invalid.
+		TPBRT_LOAD_OPTION_FLAG_SKIP_MATERIALS						  = 1u << 13,
+		/// @brief Skips Texture; references to named textures (in materials and shape alpha) are invalid texture handles.
+		TPBRT_LOAD_OPTION_FLAG_SKIP_TEXTURES						  = 1u << 14,
+		/// @brief Skips LightSource and AreaLightSource; area light handles of shapes are invalid.
+		TPBRT_LOAD_OPTION_FLAG_SKIP_LIGHTS							  = 1u << 15,
+		/// @brief Skips Shape and ObjectInstance, objects are not created (ObjectBegin and ObjectEnd still open and close a
+		/// scope like AttributeBegin and AttributeEnd).
+		TPBRT_LOAD_OPTION_FLAG_SKIP_SHAPES							  = 1u << 16,
+		/// @brief Converts LHS to RHS transform matrices (not implemented yet).
+		TPBRT_LOAD_OPTION_FLAG_CONVERT_TO_RHS						  = 1u << 17,
 		/// @brief All flags known by this version of the library.
-		TPBRT_LOAD_OPTION_FLAG_ALL									  = (1u << 19) - 1u,
+		TPBRT_LOAD_OPTION_FLAG_ALL									  = (1u << 18) - 1u,
 	} tpbrt_load_option_flag_t;
 
+	/**
+	 * @brief Custom memory allocator (not implemented yet, a non-null tpbrt_load_options_t::allocator is rejected).
+	 * @details Function names are not malloc/realloc/free on purpose: those are often function-like macros (e.g. CRT
+	 * debug heap), which would break calls like allocator->free(...).
+	 * @ingroup load-options-public
+	 */
 	typedef struct tpbrt_allocator_t {
-		void* (*alloc)(void* user_data, size_t size);
-		void* (*realloc)(void* user_data, void* ptr, size_t old_size, size_t new_size);
-		void (*free)(void* user_data, void* ptr, size_t size);
+		/// @brief Allocates size bytes aligned like malloc.
+		void* (*allocate)(void* user_data, size_t size);
+		/// @brief Resizes a block returned by allocate.
+		void* (*reallocate)(void* user_data, void* ptr, size_t old_size, size_t new_size);
+		/// @brief Frees a block returned by allocate or reallocate.
+		void (*deallocate)(void* user_data, void* ptr, size_t size);
+		/// @brief Value passed to every function.
 		void* user_data;
 	} tpbrt_allocator_t;
 
@@ -92,7 +106,9 @@ extern "C" {
 		tpbrt_uint_t size;
 		/// @brief Combination of tpbrt_load_option_flag_t values.
 		tpbrt_uint_t flags;
+		/// @brief Segments along every curve segment of a converted curve (not implemented yet).
 		tpbrt_uint_t curve_segments;
+		/// @brief Segments across the width (around a "cylinder" curve) of a converted curve (not implemented yet).
 		tpbrt_uint_t curve_width_segments;
 		/// @brief Segments around the axis of a converted cylinder, at least 3 (0 = 32).
 		tpbrt_uint_t cylinder_u_segments;
@@ -106,6 +122,7 @@ extern "C" {
 		tpbrt_uint_t sphere_u_segments;
 		/// @brief Segments from zmin to zmax of a converted sphere, at least 2 (0 = 16).
 		tpbrt_uint_t sphere_v_segments;
+		/// @brief Custom allocator, TPBRT_NULL for malloc/realloc/free (not implemented yet).
 		tpbrt_allocator_t* allocator;
 	} tpbrt_load_options_t;
 

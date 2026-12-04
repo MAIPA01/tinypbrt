@@ -154,6 +154,10 @@ extern "C" {
 	typedef struct tpbrt_parser_t {
 		/// @brief Tokenizer data.
 		tpbrt_tokenizer_t tokenizer;
+		/// @brief TPBRT_TRUE to skip unknown directives (a capitalized word) with their arguments instead of an error.
+		tpbrt_bool_t ignore_unknown_directives;
+		/// @brief TPBRT_TRUE to skip parameters of unknown type instead of an error.
+		tpbrt_bool_t ignore_unknown_parameters;
 	} tpbrt_parser_t;
 
 	/**

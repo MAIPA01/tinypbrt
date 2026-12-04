@@ -328,7 +328,7 @@ Things worth knowing:
 ## Load options
 
 `tpbrt_scene_load_from_file_ex` and `tpbrt_scene_load_from_memory_ex` take `tpbrt_load_options_t` (`TPBRT_NULL` = the
-same as the functions without `_ex`). They convert shapes for renderers that only handle triangles:
+same as the functions without `_ex`). They prepare the scene for simpler renderers and tools:
 
 ```c
 tpbrt_load_options_t options = TPBRT_LOAD_OPTIONS_INIT;   // sets options.size, everything else = defaults
@@ -339,16 +339,20 @@ tpbrt_scene_t scene;
 tpbrt_error_t err = tpbrt_scene_load_from_file_ex("scene.pbrt", &options, &scene);
 ```
 
-| Flag                                                | Effect                                                                                                        |
-|-----------------------------------------------------|---------------------------------------------------------------------------------------------------------------|
-| `..._CONVERT_BILINEAR_MESH_TO_TRIANGLE_MESH`        | two triangles per patch; without `uv` every patch gets its own vertices with patch uvs                        |
-| `..._CONVERT_CYLINDER/DISK/SPHERE_TO_TRIANGLE_MESH` | tessellation respecting `zmin`/`zmax`/`phimax`/`innerradius`, with normals and uvs (pbrt-v4 parameterization) |
-| `..._APPLY_LOOP_SUBDIVISION`                        | `loopsubdiv` subdivided `levels` times, moved to the limit surface, with normals                              |
-| `..._APPLY_REVERSE_ORIENTATION`                     | triangle meshes created with `ReverseOrientation` get reversed winding and normals                            |
+| Flag                                                | Effect                                                                                                                                                                          |
+|-----------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `..._CONVERT_BILINEAR_MESH_TO_TRIANGLE_MESH`        | two triangles per patch; without `uv` every patch gets its own vertices with patch uvs                                                                                          |
+| `..._CONVERT_CYLINDER/DISK/SPHERE_TO_TRIANGLE_MESH` | tessellation respecting `zmin`/`zmax`/`phimax`/`innerradius`, with normals and uvs (pbrt-v4 parameterization)                                                                   |
+| `..._APPLY_LOOP_SUBDIVISION`                        | `loopsubdiv` subdivided `levels` times, moved to the limit surface, with normals                                                                                                |
+| `..._APPLY_REVERSE_ORIENTATION`                     | triangle meshes created with `ReverseOrientation` get reversed winding and normals                                                                                              |
+| `..._RESOLVE_FILE_PATHS`                            | relative input file paths (textures, PLY, spectra, lens, normal maps, ...) become absolute, resolved like `Include` against the main file's directory; the output image is kept |
+| `..._IGNORE_UNKNOWN_DIRECTIVES`                     | unknown directives are skipped with their arguments instead of an error                                                                                                         |
+| `..._IGNORE_UNKNOWN_PARAMETERS`                     | parameters of unknown type (e.g. `"color Kd"` from pbrt-v3) are skipped instead of an error                                                                                     |
+| `..._SKIP_MATERIALS/TEXTURES/LIGHTS/SHAPES`         | the directives are only parsed; handles pointing to skipped elements are invalid, `SKIP_LIGHTS` includes area lights, `SKIP_SHAPES` includes objects and instances              |
 
 Converted shapes keep everything else (transform, material, area light, media, alpha) and the geometric normal of the
-original shape. Shapes inside `ObjectBegin` and included files are converted too. Invalid options (unknown flag, too
-few segments, `size` not set) fail with `TPBRT_ERROR_INVALID_LOAD_OPTIONS`. New fields are only appended to the
+original shape. Shapes inside `ObjectBegin` and included files are converted too. Invalid options (unknown or not yet
+implemented flag, too few segments, `size` not set) fail with `TPBRT_ERROR_INVALID_LOAD_OPTIONS`. New fields are only appended to the
 structure and `size` tells the library which fields the caller knows, so a program built against an older header keeps
 working with a newer shared library.
 
