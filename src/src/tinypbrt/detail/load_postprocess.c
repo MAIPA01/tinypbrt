@@ -7,8 +7,154 @@
 #include <tinypbrt/detail/object_internal.h>
 #include <tinypbrt/detail/scene.h>
 #include <tinypbrt/detail/shape_internal.h>
+#include <tinypbrt/detail/texture.h>
 
 // Load options applied to the whole scene after the last directive (they need instances and the final transforms).
+
+#pragma region CONVERT_TO_RHS
+
+// pbrt-v4 is left-handed: its camera looks along +z with x to the right. Mirroring the whole world over the x axis
+// (S = diag(-1, 1, 1)) and the camera with it keeps every image the same, and the mirrored world viewed by a right-handed
+// camera (x right, y up, looking along -z: F = diag(1, 1, -1) in camera space) is the right-handed version of the scene.
+// world' = S * world, so a transform M becomes S * M. Shapes stored as points are mirrored in their own data as well,
+// then S * M * S keeps the handedness of their transform (no negative determinant, winding gives outward normals).
+
+/**
+ * @brief How a transform changes.
+ * @ingroup load-options-private
+ */
+typedef enum tpbrt_rhs_mode_t {
+	/// @brief S * M: everything placed in the mirrored world (lights, media, textures, analytic shapes, PLY meshes).
+	TPBRT_RHS_MODE_WORLD  = 0,
+	/// @brief S * M * S: shapes whose data is mirrored too, object instances.
+	TPBRT_RHS_MODE_MIRROR = 1,
+	/// @brief S * M * F: camera to world of a camera looking along -z.
+	TPBRT_RHS_MODE_CAMERA = 2,
+} tpbrt_rhs_mode_t;
+
+/**
+ * @brief Negates a matrix element (without producing -0).
+ * @ingroup load-options-private
+ */
+static tpbrt_float_t tpbrt_rhs_negate(const tpbrt_float_t value) { return value == 0.0f ? 0.0f : -value; }
+
+/**
+ * @brief Appends the changed version of a transform and replaces the handle with it (invalid handles are kept).
+ * @ingroup load-options-private
+ */
+static tpbrt_error_t tpbrt_rhs_handle(tpbrt_transforms_list_builder_t* const builder, tpbrt_transform_handle_t* const handle,
+  const tpbrt_rhs_mode_t mode) {
+		if (handle->transform_idx == TPBRT_TRANSFORM_IDX_INVALID) { return TPBRT_ERROR_NONE; }
+
+	const tpbrt_mat4_t* source = TPBRT_NULL;
+	const tpbrt_error_t err	   = tpbrt_transforms_list_get(builder->list, *handle, &source);
+		if (err != TPBRT_ERROR_NONE) { return err; }
+
+	// S * M negates the first row, M * S the first column, M * F the third column
+	tpbrt_mat4_t m = *source;
+		for (tpbrt_size_t c = 0u; c < 4u; ++c) { m.rows[0].v[c] = tpbrt_rhs_negate(m.rows[0].v[c]); }
+		if (mode != TPBRT_RHS_MODE_WORLD) {
+			const tpbrt_size_t column = mode == TPBRT_RHS_MODE_MIRROR ? 0u : 2u;
+				for (tpbrt_size_t r = 0u; r < 4u; ++r) { m.rows[r].v[column] = tpbrt_rhs_negate(m.rows[r].v[column]); }
+		}
+	return tpbrt_transforms_list_builder_append(builder, &m, handle);
+}
+
+/**
+ * @brief Changes both matrices of an animated transform.
+ * @ingroup load-options-private
+ */
+static tpbrt_error_t tpbrt_rhs_animated(tpbrt_transforms_list_builder_t* const builder,
+  tpbrt_transform_animated_t* const transform, const tpbrt_rhs_mode_t mode) {
+	const tpbrt_bool_t same =
+	  transform->start_transform.transform_idx == transform->end_transform.transform_idx ? TPBRT_TRUE : TPBRT_FALSE;
+	tpbrt_error_t err = tpbrt_rhs_handle(builder, &transform->start_transform, mode);
+		if (err != TPBRT_ERROR_NONE) { return err; }
+		if (same == TPBRT_TRUE) {
+			transform->end_transform = transform->start_transform;
+			return TPBRT_ERROR_NONE;
+		}
+	return tpbrt_rhs_handle(builder, &transform->end_transform, mode);
+}
+
+/**
+ * @brief Mirrors shapes: data and S * M * S when the data can be mirrored, otherwise S * M.
+ * @ingroup load-options-private
+ */
+static tpbrt_error_t tpbrt_rhs_shapes(tpbrt_transforms_list_builder_t* const builder, tpbrt_shapes_list_t* const shapes) {
+		for (tpbrt_size_t i = 0u; i < shapes->count; ++i) {
+			tpbrt_shape_t* const shape = &shapes->shapes[i];
+			const tpbrt_rhs_mode_t mode =
+			  tpbrt_shape_mirror_x(shape) == TPBRT_TRUE ? TPBRT_RHS_MODE_MIRROR : TPBRT_RHS_MODE_WORLD;
+			const tpbrt_error_t err = tpbrt_rhs_animated(builder, &shape->transform, mode);
+				if (err != TPBRT_ERROR_NONE) { return err; }
+		}
+	return TPBRT_ERROR_NONE;
+}
+
+/**
+ * @brief Mirrors the transforms and the world space vectors of a texture.
+ * @ingroup load-options-private
+ */
+static tpbrt_error_t tpbrt_rhs_texture(tpbrt_transforms_list_builder_t* const builder, tpbrt_texture_t* const texture) {
+	tpbrt_error_t err = TPBRT_ERROR_NONE;
+		switch (texture->mapping) {
+		case TPBRT_TEXTURE_MAPPING_SPHERICAL:
+			case TPBRT_TEXTURE_MAPPING_CYLINDRICAL: {
+				err = tpbrt_rhs_handle(builder, &texture->mapping_as.spherical.transform, TPBRT_RHS_MODE_WORLD);
+				break;
+			}
+			case TPBRT_TEXTURE_MAPPING_PLANAR: {
+				// s = dot(p, v1), t = dot(p, v2) stay the same for the mirrored point with mirrored vectors
+				texture->mapping_as.planar.v1.x = -texture->mapping_as.planar.v1.x;
+				texture->mapping_as.planar.v2.x = -texture->mapping_as.planar.v2.x;
+				break;
+			}
+		default: break;
+		}
+		if (err != TPBRT_ERROR_NONE) { return err; }
+
+		switch (texture->tex_class) {
+		case TPBRT_TEXTURE_CLASS_FBM:
+		case TPBRT_TEXTURE_CLASS_WINDY:
+			case TPBRT_TEXTURE_CLASS_WRINKLED: {
+				return tpbrt_rhs_handle(builder, &texture->as.fbm.transform, TPBRT_RHS_MODE_WORLD);
+			}
+		default: return TPBRT_ERROR_NONE;
+		}
+}
+
+/**
+ * @brief Converts the whole scene to a right-handed coordinate system.
+ * @ingroup load-options-private
+ */
+static tpbrt_error_t tpbrt_postprocess_convert_to_rhs(tpbrt_transforms_list_builder_t* const builder,
+  tpbrt_scene_t* const scene) {
+	tpbrt_error_t err = tpbrt_rhs_handle(builder, &scene->camera.transform.start_transform, TPBRT_RHS_MODE_CAMERA);
+		if (err == TPBRT_ERROR_NONE) {
+			err = tpbrt_rhs_handle(builder, &scene->camera.transform.end_transform, TPBRT_RHS_MODE_CAMERA);
+		}
+		if (err == TPBRT_ERROR_NONE) { err = tpbrt_rhs_shapes(builder, &scene->shapes); }
+		for (tpbrt_size_t i = 0u; i < scene->objects.count && err == TPBRT_ERROR_NONE; ++i) {
+			err = tpbrt_rhs_shapes(builder, &scene->objects.objects[i].children);
+		}
+		// instance * object shape: S * I * S * S * M * S = S * I * M * S (the same for shapes with S * M)
+		for (tpbrt_size_t i = 0u; i < scene->instances.count && err == TPBRT_ERROR_NONE; ++i) {
+			err = tpbrt_rhs_animated(builder, &scene->instances.instances[i].transform, TPBRT_RHS_MODE_MIRROR);
+		}
+		for (tpbrt_size_t i = 0u; i < scene->lights.lights_sources.count && err == TPBRT_ERROR_NONE; ++i) {
+			err = tpbrt_rhs_handle(builder, &scene->lights.lights_sources.lights[i].transform, TPBRT_RHS_MODE_WORLD);
+		}
+		for (tpbrt_size_t i = 0u; i < scene->medias.count && err == TPBRT_ERROR_NONE; ++i) {
+			err = tpbrt_rhs_handle(builder, &scene->medias.medias[i].transform, TPBRT_RHS_MODE_WORLD);
+		}
+		for (tpbrt_size_t i = 0u; i < scene->textures.count && err == TPBRT_ERROR_NONE; ++i) {
+			err = tpbrt_rhs_texture(builder, &scene->textures.textures[i]);
+		}
+	return err;
+}
+
+#pragma endregion
 
 #pragma region FLATTEN_INSTANCES
 
@@ -175,6 +321,10 @@ tpbrt_error_t tpbrt_load_settings_apply_to_scene(const tpbrt_load_settings_t* co
 		}
 
 	tpbrt_error_t err = TPBRT_ERROR_NONE;
+		if (tpbrt_load_settings_has(settings, TPBRT_LOAD_OPTION_FLAG_CONVERT_TO_RHS) == TPBRT_TRUE) {
+			err = tpbrt_postprocess_convert_to_rhs(transforms_list_builder, scene);
+				if (err != TPBRT_ERROR_NONE) { return err; }
+		}
 		if (tpbrt_load_settings_has(settings, TPBRT_LOAD_OPTION_FLAG_FLATTEN_INSTANCES) == TPBRT_TRUE) {
 			err = tpbrt_postprocess_flatten_instances(transforms_list_builder, scene);
 				if (err != TPBRT_ERROR_NONE) { return err; }

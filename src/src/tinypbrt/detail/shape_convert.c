@@ -11,17 +11,7 @@
 
 #pragma region MESH
 
-/**
- * @brief Allocates arrays of a triangle mesh.
- * @param mesh Output mesh (all arrays empty on error).
- * @param vertices_count Number of vertices.
- * @param triangles_count Number of triangles.
- * @param with_normals TPBRT_TRUE to allocate normals.
- * @param with_uvs TPBRT_TRUE to allocate texture coordinates.
- * @return Error code (possible errors TPBRT_ERROR_OUT_OF_MEMORY, TPBRT_ERROR_NONE).
- * @ingroup shape-private
- */
-static tpbrt_error_t tpbrt_triangle_mesh_alloc(tpbrt_shape_triangle_mesh_params_t* const mesh, const tpbrt_size_t vertices_count,
+tpbrt_error_t tpbrt_triangle_mesh_alloc(tpbrt_shape_triangle_mesh_params_t* const mesh, const tpbrt_size_t vertices_count,
   const tpbrt_size_t triangles_count, const tpbrt_bool_t with_normals, const tpbrt_bool_t with_uvs) {
 	memset(mesh, 0, sizeof(*mesh));
 
@@ -67,14 +57,7 @@ static void tpbrt_triangle_mesh_release(tpbrt_shape_triangle_mesh_params_t* cons
 	tpbrt_vec2_array_free(&mesh->uv);
 }
 
-/**
- * @brief Replaces the parameters of the shape with the triangle mesh (the shape takes ownership of the mesh arrays).
- * @param shape Shape to change.
- * @param mesh New triangle mesh.
- * @ingroup shape-private
- */
-static void tpbrt_shape_replace_with_triangle_mesh(tpbrt_shape_t* const shape,
-  const tpbrt_shape_triangle_mesh_params_t* const mesh) {
+void tpbrt_shape_replace_with_triangle_mesh(tpbrt_shape_t* const shape, const tpbrt_shape_triangle_mesh_params_t* const mesh) {
 	tpbrt_shape_free_params(shape);
 	memset(&shape->as, 0, sizeof(shape->as));
 	shape->type				= TPBRT_SHAPE_TYPE_TRIANGLE_MESH;
@@ -802,6 +785,12 @@ tpbrt_error_t tpbrt_shape_apply_load_settings(tpbrt_shape_t* const shape, const 
 					}
 				break;
 			}
+			case TPBRT_SHAPE_TYPE_CURVE: {
+					if (tpbrt_load_settings_has(settings, TPBRT_LOAD_OPTION_FLAG_CONVERT_CURVE_TO_TRIANGLE_MESH) == TPBRT_TRUE) {
+						err = tpbrt_shape_convert_curve(shape, settings);
+					}
+				break;
+			}
 			case TPBRT_SHAPE_TYPE_CYLINDER: {
 					if (tpbrt_load_settings_has(settings, TPBRT_LOAD_OPTION_FLAG_CONVERT_CYLINDER_TO_TRIANGLE_MESH) ==
 						TPBRT_TRUE) {
@@ -950,6 +939,69 @@ tpbrt_bool_t tpbrt_shape_bake_transform(tpbrt_shape_t* const shape, const tpbrt_
 			shape->reverse_orientation = shape->reverse_orientation == TPBRT_TRUE ? TPBRT_FALSE : TPBRT_TRUE;
 		}
 	return TPBRT_TRUE;
+}
+
+#pragma endregion
+
+#pragma region MIRROR
+
+/**
+ * @brief Mirrors an array of points or vectors over the x axis.
+ * @ingroup shape-private
+ */
+static void tpbrt_mirror_x_vec3s(tpbrt_vec3_t* const data, const tpbrt_size_t count) {
+		for (tpbrt_size_t i = 0u; i < count; ++i) { data[i].x = -data[i].x; }
+}
+
+/**
+ * @brief Reverses the winding of every triangle.
+ * @ingroup shape-private
+ */
+static void tpbrt_reverse_triangles(const tpbrt_uint_array_t* const indices) {
+		for (tpbrt_size_t i = 0u; i + 2u < indices->count; i += 3u) {
+			const tpbrt_uint_t tmp = indices->data[i + 1u];
+			indices->data[i + 1u]  = indices->data[i + 2u];
+			indices->data[i + 2u]  = tmp;
+		}
+}
+
+tpbrt_bool_t tpbrt_shape_mirror_x(tpbrt_shape_t* const shape) {
+		if (shape == TPBRT_NULL) { return TPBRT_FALSE; }
+
+		switch (shape->type) {
+			case TPBRT_SHAPE_TYPE_TRIANGLE_MESH: {
+				tpbrt_shape_triangle_mesh_params_t* const m = &shape->as.triangle_mesh;
+				tpbrt_mirror_x_vec3s(m->p.data, m->p.count);
+				tpbrt_mirror_x_vec3s(m->n.data, m->n.count);
+				tpbrt_mirror_x_vec3s(m->s.data, m->s.count);
+				tpbrt_reverse_triangles(&m->indices);
+				return TPBRT_TRUE;
+			}
+			case TPBRT_SHAPE_TYPE_BILINEAR_MESH: {
+				tpbrt_shape_bilinear_mesh_params_t* const m = &shape->as.bilinear_mesh;
+				tpbrt_mirror_x_vec3s(m->p.data, m->p.count);
+				tpbrt_mirror_x_vec3s(m->n.data, m->n.count);
+					// patch (p00, p10, p01, p11): swapping p10 and p01 swaps u and v, which flips the normal back
+					for (tpbrt_size_t i = 0u; i + 3u < m->indices.count; i += 4u) {
+						const tpbrt_uint_t tmp	= m->indices.data[i + 1u];
+						m->indices.data[i + 1u] = m->indices.data[i + 2u];
+						m->indices.data[i + 2u] = tmp;
+					}
+				return TPBRT_TRUE;
+			}
+			case TPBRT_SHAPE_TYPE_LOOP_SUBDIV: {
+				tpbrt_mirror_x_vec3s(shape->as.loop_subdiv.p.data, shape->as.loop_subdiv.p.count);
+				tpbrt_reverse_triangles(&shape->as.loop_subdiv.indices);
+				return TPBRT_TRUE;
+			}
+			case TPBRT_SHAPE_TYPE_CURVE: {
+				// the orientation of a curve comes from the ribbon normals, not from the order of points
+				tpbrt_mirror_x_vec3s(shape->as.curve.p, sizeof(shape->as.curve.p) / sizeof(shape->as.curve.p[0]));
+				tpbrt_mirror_x_vec3s(shape->as.curve.n, sizeof(shape->as.curve.n) / sizeof(shape->as.curve.n[0]));
+				return TPBRT_TRUE;
+			}
+		default: return TPBRT_FALSE;
+		}
 }
 
 #pragma endregion

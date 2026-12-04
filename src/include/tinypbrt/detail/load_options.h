@@ -28,7 +28,10 @@ extern "C" {
 		TPBRT_LOAD_OPTION_FLAG_NONE									  = 0,
 		/// @brief Replace every bilinear mesh with an equivalent triangle mesh (two triangles per patch).
 		TPBRT_LOAD_OPTION_FLAG_CONVERT_BILINEAR_MESH_TO_TRIANGLE_MESH = 1u << 0,
-		/// @brief Replace every curve with an equivalent triangle mesh.
+		/// @brief Replace every curve with a triangle mesh (see tpbrt_load_options_t::curve_segments). A "ribbon" becomes a
+		/// strip oriented by its normals; "flat" and "cylinder" curves, which always face the ray in pbrt-v4, become tubes
+		/// with the curve width as diameter (the only mesh with the same silhouette from every direction). Width and
+		/// texture coordinates follow pbrt-v4: u along every Bezier segment, v across the width (around a tube).
 		TPBRT_LOAD_OPTION_FLAG_CONVERT_CURVE_TO_TRIANGLE_MESH		  = 1u << 1,
 		/// @brief Replace every cylinder with an equivalent triangle mesh (see tpbrt_load_options_t::cylinder_u_segments).
 		TPBRT_LOAD_OPTION_FLAG_CONVERT_CYLINDER_TO_TRIANGLE_MESH	  = 1u << 2,
@@ -81,7 +84,15 @@ extern "C" {
 		/// @brief Skips Shape and ObjectInstance, objects are not created (ObjectBegin and ObjectEnd still open and close a
 		/// scope like AttributeBegin and AttributeEnd).
 		TPBRT_LOAD_OPTION_FLAG_SKIP_SHAPES							  = 1u << 16,
-		/// @brief Converts LHS to RHS transform matrices (not implemented yet).
+		/// @brief Converts the scene from the left-handed pbrt-v4 convention to a right-handed one by mirroring the world over
+		/// the x axis (x -> -x), so a right-handed renderer gives the same image as pbrt-v4. Every transform M becomes
+		/// S * M (S = diag(-1, 1, 1)): lights, media, texture transforms, spheres, cylinders, disks and PLY meshes (their
+		/// transforms get a negative determinant, which pbrt-v4 and TPBRT_LOAD_OPTION_FLAG_BAKE_TRANSFORMS handle).
+		/// Triangle meshes, bilinear meshes, loop subdivision surfaces and curves are mirrored in their own data (positions,
+		/// normals, tangents, reversed winding) and get S * M * S, so their handedness and outward normals stay; object
+		/// instances get S * M * S too. The camera to world transform becomes S * M * F (F = diag(1, 1, -1)): the camera
+		/// looks along -z with x right and y up (OpenGL, glTF). Planar texture mapping vectors are mirrored. Applied at the
+		/// end of loading, before TPBRT_LOAD_OPTION_FLAG_FLATTEN_INSTANCES.
 		TPBRT_LOAD_OPTION_FLAG_CONVERT_TO_RHS						  = 1u << 17,
 		/// @brief Replaces builtin spectra (e.g. "metal-Cu-eta", "stdillum-D65") with their samples from pbrt-v4
 		/// (TPBRT_SPECTRUM_TYPE_WAVELENGTHS, the same values pbrt-v4 uses, illuminants normalized to a luminance of 1).
@@ -126,9 +137,11 @@ extern "C" {
 		tpbrt_uint_t size;
 		/// @brief Combination of tpbrt_load_option_flag_t values.
 		tpbrt_uint_t flags;
-		/// @brief Segments along every curve segment of a converted curve (not implemented yet).
+		/// @brief Segments along every cubic Bezier segment of a converted curve, at least 1 (0 = 2^splitdepth of the
+		/// curve, the number of pieces pbrt-v4 splits it into, 8 by default).
 		tpbrt_uint_t curve_segments;
-		/// @brief Segments across the width (around a "cylinder" curve) of a converted curve (not implemented yet).
+		/// @brief Segments across a converted "ribbon" curve or around a tube made from a "flat" or "cylinder" curve, at
+		/// least 1 (0 = 1 for a ribbon, 6 for a tube; a tube gets at least 3).
 		tpbrt_uint_t curve_width_segments;
 		/// @brief Segments around the axis of a converted cylinder, at least 3 (0 = 32).
 		tpbrt_uint_t cylinder_u_segments;

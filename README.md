@@ -339,27 +339,43 @@ tpbrt_scene_t scene;
 tpbrt_error_t err = tpbrt_scene_load_from_file_ex("scene.pbrt", &options, &scene);
 ```
 
-| Flag                                                | Effect                                                                                                                                                                          |
-|-----------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `..._CONVERT_BILINEAR_MESH_TO_TRIANGLE_MESH`        | two triangles per patch; without `uv` every patch gets its own vertices with patch uvs                                                                                          |
-| `..._CONVERT_CYLINDER/DISK/SPHERE_TO_TRIANGLE_MESH` | tessellation respecting `zmin`/`zmax`/`phimax`/`innerradius`, with normals and uvs (pbrt-v4 parameterization)                                                                   |
-| `..._APPLY_LOOP_SUBDIVISION`                        | `loopsubdiv` subdivided `levels` times, moved to the limit surface, with normals                                                                                                |
-| `..._APPLY_REVERSE_ORIENTATION`                     | triangle meshes created with `ReverseOrientation` get reversed winding and normals                                                                                              |
-| `..._RESOLVE_FILE_PATHS`                            | relative input file paths (textures, PLY, spectra, lens, normal maps, ...) become absolute, resolved like `Include` against the main file's directory; the output image is kept |
-| `..._IGNORE_UNKNOWN_DIRECTIVES`                     | unknown directives are skipped with their arguments instead of an error                                                                                                         |
-| `..._IGNORE_UNKNOWN_PARAMETERS`                     | parameters of unknown type (e.g. `"color Kd"` from pbrt-v3) are skipped instead of an error                                                                                     |
-| `..._SKIP_MATERIALS/TEXTURES/LIGHTS/SHAPES`         | the directives are only parsed; handles pointing to skipped elements are invalid, `SKIP_LIGHTS` includes area lights, `SKIP_SHAPES` includes objects and instances              |
-| `..._FLATTEN_INSTANCES`                             | every `ObjectInstance` becomes copies of the object shapes (transform = instance * shape), objects and instances are removed                                                    |
-| `..._BAKE_TRANSFORMS`                               | static transforms of meshes are applied to vertices, normals and tangents (transform becomes identity); a handedness flip moves to `reverse_orientation` like in pbrt-v4        |
-| `..._RESOLVE_BUILTIN_SPECTRA`                       | named spectra (`"metal-Cu-eta"`, `"stdillum-D65"`, default light spectra, ...) become `(wavelength, value)` samples - the pbrt-v4 data, see [below](#spectral-data)             |
-| `..._LOAD_WAVELENGTHS_FILES`                        | spectrum files are read into `(wavelength, value)` samples (`#` comments, paths resolved like `RESOLVE_FILE_PATHS`)                                                             |
-| `..._CONVERT_SPECTRA_TO_RGB`                        | implies the two flags above, then every spectrum (samples, blackbody) becomes rgb in the color space active where it was defined                                                |
+| Flag                                                | Effect                                                                                                                                                                                                                                                    |
+|-----------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `..._CONVERT_BILINEAR_MESH_TO_TRIANGLE_MESH`        | two triangles per patch; without `uv` every patch gets its own vertices with patch uvs                                                                                                                                                                    |
+| `..._CONVERT_CURVE_TO_TRIANGLE_MESH`                | a `ribbon` becomes a strip oriented by its normals, `flat` and `cylinder` curves become tubes (same silhouette from every direction); `curve_segments` along every Bezier segment (default 2^`splitdepth`), `curve_width_segments` across / around        |
+| `..._CONVERT_CYLINDER/DISK/SPHERE_TO_TRIANGLE_MESH` | tessellation respecting `zmin`/`zmax`/`phimax`/`innerradius`, with normals and uvs (pbrt-v4 parameterization)                                                                                                                                             |
+| `..._APPLY_LOOP_SUBDIVISION`                        | `loopsubdiv` subdivided `levels` times, moved to the limit surface, with normals                                                                                                                                                                          |
+| `..._APPLY_REVERSE_ORIENTATION`                     | triangle meshes created with `ReverseOrientation` get reversed winding and normals                                                                                                                                                                        |
+| `..._RESOLVE_FILE_PATHS`                            | relative input file paths (textures, PLY, spectra, lens, normal maps, ...) become absolute, resolved like `Include` against the main file's directory; the output image is kept                                                                           |
+| `..._IGNORE_UNKNOWN_DIRECTIVES`                     | unknown directives are skipped with their arguments instead of an error                                                                                                                                                                                   |
+| `..._IGNORE_UNKNOWN_PARAMETERS`                     | parameters of unknown type (e.g. `"color Kd"` from pbrt-v3) are skipped instead of an error                                                                                                                                                               |
+| `..._SKIP_MATERIALS/TEXTURES/LIGHTS/SHAPES`         | the directives are only parsed; handles pointing to skipped elements are invalid, `SKIP_LIGHTS` includes area lights, `SKIP_SHAPES` includes objects and instances                                                                                        |
+| `..._FLATTEN_INSTANCES`                             | every `ObjectInstance` becomes copies of the object shapes (transform = instance * shape), objects and instances are removed                                                                                                                              |
+| `..._BAKE_TRANSFORMS`                               | static transforms of meshes are applied to vertices, normals and tangents (transform becomes identity); a handedness flip moves to `reverse_orientation` like in pbrt-v4                                                                                  |
+| `..._RESOLVE_BUILTIN_SPECTRA`                       | named spectra (`"metal-Cu-eta"`, `"stdillum-D65"`, default light spectra, ...) become `(wavelength, value)` samples - the pbrt-v4 data, see [below](#spectral-data)                                                                                       |
+| `..._LOAD_WAVELENGTHS_FILES`                        | spectrum files are read into `(wavelength, value)` samples (`#` comments, paths resolved like `RESOLVE_FILE_PATHS`)                                                                                                                                       |
+| `..._CONVERT_SPECTRA_TO_RGB`                        | implies the two flags above, then every spectrum (samples, blackbody) becomes rgb in the color space active where it was defined                                                                                                                          |
+| `..._CONVERT_TO_RHS`                                | the world is mirrored over x and the camera looks along -z (OpenGL/glTF), so a right-handed renderer gives the pbrt-v4 image; meshes and curves are mirrored in their data and keep the handedness of their transforms, see [below](#right-handed-scenes) |
 
 Converted shapes keep everything else (transform, material, area light, media, alpha) and the geometric normal of the
-original shape. Shapes inside `ObjectBegin` and included files are converted too. Invalid options (unknown or not yet
-implemented flag, too few segments, `size` not set) fail with `TPBRT_ERROR_INVALID_LOAD_OPTIONS`. New fields are only appended to the
+original shape. Shapes inside `ObjectBegin` and included files are converted too. Invalid options (unknown flag, too few
+segments, `size` not set) fail with `TPBRT_ERROR_INVALID_LOAD_OPTIONS`. New fields are only appended to the
 structure and `size` tells the library which fields the caller knows, so a program built against an older header keeps
 working with a newer shared library.
+
+### Right-handed scenes
+
+pbrt-v4 is left-handed: its camera looks along +z with x to the right. `CONVERT_TO_RHS` mirrors the whole world
+(`x -> -x`, `S = diag(-1, 1, 1)`) together with the camera, so the rendered image does not change:
+
+- the camera-to-world transform `M` becomes `S * M * F` with `F = diag(1, 1, -1)`: a proper rotation with the camera
+  looking along -z, x right and y up,
+- triangle meshes, bilinear meshes, loop subdivision surfaces and curves are mirrored in their own data (positions,
+  normals, tangents, reversed winding) and their transforms (and those of object instances) become `S * M * S`, so
+  winding still gives outward normals and no transform has a negative determinant,
+- everything else (lights, media, texture transforms, spheres, cylinders, disks and PLY files, which tinypbrt does not
+  read) gets `S * M`; such a transform swaps handedness, which pbrt-v4 and `BAKE_TRANSFORMS` handle,
+- planar texture mapping vectors are mirrored.
 
 ### Spectral data
 

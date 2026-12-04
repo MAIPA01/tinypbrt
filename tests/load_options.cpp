@@ -807,20 +807,18 @@ TEST(load_options, convert_spectra_to_rgb_reports_file_errors) {
 
 // endregion
 
-TEST(load_options, not_implemented_options_are_rejected) {
-	const tpbrt_uint_t not_implemented[] = { TPBRT_LOAD_OPTION_FLAG_CONVERT_CURVE_TO_TRIANGLE_MESH,
-		TPBRT_LOAD_OPTION_FLAG_CONVERT_TO_RHS };
-		for (const tpbrt_uint_t flag : not_implemented) {
-			const tpbrt_load_options_t options = options_with(flag);
-			const Scene s("WorldBegin\n", &options);
-			EXPECT_EQ(s.error(), TPBRT_ERROR_INVALID_LOAD_OPTIONS) << flag;
-		}
-
+TEST(load_options, allocator_is_not_supported_yet) {
 	tpbrt_allocator_t allocator {};
 	tpbrt_load_options_t options = TPBRT_LOAD_OPTIONS_INIT;
 	options.allocator			 = &allocator;
 	const Scene s("WorldBegin\n", &options);
 	EXPECT_EQ(s.error(), TPBRT_ERROR_INVALID_LOAD_OPTIONS);
+}
+
+TEST(load_options, every_flag_is_accepted) {
+	const tpbrt_load_options_t options = options_with(TPBRT_LOAD_OPTION_FLAG_ALL);
+	const Scene s("WorldBegin\nShape \"sphere\"\nShape \"curve\" \"point3 P\" [ 0 0 0  1 0 0  2 0 0  3 0 0 ]\n", &options);
+	ASSERT_TRUE(s.ok()) << s.error();
 }
 
 // region FLATTEN_AND_BAKE
@@ -1005,6 +1003,345 @@ TEST(load_options, flatten_and_bake_everything_to_world) {
 	EXPECT_FLOAT_EQ(first.p.data[0].y, 1.0f);
 	EXPECT_FLOAT_EQ(second.p.data[0].x, 0.0f);
 	EXPECT_FLOAT_EQ(second.p.data[0].y, 1.0f);
+}
+
+// endregion
+
+// region CURVES
+namespace {
+	tpbrt_load_options_t curve_options(const tpbrt_uint_t along, const tpbrt_uint_t across) {
+		tpbrt_load_options_t options = options_with(TPBRT_LOAD_OPTION_FLAG_CONVERT_CURVE_TO_TRIANGLE_MESH);
+		options.curve_segments		 = along;
+		options.curve_width_segments = across;
+		return options;
+	}
+
+	const tpbrt_shape_triangle_mesh_params_t& only_mesh(const Scene& s) {
+		EXPECT_EQ(s->shapes.count, 1u);
+		EXPECT_EQ(s->shapes.shapes[0].type, TPBRT_SHAPE_TYPE_TRIANGLE_MESH);
+		return s->shapes.shapes[0].as.triangle_mesh;
+	}
+} // namespace
+
+TEST(load_options, ribbon_curve_to_strip) {
+	const tpbrt_load_options_t options = curve_options(3u, 2u);
+	/* clang-format off */
+	const Scene s("WorldBegin\nShape \"curve\" \"string type\" \"ribbon\" \"point3 P\" [ 0 0 0  1 0 0  2 0 0  3 0 0 ]"
+				  " \"normal N\" [ 0 0 1  0 0 1 ] \"float width\" 0.5\n", &options);
+	/* clang-format on */
+	ASSERT_TRUE(s.ok()) << s.error();
+	const tpbrt_shape_triangle_mesh_params_t& m = only_mesh(s);
+	EXPECT_EQ(m.p.count, 4u * 3u);
+	EXPECT_EQ(m.indices.count, 3u * 2u * 2u * 3u);
+	ASSERT_EQ(m.uv.count, m.p.count);
+	expect_consistent_mesh(m);
+
+	// side = cross(N, tangent) = cross(z, x) = y, v = 0 at -width / 2
+		for (std::size_t k = 0; k < 4; ++k) {
+				for (std::size_t j = 0; j < 3; ++j) {
+					const std::size_t i = k * 3 + j;
+					EXPECT_NEAR(m.p.data[i].x, static_cast<float>(k), EPS);
+					EXPECT_NEAR(m.p.data[i].y, -0.25f + 0.25f * static_cast<float>(j), EPS);
+					EXPECT_NEAR(m.p.data[i].z, 0.0f, EPS);
+					EXPECT_NEAR(m.n.data[i].z, 1.0f, EPS);
+					EXPECT_NEAR(m.uv.data[i].x, static_cast<float>(k) / 3.0f, EPS);
+					EXPECT_NEAR(m.uv.data[i].y, static_cast<float>(j) / 2.0f, EPS);
+				}
+		}
+}
+
+TEST(load_options, ribbon_normals_are_interpolated) {
+	const tpbrt_load_options_t options = curve_options(2u, 1u);
+	/* clang-format off */
+	const Scene s("WorldBegin\nShape \"curve\" \"string type\" \"ribbon\" \"point3 P\" [ 0 0 0  1 0 0  2 0 0  3 0 0 ]"
+				  " \"normal N\" [ 0 0 2  0 1 0 ]\n", &options);
+	/* clang-format on */
+	ASSERT_TRUE(s.ok()) << s.error();
+	const tpbrt_shape_triangle_mesh_params_t& m = only_mesh(s);
+	expect_consistent_mesh(m);
+	const float half = std::sqrt(0.5f);
+	// rows of 2 vertices: start z, middle (y + z) / sqrt(2), end y
+	TPBRT_EXPECT_VEC3_NEAR((std::array<float, 3> { m.n.data[0].x, m.n.data[0].y, m.n.data[0].z }), 0.0f, 0.0f, 1.0f);
+	TPBRT_EXPECT_VEC3_NEAR((std::array<float, 3> { m.n.data[2].x, m.n.data[2].y, m.n.data[2].z }), 0.0f, half, half);
+	TPBRT_EXPECT_VEC3_NEAR((std::array<float, 3> { m.n.data[4].x, m.n.data[4].y, m.n.data[4].z }), 0.0f, 1.0f, 0.0f);
+}
+
+TEST(load_options, flat_and_cylinder_curves_to_tubes) {
+	const tpbrt_load_options_t options = curve_options(0u, 0u);
+	const char* const types[]		   = { "flat", "cylinder" };
+		for (const char* const type : types) {
+			/* clang-format off */
+			const Scene s(std::string("WorldBegin\nShape \"curve\" \"string type\" \"") + type +
+						  "\" \"point3 P\" [ 0 0 0  0 0 1  0 0 2  0 0 3 ] \"float width\" 2\n", &options);
+			/* clang-format on */
+			ASSERT_TRUE(s.ok()) << s.error();
+			const tpbrt_shape_triangle_mesh_params_t& m = only_mesh(s);
+			// default: 2^splitdepth (3) = 8 segments along, 6 around (+ the seam column)
+			EXPECT_EQ(m.p.count, 9u * 7u) << type;
+			EXPECT_EQ(m.indices.count, 8u * 6u * 2u * 3u) << type;
+			expect_consistent_mesh(m);
+				for (std::size_t i = 0; i < m.p.count; ++i) {
+					const vec3 radial { m.p.data[i].x, m.p.data[i].y, 0.0 };
+					EXPECT_NEAR(length(radial), 1.0, 1e-5) << "radius = width / 2";
+					EXPECT_GT(dot(radial, to_vec(m.n.data[i])), 0.99) << "normals point outwards";
+				}
+			EXPECT_NEAR(m.p.data[m.p.count - 1].z, 3.0f, EPS);
+		}
+}
+
+TEST(load_options, curve_width_and_segments) {
+	/* clang-format off */
+	const std::string curve = "WorldBegin\nShape \"curve\" \"point3 P\" [ 0 0 0  0 0 1  0 0 2  0 0 3 ]"
+							  " \"float width0\" 1 \"float width1\" 3 \"integer splitdepth\" 1\n";
+	/* clang-format on */
+	const tpbrt_load_options_t defaults = curve_options(0u, 2u);
+	const Scene s(curve, &defaults);
+	ASSERT_TRUE(s.ok()) << s.error();
+	const tpbrt_shape_triangle_mesh_params_t& m = only_mesh(s);
+	// splitdepth 1: 2 segments along; a tube has at least 3 segments around
+	ASSERT_EQ(m.p.count, 3u * 4u);
+	const auto radius = [&m](const std::size_t i) { return std::hypot(m.p.data[i].x, m.p.data[i].y); };
+	EXPECT_NEAR(radius(0), 0.5, 1e-5);
+	EXPECT_NEAR(radius(4), 1.0, 1e-5);
+	EXPECT_NEAR(radius(8), 1.5, 1e-5);
+
+	const tpbrt_load_options_t explicit_segments = curve_options(5u, 4u);
+	const Scene e(curve, &explicit_segments);
+	ASSERT_TRUE(e.ok()) << e.error();
+	EXPECT_EQ(only_mesh(e).p.count, 6u * 5u) << "curve_segments wins over splitdepth";
+}
+
+TEST(load_options, curve_bases_follow_pbrt) {
+	const tpbrt_load_options_t options = curve_options(4u, 3u);
+	const std::string points		   = " \"point3 P\" [ 0 0 0  0 0 3  0 3 3  0 3 6 ]\n";
+
+	// cubic bspline: one Bezier segment from (p0 + 4 p1 + p2) / 6 to (p1 + 4 p2 + p3) / 6
+	const Scene cubic("WorldBegin\nShape \"curve\" \"string basis\" \"bspline\"" + points, &options);
+	ASSERT_TRUE(cubic.ok()) << cubic.error();
+	const tpbrt_shape_triangle_mesh_params_t& c = only_mesh(cubic);
+	ASSERT_EQ(c.p.count, 5u * 4u);
+	const auto center = [](const tpbrt_shape_triangle_mesh_params_t& m, const std::size_t row) {
+		std::array<float, 3> sum {};
+			for (std::size_t j = 0; j < 3; ++j) {
+				sum[0] += m.p.data[row * 4 + j].x / 3.0f;
+				sum[1] += m.p.data[row * 4 + j].y / 3.0f;
+				sum[2] += m.p.data[row * 4 + j].z / 3.0f;
+			}
+		return sum;
+	};
+	TPBRT_EXPECT_VEC3_NEAR(center(c, 0), 0.0f, 0.5f, 2.5f);
+	TPBRT_EXPECT_VEC3_NEAR(center(c, 4), 0.0f, 2.5f, 3.5f);
+
+	// quadratic bspline: two segments, from (p0 + p1) / 2 over (p1 + p2) / 2 to (p2 + p3) / 2
+	const Scene quadratic("WorldBegin\nShape \"curve\" \"string basis\" \"bspline\" \"integer degree\" 2" + points, &options);
+	ASSERT_TRUE(quadratic.ok()) << quadratic.error();
+	const tpbrt_shape_triangle_mesh_params_t& q = only_mesh(quadratic);
+	ASSERT_EQ(q.p.count, 2u * 5u * 4u);
+	TPBRT_EXPECT_VEC3_NEAR(center(q, 0), 0.0f, 0.0f, 1.5f);
+	TPBRT_EXPECT_VEC3_NEAR(center(q, 4), 0.0f, 1.5f, 3.0f);
+	TPBRT_EXPECT_VEC3_NEAR(center(q, 5), 0.0f, 1.5f, 3.0f);
+	TPBRT_EXPECT_VEC3_NEAR(center(q, 9), 0.0f, 3.0f, 4.5f);
+	expect_consistent_mesh(q);
+
+	// cubic Bezier: from p0 to p3
+	const Scene bezier("WorldBegin\nShape \"curve\"" + points, &options);
+	ASSERT_TRUE(bezier.ok()) << bezier.error();
+	TPBRT_EXPECT_VEC3_NEAR(center(only_mesh(bezier), 0), 0.0f, 0.0f, 0.0f);
+	TPBRT_EXPECT_VEC3_NEAR(center(only_mesh(bezier), 4), 0.0f, 3.0f, 6.0f);
+}
+
+TEST(load_options, degenerate_curves_have_finite_vertices) {
+	const tpbrt_load_options_t options = curve_options(4u, 0u);
+	const char* const curves[]		   = {
+		"\"point3 P\" [ 0 0 0  0 0 0  1 1 1  1 1 1 ]", // zero derivative at both ends
+		"\"point3 P\" [ 2 2 2  2 2 2  2 2 2  2 2 2 ]", // a single point
+		"\"string type\" \"ribbon\" \"point3 P\" [ 0 0 0  1 0 0  2 0 0  3 0 0 ] \"normal N\" [ 1 0 0  -1 0 0 ]",
+	};
+		for (const char* const curve : curves) {
+			const Scene s(std::string("WorldBegin\nShape \"curve\" ") + curve + "\n", &options);
+			ASSERT_TRUE(s.ok()) << s.error();
+			const tpbrt_shape_triangle_mesh_params_t& m = only_mesh(s);
+				for (std::size_t i = 0; i < m.p.count; ++i) {
+					EXPECT_TRUE(std::isfinite(m.p.data[i].x) && std::isfinite(m.p.data[i].y) && std::isfinite(m.p.data[i].z))
+					  << curve;
+					EXPECT_NEAR(length(to_vec(m.n.data[i])), 1.0, 1e-5) << curve;
+				}
+		}
+}
+
+TEST(load_options, converted_curve_keeps_shape_values) {
+	const tpbrt_load_options_t options = curve_options(0u, 0u);
+	/* clang-format off */
+	const Scene s("WorldBegin\nTranslate 1 2 3\nReverseOrientation\n"
+				  "Shape \"curve\" \"point3 P\" [ 0 0 0  1 0 0  2 0 0  3 0 0 ]\n", &options);
+	/* clang-format on */
+	ASSERT_TRUE(s.ok()) << s.error();
+	const tpbrt_shape_t& shape = s->shapes.shapes[0];
+	EXPECT_EQ(shape.type, TPBRT_SHAPE_TYPE_TRIANGLE_MESH);
+	EXPECT_EQ(shape.reverse_orientation, TPBRT_TRUE);
+	TPBRT_EXPECT_VEC3_NEAR(origin(*s, shape.transform.start_transform), 1.0f, 2.0f, 3.0f);
+
+	const Scene plain("WorldBegin\nShape \"curve\" \"point3 P\" [ 0 0 0  1 0 0  2 0 0  3 0 0 ]\n");
+	ASSERT_TRUE(plain.ok()) << plain.error();
+	EXPECT_EQ(plain->shapes.shapes[0].type, TPBRT_SHAPE_TYPE_CURVE) << "without the flag nothing changes";
+}
+
+// endregion
+
+// region CONVERT_TO_RHS
+namespace {
+	double determinant3(const tpbrt_mat4_t& m) {
+		return static_cast<double>(m.m00) * (static_cast<double>(m.m11) * m.m22 - static_cast<double>(m.m12) * m.m21) -
+			   static_cast<double>(m.m01) * (static_cast<double>(m.m10) * m.m22 - static_cast<double>(m.m12) * m.m20) +
+			   static_cast<double>(m.m02) * (static_cast<double>(m.m10) * m.m21 - static_cast<double>(m.m11) * m.m20);
+	}
+
+	std::array<float, 3> world_point(const tpbrt_scene_t& scene, const tpbrt_shape_t& shape, const tpbrt_vec3_t p) {
+		return transform_point(matrix_of(scene, shape.transform.start_transform), p.x, p.y, p.z);
+	}
+
+	std::array<float, 3> world_direction(const tpbrt_mat4_t& m, const float x, const float y, const float z) {
+		return { m.m00 * x + m.m01 * y + m.m02 * z, m.m10 * x + m.m11 * y + m.m12 * z, m.m20 * x + m.m21 * y + m.m22 * z };
+	}
+
+	/// World space geometric normal of triangle t (from the winding) of a mesh shape.
+	vec3 world_face_normal(const tpbrt_scene_t& scene, const tpbrt_shape_t& shape, const std::size_t t) {
+		const tpbrt_shape_triangle_mesh_params_t& m = shape.as.triangle_mesh;
+		std::array<vec3, 3> p {};
+			for (std::size_t k = 0; k < 3; ++k) {
+				const std::array<float, 3> w = world_point(scene, shape, m.p.data[m.indices.data[t * 3 + k]]);
+				p[k]						 = { w[0], w[1], w[2] };
+			}
+		const vec3 n   = cross(sub(p[1], p[0]), sub(p[2], p[0]));
+		const double l = length(n);
+		return { n.x / l, n.y / l, n.z / l };
+	}
+
+	/* clang-format off */
+	const char* const rhs_scene =
+		"LookAt 0 0 -5  0 0 0  0 1 0\nCamera \"perspective\"\n"
+		"WorldBegin\n"
+		"LightSource \"point\" \"point3 from\" [ 1 2 3 ]\n"
+		"Texture \"p\" \"float\" \"checkerboard\" \"string mapping\" \"planar\" \"vector3 v1\" [ 1 0 0 ] \"vector3 v2\" [ 0 1 0 ]\n"
+		"AttributeBegin\n"
+		"  Translate 1 2 3\n"
+		"  Shape \"trianglemesh\" \"point3 P\" [ 0 0 0  0 1 0  0 0 1 ] \"integer indices\" [ 0 1 2 ]\n"
+		"  Shape \"sphere\"\n"
+		"AttributeEnd\n";
+	/* clang-format on */
+} // namespace
+
+TEST(load_options, convert_to_rhs_mirrors_the_world) {
+	const Scene lhs(rhs_scene);
+	const tpbrt_load_options_t options = options_with(TPBRT_LOAD_OPTION_FLAG_CONVERT_TO_RHS);
+	const Scene rhs(rhs_scene, &options);
+	ASSERT_TRUE(lhs.ok()) << lhs.error();
+	ASSERT_TRUE(rhs.ok()) << rhs.error();
+
+	// mesh: every point is mirrored (x -> -x), the transform keeps its handedness and the winding gives the mirrored normal
+	const tpbrt_shape_t& mesh_lhs = lhs->shapes.shapes[0];
+	const tpbrt_shape_t& mesh_rhs = rhs->shapes.shapes[0];
+		for (std::size_t i = 0; i < 3; ++i) {
+			const std::array<float, 3> a = world_point(*lhs, mesh_lhs, mesh_lhs.as.triangle_mesh.p.data[i]);
+			const std::array<float, 3> b = world_point(*rhs, mesh_rhs, mesh_rhs.as.triangle_mesh.p.data[i]);
+			TPBRT_EXPECT_VEC3_NEAR(b, -a[0], a[1], a[2]);
+		}
+	EXPECT_GT(determinant3(matrix_of(*rhs, mesh_rhs.transform.start_transform)), 0.0);
+	const vec3 n_lhs = world_face_normal(*lhs, mesh_lhs, 0);
+	const vec3 n_rhs = world_face_normal(*rhs, mesh_rhs, 0);
+	EXPECT_NEAR(n_lhs.x, 1.0, 1e-6);
+	EXPECT_NEAR(n_rhs.x, -1.0, 1e-6);
+
+	// sphere: the mirror is in its transform
+	const tpbrt_mat4_t sphere = matrix_of(*rhs, rhs->shapes.shapes[1].transform.start_transform);
+	TPBRT_EXPECT_VEC3_NEAR(transform_point(sphere, 0.0f, 0.0f, 0.0f), -1.0f, 2.0f, 3.0f);
+	EXPECT_LT(determinant3(sphere), 0.0);
+
+	// light: from is in light space, the light transform is mirrored
+	const tpbrt_light_source_t& light = rhs->lights.lights_sources.lights[0];
+	TPBRT_EXPECT_VEC3_NEAR(transform_point(matrix_of(*rhs, light.transform), light.as.point.from.x, light.as.point.from.y,
+							 light.as.point.from.z),
+	  -1.0f, 2.0f, 3.0f);
+
+	// planar mapping: dot(mirrored point, mirrored v1) is the same
+	EXPECT_EQ(rhs->textures.textures[0].mapping_as.planar.v1.x, -1.0f);
+	EXPECT_EQ(rhs->textures.textures[0].mapping_as.planar.v2.y, 1.0f);
+}
+
+TEST(load_options, convert_to_rhs_camera_looks_along_minus_z) {
+	const tpbrt_load_options_t options = options_with(TPBRT_LOAD_OPTION_FLAG_CONVERT_TO_RHS);
+	const Scene s(rhs_scene, &options);
+	ASSERT_TRUE(s.ok()) << s.error();
+	const tpbrt_mat4_t camera = matrix_of(*s, s->camera.transform.start_transform);
+	EXPECT_GT(determinant3(camera), 0.0) << "a proper rotation, no mirror";
+	TPBRT_EXPECT_VEC3_NEAR(transform_point(camera, 0.0f, 0.0f, 0.0f), 0.0f, 0.0f, -5.0f);
+	// camera -z (forward) still looks at the origin, camera x (right) is world -x in the mirrored world, y stays up
+	TPBRT_EXPECT_VEC3_NEAR(world_direction(camera, 0.0f, 0.0f, -1.0f), 0.0f, 0.0f, 1.0f);
+	TPBRT_EXPECT_VEC3_NEAR(world_direction(camera, 1.0f, 0.0f, 0.0f), -1.0f, 0.0f, 0.0f);
+	TPBRT_EXPECT_VEC3_NEAR(world_direction(camera, 0.0f, 1.0f, 0.0f), 0.0f, 1.0f, 0.0f);
+}
+
+TEST(load_options, convert_to_rhs_with_instances_flatten_and_bake) {
+	const tpbrt_load_options_t all = options_with(
+	  TPBRT_LOAD_OPTION_FLAG_CONVERT_TO_RHS | TPBRT_LOAD_OPTION_FLAG_FLATTEN_INSTANCES | TPBRT_LOAD_OPTION_FLAG_BAKE_TRANSFORMS
+	);
+	const tpbrt_load_options_t flatten =
+	  options_with(TPBRT_LOAD_OPTION_FLAG_FLATTEN_INSTANCES | TPBRT_LOAD_OPTION_FLAG_BAKE_TRANSFORMS);
+	const Scene reference(instanced_scene, &flatten);
+	const Scene rhs(instanced_scene, &all);
+	ASSERT_TRUE(reference.ok()) << reference.error();
+	ASSERT_TRUE(rhs.ok()) << rhs.error();
+	ASSERT_EQ(rhs->shapes.count, reference->shapes.count);
+
+		for (std::size_t i = 0; i < rhs->shapes.count; ++i) {
+			const tpbrt_shape_t& a = reference->shapes.shapes[i];
+			const tpbrt_shape_t& b = rhs->shapes.shapes[i];
+			ASSERT_EQ(a.type, b.type);
+				if (b.type == TPBRT_SHAPE_TYPE_TRIANGLE_MESH) {
+					EXPECT_TRUE(is_identity(matrix_of(*rhs, b.transform.start_transform))) << "baked";
+					EXPECT_EQ(b.reverse_orientation, a.reverse_orientation) << "no handedness flip to compensate";
+						for (std::size_t k = 0; k < b.as.triangle_mesh.p.count; ++k) {
+							const tpbrt_vec3_t p = a.as.triangle_mesh.p.data[k];
+							const tpbrt_vec3_t q = b.as.triangle_mesh.p.data[k];
+							TPBRT_EXPECT_VEC3_NEAR((std::array<float, 3> { q.x, q.y, q.z }), -p.x, p.y, p.z);
+						}
+					const vec3 na = face_normal(a.as.triangle_mesh, 0);
+					const vec3 nb = face_normal(b.as.triangle_mesh, 0);
+					EXPECT_NEAR(nb.x, -na.x, 1e-6);
+					EXPECT_NEAR(nb.y, na.y, 1e-6);
+					EXPECT_NEAR(nb.z, na.z, 1e-6);
+				}
+				else {
+					const std::array<float, 3> oa = origin(*reference, a.transform.start_transform);
+					TPBRT_EXPECT_VEC3_NEAR(origin(*rhs, b.transform.start_transform), -oa[0], oa[1], oa[2]);
+				}
+		}
+}
+
+TEST(load_options, convert_to_rhs_keeps_object_space_of_instances) {
+	const tpbrt_load_options_t options = options_with(TPBRT_LOAD_OPTION_FLAG_CONVERT_TO_RHS);
+	const Scene s(instanced_scene, &options);
+	ASSERT_TRUE(s.ok()) << s.error();
+	ASSERT_EQ(s->instances.count, 2u);
+	// S * Translate(10, 0, 0) * S = Translate(-10, 0, 0), object shapes are mirrored inside the object
+	const tpbrt_mat4_t instance = matrix_of(*s, s->instances.instances[0].transform.start_transform);
+	EXPECT_GT(determinant3(instance), 0.0);
+	TPBRT_EXPECT_VEC3_NEAR(transform_point(instance, 0.0f, 0.0f, 0.0f), -10.0f, 0.0f, 0.0f);
+	const tpbrt_shape_t& child = s->objects.objects[0].children.shapes[0];
+	EXPECT_EQ(child.as.triangle_mesh.p.data[1].x, -1.0f);
+}
+
+TEST(load_options, convert_to_rhs_mirrors_curves) {
+	const tpbrt_load_options_t options = options_with(TPBRT_LOAD_OPTION_FLAG_CONVERT_TO_RHS);
+	/* clang-format off */
+	const Scene s("WorldBegin\nTranslate 1 0 0\nShape \"curve\" \"string type\" \"ribbon\""
+				  " \"point3 P\" [ 0 0 0  1 0 0  2 0 0  3 0 0 ] \"normal N\" [ 1 0 1  0 0 1 ]\n", &options);
+	/* clang-format on */
+	ASSERT_TRUE(s.ok()) << s.error();
+	const tpbrt_shape_curve_params_t& c = s->shapes.shapes[0].as.curve;
+	EXPECT_EQ(c.p[3].x, -3.0f);
+	EXPECT_EQ(c.n[0].x, -1.0f);
+	TPBRT_EXPECT_VEC3_NEAR(world_point(*s, s->shapes.shapes[0], c.p[3]), -4.0f, 0.0f, 0.0f);
 }
 
 // endregion

@@ -109,6 +109,43 @@ extern "C" {
 	 * @ingroup shape-private
 	 */
 	tpbrt_error_t tpbrt_shape_apply_load_settings(tpbrt_shape_t* shape, const tpbrt_load_settings_t* settings);
+	/**
+	 * @brief Allocates arrays of a triangle mesh.
+	 * @param mesh Output mesh (all arrays empty on error).
+	 * @param vertices_count Number of vertices.
+	 * @param triangles_count Number of triangles.
+	 * @param with_normals TPBRT_TRUE to allocate normals.
+	 * @param with_uvs TPBRT_TRUE to allocate texture coordinates.
+	 * @return Error code (possible errors TPBRT_ERROR_OUT_OF_MEMORY, TPBRT_ERROR_NONE).
+	 * @ingroup shape-private
+	 */
+	tpbrt_error_t tpbrt_triangle_mesh_alloc(tpbrt_shape_triangle_mesh_params_t* mesh, tpbrt_size_t vertices_count,
+	  tpbrt_size_t triangles_count, tpbrt_bool_t with_normals, tpbrt_bool_t with_uvs);
+	/**
+	 * @brief Replaces the parameters of the shape with the triangle mesh (the shape takes ownership of the mesh arrays).
+	 * @param shape Shape to change.
+	 * @param mesh New triangle mesh.
+	 * @ingroup shape-private
+	 */
+	void tpbrt_shape_replace_with_triangle_mesh(tpbrt_shape_t* shape, const tpbrt_shape_triangle_mesh_params_t* mesh);
+	/**
+	 * @brief Converts a curve to a triangle mesh: a strip for "ribbon" curves, a tube for "flat" and "cylinder" curves.
+	 * @param shape Curve shape to convert in place (unchanged on error).
+	 * @param settings Load settings (curve_segments, curve_width_segments).
+	 * @return Error code (possible errors TPBRT_ERROR_OUT_OF_MEMORY, TPBRT_ERROR_NONE).
+	 * @ingroup shape-private
+	 */
+	tpbrt_error_t tpbrt_shape_convert_curve(tpbrt_shape_t* shape, const tpbrt_load_settings_t* settings);
+	/**
+	 * @brief Mirrors the object space data of a shape over the x axis (x -> -x) when the shape stores its geometry as
+	 * points: triangle mesh, bilinear mesh, loop subdivision surface and curve. Positions, normals and tangents are mirrored
+	 * and the winding is reversed, so the geometric normal is the mirrored one.
+	 * @param shape Shape to change.
+	 * @return TPBRT_TRUE if the data was mirrored, TPBRT_FALSE for shapes defined by parameters or by a file (sphere,
+	 * cylinder, disk, PLY mesh), which have to get the mirror in their transform.
+	 * @ingroup shape-private
+	 */
+	tpbrt_bool_t tpbrt_shape_mirror_x(tpbrt_shape_t* shape);
 
 #pragma endregion
 

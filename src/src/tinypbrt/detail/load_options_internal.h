@@ -24,7 +24,9 @@ extern "C" {
 	typedef struct tpbrt_load_settings_t {
 		/// @brief Combination of tpbrt_load_option_flag_t values.
 		tpbrt_uint_t flags;
+		/// @brief Segments along every Bezier segment of a converted curve (>= 1, 0 = 2^splitdepth of the curve).
 		tpbrt_uint_t curve_segments;
+		/// @brief Segments across a ribbon or around a tube (>= 1, 0 = 1 for a ribbon and 6 for a tube).
 		tpbrt_uint_t curve_width_segments;
 		/// @brief Segments around the axis of a converted cylinder (>= 3).
 		tpbrt_uint_t cylinder_u_segments;
@@ -53,9 +55,9 @@ extern "C" {
 	tpbrt_error_t tpbrt_load_settings_init(const tpbrt_load_options_t* options, tpbrt_load_settings_t* settings);
 
 	/**
-	 * @brief Applies the options that work on the whole loaded scene, in this order: TPBRT_LOAD_OPTION_FLAG_FLATTEN_INSTANCES,
-	 * TPBRT_LOAD_OPTION_FLAG_BAKE_TRANSFORMS, TPBRT_LOAD_OPTION_FLAG_APPLY_REVERSE_ORIENTATION (baking can change
-	 * reverse_orientation, so it is applied last).
+	 * @brief Applies the options that work on the whole loaded scene, in this order: TPBRT_LOAD_OPTION_FLAG_CONVERT_TO_RHS,
+	 * TPBRT_LOAD_OPTION_FLAG_FLATTEN_INSTANCES, TPBRT_LOAD_OPTION_FLAG_BAKE_TRANSFORMS,
+	 * TPBRT_LOAD_OPTION_FLAG_APPLY_REVERSE_ORIENTATION (baking can change reverse_orientation, so it is applied last).
 	 * @param settings Load settings.
 	 * @param transforms_list_builder Builder of the scene transforms (new matrices are deduplicated like the others).
 	 * @param scene Loaded scene.

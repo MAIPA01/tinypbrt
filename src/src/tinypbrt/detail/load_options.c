@@ -17,14 +17,6 @@
 #define TPBRT_LOAD_OPTIONS_GET(options, field) (TPBRT_LOAD_OPTIONS_HAS(options, field) ? (options)->field : 0u)
 
 /**
- * @brief Declared flags which are not implemented yet (temporary: removed together with its check once it is 0, from then
- * on every flag of TPBRT_LOAD_OPTION_FLAG_ALL works).
- * @ingroup load-options-private
- */
-#define TPBRT_LOAD_OPTION_FLAGS_NOT_IMPLEMENTED                                                                     \
-	((tpbrt_uint_t)(TPBRT_LOAD_OPTION_FLAG_CONVERT_CURVE_TO_TRIANGLE_MESH | TPBRT_LOAD_OPTION_FLAG_CONVERT_TO_RHS))
-
-/**
  * @brief Resolves a number of segments.
  * @param value Value from the options (0 = default).
  * @param default_value Default value.
@@ -55,8 +47,6 @@ tpbrt_error_t tpbrt_load_settings_init(const tpbrt_load_options_t* const options
 		if (TPBRT_LOAD_OPTIONS_HAS(src, flags) == 0) { return TPBRT_ERROR_INVALID_LOAD_OPTIONS; }
 		// unknown flags come from a newer header than this library or from a typo
 		if ((src->flags & ~(tpbrt_uint_t)TPBRT_LOAD_OPTION_FLAG_ALL) != 0u) { return TPBRT_ERROR_INVALID_LOAD_OPTIONS; }
-		// declared but not implemented flags never silently do nothing
-		if ((src->flags & TPBRT_LOAD_OPTION_FLAGS_NOT_IMPLEMENTED) != 0u) { return TPBRT_ERROR_INVALID_LOAD_OPTIONS; }
 		// custom allocators are not supported yet
 		if (TPBRT_LOAD_OPTIONS_HAS(src, allocator) && src->allocator != TPBRT_NULL) { return TPBRT_ERROR_INVALID_LOAD_OPTIONS; }
 
@@ -69,12 +59,13 @@ tpbrt_error_t tpbrt_load_settings_init(const tpbrt_load_options_t* const options
 	// set by the loader, it knows the working directory
 	settings->base_directory = (tpbrt_string_t) { .data = TPBRT_NULL, .size = 0u };
 
+	// curves: 0 stays 0, the default depends on the curve (its splitdepth, ribbon or tube)
 	tpbrt_error_t err =
-	  tpbrt_load_settings_segments(TPBRT_LOAD_OPTIONS_GET(src, curve_segments), 32u, 3u, &settings->curve_segments);
+	  tpbrt_load_settings_segments(TPBRT_LOAD_OPTIONS_GET(src, curve_segments), 0u, 1u, &settings->curve_segments);
 		if (err != TPBRT_ERROR_NONE) { return err; }
 
 	err =
-	  tpbrt_load_settings_segments(TPBRT_LOAD_OPTIONS_GET(src, curve_width_segments), 1u, 1u, &settings->curve_width_segments);
+	  tpbrt_load_settings_segments(TPBRT_LOAD_OPTIONS_GET(src, curve_width_segments), 0u, 1u, &settings->curve_width_segments);
 		if (err != TPBRT_ERROR_NONE) { return err; }
 
 	err = tpbrt_load_settings_segments(TPBRT_LOAD_OPTIONS_GET(src, cylinder_u_segments), 32u, 3u, &settings->cylinder_u_segments);
