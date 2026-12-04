@@ -685,7 +685,9 @@ static tpbrt_error_t tpbrt_shape_apply_loop_subdivision(tpbrt_shape_t* const sha
 			free(indices);
 			return TPBRT_ERROR_OUT_OF_MEMORY;
 		}
-		for (tpbrt_size_t v = 0u; v < vertices; ++v) {}
+		for (tpbrt_size_t v = 0u; v < vertices; ++v) {
+			positions[v] = (tpbrt_loop_vec_t) { .x = src->p.data[v].x, .y = src->p.data[v].y, .z = src->p.data[v].z };
+		}
 	memcpy(indices, src->indices.data, src->indices.count * sizeof(tpbrt_uint_t));
 
 	tpbrt_error_t err = TPBRT_ERROR_NONE;

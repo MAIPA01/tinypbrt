@@ -7,6 +7,16 @@
 #include <stddef.h>
 #include <stdint.h>
 
+/**
+ *	@brief Declares array of type.
+ *	@ingroup common-public
+ */
+#define TPBRT_DECLARE_ARRAY(type)           \
+	typedef struct tpbrt_##type##_array_t { \
+		tpbrt_##type##_t* data;             \
+		tpbrt_size_t count;                 \
+	} tpbrt_##type##_array_t
+
 #ifdef __cplusplus
 extern "C" {
 #endif

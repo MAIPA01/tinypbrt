@@ -39,6 +39,9 @@ MACRO_EXPANSION        = YES
 EXPAND_ONLY_PREDEF     = YES
 # makra eksportu i bloki extern "C" nie są częścią dokumentacji
 PREDEFINED             = TPBRT_API= __cplusplus_DOXYGEN_SKIP
+EXPAND_AS_DEFINED      = TPBRT_DECLARE_ARRAY
+SEARCH_INCLUDES        = YES
+INCLUDE_PATH           = @PROJECT_SOURCE_DIR@/src/include
 # --- C++ wrapper: implementation helpers from tpbrt::detail are not part of the public API
 EXCLUDE_SYMBOLS        = tpbrt::detail tpbrt::detail::*
 BUILTIN_STL_SUPPORT    = YES
