@@ -1,3 +1,4 @@
+// NOLINTBEGIN(readability-function-cognitive-complexity, readability-magic-numbers)
 #include <pch.hpp>
 
 #include <tinypbrt/detail/load_options.h>
@@ -10,6 +11,7 @@
 #include <cstring>
 #include <filesystem>
 #include <string>
+#include <utility>
 #include <vector>
 
 using namespace tpbrt_test;
@@ -293,14 +295,14 @@ TEST(load_options, bilinear_mesh_with_uv_shares_vertices) {
 // region LOOP_SUBDIVISION
 namespace {
 	/* clang-format off */
-	const char* const Tetrahedron = "Shape \"loopsubdiv\" \"point3 P\" [ 1 1 1  1 -1 -1  -1 1 -1  -1 -1 1 ]"
+	const char* const tetrahedron = "Shape \"loopsubdiv\" \"point3 P\" [ 1 1 1  1 -1 -1  -1 1 -1  -1 -1 1 ]"
 									" \"integer indices\" [ 0 1 2  0 3 1  0 2 3  1 3 2 ]";
 	/* clang-format on */
 } // namespace
 
 TEST(load_options, loop_subdivision_level_0_moves_to_the_limit_surface) {
 	const tpbrt_load_options_t options = options_with(TPBRT_LOAD_OPTION_FLAG_APPLY_LOOP_SUBDIVISION);
-	const Scene s(std::string("WorldBegin\n") + Tetrahedron + " \"integer levels\" 0\n", &options);
+	const Scene s(std::string("WorldBegin\n") + tetrahedron + " \"integer levels\" 0\n", &options);
 	ASSERT_TRUE(s.ok()) << s.error();
 	const tpbrt_shape_triangle_mesh_params_t& m = s->shapes.shapes[0].as.triangle_mesh;
 	ASSERT_EQ(m.p.count, 4u);
@@ -314,7 +316,7 @@ TEST(load_options, loop_subdivision_level_0_moves_to_the_limit_surface) {
 
 TEST(load_options, loop_subdivision_levels) {
 	const tpbrt_load_options_t options = options_with(TPBRT_LOAD_OPTION_FLAG_APPLY_LOOP_SUBDIVISION);
-	const Scene s(std::string("WorldBegin\n") + Tetrahedron + " \"integer levels\" 2\n", &options);
+	const Scene s(std::string("WorldBegin\n") + tetrahedron + " \"integer levels\" 2\n", &options);
 	ASSERT_TRUE(s.ok()) << s.error();
 	const tpbrt_shape_triangle_mesh_params_t& m = s->shapes.shapes[0].as.triangle_mesh;
 	// V: 4 -> 4 + 6 = 10 -> 10 + 24 = 34, F: 4 -> 16 -> 64 (closed mesh: V - E + F = 2)
@@ -359,7 +361,7 @@ TEST(load_options, loop_subdivision_errors) {
 	);
 	EXPECT_EQ(non_manifold.error(), TPBRT_ERROR_INVALID_PARAM_VALUE);
 
-	const Scene without_flag(std::string("WorldBegin\n") + Tetrahedron + "\n");
+	const Scene without_flag(std::string("WorldBegin\n") + tetrahedron + "\n");
 	ASSERT_TRUE(without_flag.ok());
 	EXPECT_EQ(without_flag->shapes.shapes[0].type, TPBRT_SHAPE_TYPE_LOOP_SUBDIV);
 }
@@ -550,7 +552,7 @@ TEST(load_options, ignore_unknown_parameters) {
 // region SKIP
 namespace {
 	/* clang-format off */
-	const char* const SkipScene =
+	const char* const skip_scene =
 		"WorldBegin\n"
 		"LightSource \"point\"\n"
 		"Texture \"checks\" \"spectrum\" \"checkerboard\"\n"
@@ -569,7 +571,7 @@ namespace {
 } // namespace
 
 TEST(load_options, skip_nothing) {
-	const Scene s(SkipScene);
+	const Scene s(skip_scene);
 	ASSERT_TRUE(s.ok()) << s.error();
 	EXPECT_EQ(s->lights.lights_sources.count, 1u);
 	EXPECT_EQ(s->lights.area_lights.count, 1u);
@@ -582,7 +584,7 @@ TEST(load_options, skip_nothing) {
 
 TEST(load_options, skip_materials) {
 	const tpbrt_load_options_t options = options_with(TPBRT_LOAD_OPTION_FLAG_SKIP_MATERIALS);
-	const Scene s(SkipScene, &options);
+	const Scene s(skip_scene, &options);
 	ASSERT_TRUE(s.ok()) << s.error();
 	EXPECT_EQ(s->materials.count, 0u);
 	EXPECT_EQ(s->textures.count, 2u);
@@ -593,7 +595,7 @@ TEST(load_options, skip_materials) {
 
 TEST(load_options, skip_textures) {
 	const tpbrt_load_options_t options = options_with(TPBRT_LOAD_OPTION_FLAG_SKIP_TEXTURES);
-	const Scene s(SkipScene, &options);
+	const Scene s(skip_scene, &options);
 	ASSERT_TRUE(s.ok()) << s.error();
 	EXPECT_EQ(s->textures.count, 0u);
 	ASSERT_EQ(s->materials.count, 1u);
@@ -604,7 +606,7 @@ TEST(load_options, skip_textures) {
 
 TEST(load_options, skip_lights) {
 	const tpbrt_load_options_t options = options_with(TPBRT_LOAD_OPTION_FLAG_SKIP_LIGHTS);
-	const Scene s(SkipScene, &options);
+	const Scene s(skip_scene, &options);
 	ASSERT_TRUE(s.ok()) << s.error();
 	EXPECT_EQ(s->lights.lights_sources.count, 0u);
 	EXPECT_EQ(s->lights.area_lights.count, 0u);
@@ -614,7 +616,7 @@ TEST(load_options, skip_lights) {
 
 TEST(load_options, skip_shapes) {
 	const tpbrt_load_options_t options = options_with(TPBRT_LOAD_OPTION_FLAG_SKIP_SHAPES);
-	const Scene s(SkipScene, &options);
+	const Scene s(skip_scene, &options);
 	ASSERT_TRUE(s.ok()) << s.error();
 	EXPECT_EQ(s->shapes.count, 0u);
 	EXPECT_EQ(s->objects.count, 0u);
@@ -631,16 +633,183 @@ TEST(load_options, skip_everything) {
 	const tpbrt_load_options_t options =
 	  options_with(TPBRT_LOAD_OPTION_FLAG_SKIP_MATERIALS | TPBRT_LOAD_OPTION_FLAG_SKIP_TEXTURES |
 				   TPBRT_LOAD_OPTION_FLAG_SKIP_LIGHTS | TPBRT_LOAD_OPTION_FLAG_SKIP_SHAPES);
-	const Scene s(SkipScene, &options);
+	const Scene s(skip_scene, &options);
 	ASSERT_TRUE(s.ok()) << s.error();
 	EXPECT_EQ(s->shapes.count + s->materials.count + s->textures.count + s->lights.lights_sources.count, 0u);
 }
 
 // endregion
 
+// region SPECTRA
+namespace {
+	const tpbrt_spectrum_t& handle_spectrum(const tpbrt_texture_handle_t& handle) {
+		EXPECT_EQ(handle.value_type, TPBRT_TEXTURE_HANDLE_VALUE_TYPE_SPECTRUM);
+		return handle.as.spectrum;
+	}
+
+#define EXPECT_RGB_NEAR(spectrum, er, eg, eb)            \
+		do {                                             \
+			const tpbrt_spectrum_t& _s = (spectrum);     \
+			ASSERT_EQ(_s.type, TPBRT_SPECTRUM_TYPE_RGB); \
+			EXPECT_NEAR(_s.as.rgb.r, (er), 1e-3) << "r"; \
+			EXPECT_NEAR(_s.as.rgb.g, (eg), 1e-3) << "g"; \
+			EXPECT_NEAR(_s.as.rgb.b, (eb), 1e-3) << "b"; \
+	} while (0)
+} // namespace
+
+TEST(load_options, resolve_builtin_spectra) {
+	const tpbrt_load_options_t options = options_with(TPBRT_LOAD_OPTION_FLAG_RESOLVE_BUILTIN_SPECTRA);
+	/* clang-format off */
+	const Scene s("WorldBegin\nMaterial \"conductor\" \"spectrum eta\" \"metal-Cu-eta\" \"spectrum k\" \"metal-Cu-k\"\n"
+				  "LightSource \"point\"\nLightSource \"point\" \"blackbody I\" 3000\n",
+	  &options);
+	/* clang-format on */
+	ASSERT_TRUE(s.ok()) << s.error();
+
+	const tpbrt_spectrum_t& eta = handle_spectrum(s->materials.materials[0].as.conductor.as.conductor.eta);
+	ASSERT_EQ(eta.type, TPBRT_SPECTRUM_TYPE_WAVELENGTHS);
+	ASSERT_EQ(eta.as.wavelengths.count, 56u);
+	// first and last sample of pbrt-v4 Cu_eta
+	EXPECT_NEAR(eta.as.wavelengths.data[0].wavelength, 298.75705f, 1e-3f);
+	EXPECT_NEAR(eta.as.wavelengths.data[0].value, 1.400313f, 1e-6f);
+	EXPECT_NEAR(eta.as.wavelengths.data[55].wavelength, 885.601257f, 1e-3f);
+		for (std::size_t i = 1; i < eta.as.wavelengths.count; ++i) {
+			EXPECT_LT(eta.as.wavelengths.data[i - 1].wavelength, eta.as.wavelengths.data[i].wavelength);
+		}
+
+	// default light spectrum is the illuminant of the color space (D65 for sRGB), normalized to a luminance of 1
+	const tpbrt_spectrum_t& i = s->lights.lights_sources.lights[0].as.point.i;
+	ASSERT_EQ(i.type, TPBRT_SPECTRUM_TYPE_WAVELENGTHS);
+	EXPECT_EQ(i.as.wavelengths.data[0].wavelength, 300.0f);
+	EXPECT_EQ(i.as.wavelengths.data[i.as.wavelengths.count - 1].wavelength, 830.0f);
+
+	EXPECT_EQ(s->lights.lights_sources.lights[1].as.point.i.type, TPBRT_SPECTRUM_TYPE_BLACKBODY) << "only builtins change";
+
+	const Scene plain("WorldBegin\nMaterial \"conductor\"\n");
+	ASSERT_TRUE(plain.ok()) << plain.error();
+	EXPECT_EQ(handle_spectrum(plain->materials.materials[0].as.conductor.as.conductor.eta).type, TPBRT_SPECTRUM_TYPE_BUILTIN)
+	  << "without the flag nothing changes";
+}
+
+TEST(load_options, load_wavelengths_files) {
+	const TempDir dir;
+	/* clang-format off */
+	const std::string main = dir.write("scenes/main.pbrt",
+	  "WorldBegin\nMaterial \"dielectric\" \"spectrum eta\" \"spd/glass.spd\"\nLightSource \"point\" \"spectrum I\" \"spd/l.spd\"\n");
+	/* clang-format on */
+	dir.write("scenes/spd/glass.spd", "# glass\n400 1.5  # blue\n500, 1.25\n\n600\t1.0\r\n");
+	dir.write("scenes/spd/l.spd", "380 0 780 2");
+
+	const tpbrt_load_options_t options = options_with(TPBRT_LOAD_OPTION_FLAG_LOAD_WAVELENGTHS_FILES);
+	tpbrt_scene_t scene;
+	ASSERT_EQ(tpbrt_scene_load_from_file_ex(main.c_str(), &options, &scene), TPBRT_ERROR_NONE);
+
+	const tpbrt_spectrum_t& eta = handle_spectrum(scene.materials.materials[0].as.dielectric.eta);
+	ASSERT_EQ(eta.type, TPBRT_SPECTRUM_TYPE_WAVELENGTHS);
+	ASSERT_EQ(eta.as.wavelengths.count, 3u);
+	/* clang-format off */
+	const float expected[3][2] = { { 400.0f, 1.5f }, { 500.0f, 1.25f }, { 600.0f, 1.0f } };
+	/* clang-format on */
+		for (std::size_t k = 0; k < 3; ++k) {
+			EXPECT_EQ(eta.as.wavelengths.data[k].wavelength, expected[k][0]);
+			EXPECT_EQ(eta.as.wavelengths.data[k].value, expected[k][1]);
+		}
+	EXPECT_EQ(scene.lights.lights_sources.lights[0].as.point.i.as.wavelengths.count, 2u);
+	tpbrt_scene_free(&scene);
+
+	// relative to the working directory when loaded from memory
+	const Scene memory("WorldBegin\nMaterial \"dielectric\" \"spectrum eta\" \"spd/glass.spd\"\n", &options,
+	  (dir.path() + "/scenes").c_str());
+	ASSERT_TRUE(memory.ok()) << memory.error();
+	EXPECT_EQ(handle_spectrum(memory->materials.materials[0].as.dielectric.eta).as.wavelengths.count, 3u);
+}
+
+TEST(load_options, invalid_wavelengths_files) {
+	const TempDir dir;
+	/* clang-format off */
+	const std::pair<std::string, tpbrt_error_t> files[] = {
+		{ "400 1 500", TPBRT_ERROR_INVALID_PARAM_VALUE },
+		{ "# nothing\n", TPBRT_ERROR_INVALID_PARAM_VALUE },
+		{ "500 1 400 1", TPBRT_ERROR_INVALID_PARAM_VALUE },
+		{ "400 1 500 x", TPBRT_ERROR_PARSE_FLOAT },
+	};
+	/* clang-format on */
+	const tpbrt_load_options_t options = options_with(TPBRT_LOAD_OPTION_FLAG_LOAD_WAVELENGTHS_FILES);
+		for (const auto& [content, error] : files) {
+			dir.write("bad.spd", content);
+			const Scene s("WorldBegin\nMaterial \"dielectric\" \"spectrum eta\" \"bad.spd\"\n", &options, dir.path().c_str());
+			EXPECT_EQ(s.error(), error) << content;
+		}
+
+	const Scene missing("WorldBegin\nMaterial \"dielectric\" \"spectrum eta\" \"missing.spd\"\n", &options, dir.path().c_str());
+	EXPECT_EQ(missing.error(), TPBRT_ERROR_FILE_NOT_FOUND);
+}
+
+TEST(load_options, convert_spectra_to_rgb) {
+	const TempDir dir;
+	dir.write("half.spd", "300 0.5\n900 0.5\n");
+	/* clang-format off */
+	const std::string source =
+		"WorldBegin\n"
+		"Material \"conductor\"\n"
+		"Material \"diffuse\" \"spectrum reflectance\" \"half.spd\"\n"
+		"Material \"diffuse\" \"rgb reflectance\" [ 0.1 0.2 0.3 ]\n"
+		"Material \"dielectric\" \"float eta\" 1.33\n"
+		"Texture \"t\" \"spectrum\" \"constant\" \"spectrum value\" [ 300 0.25 900 0.25 ]\n"
+		"LightSource \"point\"\n"
+		"LightSource \"point\" \"blackbody I\" 3000\n"
+		"LightSource \"point\" \"spectrum I\" [ 300 7 900 7 ]\n"
+		"AreaLightSource \"diffuse\" \"blackbody L\" 3000\n"
+		"MakeNamedMedium \"m\" \"homogeneous\" \"spectrum Le\" [ 300 1 900 1 ] \"spectrum sigma_a\" [ 300 2 900 2 ]\n"
+		"ColorSpace \"aces2065-1\"\n"
+		"Material \"diffuse\" \"spectrum reflectance\" [ 300 0.5 900 0.5 ]\n"
+		"LightSource \"point\"\n";
+	/* clang-format on */
+	const tpbrt_load_options_t options = options_with(TPBRT_LOAD_OPTION_FLAG_CONVERT_SPECTRA_TO_RGB);
+	const Scene s(source, &options, dir.path().c_str());
+	ASSERT_TRUE(s.ok()) << s.error();
+
+	// reference values computed independently from the pbrt-v4 data (sRGB, D65)
+	const tpbrt_material_t* const m = s->materials.materials;
+	ASSERT_EQ(s->materials.count, 5u);
+	EXPECT_RGB_NEAR(handle_spectrum(m[0].as.conductor.as.conductor.eta), 0.104494, 0.978171, 1.204672);
+	EXPECT_RGB_NEAR(handle_spectrum(m[0].as.conductor.as.conductor.k), 3.273334, 2.592352, 2.369246);
+	EXPECT_RGB_NEAR(handle_spectrum(m[1].as.diffuse.reflectance), 0.5, 0.5, 0.5);
+	EXPECT_RGB_NEAR(handle_spectrum(m[2].as.diffuse.reflectance), 0.1, 0.2, 0.3);
+	EXPECT_EQ(handle_spectrum(m[3].as.dielectric.eta).type, TPBRT_SPECTRUM_TYPE_CONSTANT) << "float values are kept";
+	EXPECT_RGB_NEAR(handle_spectrum(m[4].as.diffuse.reflectance), 0.5, 0.5, 0.5);
+
+	EXPECT_RGB_NEAR(handle_spectrum(s->textures.textures[0].as.constant.value), 0.25, 0.25, 0.25);
+
+	// lights keep only the color (luminance 1), like pbrt-v4 which divides the scale by the luminance of the spectrum
+	const tpbrt_light_source_t* const l = s->lights.lights_sources.lights;
+	ASSERT_EQ(s->lights.lights_sources.count, 4u);
+	EXPECT_RGB_NEAR(l[0].as.point.i, 1.0, 1.0, 1.0);
+	EXPECT_RGB_NEAR(l[1].as.point.i, 1.770644, 0.844281, 0.272139);
+	EXPECT_RGB_NEAR(l[2].as.point.i, 1.204875, 0.948238, 0.909198);
+	// default of ACES2065-1 is its own white
+	EXPECT_RGB_NEAR(l[3].as.point.i, 1.0, 1.0, 1.0);
+	ASSERT_EQ(s->lights.area_lights.count, 1u);
+	EXPECT_RGB_NEAR(s->lights.area_lights.lights[0].as.diffuse.l, 1.770644, 0.844281, 0.272139);
+
+	// medium emission is absolute: the equal energy spectrum 1 has luminance 1
+	const tpbrt_media_homogeneous_params_t& h = s->medias.medias[0].as.homogeneous;
+	EXPECT_RGB_NEAR(h.le, 1.204875, 0.948238, 0.909198);
+	ASSERT_EQ(h.scattering.type, TPBRT_MEDIA_SCATTERING_VALUE_SIGMA);
+	EXPECT_RGB_NEAR(h.scattering.as.sigma.a, 2.0, 2.0, 2.0);
+}
+
+TEST(load_options, convert_spectra_to_rgb_reports_file_errors) {
+	const tpbrt_load_options_t options = options_with(TPBRT_LOAD_OPTION_FLAG_CONVERT_SPECTRA_TO_RGB);
+	const Scene s("WorldBegin\nLightSource \"point\" \"spectrum I\" \"missing.spd\"\n", &options);
+	EXPECT_EQ(s.error(), TPBRT_ERROR_FILE_NOT_FOUND);
+}
+
+// endregion
+
 TEST(load_options, not_implemented_options_are_rejected) {
 	const tpbrt_uint_t not_implemented[] = { TPBRT_LOAD_OPTION_FLAG_CONVERT_CURVE_TO_TRIANGLE_MESH,
-		TPBRT_LOAD_OPTION_FLAG_CONVERT_SPECTRA_TO_RGB, TPBRT_LOAD_OPTION_FLAG_CONVERT_TO_RHS };
+		TPBRT_LOAD_OPTION_FLAG_CONVERT_TO_RHS };
 		for (const tpbrt_uint_t flag : not_implemented) {
 			const tpbrt_load_options_t options = options_with(flag);
 			const Scene s("WorldBegin\n", &options);
@@ -672,7 +841,7 @@ namespace {
 	}
 
 	/* clang-format off */
-	const char* const InstancedScene =
+	const char* const instanced_scene =
 		"WorldBegin\n"
 		"Shape \"sphere\"\n"
 		"ObjectBegin \"tree\"\n"
@@ -688,7 +857,7 @@ namespace {
 
 TEST(load_options, flatten_instances) {
 	const tpbrt_load_options_t options = options_with(TPBRT_LOAD_OPTION_FLAG_FLATTEN_INSTANCES);
-	const Scene s(InstancedScene, &options);
+	const Scene s(instanced_scene, &options);
 	ASSERT_TRUE(s.ok()) << s.error();
 	EXPECT_EQ(s->objects.count, 0u);
 	EXPECT_EQ(s->instances.count, 0u);
@@ -815,7 +984,7 @@ TEST(load_options, bake_converted_and_subdivided_meshes) {
 
 TEST(load_options, bake_object_shapes_without_flatten) {
 	const tpbrt_load_options_t options = options_with(TPBRT_LOAD_OPTION_FLAG_BAKE_TRANSFORMS);
-	const Scene s(InstancedScene, &options);
+	const Scene s(instanced_scene, &options);
 	ASSERT_TRUE(s.ok()) << s.error();
 	ASSERT_EQ(s->objects.count, 2u);
 	const tpbrt_shape_t& child = s->objects.objects[0].children.shapes[0];
@@ -827,7 +996,7 @@ TEST(load_options, bake_object_shapes_without_flatten) {
 TEST(load_options, flatten_and_bake_everything_to_world) {
 	const tpbrt_load_options_t options =
 	  options_with(TPBRT_LOAD_OPTION_FLAG_FLATTEN_INSTANCES | TPBRT_LOAD_OPTION_FLAG_BAKE_TRANSFORMS);
-	const Scene s(InstancedScene, &options);
+	const Scene s(instanced_scene, &options);
 	ASSERT_TRUE(s.ok()) << s.error();
 	ASSERT_EQ(s->shapes.count, 5u);
 	const tpbrt_shape_triangle_mesh_params_t& first	 = s->shapes.shapes[1].as.triangle_mesh;
@@ -839,3 +1008,5 @@ TEST(load_options, flatten_and_bake_everything_to_world) {
 }
 
 // endregion
+
+// NOLINTEND(readability-function-cognitive-complexity, readability-magic-numbers)

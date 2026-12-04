@@ -46,14 +46,11 @@ tpbrt_bool_t tpbrt_path_is_absolute(const tpbrt_string_t path) {
 }
 
 /**
- * @brief Removes "." and ".." segments and repeated separators from an absolute path in place.
- * @param path Path buffer (size characters, will be '\0' terminated, never longer than before).
- * @param size Path length.
- * @return New path length.
+ * @brief Length of the root of an absolute path that ".." never removes: "C:\", "\\" (UNC) or "/". Root separators
+ * are replaced with the native one.
  * @ingroup path-private
  */
-static tpbrt_size_t tpbrt_path_normalize(tpbrt_char_t* const path, const tpbrt_size_t size) {
-	// root that ".." never removes: "C:\", "\\" (UNC) or "/"
+static tpbrt_size_t tpbrt_path_root_length(tpbrt_char_t* const path, const tpbrt_size_t size) {
 	tpbrt_size_t root = 0u;
 		if (size >= 2u && path[1] == ':') { root = 2u; }
 		if (root < size && tpbrt_path_is_separator(path[root]) == TPBRT_TRUE) {
@@ -64,29 +61,53 @@ static tpbrt_size_t tpbrt_path_normalize(tpbrt_char_t* const path, const tpbrt_s
 					root	= 2u;
 				}
 		}
+	return root;
+}
 
-	tpbrt_size_t out = root;
-	tpbrt_size_t i	 = root;
+/**
+ * @brief Appends one segment to the normalized part of a path: "." and empty segments are skipped, ".." removes the last
+ * segment (never the root).
+ * @param path Path buffer.
+ * @param root Root length.
+ * @param out Length of the normalized part, updated.
+ * @param begin First character of the segment.
+ * @param length Segment length.
+ * @param separator TPBRT_TRUE if a separator follows the segment.
+ * @ingroup path-private
+ */
+static void tpbrt_path_append_segment(tpbrt_char_t* const path, const tpbrt_size_t root, tpbrt_size_t* const out,
+  const tpbrt_size_t begin, const tpbrt_size_t length, const tpbrt_bool_t separator) {
+		if (length == 0u || (length == 1u && path[begin] == '.')) { return; }
+
+		if (length == 2u && path[begin] == '.' && path[begin + 1u] == '.') {
+				if (*out > root) {
+					--*out; // separator after the last segment
+						while (*out > root && tpbrt_path_is_separator(path[*out - 1u]) == TPBRT_FALSE) { --*out; }
+				}
+			return;
+		}
+
+	memmove(path + *out, path + begin, length * sizeof(tpbrt_char_t));
+	*out += length;
+		if (separator == TPBRT_TRUE) { path[(*out)++] = TPBRT_PATH_SEPARATOR; }
+}
+
+/**
+ * @brief Removes "." and ".." segments and repeated separators from an absolute path in place.
+ * @param path Path buffer (size characters, will be '\0' terminated, never longer than before).
+ * @param size Path length.
+ * @return New path length.
+ * @ingroup path-private
+ */
+static tpbrt_size_t tpbrt_path_normalize(tpbrt_char_t* const path, const tpbrt_size_t size) {
+	const tpbrt_size_t root = tpbrt_path_root_length(path, size);
+
+	tpbrt_size_t out		= root;
+	tpbrt_size_t i			= root;
 		while (i < size) {
 			tpbrt_size_t end = i;
 				while (end < size && tpbrt_path_is_separator(path[end]) == TPBRT_FALSE) { ++end; }
-			const tpbrt_size_t length = end - i;
-
-				if (length == 0u || (length == 1u && path[i] == '.')) {
-					// empty or "." segment
-				}
-				else if (length == 2u && path[i] == '.' && path[i + 1u] == '.') {
-					// ".." removes the last segment, never the root
-						if (out > root) {
-							--out; // separator after the last segment
-								while (out > root && tpbrt_path_is_separator(path[out - 1u]) == TPBRT_FALSE) { --out; }
-						}
-				}
-				else {
-					memmove(path + out, path + i, length * sizeof(tpbrt_char_t));
-					out += length;
-						if (end < size) { path[out++] = TPBRT_PATH_SEPARATOR; }
-				}
+			tpbrt_path_append_segment(path, root, &out, i, end - i, end < size ? TPBRT_TRUE : TPBRT_FALSE);
 			i = end + 1u;
 		}
 
@@ -164,4 +185,62 @@ tpbrt_error_t tpbrt_path_resolve(const tpbrt_string_t absolute_directory, const 
 
 		if (tpbrt_path_is_absolute(path) == TPBRT_TRUE) { return tpbrt_path_join(path, TPBRT_EMPTY_STRING, out_path); }
 	return tpbrt_path_join(absolute_directory, path, out_path);
+}
+
+/**
+ * @brief Check if it has secure crt.
+ * @ingroup path-private
+ */
+#if defined(_MSC_VER) || defined(__STDC_LIB_EXT1__)
+#define TPBRT_HAS_SECURE_CRT TPBRT_TRUE
+#else
+#define TPBRT_HAS_SECURE_CRT TPBRT_FALSE
+#endif
+
+/**
+ * @brief Opens file.
+ * @param path Path to file.
+ * @param mode Open file mode.
+ * @return Pointer to file object.
+ * @ingroup path-private
+ */
+static FILE* tpbrt_fopen(const tpbrt_char_t* const path, const tpbrt_char_t* const mode) {
+#if TPBRT_HAS_SECURE_CRT
+	FILE* f = TPBRT_NULL;
+	return fopen_s(&f, path, mode) == 0u ? f : TPBRT_NULL;
+#else
+	return fopen(path, mode);
+#endif
+}
+
+/**
+ * @brief Reads file.
+ * @param path Path to file.
+ * @param out_data Output file data.
+ * @return Error code (possible errors TPBRT_ERROR_FILE_NOT_FOUND, TPBRT_ERROR_OUT_OF_MEMORY, TPBRT_ERROR_NONE).
+ * @ingroup path-private
+ */
+tpbrt_error_t tpbrt_file_read(const tpbrt_char_t* const path, tpbrt_string_t* const out_data) {
+	FILE* f = tpbrt_fopen(path, "rb");
+		if (f == TPBRT_NULL) { return TPBRT_ERROR_FILE_NOT_FOUND; }
+
+	fseek(f, 0, SEEK_END);
+	const tpbrt_long_t size = ftell(f);
+	fseek(f, 0, SEEK_SET);
+		if (size < 0) {
+			fclose(f);
+			return TPBRT_ERROR_FILE_NOT_FOUND;
+		}
+
+	tpbrt_char_t* buffer = malloc((tpbrt_size_t)size + 1u);
+		if (buffer == TPBRT_NULL) {
+			fclose(f);
+			return TPBRT_ERROR_OUT_OF_MEMORY;
+		}
+	const tpbrt_size_t read = fread(buffer, 1u, (tpbrt_size_t)size, f);
+	buffer[read]			= '\0';
+	fclose(f);
+
+	*out_data = (tpbrt_string_t) { .data = buffer, .size = read };
+	return TPBRT_ERROR_NONE;
 }

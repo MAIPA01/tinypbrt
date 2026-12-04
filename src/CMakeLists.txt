@@ -312,6 +312,14 @@ if(TINYPBRT_INSTALL)
         )
     endfunction()
 
+    # licenses: tinypbrt and the third party data compiled into the library (pbrt-v4 spectra, Apache-2.0)
+    install(FILES
+            "${PROJECT_SOURCE_DIR}/LICENSE"
+            "${PROJECT_SOURCE_DIR}/THIRD_PARTY_NOTICES.md"
+            "${PROJECT_SOURCE_DIR}/licenses/pbrt-v4-LICENSE.txt"
+            DESTINATION share/doc/${PROJECT_NAME}
+    )
+
     tinypbrt_install_package(${C_TARGET_NAME} "*.h")
     if (TINYPBRT_BUILD_CPP_WRAPPER)
         tinypbrt_install_package(${CPP_TARGET_NAME} "*.hpp")

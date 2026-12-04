@@ -65,7 +65,12 @@ extern "C" {
 		/// resolved against the directory of the main scene file, like Include (load from memory: working_directory). The
 		/// output image (Film "filename") is kept as written.
 		TPBRT_LOAD_OPTION_FLAG_RESOLVE_FILE_PATHS					  = 1u << 11,
-		/// @brief Converts spectrum and blackbody values to rgb (not implemented yet).
+		/// @brief Converts every spectrum to rgb in the color space active where it was defined (implies
+		/// TPBRT_LOAD_OPTION_FLAG_RESOLVE_BUILTIN_SPECTRA and TPBRT_LOAD_OPTION_FLAG_LOAD_WAVELENGTHS_FILES), for rgb
+		/// renderers. Reflectances and other material and medium values (eta, k, sigma) are projected under the illuminant
+		/// of the color space (white = rgb(1, 1, 1)), light spectra are normalized to a luminance of 1 like pbrt-v4 does
+		/// (the light scale stays separate) and medium emission keeps its absolute value. Constant (float) values and rgb
+		/// values are kept. The result is an approximation of the color the spectrum would give in pbrt-v4.
 		TPBRT_LOAD_OPTION_FLAG_CONVERT_SPECTRA_TO_RGB				  = 1u << 12,
 		/// @brief Skips Material and MakeNamedMaterial; material handles of shapes are invalid.
 		TPBRT_LOAD_OPTION_FLAG_SKIP_MATERIALS						  = 1u << 13,
@@ -78,8 +83,15 @@ extern "C" {
 		TPBRT_LOAD_OPTION_FLAG_SKIP_SHAPES							  = 1u << 16,
 		/// @brief Converts LHS to RHS transform matrices (not implemented yet).
 		TPBRT_LOAD_OPTION_FLAG_CONVERT_TO_RHS						  = 1u << 17,
+		/// @brief Replaces builtin spectra (e.g. "metal-Cu-eta", "stdillum-D65") with their samples from pbrt-v4
+		/// (TPBRT_SPECTRUM_TYPE_WAVELENGTHS, the same values pbrt-v4 uses, illuminants normalized to a luminance of 1).
+		TPBRT_LOAD_OPTION_FLAG_RESOLVE_BUILTIN_SPECTRA				  = 1u << 18,
+		/// @brief Reads spectrum files (pairs of wavelength and value, "#" comments) into TPBRT_SPECTRUM_TYPE_WAVELENGTHS.
+		/// Relative paths are resolved like with TPBRT_LOAD_OPTION_FLAG_RESOLVE_FILE_PATHS. A missing file is
+		/// TPBRT_ERROR_FILE_NOT_FOUND, an invalid one TPBRT_ERROR_PARSE_FLOAT or TPBRT_ERROR_INVALID_PARAM_VALUE.
+		TPBRT_LOAD_OPTION_FLAG_LOAD_WAVELENGTHS_FILES				  = 1u << 19,
 		/// @brief All flags known by this version of the library.
-		TPBRT_LOAD_OPTION_FLAG_ALL									  = (1u << 18) - 1u,
+		TPBRT_LOAD_OPTION_FLAG_ALL									  = (1u << 20) - 1u,
 	} tpbrt_load_option_flag_t;
 
 	/**

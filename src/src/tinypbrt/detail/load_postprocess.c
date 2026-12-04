@@ -48,6 +48,41 @@ static tpbrt_error_t tpbrt_postprocess_compose(tpbrt_transforms_list_builder_t* 
 }
 
 /**
+ * @brief Moves or copies one shape of an object to the scene shapes with the instance transform applied.
+ * @param builder Transforms list builder.
+ * @param instance_transform Transform of the instance.
+ * @param child Shape of the object.
+ * @param move TPBRT_TRUE for the last instance of the object: the shape is moved, otherwise copied.
+ * @param shapes Scene shapes list.
+ * @return Error code.
+ * @ingroup load-options-private
+ */
+static tpbrt_error_t tpbrt_postprocess_flatten_child(tpbrt_transforms_list_builder_t* const builder,
+  const tpbrt_transform_animated_t instance_transform, tpbrt_shape_t* const child, const tpbrt_bool_t move,
+  tpbrt_shapes_list_t* const shapes) {
+	tpbrt_transform_animated_t transform;
+	tpbrt_error_t err = tpbrt_postprocess_compose(builder, instance_transform, child->transform, &transform);
+		if (err != TPBRT_ERROR_NONE) { return err; }
+
+	tpbrt_shape_t shape;
+		if (move == TPBRT_TRUE) {
+			shape = *child;
+			// the child gives its data away and is left as a shape without memory
+			memset(child, 0, sizeof(*child));
+			child->type = TPBRT_SHAPE_TYPE_SPHERE;
+		}
+		else {
+			err = tpbrt_shape_copy(&shape, child);
+				if (err != TPBRT_ERROR_NONE) { return err; }
+		}
+
+	shape.transform = transform;
+	err				= tpbrt_shapes_list_append(shapes, &shape);
+		if (err != TPBRT_ERROR_NONE) { tpbrt_shape_free(&shape); }
+	return err;
+}
+
+/**
  * @brief Replaces object instances with copies of the object shapes in the scene shapes list. The last instance of every
  * object takes the shapes of the object instead of copying them, so an object used once costs no copy.
  * @ingroup load-options-private
@@ -73,26 +108,8 @@ static tpbrt_error_t tpbrt_postprocess_flatten_instances(tpbrt_transforms_list_b
 			const tpbrt_bool_t last		 = --remaining[instance->object.object_idx] == 0u ? TPBRT_TRUE : TPBRT_FALSE;
 
 				for (tpbrt_size_t c = 0u; c < object->children.count && err == TPBRT_ERROR_NONE; ++c) {
-					tpbrt_shape_t* const child = &object->children.shapes[c];
-					tpbrt_transform_animated_t transform;
-					err = tpbrt_postprocess_compose(builder, instance->transform, child->transform, &transform);
-						if (err != TPBRT_ERROR_NONE) { break; }
-
-					tpbrt_shape_t shape;
-						if (last == TPBRT_TRUE) {
-							shape = *child;
-							// the child gives its data away and is left as a shape without memory
-							memset(child, 0, sizeof(*child));
-							child->type = TPBRT_SHAPE_TYPE_SPHERE;
-						}
-						else {
-							err = tpbrt_shape_copy(&shape, child);
-								if (err != TPBRT_ERROR_NONE) { break; }
-						}
-
-					shape.transform = transform;
-					err				= tpbrt_shapes_list_append(&scene->shapes, &shape);
-						if (err != TPBRT_ERROR_NONE) { tpbrt_shape_free(&shape); }
+					err = tpbrt_postprocess_flatten_child(builder, instance->transform, &object->children.shapes[c], last,
+					  &scene->shapes);
 				}
 		}
 

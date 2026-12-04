@@ -351,12 +351,31 @@ tpbrt_error_t err = tpbrt_scene_load_from_file_ex("scene.pbrt", &options, &scene
 | `..._SKIP_MATERIALS/TEXTURES/LIGHTS/SHAPES`         | the directives are only parsed; handles pointing to skipped elements are invalid, `SKIP_LIGHTS` includes area lights, `SKIP_SHAPES` includes objects and instances              |
 | `..._FLATTEN_INSTANCES`                             | every `ObjectInstance` becomes copies of the object shapes (transform = instance * shape), objects and instances are removed                                                    |
 | `..._BAKE_TRANSFORMS`                               | static transforms of meshes are applied to vertices, normals and tangents (transform becomes identity); a handedness flip moves to `reverse_orientation` like in pbrt-v4        |
+| `..._RESOLVE_BUILTIN_SPECTRA`                       | named spectra (`"metal-Cu-eta"`, `"stdillum-D65"`, default light spectra, ...) become `(wavelength, value)` samples - the pbrt-v4 data, see [below](#spectral-data)             |
+| `..._LOAD_WAVELENGTHS_FILES`                        | spectrum files are read into `(wavelength, value)` samples (`#` comments, paths resolved like `RESOLVE_FILE_PATHS`)                                                             |
+| `..._CONVERT_SPECTRA_TO_RGB`                        | implies the two flags above, then every spectrum (samples, blackbody) becomes rgb in the color space active where it was defined                                                |
 
 Converted shapes keep everything else (transform, material, area light, media, alpha) and the geometric normal of the
 original shape. Shapes inside `ObjectBegin` and included files are converted too. Invalid options (unknown or not yet
 implemented flag, too few segments, `size` not set) fail with `TPBRT_ERROR_INVALID_LOAD_OPTIONS`. New fields are only appended to the
 structure and `size` tells the library which fields the caller knows, so a program built against an older header keeps
 working with a newer shared library.
+
+### Spectral data
+
+`RESOLVE_BUILTIN_SPECTRA` and `CONVERT_SPECTRA_TO_RGB` use the spectral data of pbrt-v4 (CIE 1931 color matching
+functions, standard illuminants, metals, glasses and the RGB color spaces), stored exactly as pbrt-v4 builds it at
+runtime. The conversion to rgb follows what pbrt-v4 would render with an rgb film:
+
+- reflectances and other material and medium values (`eta`, `k`, `sigma_a`, ...) are seen under the illuminant of the
+  color space, so a constant spectrum `c` becomes `rgb(c, c, c)`,
+- light spectra (`L`, `I`, area lights, blackbody) keep only their color with luminance 1, because pbrt-v4 divides the
+  light scale by the luminance of the spectrum (`scale` and `power` stay separate parameters),
+- medium emission (`Le`) keeps its absolute value.
+
+The data comes from [pbrt-v4](https://github.com/mmp/pbrt-v4) under the Apache License 2.0; it is generated into
+`src/src/tinypbrt/detail/spectrum_data.c` by `tools/generate_spectrum_data.py`. See
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Error handling
 
@@ -629,3 +648,7 @@ GitHub Pages, together with the [coverage report](#coverage)).
 
 tinypbrt is released under the BSD 3-Clause License with an attribution requirement - see
 [LICENSE](LICENSE) for the full terms.
+
+The spectral data in `src/src/tinypbrt/detail/spectrum_data.c` comes from pbrt-v4 and stays under the Apache License
+2.0 ([licenses/pbrt-v4-LICENSE.txt](licenses/pbrt-v4-LICENSE.txt)) - see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Both files are installed to `share/doc/tinypbrt` together with `LICENSE`.

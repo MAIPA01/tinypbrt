@@ -17,19 +17,12 @@
 #define TPBRT_LOAD_OPTIONS_GET(options, field) (TPBRT_LOAD_OPTIONS_HAS(options, field) ? (options)->field : 0u)
 
 /**
- * @brief Flags implemented by this version of the library (a subset of TPBRT_LOAD_OPTION_FLAG_ALL).
+ * @brief Declared flags which are not implemented yet (temporary: removed together with its check once it is 0, from then
+ * on every flag of TPBRT_LOAD_OPTION_FLAG_ALL works).
  * @ingroup load-options-private
  */
-#define TPBRT_LOAD_OPTION_FLAGS_IMPLEMENTED                                                                                  \
-	((tpbrt_uint_t)(TPBRT_LOAD_OPTION_FLAG_CONVERT_BILINEAR_MESH_TO_TRIANGLE_MESH |                                          \
-					TPBRT_LOAD_OPTION_FLAG_CONVERT_CYLINDER_TO_TRIANGLE_MESH |                                               \
-					TPBRT_LOAD_OPTION_FLAG_CONVERT_DISK_TO_TRIANGLE_MESH |                                                   \
-					TPBRT_LOAD_OPTION_FLAG_CONVERT_SPHERE_TO_TRIANGLE_MESH | TPBRT_LOAD_OPTION_FLAG_APPLY_LOOP_SUBDIVISION | \
-					TPBRT_LOAD_OPTION_FLAG_APPLY_REVERSE_ORIENTATION | TPBRT_LOAD_OPTION_FLAG_IGNORE_UNKNOWN_DIRECTIVES |    \
-					TPBRT_LOAD_OPTION_FLAG_IGNORE_UNKNOWN_PARAMETERS | TPBRT_LOAD_OPTION_FLAG_RESOLVE_FILE_PATHS |           \
-					TPBRT_LOAD_OPTION_FLAG_SKIP_MATERIALS | TPBRT_LOAD_OPTION_FLAG_SKIP_TEXTURES |                           \
-					TPBRT_LOAD_OPTION_FLAG_SKIP_LIGHTS | TPBRT_LOAD_OPTION_FLAG_SKIP_SHAPES |                                \
-					TPBRT_LOAD_OPTION_FLAG_FLATTEN_INSTANCES | TPBRT_LOAD_OPTION_FLAG_BAKE_TRANSFORMS))
+#define TPBRT_LOAD_OPTION_FLAGS_NOT_IMPLEMENTED                                                                     \
+	((tpbrt_uint_t)(TPBRT_LOAD_OPTION_FLAG_CONVERT_CURVE_TO_TRIANGLE_MESH | TPBRT_LOAD_OPTION_FLAG_CONVERT_TO_RHS))
 
 /**
  * @brief Resolves a number of segments.
@@ -60,13 +53,19 @@ tpbrt_error_t tpbrt_load_settings_init(const tpbrt_load_options_t* const options
 
 	// size and flags are required, a zeroed structure (not initialized with TPBRT_LOAD_OPTIONS_INIT) is an error
 		if (TPBRT_LOAD_OPTIONS_HAS(src, flags) == 0) { return TPBRT_ERROR_INVALID_LOAD_OPTIONS; }
-		// unknown flags come from a newer header than this library or from a typo; declared but not implemented flags are
-		// rejected too, so they never silently do nothing
-		if ((src->flags & ~TPBRT_LOAD_OPTION_FLAGS_IMPLEMENTED) != 0u) { return TPBRT_ERROR_INVALID_LOAD_OPTIONS; }
+		// unknown flags come from a newer header than this library or from a typo
+		if ((src->flags & ~(tpbrt_uint_t)TPBRT_LOAD_OPTION_FLAG_ALL) != 0u) { return TPBRT_ERROR_INVALID_LOAD_OPTIONS; }
+		// declared but not implemented flags never silently do nothing
+		if ((src->flags & TPBRT_LOAD_OPTION_FLAGS_NOT_IMPLEMENTED) != 0u) { return TPBRT_ERROR_INVALID_LOAD_OPTIONS; }
 		// custom allocators are not supported yet
 		if (TPBRT_LOAD_OPTIONS_HAS(src, allocator) && src->allocator != TPBRT_NULL) { return TPBRT_ERROR_INVALID_LOAD_OPTIONS; }
 
-	settings->flags			 = src->flags;
+	settings->flags = src->flags;
+		// rgb needs the samples of builtin spectra and of spectrum files
+		if ((settings->flags & (tpbrt_uint_t)TPBRT_LOAD_OPTION_FLAG_CONVERT_SPECTRA_TO_RGB) != 0u) {
+			settings->flags |=
+			  (tpbrt_uint_t)(TPBRT_LOAD_OPTION_FLAG_RESOLVE_BUILTIN_SPECTRA | TPBRT_LOAD_OPTION_FLAG_LOAD_WAVELENGTHS_FILES);
+		}
 	// set by the loader, it knows the working directory
 	settings->base_directory = (tpbrt_string_t) { .data = TPBRT_NULL, .size = 0u };
 

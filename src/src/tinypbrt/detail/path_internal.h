@@ -46,6 +46,15 @@ extern "C" {
 	 */
 	tpbrt_error_t tpbrt_path_resolve(tpbrt_string_t absolute_directory, tpbrt_string_t path, tpbrt_string_t* out_path);
 
+	/**
+	 * @brief Reads the whole file.
+	 * @param path Path to the file.
+	 * @param out_data Output data, '\0' terminated (must be freed with tpbrt_string_free()).
+	 * @return Error code (possible errors TPBRT_ERROR_FILE_NOT_FOUND, TPBRT_ERROR_OUT_OF_MEMORY, TPBRT_ERROR_NONE).
+	 * @ingroup path-private
+	 */
+	tpbrt_error_t tpbrt_file_read(const tpbrt_char_t* path, tpbrt_string_t* out_data);
+
 #ifdef __cplusplus
 }
 #endif

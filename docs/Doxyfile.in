@@ -11,8 +11,9 @@ AUTOLINK_SUPPORT       = YES
 # kotwice nagłówków jak na GitHubie (linki ze spisu treści README); Doxygen >= 1.10
 MARKDOWN_ID_STYLE      = GITHUB
 
-# --- wejście: publiczne nagłówki, README (strona główna) i strony z docs/pages
+# --- wejście: publiczne nagłówki, README (strona główna), informacje o licencjach zewnętrznych i strony z docs/pages
 INPUT                  = "@PROJECT_SOURCE_DIR@/README.md" \
+                         "@PROJECT_SOURCE_DIR@/THIRD_PARTY_NOTICES.md" \
                          "@PROJECT_SOURCE_DIR@/docs/pages" \
                          "@PROJECT_SOURCE_DIR@/src/include"
 FILE_PATTERNS          = *.h *.hpp *.md
