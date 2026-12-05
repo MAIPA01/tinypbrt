@@ -5,6 +5,9 @@
 
 #include <test_helpers.hpp>
 
+#include <array>
+#include <string>
+
 using namespace tpbrt_test;
 
 TEST(scene_shapes, sphere_defaults_and_params) {
@@ -104,7 +107,89 @@ TEST(scene_shapes, curve_defaults) {
 	const tpbrt_shape_curve_params_t& c = s->shapes.shapes[0].as.curve;
 	EXPECT_EQ(c.basis, TPBRT_SHAPE_CURVE_BASIS_BEZIER);
 	EXPECT_EQ(c.type, TPBRT_SHAPE_CURVE_TYPE_FLAT);
-	EXPECT_FLOAT_EQ(c.p[3].x, 3.0f);
+	ASSERT_EQ(c.p.count, 4u);
+	EXPECT_FLOAT_EQ(c.p.data[3].x, 3.0f);
+	EXPECT_EQ(c.n.count, 0u);
+}
+
+TEST(scene_shapes, curve_control_points_follow_pbrt) {
+	struct curve_case {
+		const char* params;
+		tpbrt_error_t error;
+		tpbrt_size_t segments;
+	};
+
+	/* clang-format off */
+	const curve_case cases[] = {
+		{ "\"point3 P\" [ 0 0 0  1 0 0  2 0 0  3 0 0  4 0 0  5 0 0  6 0 0 ]", TPBRT_ERROR_NONE, 2u },
+		{ "\"point3 P\" [ 0 0 0  1 0 0  2 0 0  3 0 0  4 0 0 ]", TPBRT_ERROR_INVALID_PARAM_VALUE, 0u },
+		{ "\"point3 P\" [ 0 0 0  1 0 0  2 0 0 ]", TPBRT_ERROR_INVALID_PARAM_VALUE, 0u },
+		{ "\"integer degree\" 2 \"point3 P\" [ 0 0 0  1 0 0  2 0 0  3 0 0  4 0 0 ]", TPBRT_ERROR_NONE, 2u },
+		{ "\"integer degree\" 2 \"point3 P\" [ 0 0 0  1 0 0  2 0 0  3 0 0 ]", TPBRT_ERROR_INVALID_PARAM_VALUE, 0u },
+		{ "\"string basis\" \"bspline\" \"point3 P\" [ 0 0 0  1 0 0  2 0 0  3 0 0  4 0 0 ]", TPBRT_ERROR_NONE, 2u },
+		{ "\"string basis\" \"bspline\" \"integer degree\" 2 \"point3 P\" [ 0 0 0  1 0 0  2 0 0 ]", TPBRT_ERROR_NONE, 1u },
+		{ "\"string basis\" \"bspline\" \"integer degree\" 2 \"point3 P\" [ 0 0 0  1 0 0 ]", TPBRT_ERROR_INVALID_PARAM_VALUE, 0u },
+		{ "\"float width\" 1", TPBRT_ERROR_MISSING_REQUIRED_PARAMETER, 0u },
+		{ "\"string type\" \"ribbon\" \"point3 P\" [ 0 0 0  1 0 0  2 0 0  3 0 0  4 0 0  5 0 0  6 0 0 ]"
+		  " \"normal N\" [ 0 0 1  0 1 0  0 0 1 ]", TPBRT_ERROR_NONE, 2u },
+		{ "\"string type\" \"ribbon\" \"point3 P\" [ 0 0 0  1 0 0  2 0 0  3 0 0  4 0 0  5 0 0  6 0 0 ]"
+		  " \"normal N\" [ 0 0 1  0 0 1 ]", TPBRT_ERROR_INVALID_PARAM_VALUE, 0u },
+		{ "\"string type\" \"ribbon\" \"point3 P\" [ 0 0 0  1 0 0  2 0 0  3 0 0 ]", TPBRT_ERROR_MISSING_REQUIRED_PARAMETER, 0u },
+	};
+	/* clang-format on */
+		for (const curve_case& c : cases) {
+			const Scene s(std::string("WorldBegin\nShape \"curve\" ") + c.params + "\n");
+			ASSERT_EQ(s.error(), c.error) << c.params;
+				if (s.ok()) {
+					EXPECT_EQ(tpbrt_shape_curve_segments_count(&s->shapes.shapes[0].as.curve), c.segments) << c.params;
+				}
+		}
+
+	// normals of other types are ignored like in pbrt-v4
+	const Scene flat("WorldBegin\nShape \"curve\" \"point3 P\" [ 0 0 0  1 0 0  2 0 0  3 0 0 ] \"normal N\" [ 0 0 1 ]\n");
+	ASSERT_TRUE(flat.ok()) << flat.error();
+	EXPECT_EQ(flat->shapes.shapes[0].as.curve.n.count, 0u);
+}
+
+// NOLINTNEXTLINE(readability-function-cognitive-complexity)
+TEST(scene_shapes, curve_bezier_segments) {
+	/* clang-format off */
+	const Scene s("WorldBegin\n"
+				  "Shape \"curve\" \"point3 P\" [ 0 0 0  1 0 0  2 0 0  3 0 0  4 1 0  5 1 0  6 1 0 ]\n"
+				  "Shape \"curve\" \"integer degree\" 2 \"point3 P\" [ 0 0 0  3 0 0  3 3 0 ]\n"
+				  "Shape \"curve\" \"string basis\" \"bspline\" \"point3 P\" [ 0 0 0  6 0 0  6 6 0  12 6 0  12 12 0 ]\n");
+	/* clang-format on */
+	ASSERT_TRUE(s.ok()) << s.error();
+	const auto segment = [&s](const std::size_t shape, const std::size_t index) {
+		std::array<tpbrt_point3_t, 4> p {};
+		EXPECT_EQ(tpbrt_shape_curve_get_bezier_segment(&s->shapes.shapes[shape].as.curve, index, p.data()), TPBRT_ERROR_NONE);
+		return p;
+	};
+	// Bezier segments share the end point
+	EXPECT_FLOAT_EQ(segment(0, 0)[3].x, 3.0f);
+	EXPECT_FLOAT_EQ(segment(0, 1)[0].x, 3.0f);
+	EXPECT_FLOAT_EQ(segment(0, 1)[3].x, 6.0f);
+	std::array<tpbrt_point3_t, 4> unused {};
+	EXPECT_EQ(tpbrt_shape_curve_get_bezier_segment(&s->shapes.shapes[0].as.curve, 2u, unused.data()),
+	  TPBRT_ERROR_INDEX_OUT_OF_RANGE);
+	EXPECT_EQ(tpbrt_shape_curve_get_bezier_segment(nullptr, 0u, unused.data()), TPBRT_ERROR_INVALID_POINTER);
+	EXPECT_EQ(tpbrt_shape_curve_segments_count(nullptr), 0u);
+
+	// quadratic Bezier elevated: p0, p0 + 2/3 (p1 - p0), p2 + 2/3 (p1 - p2), p2
+	const std::array<tpbrt_point3_t, 4> q = segment(1, 0);
+	EXPECT_FLOAT_EQ(q[1].x, 2.0f);
+	EXPECT_FLOAT_EQ(q[2].x, 3.0f);
+	EXPECT_FLOAT_EQ(q[2].y, 1.0f);
+
+	// cubic b-spline: segment k goes from (p[k] + 4 p[k + 1] + p[k + 2]) / 6 to (p[k + 1] + 4 p[k + 2] + p[k + 3]) / 6
+	const std::array<tpbrt_point3_t, 4> b0 = segment(2, 0);
+	const std::array<tpbrt_point3_t, 4> b1 = segment(2, 1);
+	EXPECT_FLOAT_EQ(b0[0].x, 5.0f);
+	EXPECT_FLOAT_EQ(b0[0].y, 1.0f);
+	EXPECT_FLOAT_EQ(b0[3].x, 7.0f);
+	EXPECT_FLOAT_EQ(b0[3].y, 5.0f);
+	EXPECT_FLOAT_EQ(b1[0].x, b0[3].x);
+	EXPECT_FLOAT_EQ(b1[0].y, b0[3].y);
 }
 
 TEST(scene_shapes, curve_explicit_basis_and_type) {

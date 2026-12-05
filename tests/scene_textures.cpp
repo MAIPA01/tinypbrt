@@ -105,3 +105,21 @@ TEST(scene_textures, error_after_spectrum_does_not_leak) {
 	  TPBRT_ERROR_NONE);
 	/* clang-format on */
 }
+
+TEST(scene_textures, texture_space_transforms) {
+	/* clang-format off */
+	const Scene s("WorldBegin\nTranslate 1 2 3\n"
+				  "Texture \"a\" \"float\" \"checkerboard\" \"integer dimension\" 3\n"
+				  "Texture \"b\" \"float\" \"marble\"\n"
+				  "Texture \"c\" \"float\" \"directionmix\" \"vector3 dir\" [ 1 0 0 ]\n"
+				  "Texture \"d\" \"float\" \"dots\" \"string mapping\" \"planar\"\n"
+				  "Texture \"e\" \"float\" \"fbm\"\n");
+	/* clang-format on */
+	ASSERT_TRUE(s.ok()) << s.error();
+	ASSERT_EQ(s->textures.count, 5u);
+	const tpbrt_texture_t* const t			 = s->textures.textures;
+	const tpbrt_transform_handle_t handles[] = { t[0].as.checkerboard.transform, t[1].as.marble.transform,
+		t[2].as.direction_mix.transform, t[3].mapping_as.planar.transform, t[4].as.fbm.transform };
+		for (const tpbrt_transform_handle_t handle : handles) { TPBRT_EXPECT_VEC3_NEAR(origin(*s, handle), 1.0f, 2.0f, 3.0f); }
+	EXPECT_FLOAT_EQ(t[2].as.direction_mix.dir.x, 1.0f) << "dir stays in texture space";
+}

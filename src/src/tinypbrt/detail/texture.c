@@ -243,12 +243,15 @@ static tpbrt_error_t tpbrt_texture_read_mapping_cylindrical(tpbrt_texture_mappin
  * @brief Reads planar mapping parameters.
  * @param planar Planar mapping data.
  * @param params Parameters list.
+ * @param transform Transform.
  * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
  * @ingroup texture-private
  */
 static tpbrt_error_t tpbrt_texture_read_mapping_planar(tpbrt_texture_mapping_planar_params_t* const planar,
-  const tpbrt_params_list_t* const params) {
+  const tpbrt_params_list_t* const params, const tpbrt_transform_handle_t transform) {
 		if (planar == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
+
+	planar->transform						 = transform;
 
 	static const tpbrt_string_t UDeltaStr	 = TPBRT_STRING_INIT("udelta");
 	static const tpbrt_string_t VDeltaStr	 = TPBRT_STRING_INIT("vdelta");
@@ -313,12 +316,16 @@ static tpbrt_error_t tpbrt_texture_read_bilerp(tpbrt_texture_bilerp_params_t* co
  * @param params Parameters list.
  * @param textures Textures list.
  * @param type Texture type.
+ * @param transform Transform.
  * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
  * @ingroup texture-private
  */
 static tpbrt_error_t tpbrt_texture_read_checkerboard(tpbrt_texture_checkerboard_params_t* const checkerboard,
-  const tpbrt_params_list_t* const params, const tpbrt_textures_list_t* const textures, const tpbrt_texture_type_t type) {
+  const tpbrt_params_list_t* const params, const tpbrt_textures_list_t* const textures, const tpbrt_texture_type_t type,
+  const tpbrt_transform_handle_t transform) {
 		if (checkerboard == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
+
+	checkerboard->transform							= transform;
 
 	static const tpbrt_string_t DimensionStr		= TPBRT_STRING_INIT("dimension");
 	static const tpbrt_string_t Tex1Str				= TPBRT_STRING_INIT("tex1");
@@ -363,12 +370,16 @@ static tpbrt_error_t tpbrt_texture_read_constant(tpbrt_texture_constant_params_t
  * @param params Parameters list.
  * @param textures Textures list.
  * @param type Texture type.
+ * @param transform Transform.
  * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
  * @ingroup texture-private
  */
 static tpbrt_error_t tpbrt_texture_read_direction_mix(tpbrt_texture_direction_mix_params_t* const direction_mix,
-  const tpbrt_params_list_t* const params, const tpbrt_textures_list_t* const textures, const tpbrt_texture_type_t type) {
+  const tpbrt_params_list_t* const params, const tpbrt_textures_list_t* const textures, const tpbrt_texture_type_t type,
+  const tpbrt_transform_handle_t transform) {
 		if (direction_mix == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
+
+	direction_mix->transform						= transform;
 
 	static const tpbrt_string_t Tex1Str				= TPBRT_STRING_INIT("tex1");
 	static const tpbrt_string_t Tex2Str				= TPBRT_STRING_INIT("tex2");
@@ -576,12 +587,15 @@ static tpbrt_error_t tpbrt_texture_read_image_map(tpbrt_texture_image_map_params
  * @brief Reads marble parameters.
  * @param marble Marble data.
  * @param params Parameters list.
+ * @param transform Transform.
  * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
  * @ingroup texture-private
  */
 static tpbrt_error_t tpbrt_texture_read_marble(tpbrt_texture_marble_params_t* const marble,
-  const tpbrt_params_list_t* const params) {
+  const tpbrt_params_list_t* const params, const tpbrt_transform_handle_t transform) {
 		if (marble == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
+
+	marble->transform							= transform;
 
 	static const tpbrt_string_t OctavesStr		= TPBRT_STRING_INIT("octaves");
 	static const tpbrt_string_t RoughnessStr	= TPBRT_STRING_INIT("roughness");
@@ -771,7 +785,7 @@ tpbrt_error_t tpbrt_texture_init(const tpbrt_string_t name, const tpbrt_string_t
 				break;
 			}
 			case TPBRT_TEXTURE_MAPPING_PLANAR: {
-				err = tpbrt_texture_read_mapping_planar(&texture->mapping_as.planar, params);
+				err = tpbrt_texture_read_mapping_planar(&texture->mapping_as.planar, params, transform);
 				break;
 			}
 		}
@@ -789,7 +803,7 @@ tpbrt_error_t tpbrt_texture_init(const tpbrt_string_t name, const tpbrt_string_t
 				break;
 			}
 			case TPBRT_TEXTURE_CLASS_CHECKER_BOARD: {
-				err = tpbrt_texture_read_checkerboard(&texture->as.checkerboard, params, textures, texture->type);
+				err = tpbrt_texture_read_checkerboard(&texture->as.checkerboard, params, textures, texture->type, transform);
 				break;
 			}
 			case TPBRT_TEXTURE_CLASS_CONSTANT: {
@@ -797,7 +811,7 @@ tpbrt_error_t tpbrt_texture_init(const tpbrt_string_t name, const tpbrt_string_t
 				break;
 			}
 			case TPBRT_TEXTURE_CLASS_DIRECTION_MIX: {
-				err = tpbrt_texture_read_direction_mix(&texture->as.direction_mix, params, textures, texture->type);
+				err = tpbrt_texture_read_direction_mix(&texture->as.direction_mix, params, textures, texture->type, transform);
 				break;
 			}
 			case TPBRT_TEXTURE_CLASS_DOTS: {
@@ -821,7 +835,7 @@ tpbrt_error_t tpbrt_texture_init(const tpbrt_string_t name, const tpbrt_string_t
 				break;
 			}
 			case TPBRT_TEXTURE_CLASS_MARBLE: {
-				err = tpbrt_texture_read_marble(&texture->as.marble, params);
+				err = tpbrt_texture_read_marble(&texture->as.marble, params, transform);
 				break;
 			}
 			case TPBRT_TEXTURE_CLASS_MIX: {

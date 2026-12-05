@@ -244,7 +244,15 @@ TEST(cpp_variants, every_shape_type) {
 	const tpbrt::point3_array p = s.shapes()[3].as_triangle_mesh()->p();
 	EXPECT_FLOAT_EQ(p[1].x(), 1.0f);
 	EXPECT_FLOAT_EQ(p[2].y(), 1.0f);
-	EXPECT_EQ(s.shapes()[5].as_curve()->p()[3].x(), 3.0f);
+	const tpbrt::shape_curve_params curve = *s.shapes()[5].as_curve();
+	EXPECT_EQ(curve.p().size(), 4u);
+	EXPECT_EQ(curve.p()[3].x(), 3.0f);
+	EXPECT_TRUE(curve.n().empty());
+	EXPECT_EQ(curve.segments_count(), 1u);
+	const auto bezier = curve.bezier_segment(0);
+	ASSERT_TRUE(bezier.has_value());
+	EXPECT_EQ((*bezier)[3].x, 3.0f);
+	EXPECT_EQ(curve.bezier_segment(1).get_error(), tpbrt::error::INDEX_OUT_OF_RANGE);
 }
 
 TEST(cpp_variants, unknown_type_gives_empty_optional) {

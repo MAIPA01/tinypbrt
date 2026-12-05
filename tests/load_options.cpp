@@ -1150,6 +1150,51 @@ TEST(load_options, curve_bases_follow_pbrt) {
 	TPBRT_EXPECT_VEC3_NEAR(center(only_mesh(bezier), 4), 0.0f, 3.0f, 6.0f);
 }
 
+TEST(load_options, multi_segment_curves) {
+	const tpbrt_load_options_t options = curve_options(2u, 1u);
+	/* clang-format off */
+	const Scene ribbon("WorldBegin\nShape \"curve\" \"string type\" \"ribbon\""
+					   " \"point3 P\" [ 0 0 0  1 0 0  2 0 0  3 0 0  4 0 0  5 0 0  6 0 0 ]"
+					   " \"normal N\" [ 0 0 1  0 1 0  0 0 1 ] \"float width0\" 1 \"float width1\" 3\n", &options);
+	/* clang-format on */
+	ASSERT_TRUE(ribbon.ok()) << ribbon.error();
+	const tpbrt_shape_triangle_mesh_params_t& m = only_mesh(ribbon);
+	// 2 segments x 3 rows x 2 vertices
+	ASSERT_EQ(m.p.count, 12u);
+	expect_consistent_mesh(m);
+	// every segment interpolates its own pair of normals: z -> y, then y -> z
+	EXPECT_NEAR(m.n.data[0].z, 1.0f, EPS);
+	EXPECT_NEAR(m.n.data[4].y, 1.0f, EPS);
+	EXPECT_NEAR(m.n.data[6].y, 1.0f, EPS);
+	EXPECT_NEAR(m.n.data[10].z, 1.0f, EPS);
+	// width along the whole curve: 1 at x = 0, 2 at x = 3, 3 at x = 6 (strip across y or z)
+	const auto width = [&m](const std::size_t row) { return length(sub(to_vec(m.p.data[row * 2 + 1]), to_vec(m.p.data[row * 2]))); };
+	EXPECT_NEAR(width(0), 1.0, 1e-5);
+	EXPECT_NEAR(width(2), 2.0, 1e-5);
+	EXPECT_NEAR(width(5), 3.0, 1e-5);
+	// u restarts on every segment like in pbrt-v4
+	EXPECT_NEAR(m.uv.data[4].x, 1.0f, EPS);
+	EXPECT_NEAR(m.uv.data[6].x, 0.0f, EPS);
+}
+
+TEST(load_options, flatten_copies_curves) {
+	const tpbrt_load_options_t options = options_with(TPBRT_LOAD_OPTION_FLAG_FLATTEN_INSTANCES);
+	/* clang-format off */
+	const Scene s("WorldBegin\nObjectBegin \"hair\"\nShape \"curve\" \"string type\" \"ribbon\""
+				  " \"point3 P\" [ 0 0 0  1 0 0  2 0 0  3 0 0 ] \"normal N\" [ 0 0 1  0 1 0 ]\nObjectEnd\n"
+				  "ObjectInstance \"hair\"\nTranslate 0 5 0\nObjectInstance \"hair\"\n", &options);
+	/* clang-format on */
+	ASSERT_TRUE(s.ok()) << s.error();
+	ASSERT_EQ(s->shapes.count, 2u);
+	const tpbrt_shape_curve_params_t& a = s->shapes.shapes[0].as.curve;
+	const tpbrt_shape_curve_params_t& b = s->shapes.shapes[1].as.curve;
+	ASSERT_EQ(a.p.count, 4u);
+	ASSERT_EQ(b.p.count, 4u);
+	ASSERT_EQ(a.n.count, 2u);
+	EXPECT_NE(a.p.data, b.p.data) << "the copy owns its arrays";
+	EXPECT_EQ(b.n.data[1].y, 1.0f);
+}
+
 TEST(load_options, degenerate_curves_have_finite_vertices) {
 	const tpbrt_load_options_t options = curve_options(4u, 0u);
 	const char* const curves[]		   = {
@@ -1263,9 +1308,10 @@ TEST(load_options, convert_to_rhs_mirrors_the_world) {
 							 light.as.point.from.z),
 	  -1.0f, 2.0f, 3.0f);
 
-	// planar mapping: dot(mirrored point, mirrored v1) is the same
-	EXPECT_EQ(rhs->textures.textures[0].mapping_as.planar.v1.x, -1.0f);
-	EXPECT_EQ(rhs->textures.textures[0].mapping_as.planar.v2.y, 1.0f);
+	// planar mapping: texture space is kept, the render from texture transform is mirrored
+	const tpbrt_texture_mapping_planar_params_t& planar = rhs->textures.textures[0].mapping_as.planar;
+	EXPECT_EQ(planar.v1.x, 1.0f);
+	EXPECT_EQ(matrix_of(*rhs, planar.transform).m00, -1.0f);
 }
 
 TEST(load_options, convert_to_rhs_camera_looks_along_minus_z) {
@@ -1339,9 +1385,9 @@ TEST(load_options, convert_to_rhs_mirrors_curves) {
 	/* clang-format on */
 	ASSERT_TRUE(s.ok()) << s.error();
 	const tpbrt_shape_curve_params_t& c = s->shapes.shapes[0].as.curve;
-	EXPECT_EQ(c.p[3].x, -3.0f);
-	EXPECT_EQ(c.n[0].x, -1.0f);
-	TPBRT_EXPECT_VEC3_NEAR(world_point(*s, s->shapes.shapes[0], c.p[3]), -4.0f, 0.0f, 0.0f);
+	EXPECT_EQ(c.p.data[3].x, -3.0f);
+	EXPECT_EQ(c.n.data[0].x, -1.0f);
+	TPBRT_EXPECT_VEC3_NEAR(world_point(*s, s->shapes.shapes[0], c.p.data[3]), -4.0f, 0.0f, 0.0f);
 }
 
 // endregion

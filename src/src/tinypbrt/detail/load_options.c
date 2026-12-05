@@ -37,6 +37,58 @@ static tpbrt_error_t tpbrt_load_settings_segments(const tpbrt_uint_t value, cons
 	return TPBRT_ERROR_NONE;
 }
 
+/**
+ * @brief Resolves every number of segments of the options.
+ * @ingroup load-options-private
+ */
+static tpbrt_error_t tpbrt_load_settings_init_segments(const tpbrt_load_options_t* const src,
+  tpbrt_load_settings_t* const settings) {
+	// curves: 0 stays 0, the default depends on the curve (its splitdepth, ribbon or tube)
+	static const tpbrt_uint_t PerCurveDefault = 0u;
+	static const tpbrt_uint_t CurveMin		  = 1u;
+	// around the axis of a quadric
+	static const tpbrt_uint_t AroundDefault	  = 32u;
+	static const tpbrt_uint_t AroundMin		  = 3u;
+	// along a cylinder and between the radii of a disk
+	static const tpbrt_uint_t AlongDefault	  = 1u;
+	static const tpbrt_uint_t AlongMin		  = 1u;
+	// from zmin to zmax of a sphere
+	static const tpbrt_uint_t SphereVDefault  = 16u;
+	static const tpbrt_uint_t SphereVMin	  = 2u;
+
+	tpbrt_error_t err = tpbrt_load_settings_segments(TPBRT_LOAD_OPTIONS_GET(src, curve_segments), PerCurveDefault, CurveMin,
+	  &settings->curve_segments);
+		if (err == TPBRT_ERROR_NONE) {
+			err = tpbrt_load_settings_segments(TPBRT_LOAD_OPTIONS_GET(src, curve_width_segments), PerCurveDefault, CurveMin,
+			  &settings->curve_width_segments);
+		}
+		if (err == TPBRT_ERROR_NONE) {
+			err = tpbrt_load_settings_segments(TPBRT_LOAD_OPTIONS_GET(src, cylinder_u_segments), AroundDefault, AroundMin,
+			  &settings->cylinder_u_segments);
+		}
+		if (err == TPBRT_ERROR_NONE) {
+			err = tpbrt_load_settings_segments(TPBRT_LOAD_OPTIONS_GET(src, cylinder_v_segments), AlongDefault, AlongMin,
+			  &settings->cylinder_v_segments);
+		}
+		if (err == TPBRT_ERROR_NONE) {
+			err = tpbrt_load_settings_segments(TPBRT_LOAD_OPTIONS_GET(src, disk_u_segments), AroundDefault, AroundMin,
+			  &settings->disk_u_segments);
+		}
+		if (err == TPBRT_ERROR_NONE) {
+			err = tpbrt_load_settings_segments(TPBRT_LOAD_OPTIONS_GET(src, disk_v_segments), AlongDefault, AlongMin,
+			  &settings->disk_v_segments);
+		}
+		if (err == TPBRT_ERROR_NONE) {
+			err = tpbrt_load_settings_segments(TPBRT_LOAD_OPTIONS_GET(src, sphere_u_segments), AroundDefault, AroundMin,
+			  &settings->sphere_u_segments);
+		}
+		if (err == TPBRT_ERROR_NONE) {
+			err = tpbrt_load_settings_segments(TPBRT_LOAD_OPTIONS_GET(src, sphere_v_segments), SphereVDefault, SphereVMin,
+			  &settings->sphere_v_segments);
+		}
+	return err;
+}
+
 tpbrt_error_t tpbrt_load_settings_init(const tpbrt_load_options_t* const options, tpbrt_load_settings_t* const settings) {
 		if (settings == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
@@ -59,29 +111,5 @@ tpbrt_error_t tpbrt_load_settings_init(const tpbrt_load_options_t* const options
 	// set by the loader, it knows the working directory
 	settings->base_directory = (tpbrt_string_t) { .data = TPBRT_NULL, .size = 0u };
 
-	// curves: 0 stays 0, the default depends on the curve (its splitdepth, ribbon or tube)
-	tpbrt_error_t err =
-	  tpbrt_load_settings_segments(TPBRT_LOAD_OPTIONS_GET(src, curve_segments), 0u, 1u, &settings->curve_segments);
-		if (err != TPBRT_ERROR_NONE) { return err; }
-
-	err =
-	  tpbrt_load_settings_segments(TPBRT_LOAD_OPTIONS_GET(src, curve_width_segments), 0u, 1u, &settings->curve_width_segments);
-		if (err != TPBRT_ERROR_NONE) { return err; }
-
-	err = tpbrt_load_settings_segments(TPBRT_LOAD_OPTIONS_GET(src, cylinder_u_segments), 32u, 3u, &settings->cylinder_u_segments);
-		if (err != TPBRT_ERROR_NONE) { return err; }
-
-	err = tpbrt_load_settings_segments(TPBRT_LOAD_OPTIONS_GET(src, cylinder_v_segments), 1u, 1u, &settings->cylinder_v_segments);
-		if (err != TPBRT_ERROR_NONE) { return err; }
-
-	err = tpbrt_load_settings_segments(TPBRT_LOAD_OPTIONS_GET(src, disk_u_segments), 32u, 3u, &settings->disk_u_segments);
-		if (err != TPBRT_ERROR_NONE) { return err; }
-
-	err = tpbrt_load_settings_segments(TPBRT_LOAD_OPTIONS_GET(src, disk_v_segments), 1u, 1u, &settings->disk_v_segments);
-		if (err != TPBRT_ERROR_NONE) { return err; }
-
-	err = tpbrt_load_settings_segments(TPBRT_LOAD_OPTIONS_GET(src, sphere_u_segments), 32u, 3u, &settings->sphere_u_segments);
-		if (err != TPBRT_ERROR_NONE) { return err; }
-
-	return tpbrt_load_settings_segments(TPBRT_LOAD_OPTIONS_GET(src, sphere_v_segments), 16u, 2u, &settings->sphere_v_segments);
+	return tpbrt_load_settings_init_segments(src, settings);
 }

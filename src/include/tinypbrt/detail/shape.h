@@ -4,6 +4,8 @@
 
 #include <tinypbrt/detail/fwd.h>
 
+#include <tinypbrt/detail/error.h>
+#include <tinypbrt/detail/export.h>
 #include <tinypbrt/detail/light.h>
 #include <tinypbrt/detail/material.h>
 #include <tinypbrt/detail/math.h>
@@ -103,10 +105,13 @@ extern "C" {
 	 * @ingroup shape-public
 	 */
 	typedef struct tpbrt_shape_curve_params_t {
-		/// @brief Control points for the cubic Bezier spline that goes along the center of the curve shape.
-		tpbrt_point3_t p[4];
-		/// @brief For "ribbon" curves, these normals are respectively used at endpoints of the curve to orient the surface there. Intermediate normals are interpolated using spherical linear interpolation.
-		tpbrt_normal_t n[2];
+		/// @brief Control points of the spline along the center of the curve: degree + 1 + k * degree points for the
+		/// "bezier" basis (k + 1 segments sharing their end points), at least degree + 1 for "bspline" (one segment per
+		/// point after the first degree points). See tpbrt_shape_curve_segments_count().
+		tpbrt_point3_array_t p;
+		/// @brief For "ribbon" curves one normal per segment end point (segments count + 1), used to orient the surface
+		/// there; intermediate normals are interpolated using spherical linear interpolation. Empty for other types.
+		tpbrt_normal_array_t n;
 		/// @brief Width of the curve.
 		tpbrt_float_t width;
 		/// @brief Width of the curve at the start point. If specified, these override the "width" parameter.
@@ -264,6 +269,28 @@ extern "C" {
 		/// @brief Number of shapes in list.
 		tpbrt_size_t count;
 	} tpbrt_shapes_list_t;
+
+	/**
+	 * @brief Returns the number of cubic Bezier segments of a curve, split the same way as pbrt-v4 does it.
+	 * @param curve Curve parameters.
+	 * @return (count - 1) / degree for the "bezier" basis, count - degree for "bspline", 0 for TPBRT_NULL or a number of
+	 * control points the basis does not accept.
+	 * @ingroup shape-public
+	 */
+	TPBRT_API tpbrt_size_t tpbrt_shape_curve_segments_count(const tpbrt_shape_curve_params_t* curve);
+	/**
+	 * @brief Returns the control points of one segment of a curve as a cubic Bezier, the form pbrt-v4 renders: degree 2
+	 * segments are elevated to degree 3 and uniform b-spline segments are converted to the Bezier basis. pbrt-v4 gives the
+	 * segment the width lerp(segment / count, width0, width1) at its start and lerp((segment + 1) / count, ...) at its end
+	 * and, for a ribbon, the normals n[segment] and n[segment + 1].
+	 * @param curve Curve parameters.
+	 * @param segment Index of the segment (less than tpbrt_shape_curve_segments_count()).
+	 * @param out_points Output control points of the cubic Bezier.
+	 * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_INDEX_OUT_OF_RANGE, TPBRT_ERROR_NONE).
+	 * @ingroup shape-public
+	 */
+	TPBRT_API tpbrt_error_t tpbrt_shape_curve_get_bezier_segment(const tpbrt_shape_curve_params_t* curve, tpbrt_size_t segment,
+	  tpbrt_point3_t out_points[4]);
 
 #ifdef __cplusplus
 }

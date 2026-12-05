@@ -6,6 +6,8 @@
 
 #include <tinypbrt/detail/shape.h>
 
+#include <array>
+
 #include <tinypbrt/detail/cpp/light.hpp>
 #include <tinypbrt/detail/cpp/material.hpp>
 #include <tinypbrt/detail/cpp/math.hpp>
@@ -180,21 +182,30 @@ namespace tpbrt {
 	 * @ingroup shape-cpp-public
 	 */
 	struct shape_curve_params : detail::wrapper<shape_curve_params, tpbrt_shape_curve_params_t> {
-		/// @brief Type used to read p value.
-		using p_array_type = array<tpbrt_point3_t[4], point3>;
-
-		/// @brief Type used to read n value.
-		using n_array_type = array<tpbrt_normal_t[2], normal>;
-
+		/// @brief Control points of one cubic Bezier segment (see bezier_segment()).
+		using bezier_points_type = std::array<tpbrt_point3_t, 4>;
 
 		/// @brief Default wrapper constructor.
 		using wrapper::wrapper;
 
 		/// @brief Returns p value.
-		[[nodiscard]] constexpr p_array_type p() const noexcept { return _native->p; }
+		[[nodiscard]] constexpr point3_array p() const noexcept { return _native->p; }
 
 		/// @brief Returns n value.
-		[[nodiscard]] constexpr n_array_type n() const noexcept { return _native->n; }
+		[[nodiscard]] constexpr normal_array n() const noexcept { return _native->n; }
+
+		/// @brief Returns the number of cubic Bezier segments (tpbrt_shape_curve_segments_count()).
+		[[nodiscard]] size_t segments_count() const noexcept { return tpbrt_shape_curve_segments_count(_native); }
+
+		/// @brief Returns the control points of a segment as a cubic Bezier (tpbrt_shape_curve_get_bezier_segment()).
+		[[nodiscard]] result<bezier_points_type> bezier_segment(const size_t segment) const noexcept {
+			bezier_points_type points {};
+				if (const auto err = static_cast<error>(tpbrt_shape_curve_get_bezier_segment(_native, segment, points.data()));
+				  err != error::NONE) {
+					return err;
+				}
+			return points;
+		}
 
 		/// @brief Returns width value.
 		[[nodiscard]] constexpr float_t width() const noexcept { return _native->width; }

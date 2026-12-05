@@ -91,8 +91,8 @@ extern "C" {
 		/// Triangle meshes, bilinear meshes, loop subdivision surfaces and curves are mirrored in their own data (positions,
 		/// normals, tangents, reversed winding) and get S * M * S, so their handedness and outward normals stay; object
 		/// instances get S * M * S too. The camera to world transform becomes S * M * F (F = diag(1, 1, -1)): the camera
-		/// looks along -z with x right and y up (OpenGL, glTF). Planar texture mapping vectors are mirrored. Applied at the
-		/// end of loading, before TPBRT_LOAD_OPTION_FLAG_FLATTEN_INSTANCES.
+		/// looks along -z with x right and y up (OpenGL, glTF). Texture space is kept. Applied at the end of loading,
+		/// before TPBRT_LOAD_OPTION_FLAG_FLATTEN_INSTANCES.
 		TPBRT_LOAD_OPTION_FLAG_CONVERT_TO_RHS						  = 1u << 17,
 		/// @brief Replaces builtin spectra (e.g. "metal-Cu-eta", "stdillum-D65") with their samples from pbrt-v4
 		/// (TPBRT_SPECTRUM_TYPE_WAVELENGTHS, the same values pbrt-v4 uses, illuminants normalized to a luminance of 1).

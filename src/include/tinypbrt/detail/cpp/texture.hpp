@@ -229,8 +229,13 @@ namespace tpbrt {
 		/// @brief Returns dimension value.
 		[[nodiscard]] constexpr uint_t dimension() const noexcept { return _native->dimension; }
 
+		/// @brief Returns transform value.
+		[[nodiscard]] constexpr transform_handle transform() const noexcept { return _native->transform; }
+
 		/// @brief Conversion to tuple.
-		[[nodiscard]] constexpr auto reflect() const noexcept { return std::make_tuple(tex1(), tex2(), dimension()); }
+		[[nodiscard]] constexpr auto reflect() const noexcept {
+			return std::make_tuple(tex1(), tex2(), dimension(), transform());
+		}
 	};
 
 	/**
@@ -241,7 +246,7 @@ namespace tpbrt {
 		/// @brief Default wrapper constructor.
 		using wrapper::wrapper;
 
-		/// @brief Returns value value.
+		/// @brief Returns value.
 		[[nodiscard]] constexpr texture_handle value() const noexcept { return _native->value; }
 
 		/// @brief Conversion to tuple.
@@ -265,8 +270,11 @@ namespace tpbrt {
 		/// @brief Returns dir value.
 		[[nodiscard]] constexpr vec dir() const noexcept { return _native->dir; }
 
+		/// @brief Returns transform value.
+		[[nodiscard]] constexpr transform_handle transform() const noexcept { return _native->transform; }
+
 		/// @brief Conversion to tuple.
-		[[nodiscard]] constexpr auto reflect() const noexcept { return std::make_tuple(tex1(), tex2(), dir()); }
+		[[nodiscard]] constexpr auto reflect() const noexcept { return std::make_tuple(tex1(), tex2(), dir(), transform()); }
 	};
 
 	/**
@@ -492,9 +500,12 @@ namespace tpbrt {
 		/// @brief Returns variation value.
 		[[nodiscard]] constexpr float_t variation() const noexcept { return _native->variation; }
 
+		/// @brief Returns transform value.
+		[[nodiscard]] constexpr transform_handle transform() const noexcept { return _native->transform; }
+
 		/// @brief Conversion to tuple.
 		[[nodiscard]] constexpr auto reflect() const noexcept {
-			return std::make_tuple(octaves(), roughness(), scale(), variation());
+			return std::make_tuple(octaves(), roughness(), scale(), variation(), transform());
 		}
 	};
 
@@ -681,8 +692,13 @@ namespace tpbrt {
 		/// @brief Returns v2 value.
 		[[nodiscard]] constexpr vec v2() const noexcept { return _native->v2; }
 
+		/// @brief Returns transform value.
+		[[nodiscard]] constexpr transform_handle transform() const noexcept { return _native->transform; }
+
 		/// @brief Conversion to tuple.
-		[[nodiscard]] constexpr auto reflect() const noexcept { return std::make_tuple(u_delta(), v_delta(), v1(), v2()); }
+		[[nodiscard]] constexpr auto reflect() const noexcept {
+			return std::make_tuple(u_delta(), v_delta(), v1(), v2(), transform());
+		}
 	};
 
 	/**

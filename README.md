@@ -120,7 +120,7 @@ project(my_renderer LANGUAGES C)
 # https://github.com/cpm-cmake/CPM.cmake#adding-cpm
 include(cmake/CPM.cmake)
 
-CPMAddPackage("gh:MAIPA01/tinypbrt@v1.1.1")
+CPMAddPackage("gh:MAIPA01/tinypbrt@v2.0.0")
 
 add_executable(my_renderer main.c)
 target_link_libraries(my_renderer PRIVATE tinypbrt::tinypbrt)
@@ -130,7 +130,7 @@ target_link_libraries(my_renderer PRIVATE tinypbrt::tinypbrt)
 # target_link_libraries(my_renderer PRIVATE tinypbrt::tinypbrt_cpp)
 ```
 
-`gh:MAIPA01/tinypbrt@v1.1.1` fetches the git tag `v1.1.1`. To follow a branch or pin a commit, or to pass options, use
+`gh:MAIPA01/tinypbrt@v2.0.0` fetches the git tag `v2.0.0`. To follow a branch or pin a commit, or to pass options, use
 the long form:
 
 ```cmake
@@ -162,7 +162,7 @@ projects.
 include(FetchContent)
 FetchContent_Declare(tinypbrt
         GIT_REPOSITORY https://github.com/MAIPA01/tinypbrt.git
-        GIT_TAG v1.1.1
+        GIT_TAG v2.0.0
 )
 FetchContent_MakeAvailable(tinypbrt)
 
@@ -185,11 +185,11 @@ cmake --install build --prefix /opt/tinypbrt
 ```
 
 ```cmake
-find_package(tinypbrt 1.1 REQUIRED CONFIG)   # -DCMAKE_PREFIX_PATH=/opt/tinypbrt
+find_package(tinypbrt 2.0 REQUIRED CONFIG)   # -DCMAKE_PREFIX_PATH=/opt/tinypbrt
 target_link_libraries(my_renderer PRIVATE tinypbrt::tinypbrt)
 
 # C++ wrapper (finds tinypbrt by itself)
-find_package(tinypbrt_cpp 1.1 REQUIRED CONFIG)
+find_package(tinypbrt_cpp 2.0 REQUIRED CONFIG)
 target_link_libraries(my_cpp_renderer PRIVATE tinypbrt::tinypbrt_cpp)
 ```
 
@@ -374,8 +374,8 @@ pbrt-v4 is left-handed: its camera looks along +z with x to the right. `CONVERT_
   normals, tangents, reversed winding) and their transforms (and those of object instances) become `S * M * S`, so
   winding still gives outward normals and no transform has a negative determinant,
 - everything else (lights, media, texture transforms, spheres, cylinders, disks and PLY files, which tinypbrt does not
-  read) gets `S * M`; such a transform swaps handedness, which pbrt-v4 and `BAKE_TRANSFORMS` handle,
-- planar texture mapping vectors are mirrored.
+  read) gets `S * M`; such a transform swaps handedness, which pbrt-v4 and `BAKE_TRANSFORMS` handle. Texture space stays
+  as it is, so 3D textures, texture mappings and direction mix give the same values at the mirrored points.
 
 ### Spectral data
 

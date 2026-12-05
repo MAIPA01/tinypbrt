@@ -40,15 +40,16 @@ static double tpbrt_samples_eval(const tpbrt_wavelength_t* const samples, const 
  * @ingroup spectrum-convert-private
  */
 static double tpbrt_blackbody(const double lambda, const double temperature) {
+	// speed of light, Planck and Boltzmann constants (the values of pbrt-v4)
+	static const double C		  = 299792458.0;
+	static const double H		  = 6.62606957e-34;
+	static const double Kb		  = 1.3806488e-23;
+	static const double Nanometer = 1e-9;
 		if (temperature <= 0.0) { return 0.0; }
-	const double c		  = 299792458.0;
-	const double h		  = 6.62606957e-34;
-	const double kb		  = 1.3806488e-23;
-	const double nm		  = 1e-9;
-	const double two_h_c2 = 2.0 * h * c * c;
-	const double l		  = lambda * nm;
-	const double l2		  = l * l;
-	return two_h_c2 / (l2 * l2 * l * (exp((h * c) / (l * kb * temperature)) - 1.0));
+	const double two_hc2 = 2.0 * H * C * C;
+	const double l		 = lambda * Nanometer;
+	const double l2		 = l * l;
+	return two_hc2 / (l2 * l2 * l * (exp((H * C) / (l * Kb * temperature)) - 1.0));
 }
 
 /**
@@ -77,9 +78,11 @@ static tpbrt_rgb_t tpbrt_spectrum_rgb(const tpbrt_spectrum_t* const spectrum, co
 
 	double blackbody_norm						  = 1.0;
 		if (spectrum->type == TPBRT_SPECTRUM_TYPE_BLACKBODY && spectrum->as.blackbody > 0.0f) {
-			// Wien's displacement law gives the peak
-			const double lambda_max = 2.8977721e-3 / (double)spectrum->as.blackbody * 1e9;
-			blackbody_norm			= 1.0 / tpbrt_blackbody(lambda_max, (double)spectrum->as.blackbody);
+			// Wien's displacement law gives the peak (in meters, converted to nanometers)
+			static const double WienConstant	   = 2.8977721e-3;
+			static const double NanometersPerMeter = 1e9;
+			const double lambda_max				   = WienConstant / (double)spectrum->as.blackbody * NanometersPerMeter;
+			blackbody_norm						   = 1.0 / tpbrt_blackbody(lambda_max, (double)spectrum->as.blackbody);
 		}
 
 	double xyz[3]	  = { 0.0, 0.0, 0.0 };
@@ -168,9 +171,9 @@ static tpbrt_error_t tpbrt_spectrum_file_append(tpbrt_wavelength_array_t* const 
 			return TPBRT_ERROR_INVALID_PARAM_VALUE;
 		}
 		if (samples->count == *capacity) {
-			const tpbrt_size_t initial_capacity = 64u;
-			const tpbrt_size_t new_capacity		= *capacity == 0u ? initial_capacity : *capacity * 2u;
-			tpbrt_wavelength_t* const grown		= realloc(samples->data, new_capacity * sizeof(tpbrt_wavelength_t));
+			static const tpbrt_size_t InitialCapacity = 64u;
+			const tpbrt_size_t new_capacity			  = *capacity == 0u ? InitialCapacity : *capacity * 2u;
+			tpbrt_wavelength_t* const grown			  = realloc(samples->data, new_capacity * sizeof(tpbrt_wavelength_t));
 				if (grown == TPBRT_NULL) { return TPBRT_ERROR_OUT_OF_MEMORY; }
 			samples->data = grown;
 			*capacity	  = new_capacity;

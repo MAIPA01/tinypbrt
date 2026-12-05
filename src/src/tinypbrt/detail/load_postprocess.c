@@ -93,35 +93,45 @@ static tpbrt_error_t tpbrt_rhs_shapes(tpbrt_transforms_list_builder_t* const bui
 }
 
 /**
- * @brief Mirrors the transforms and the world space vectors of a texture.
+ * @brief Returns the render from texture transform of a texture class (TPBRT_NULL when the class has none).
+ * @ingroup load-options-private
+ */
+static tpbrt_transform_handle_t* tpbrt_rhs_texture_class_transform(tpbrt_texture_t* const texture) {
+		switch (texture->tex_class) {
+		case TPBRT_TEXTURE_CLASS_CHECKER_BOARD: return &texture->as.checkerboard.transform;
+		case TPBRT_TEXTURE_CLASS_DIRECTION_MIX: return &texture->as.direction_mix.transform;
+		case TPBRT_TEXTURE_CLASS_FBM:			return &texture->as.fbm.transform;
+		case TPBRT_TEXTURE_CLASS_MARBLE:		return &texture->as.marble.transform;
+		case TPBRT_TEXTURE_CLASS_WINDY:			return &texture->as.windy.transform;
+		case TPBRT_TEXTURE_CLASS_WRINKLED:		return &texture->as.wrinkled.transform;
+		default:								return TPBRT_NULL;
+		}
+}
+
+/**
+ * @brief Returns the render from texture transform of a texture mapping (TPBRT_NULL for the uv mapping).
+ * @ingroup load-options-private
+ */
+static tpbrt_transform_handle_t* tpbrt_rhs_texture_mapping_transform(tpbrt_texture_t* const texture) {
+		switch (texture->mapping) {
+		case TPBRT_TEXTURE_MAPPING_SPHERICAL:	return &texture->mapping_as.spherical.transform;
+		case TPBRT_TEXTURE_MAPPING_CYLINDRICAL: return &texture->mapping_as.cylindrical.transform;
+		case TPBRT_TEXTURE_MAPPING_PLANAR:		return &texture->mapping_as.planar.transform;
+		default:								return TPBRT_NULL;
+		}
+}
+
+/**
+ * @brief Mirrors the render from texture transforms of a texture (texture space itself stays as it is).
  * @ingroup load-options-private
  */
 static tpbrt_error_t tpbrt_rhs_texture(tpbrt_transforms_list_builder_t* const builder, tpbrt_texture_t* const texture) {
-	tpbrt_error_t err = TPBRT_ERROR_NONE;
-		switch (texture->mapping) {
-		case TPBRT_TEXTURE_MAPPING_SPHERICAL:
-			case TPBRT_TEXTURE_MAPPING_CYLINDRICAL: {
-				err = tpbrt_rhs_handle(builder, &texture->mapping_as.spherical.transform, TPBRT_RHS_MODE_WORLD);
-				break;
-			}
-			case TPBRT_TEXTURE_MAPPING_PLANAR: {
-				// s = dot(p, v1), t = dot(p, v2) stay the same for the mirrored point with mirrored vectors
-				texture->mapping_as.planar.v1.x = -texture->mapping_as.planar.v1.x;
-				texture->mapping_as.planar.v2.x = -texture->mapping_as.planar.v2.x;
-				break;
-			}
-		default: break;
-		}
-		if (err != TPBRT_ERROR_NONE) { return err; }
-
-		switch (texture->tex_class) {
-		case TPBRT_TEXTURE_CLASS_FBM:
-		case TPBRT_TEXTURE_CLASS_WINDY:
-			case TPBRT_TEXTURE_CLASS_WRINKLED: {
-				return tpbrt_rhs_handle(builder, &texture->as.fbm.transform, TPBRT_RHS_MODE_WORLD);
-			}
-		default: return TPBRT_ERROR_NONE;
-		}
+	tpbrt_transform_handle_t* const mapping = tpbrt_rhs_texture_mapping_transform(texture);
+	tpbrt_transform_handle_t* const klass	= tpbrt_rhs_texture_class_transform(texture);
+	tpbrt_error_t err						= TPBRT_ERROR_NONE;
+		if (mapping != TPBRT_NULL) { err = tpbrt_rhs_handle(builder, mapping, TPBRT_RHS_MODE_WORLD); }
+		if (err == TPBRT_ERROR_NONE && klass != TPBRT_NULL) { err = tpbrt_rhs_handle(builder, klass, TPBRT_RHS_MODE_WORLD); }
+	return err;
 }
 
 /**

@@ -127,89 +127,86 @@ static tpbrt_error_t tpbrt_shape_read_bilinear_mesh(tpbrt_shape_bilinear_mesh_pa
 }
 
 /**
- * @brief Reads curve parameters.
+ * @brief Reads the basis, the degree and the type of a curve.
+ * @ingroup shape-private
+ */
+static tpbrt_error_t tpbrt_shape_read_curve_kind(tpbrt_shape_curve_params_t* const curve,
+  const tpbrt_params_list_t* const params) {
+	static const tpbrt_string_t BasisStr	 = TPBRT_STRING_INIT("basis");
+	static const tpbrt_string_t DegreeStr	 = TPBRT_STRING_INIT("degree");
+	static const tpbrt_string_t TypeStr		 = TPBRT_STRING_INIT("type");
+	static const tpbrt_string_t EmptyDefault = TPBRT_EMPTY_STRING_INIT;
+	static const tpbrt_uint_t DegreeDefault	 = 3u;
+	static const tpbrt_uint_t DegreeMin		 = 2u;
+	static const tpbrt_uint_t DegreeMax		 = 3u;
+
+	tpbrt_shape_curve_basis_t basis			 = TPBRT_SHAPE_CURVE_BASIS_BEZIER;
+	tpbrt_string_t text;
+	tpbrt_error_t err = tpbrt_params_list_get_string(params, BasisStr, EmptyDefault, &text);
+		if (err == TPBRT_ERROR_NONE && tpbrt_string_empty(text) == TPBRT_FALSE) {
+			err = tpbrt_shape_curve_basis_from_string(text, &basis);
+			tpbrt_string_free(&text);
+		}
+		if (err != TPBRT_ERROR_NONE) { return err; }
+	curve->basis = basis;
+
+	tpbrt_uint_t degree;
+	err = tpbrt_params_list_get_uint(params, DegreeStr, DegreeDefault, &degree);
+		if (err != TPBRT_ERROR_NONE) { return err; }
+		if (degree < DegreeMin || degree > DegreeMax) { return TPBRT_ERROR_INVALID_PARAM_VALUE; }
+	curve->degree				  = (tpbrt_shape_curve_degree_t)degree;
+
+	tpbrt_shape_curve_type_t type = TPBRT_SHAPE_CURVE_TYPE_FLAT;
+	err							  = tpbrt_params_list_get_string(params, TypeStr, EmptyDefault, &text);
+		if (err == TPBRT_ERROR_NONE && tpbrt_string_empty(text) == TPBRT_FALSE) {
+			err = tpbrt_shape_curve_type_from_string(text, &type);
+			tpbrt_string_free(&text);
+		}
+	curve->type = type;
+	return err;
+}
+
+/**
+ * @brief Reads curve parameters. The number of control points and of ribbon normals is checked like in pbrt-v4.
  * @param curve Curve data.
  * @param params Parameters list.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
+ * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_MISSING_REQUIRED_PARAMETER,
+ * TPBRT_ERROR_INVALID_PARAM_VALUE, TPBRT_ERROR_NONE).
  * @ingroup shape-private
  */
 static tpbrt_error_t tpbrt_shape_read_curve(tpbrt_shape_curve_params_t* const curve, const tpbrt_params_list_t* const params) {
 		if (curve == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	static const tpbrt_string_t PStr			= TPBRT_STRING_INIT("P");
-	static const tpbrt_string_t BasisStr		= TPBRT_STRING_INIT("basis");
-	static const tpbrt_string_t DegreeStr		= TPBRT_STRING_INIT("degree");
-	static const tpbrt_string_t TypeStr			= TPBRT_STRING_INIT("type");
 	static const tpbrt_string_t NStr			= TPBRT_STRING_INIT("N");
 	static const tpbrt_string_t WidthStr		= TPBRT_STRING_INIT("width");
 	static const tpbrt_string_t Width0Str		= TPBRT_STRING_INIT("width0");
 	static const tpbrt_string_t Width1Str		= TPBRT_STRING_INIT("width1");
 	static const tpbrt_string_t SplitDepthStr	= TPBRT_STRING_INIT("splitdepth");
-
-	static const tpbrt_uint_t PArraySize		= 4u;
-	static const tpbrt_string_t BasisDefault	= TPBRT_EMPTY_STRING_INIT;
-	static const tpbrt_uint_t DegreeDefault		= 3u;
-	static const tpbrt_string_t TypeDefault		= TPBRT_EMPTY_STRING_INIT;
-	static const tpbrt_uint_t NArraySize		= 2u;
 	static const tpbrt_float_t WidthDefault		= 1.0f;
 	static const tpbrt_uint_t SplitDepthDefault = 3u;
 
-	tpbrt_point3_array_t temp_p;
-	tpbrt_error_t err = tpbrt_params_list_get_point3s_of_size(params, PStr, PArraySize, &temp_p);
+	tpbrt_error_t err							= tpbrt_shape_read_curve_kind(curve, params);
 		if (err != TPBRT_ERROR_NONE) { return err; }
 
-	memcpy(curve->p, temp_p.data, sizeof(tpbrt_point3_t) * PArraySize);
-	tpbrt_vec3_array_free(&temp_p);
-
-	tpbrt_string_t temp_string;
-	err = tpbrt_params_list_get_string(params, BasisStr, BasisDefault, &temp_string);
-
-		if (tpbrt_string_empty(temp_string) == TPBRT_TRUE) { curve->basis = TPBRT_SHAPE_CURVE_BASIS_BEZIER; }
-		else {
-			tpbrt_shape_curve_basis_t basis = TPBRT_SHAPE_CURVE_BASIS_MAX_NUM;
-			err								= tpbrt_shape_curve_basis_from_string(temp_string, &basis);
-			tpbrt_string_free(&temp_string);
-			curve->basis = basis;
-		}
-
+	err = tpbrt_params_list_get_point3s(params, PStr, &curve->p);
+		if (err == TPBRT_ERROR_NOT_FOUND) { return TPBRT_ERROR_MISSING_REQUIRED_PARAMETER; }
 		if (err != TPBRT_ERROR_NONE) { return err; }
 
-	tpbrt_uint_t temp_uint;
-	err = tpbrt_params_list_get_uint(params, DegreeStr, DegreeDefault, &temp_uint);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+	const tpbrt_size_t segments = tpbrt_shape_curve_segments_count(curve);
+		if (segments == 0u) { return TPBRT_ERROR_INVALID_PARAM_VALUE; }
 
-		if (temp_uint > 3u || temp_uint < 2u) { return TPBRT_ERROR_INVALID_PARAM_VALUE; }
-
-	curve->degree = (tpbrt_shape_curve_degree_t)temp_uint;
-
-	err			  = tpbrt_params_list_get_string(params, TypeStr, TypeDefault, &temp_string);
-
-		if (tpbrt_string_empty(temp_string) == TPBRT_TRUE) { curve->type = TPBRT_SHAPE_CURVE_TYPE_FLAT; }
-		else {
-			tpbrt_shape_curve_type_t type = TPBRT_SHAPE_CURVE_TYPE_MAX_NUM;
-			err							  = tpbrt_shape_curve_type_from_string(temp_string, &type);
-			tpbrt_string_free(&temp_string);
-			curve->type = type;
-		}
-
-		if (err != TPBRT_ERROR_NONE) { return err; }
-
+		// normals orient ribbons only (pbrt-v4 ignores them for other types), one per segment end point
 		if (curve->type == TPBRT_SHAPE_CURVE_TYPE_RIBBON) {
-			tpbrt_normal_array_t temp_normal;
-			err = tpbrt_params_list_get_normals_of_size(params, NStr, NArraySize, &temp_normal);
+			err = tpbrt_params_list_get_normals(params, NStr, &curve->n);
+				if (err == TPBRT_ERROR_NOT_FOUND) { return TPBRT_ERROR_MISSING_REQUIRED_PARAMETER; }
 				if (err != TPBRT_ERROR_NONE) { return err; }
-
-			memcpy(curve->n, temp_normal.data, sizeof(tpbrt_normal_t) * NArraySize);
-			tpbrt_vec3_array_free(&temp_normal);
+				if (curve->n.count != segments + 1u) { return TPBRT_ERROR_INVALID_PARAM_VALUE; }
 		}
 
 	err = tpbrt_params_list_get_float(params, WidthStr, WidthDefault, &curve->width);
-		if (err != TPBRT_ERROR_NONE) { return err; }
-
-	err = tpbrt_params_list_get_opt_float(params, Width0Str, &curve->width0);
-		if (err != TPBRT_ERROR_NONE) { return err; }
-
-	err = tpbrt_params_list_get_opt_float(params, Width1Str, &curve->width1);
+		if (err == TPBRT_ERROR_NONE) { err = tpbrt_params_list_get_opt_float(params, Width0Str, &curve->width0); }
+		if (err == TPBRT_ERROR_NONE) { err = tpbrt_params_list_get_opt_float(params, Width1Str, &curve->width1); }
 		if (err != TPBRT_ERROR_NONE) { return err; }
 
 	return tpbrt_params_list_get_uint(params, SplitDepthStr, SplitDepthDefault, &curve->split_depth);
@@ -600,6 +597,23 @@ static tpbrt_error_t tpbrt_shape_copy_loop_subdiv(tpbrt_shape_loop_subdiv_params
 }
 
 /**
+ * @brief Copies curve arrays (dst arrays are empty on error, counts are set only on success).
+ * @ingroup shape-private
+ */
+static tpbrt_error_t tpbrt_shape_copy_curve(tpbrt_shape_curve_params_t* const d, const tpbrt_shape_curve_params_t* const s) {
+	*d				  = *s;
+	d->p			  = (tpbrt_vec3_array_t) { .data = TPBRT_NULL, .count = 0u };
+	d->n			  = (tpbrt_vec3_array_t) { .data = TPBRT_NULL, .count = 0u };
+	tpbrt_error_t err = TPBRT_SHAPE_COPY_ARRAY(d->p, s->p);
+		if (err == TPBRT_ERROR_NONE) { err = TPBRT_SHAPE_COPY_ARRAY(d->n, s->n); }
+		if (err != TPBRT_ERROR_NONE) { return err; }
+
+	d->p.count = s->p.count;
+	d->n.count = s->n.count;
+	return TPBRT_ERROR_NONE;
+}
+
+/**
  * @brief Copies PLY mesh parameters.
  * @ingroup shape-private
  */
@@ -630,6 +644,10 @@ tpbrt_error_t tpbrt_shape_copy(tpbrt_shape_t* const dst, const tpbrt_shape_t* co
 				err = tpbrt_shape_copy_triangle_mesh(&dst->as.triangle_mesh, &src->as.triangle_mesh);
 				break;
 			}
+			case TPBRT_SHAPE_TYPE_CURVE: {
+				err = tpbrt_shape_copy_curve(&dst->as.curve, &src->as.curve);
+				break;
+			}
 			case TPBRT_SHAPE_TYPE_PLY_MESH: {
 				err = tpbrt_shape_copy_ply_mesh(&dst->as.ply_mesh, &src->as.ply_mesh);
 				break;
@@ -638,7 +656,7 @@ tpbrt_error_t tpbrt_shape_copy(tpbrt_shape_t* const dst, const tpbrt_shape_t* co
 				err = tpbrt_shape_copy_loop_subdiv(&dst->as.loop_subdiv, &src->as.loop_subdiv);
 				break;
 			}
-		// curve, cylinder, disk and sphere own no memory
+		// cylinder, disk and sphere own no memory
 		default: break;
 		}
 
@@ -675,6 +693,11 @@ void tpbrt_shape_free_params(tpbrt_shape_t* const shape) {
 				tpbrt_vec2_array_free(&params->uv);
 				break;
 			}
+			case TPBRT_SHAPE_TYPE_CURVE: {
+				tpbrt_vec3_array_free(&shape->as.curve.p);
+				tpbrt_vec3_array_free(&shape->as.curve.n);
+				break;
+			}
 			case TPBRT_SHAPE_TYPE_PLY_MESH: {
 				tpbrt_shape_ply_mesh_params_t* const params = &shape->as.ply_mesh;
 
@@ -691,6 +714,87 @@ void tpbrt_shape_free_params(tpbrt_shape_t* const shape) {
 			}
 		default: break;
 		}
+}
+
+#pragma endregion
+
+#pragma region CURVE_SEGMENTS
+
+tpbrt_size_t tpbrt_shape_curve_segments_count(const tpbrt_shape_curve_params_t* const curve) {
+		if (curve == TPBRT_NULL) { return 0u; }
+
+	const tpbrt_size_t degree = (tpbrt_size_t)curve->degree;
+	const tpbrt_size_t count  = curve->p.count;
+		if (count < degree + 1u) { return 0u; }
+
+		// Bezier segments share their end points: degree + 1 points for the first one, degree more for every next one
+		if (curve->basis == TPBRT_SHAPE_CURVE_BASIS_BEZIER) { return (count - 1u) % degree == 0u ? (count - 1u) / degree : 0u; }
+	return count - degree;
+}
+
+/**
+ * @brief Linear interpolation (1 - t) * a + t * b (pbrt-v4 Lerp(t, a, b)).
+ * @ingroup shape-private
+ */
+static tpbrt_point3_t tpbrt_shape_curve_lerp(const tpbrt_float_t t, const tpbrt_point3_t a, const tpbrt_point3_t b) {
+	return TPBRT_VEC3(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t);
+}
+
+/**
+ * @brief Quadratic Bezier elevated to a cubic one (pbrt-v4 ElevateQuadraticBezierToCubic()).
+ * @ingroup shape-private
+ */
+static void tpbrt_shape_curve_elevate(const tpbrt_point3_t p0, const tpbrt_point3_t p1, const tpbrt_point3_t p2,
+  tpbrt_point3_t out[4]) {
+	static const tpbrt_float_t OneThird	 = 1.0f / 3.0f;
+	static const tpbrt_float_t TwoThirds = 2.0f / 3.0f;
+	out[0]								 = p0;
+	out[1]								 = tpbrt_shape_curve_lerp(TwoThirds, p0, p1);
+	out[2]								 = tpbrt_shape_curve_lerp(OneThird, p1, p2);
+	out[3]								 = p2;
+}
+
+/**
+ * @brief Cubic uniform b-spline segment as a cubic Bezier (pbrt-v4 CubicBSplineToBezier()).
+ * @ingroup shape-private
+ */
+static void tpbrt_shape_curve_cubic_bspline(const tpbrt_point3_t* const cp, tpbrt_point3_t out[4]) {
+	static const tpbrt_float_t OneThird	 = 1.0f / 3.0f;
+	static const tpbrt_float_t TwoThirds = 2.0f / 3.0f;
+	static const tpbrt_float_t Half		 = 0.5f;
+	const tpbrt_point3_t p122			 = tpbrt_shape_curve_lerp(TwoThirds, cp[0], cp[1]);
+	const tpbrt_point3_t p223			 = tpbrt_shape_curve_lerp(OneThird, cp[1], cp[2]);
+	const tpbrt_point3_t p233			 = tpbrt_shape_curve_lerp(TwoThirds, cp[1], cp[2]);
+	const tpbrt_point3_t p334			 = tpbrt_shape_curve_lerp(OneThird, cp[2], cp[3]);
+	out[0]								 = tpbrt_shape_curve_lerp(Half, p122, p223);
+	out[1]								 = p223;
+	out[2]								 = p233;
+	out[3]								 = tpbrt_shape_curve_lerp(Half, p233, p334);
+}
+
+tpbrt_error_t tpbrt_shape_curve_get_bezier_segment(const tpbrt_shape_curve_params_t* const curve, const tpbrt_size_t segment,
+  tpbrt_point3_t out_points[4]) {
+	static const tpbrt_float_t Half = 0.5f;
+		if (curve == TPBRT_NULL || out_points == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
+		if (segment >= tpbrt_shape_curve_segments_count(curve)) { return TPBRT_ERROR_INDEX_OUT_OF_RANGE; }
+
+	const tpbrt_bool_t quadratic = curve->degree == TPBRT_SHAPE_CURVE_DEGREE_2 ? TPBRT_TRUE : TPBRT_FALSE;
+		if (curve->basis == TPBRT_SHAPE_CURVE_BASIS_BEZIER) {
+			const tpbrt_point3_t* const cp = curve->p.data + segment * (tpbrt_size_t)curve->degree;
+				if (quadratic == TPBRT_TRUE) { tpbrt_shape_curve_elevate(cp[0], cp[1], cp[2], out_points); }
+				else { memcpy(out_points, cp, 4u * sizeof(tpbrt_point3_t)); }
+			return TPBRT_ERROR_NONE;
+		}
+
+	// uniform b-spline: every segment starts one control point later
+	const tpbrt_point3_t* const cp = curve->p.data + segment;
+		if (quadratic == TPBRT_TRUE) {
+			// pbrt-v4 QuadraticBSplineToBezier(), then elevated
+			tpbrt_shape_curve_elevate(tpbrt_shape_curve_lerp(Half, cp[0], cp[1]), cp[1],
+			  tpbrt_shape_curve_lerp(Half, cp[1], cp[2]), out_points);
+		}
+		else { tpbrt_shape_curve_cubic_bspline(cp, out_points); }
+	return TPBRT_ERROR_NONE;
 }
 
 #pragma endregion

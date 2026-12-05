@@ -100,7 +100,7 @@ tpbrt_error_t tpbrt_param_as_strings(const tpbrt_param_t* const param, tpbrt_str
 
 	token.data		 = param->value.data;
 	tpbrt_size_t idx = 0;
-		while ((token = tpbrt_next_value(token.data, end)).data != TPBRT_NULL) {
+		while (idx < count && (token = tpbrt_next_value(token.data, end)).data != TPBRT_NULL) {
 			tpbrt_string_t temp;
 				if (tpbrt_read_string_value(token, &temp) == TPBRT_FALSE) {
 					tpbrt_string_array_free(out_vals);
@@ -115,6 +115,8 @@ tpbrt_error_t tpbrt_param_as_strings(const tpbrt_param_t* const param, tpbrt_str
 			++idx;
 			token.data += token.size;
 		}
+	// the values parsed, never more than counted
+	out_vals->count = idx;
 	return TPBRT_ERROR_NONE;
 }
 
@@ -189,7 +191,7 @@ tpbrt_error_t tpbrt_param_as_bools(const tpbrt_param_t* const param, tpbrt_bool_
 
 	token.data		 = param->value.data;
 	tpbrt_size_t idx = 0;
-		while ((token = tpbrt_next_value(token.data, end)).data != TPBRT_NULL) {
+		while (idx < count && (token = tpbrt_next_value(token.data, end)).data != TPBRT_NULL) {
 				if (tpbrt_read_bool_value(token, &out_vals->data[idx]) == TPBRT_FALSE) {
 					tpbrt_bool_array_free(out_vals);
 					return TPBRT_ERROR_PARSE_BOOL;
@@ -197,6 +199,8 @@ tpbrt_error_t tpbrt_param_as_bools(const tpbrt_param_t* const param, tpbrt_bool_
 			++idx;
 			token.data += token.size;
 		}
+	// the values parsed, never more than counted
+	out_vals->count = idx;
 	return TPBRT_ERROR_NONE;
 }
 
@@ -272,7 +276,7 @@ tpbrt_error_t tpbrt_param_as_floats(const tpbrt_param_t* const param, tpbrt_floa
 
 	token.data		 = param->value.data;
 	tpbrt_size_t idx = 0;
-		while ((token = tpbrt_next_value(token.data, end)).data != TPBRT_NULL) {
+		while (idx < count && (token = tpbrt_next_value(token.data, end)).data != TPBRT_NULL) {
 				if (tpbrt_read_float_value(token, &out_vals->data[idx]) == TPBRT_FALSE) {
 					tpbrt_float_array_free(out_vals);
 					return TPBRT_ERROR_PARSE_FLOAT;
@@ -280,6 +284,8 @@ tpbrt_error_t tpbrt_param_as_floats(const tpbrt_param_t* const param, tpbrt_floa
 			++idx;
 			token.data += token.size;
 		}
+	// the values parsed, never more than counted
+	out_vals->count = idx;
 	return TPBRT_ERROR_NONE;
 }
 
@@ -349,13 +355,13 @@ tpbrt_error_t tpbrt_param_as_ints(const tpbrt_param_t* const param, tpbrt_int_ar
 			return TPBRT_ERROR_NONE;
 		}
 
-	out_vals->data = malloc(sizeof(tpbrt_int_t) * count);
+	out_vals->data = malloc(sizeof(*out_vals->data) * count);
 		if (out_vals->data == TPBRT_NULL) { return TPBRT_ERROR_OUT_OF_MEMORY; }
 	out_vals->count	 = count;
 
 	token.data		 = param->value.data;
 	tpbrt_size_t idx = 0;
-		while ((token = tpbrt_next_value(token.data, end)).data != TPBRT_NULL) {
+		while (idx < count && (token = tpbrt_next_value(token.data, end)).data != TPBRT_NULL) {
 				if (tpbrt_read_int_value(token, &out_vals->data[idx]) == TPBRT_FALSE) {
 					tpbrt_int_array_free(out_vals);
 					return TPBRT_ERROR_PARSE_INT;
@@ -363,6 +369,8 @@ tpbrt_error_t tpbrt_param_as_ints(const tpbrt_param_t* const param, tpbrt_int_ar
 			++idx;
 			token.data += token.size;
 		}
+	// the values parsed, never more than counted
+	out_vals->count = idx;
 	return TPBRT_ERROR_NONE;
 }
 
@@ -432,13 +440,13 @@ tpbrt_error_t tpbrt_param_as_uints(const tpbrt_param_t* const param, tpbrt_uint_
 			return TPBRT_ERROR_NONE;
 		}
 
-	out_vals->data = malloc(sizeof(tpbrt_int_t) * count);
+	out_vals->data = malloc(sizeof(*out_vals->data) * count);
 		if (out_vals->data == TPBRT_NULL) { return TPBRT_ERROR_OUT_OF_MEMORY; }
 	out_vals->count	 = count;
 
 	token.data		 = param->value.data;
 	tpbrt_size_t idx = 0;
-		while ((token = tpbrt_next_value(token.data, end)).data != TPBRT_NULL) {
+		while (idx < count && (token = tpbrt_next_value(token.data, end)).data != TPBRT_NULL) {
 				if (tpbrt_read_uint_value(token, &out_vals->data[idx]) == TPBRT_FALSE) {
 					tpbrt_uint_array_free(out_vals);
 					return TPBRT_ERROR_PARSE_UINT;
@@ -446,6 +454,8 @@ tpbrt_error_t tpbrt_param_as_uints(const tpbrt_param_t* const param, tpbrt_uint_
 			++idx;
 			token.data += token.size;
 		}
+	// the values parsed, never more than counted
+	out_vals->count = idx;
 	return TPBRT_ERROR_NONE;
 }
 
@@ -545,7 +555,7 @@ tpbrt_error_t tpbrt_param_as_wavelengths(const tpbrt_param_t* const param, tpbrt
 
 	token.data		 = param->value.data;
 	tpbrt_size_t idx = 0;
-		while ((token = tpbrt_next_value(token.data, end)).data != TPBRT_NULL) {
+		while (idx < count && (token = tpbrt_next_value(token.data, end)).data != TPBRT_NULL) {
 				if (tpbrt_read_float_value(token, &out_vals->data[idx].wavelength) == TPBRT_FALSE) {
 					tpbrt_wavelength_array_free(out_vals);
 					return TPBRT_ERROR_PARSE_FLOAT;
@@ -673,7 +683,7 @@ tpbrt_error_t tpbrt_param_as_vec2s(const tpbrt_param_t* const param, tpbrt_vec2_
 
 	token.data		 = param->value.data;
 	tpbrt_size_t idx = 0;
-		while ((token = tpbrt_next_value(token.data, end)).data != TPBRT_NULL) {
+		while (idx < count && (token = tpbrt_next_value(token.data, end)).data != TPBRT_NULL) {
 				if (tpbrt_read_float_value(token, &out_vals->data[idx].x) == TPBRT_FALSE) {
 					tpbrt_vec2_array_free(out_vals);
 					return TPBRT_ERROR_PARSE_FLOAT;
@@ -775,7 +785,7 @@ tpbrt_error_t tpbrt_param_as_vec3s(const tpbrt_param_t* const param, tpbrt_vec3_
 
 	token.data		 = param->value.data;
 	tpbrt_size_t idx = 0;
-		while ((token = tpbrt_next_value(token.data, end)).data != TPBRT_NULL) {
+		while (idx < count && (token = tpbrt_next_value(token.data, end)).data != TPBRT_NULL) {
 				if (tpbrt_read_float_value(token, &out_vals->data[idx].x) == TPBRT_FALSE) {
 					tpbrt_vec3_array_free(out_vals);
 					return TPBRT_ERROR_PARSE_FLOAT;

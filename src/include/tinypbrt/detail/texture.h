@@ -123,6 +123,9 @@ extern "C" {
 		tpbrt_texture_handle_t tex2;
 		/// @brief Sets the dimension of the checkerboard texture. Legal values are 2 and 3.
 		tpbrt_uint_t dimension;
+		/// @brief Rendering space from texture space transform: the CTM when the texture was defined (pbrt-v4
+		/// renderFromTexture). A 3D checkerboard (dimension 3) is evaluated at the texture space point.
+		tpbrt_transform_handle_t transform;
 	} tpbrt_texture_checkerboard_params_t;
 
 	/**
@@ -143,8 +146,11 @@ extern "C" {
 		tpbrt_texture_handle_t tex1;
 		/// @brief The other texture to be mixed. These two textures must be of the same type (float or spectrum).
 		tpbrt_texture_handle_t tex2;
-		/// @brief Vector with with the dot product of the surface normal is computed.
+		/// @brief Vector with which the dot product of the surface normal is computed.
 		tpbrt_vec_t dir;
+		/// @brief Rendering space from texture space transform: the CTM when the texture was defined (pbrt-v4
+		/// renderFromTexture). dir is in texture space, pbrt-v4 uses normalize(transform * dir).
+		tpbrt_transform_handle_t transform;
 	} tpbrt_texture_direction_mix_params_t;
 
 	/**
@@ -265,6 +271,9 @@ extern "C" {
 		tpbrt_float_t scale;
 		/// @brief A scaling factor to apply to the noise function output.
 		tpbrt_float_t variation;
+		/// @brief Rendering space from texture space transform: the CTM when the texture was defined (pbrt-v4
+		/// renderFromTexture). The noise is evaluated at the texture space point.
+		tpbrt_transform_handle_t transform;
 	} tpbrt_texture_marble_params_t;
 
 	/**
@@ -367,6 +376,9 @@ extern "C" {
 		tpbrt_vec_t v1;
 		/// @brief v2 is one of two vectors that define a planar mapping.
 		tpbrt_vec_t v2;
+		/// @brief Rendering space from texture space transform: the CTM when the texture was defined (pbrt-v4
+		/// renderFromTexture). v1 and v2 are in texture space.
+		tpbrt_transform_handle_t transform;
 	} tpbrt_texture_mapping_planar_params_t;
 
 	/**
