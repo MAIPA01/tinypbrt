@@ -17,8 +17,10 @@
 #include <tinypbrt/detail/coord.h>
 #include <tinypbrt/detail/error.h>
 #include <tinypbrt/detail/export.h>
+#include <tinypbrt/detail/extension.h>
 #include <tinypbrt/detail/film.h>
 #include <tinypbrt/detail/filter.h>
+#include <tinypbrt/detail/image.h>
 #include <tinypbrt/detail/integrator.h>
 #include <tinypbrt/detail/light.h>
 #include <tinypbrt/detail/load_options.h>

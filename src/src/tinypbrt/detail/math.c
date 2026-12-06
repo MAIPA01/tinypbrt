@@ -2,6 +2,8 @@
 
 #include <tinypbrt/detail/math_internal.h>
 
+#include <tinypbrt/detail/memory_internal.h>
+
 tpbrt_uint_t tpbrt_next_power_of_two(tpbrt_uint_t n) {
 		if (n == 0) { return 1; }
 
@@ -235,41 +237,41 @@ tpbrt_bool_t tpbrt_mat4_equals(const tpbrt_mat4_t* const a, const tpbrt_mat4_t* 
 void tpbrt_bool_array_free(tpbrt_bool_array_t* array) {
 		if (array == TPBRT_NULL || array->data == TPBRT_NULL) { return; }
 
-	free(array->data);
+	tpbrt_free(array->data);
 	*array = TPBRT_EMPTY_BOOL_ARRAY;
 }
 
 void tpbrt_int_array_free(tpbrt_int_array_t* array) {
 		if (array == TPBRT_NULL || array->data == TPBRT_NULL) { return; }
 
-	free(array->data);
+	tpbrt_free(array->data);
 	*array = TPBRT_EMPTY_INT_ARRAY;
 }
 
 void tpbrt_uint_array_free(tpbrt_uint_array_t* array) {
 		if (array == TPBRT_NULL || array->data == TPBRT_NULL) { return; }
 
-	free(array->data);
+	tpbrt_free(array->data);
 	*array = TPBRT_EMPTY_UINT_ARRAY;
 }
 
 void tpbrt_float_array_free(tpbrt_float_array_t* array) {
 		if (array == TPBRT_NULL || array->data == TPBRT_NULL) { return; }
 
-	free(array->data);
+	tpbrt_free(array->data);
 	*array = TPBRT_EMPTY_FLOAT_ARRAY;
 }
 
 void tpbrt_vec2_array_free(tpbrt_vec2_array_t* array) {
 		if (array == TPBRT_NULL || array->data == TPBRT_NULL) { return; }
 
-	free(array->data);
+	tpbrt_free(array->data);
 	*array = TPBRT_EMPTY_VEC2_ARRAY;
 }
 
 void tpbrt_vec3_array_free(tpbrt_vec3_array_t* array) {
 		if (array == TPBRT_NULL || array->data == TPBRT_NULL) { return; }
 
-	free(array->data);
+	tpbrt_free(array->data);
 	*array = TPBRT_EMPTY_VEC3_ARRAY;
 }

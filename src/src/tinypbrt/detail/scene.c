@@ -2,6 +2,10 @@
 
 #include <tinypbrt/detail/scene.h>
 
+#include <tinypbrt/detail/image_internal.h>
+#include <tinypbrt/detail/memory_internal.h>
+#include <tinypbrt/detail/scene_internal.h>
+
 #include <tinypbrt/detail/accelerator_internal.h>
 #include <tinypbrt/detail/camera_internal.h>
 #include <tinypbrt/detail/color_internal.h>
@@ -76,12 +80,15 @@ static tpbrt_error_t tpbrt_resolve_include_path(const tpbrt_char_t* const workin
  * @ingroup scene-private
  */
 static tpbrt_error_t tpbrt_scene_keep_buffer(tpbrt_string_array_t* const includes, const tpbrt_string_t buffer) {
-	tpbrt_string_t* const tmp = realloc(includes->data, (includes->count + 1u) * sizeof(tpbrt_string_t));
+	tpbrt_string_t* const tmp = tpbrt_realloc(includes->data, (includes->count + 1u) * sizeof(tpbrt_string_t));
 		if (tmp == TPBRT_NULL) { return TPBRT_ERROR_OUT_OF_MEMORY; }
 	includes->data					  = tmp;
 	includes->data[includes->count++] = buffer;
 	return TPBRT_ERROR_NONE;
 }
+
+static tpbrt_error_t tpbrt_scene_load_file(const tpbrt_char_t* filepath, const tpbrt_load_options_t* options,
+  tpbrt_scene_t* out_scene);
 
 tpbrt_error_t tpbrt_scene_load_from_file(const tpbrt_char_t* const filepath, tpbrt_scene_t* const out_scene) {
 	return tpbrt_scene_load_from_file_ex(filepath, TPBRT_NULL, out_scene);
@@ -91,6 +98,28 @@ tpbrt_error_t tpbrt_scene_load_from_file_ex(const tpbrt_char_t* const filepath, 
   tpbrt_scene_t* const out_scene) {
 		if (filepath == TPBRT_NULL || out_scene == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
+	// the file buffer comes from the allocator of the scene too
+	const tpbrt_allocator_t* allocator = TPBRT_NULL;
+	tpbrt_error_t err				   = tpbrt_load_settings_get_allocator(options, &allocator);
+		if (err != TPBRT_ERROR_NONE) { return err; }
+
+	tpbrt_memory_scope_t scope;
+	tpbrt_memory_scope_begin(allocator, &scope);
+	err = tpbrt_scene_load_file(filepath, options, out_scene);
+	tpbrt_memory_scope_end(&scope);
+	return err;
+}
+
+/**
+ * @brief Reads the scene file and loads it, the working directory is the directory of the file.
+ * @param filepath Path to the scene file.
+ * @param options Load options or TPBRT_NULL.
+ * @param out_scene Output scene.
+ * @return Error code.
+ * @ingroup scene-private
+ */
+static tpbrt_error_t tpbrt_scene_load_file(const tpbrt_char_t* const filepath, const tpbrt_load_options_t* const options,
+  tpbrt_scene_t* const out_scene) {
 	tpbrt_string_t file_data;
 	tpbrt_error_t err = tpbrt_file_read(filepath, &file_data);
 		if (err != TPBRT_ERROR_NONE) { return err; }
@@ -110,7 +139,10 @@ tpbrt_error_t tpbrt_scene_load_from_file_ex(const tpbrt_char_t* const filepath, 
 				if (dir_len < WORKING_DIRECTORY_MAX_LENGTH) {
 					err =
 					  tpbrt_copy_chars(working_directory, WORKING_DIRECTORY_MAX_LENGTH * sizeof(tpbrt_char_t), filepath, dir_len);
-						if (err != TPBRT_ERROR_NONE) { return err; }
+						if (err != TPBRT_ERROR_NONE) {
+							tpbrt_string_free(&file_data);
+							return err;
+						}
 				}
 		}
 
@@ -893,7 +925,8 @@ static tpbrt_error_t tpbrt_scene_directive_object_begin(tpbrt_state_t* const cur
 	err			= tpbrt_states_stack_push(states, &cloned);
 		if (err != TPBRT_ERROR_NONE) { return err; }
 
-	current_state->active_object = malloc(sizeof(tpbrt_object_t));
+	current_state->active_object = tpbrt_malloc(sizeof(tpbrt_object_t));
+		if (current_state->active_object == TPBRT_NULL) { return TPBRT_ERROR_OUT_OF_MEMORY; }
 	return tpbrt_object_init(element->as.named_entity.name, current_state->active_object);
 }
 
@@ -928,7 +961,7 @@ static tpbrt_error_t tpbrt_scene_directive_object_end(tpbrt_state_t* const curre
 				if (err != TPBRT_ERROR_NONE) { return err; }
 		}
 
-	free(current_state->active_object);
+	tpbrt_free(current_state->active_object);
 	current_state->active_object = TPBRT_NULL;
 
 	tpbrt_state_free(current_state);
@@ -1008,7 +1041,10 @@ static tpbrt_error_t tpbrt_scene_directive_light_source(const tpbrt_state_t* con
 				}
 		}
 
-	return tpbrt_lights_list_append_light_source(lights, &light);
+	err = tpbrt_lights_list_append_light_source(lights, &light);
+		// the list takes ownership only on success
+		if (err != TPBRT_ERROR_NONE) { tpbrt_light_source_free(&light); }
+	return err;
 }
 
 /**
@@ -1046,7 +1082,10 @@ static tpbrt_error_t tpbrt_scene_directive_area_light_source(tpbrt_state_t* cons
 				}
 		}
 
-	return tpbrt_lights_list_append_area_light(lights, &current_state->current_area_light, &area_light);
+	err = tpbrt_lights_list_append_area_light(lights, &current_state->current_area_light, &area_light);
+		// the list takes ownership only on success
+		if (err != TPBRT_ERROR_NONE) { tpbrt_area_light_free(&area_light); }
+	return err;
 }
 
 /**
@@ -1098,7 +1137,10 @@ static tpbrt_error_t tpbrt_scene_directive_material(tpbrt_state_t* const current
 	err = tpbrt_scene_material_apply_settings(&mat, settings, current_state->current_color_space);
 		if (err != TPBRT_ERROR_NONE) { return err; }
 
-	return tpbrt_materials_list_append(materials, &mat, &current_state->material_handle);
+	err = tpbrt_materials_list_append(materials, &mat, &current_state->material_handle);
+		// the list takes ownership only on success
+		if (err != TPBRT_ERROR_NONE) { tpbrt_material_free(&mat); }
+	return err;
 }
 
 /**
@@ -1138,7 +1180,10 @@ static tpbrt_error_t tpbrt_scene_directive_make_named_material(const tpbrt_state
 		if (err != TPBRT_ERROR_NONE) { return err; }
 
 	tpbrt_material_handle_t mat_handle;
-	return tpbrt_materials_list_append(materials, &mat, &mat_handle);
+	err = tpbrt_materials_list_append(materials, &mat, &mat_handle);
+		// the list takes ownership only on success
+		if (err != TPBRT_ERROR_NONE) { tpbrt_material_free(&mat); }
+	return err;
 }
 
 /**
@@ -1205,7 +1250,10 @@ static tpbrt_error_t tpbrt_scene_directive_texture(const tpbrt_state_t* const cu
 				}
 		}
 
-	return tpbrt_textures_list_append(textures, &tex);
+	err = tpbrt_textures_list_append(textures, &tex);
+		// the list takes ownership only on success
+		if (err != TPBRT_ERROR_NONE) { tpbrt_texture_free(&tex); }
+	return err;
 }
 
 /**
@@ -1251,7 +1299,10 @@ static tpbrt_error_t tpbrt_scene_directive_make_named_medium(const tpbrt_state_t
 				}
 		}
 
-	return tpbrt_medias_list_append(medias, &media);
+	err = tpbrt_medias_list_append(medias, &media);
+		// the list takes ownership only on success
+		if (err != TPBRT_ERROR_NONE) { tpbrt_media_free(&media); }
+	return err;
 }
 
 /**
@@ -1361,7 +1412,7 @@ static tpbrt_error_t tpbrt_scene_escape_path(const tpbrt_string_t path, tpbrt_st
 				if (path.data[i] == '\\' || path.data[i] == '"') { ++size; }
 		}
 
-	tpbrt_char_t* const buffer = malloc((size + 1u) * sizeof(tpbrt_char_t));
+	tpbrt_char_t* const buffer = tpbrt_malloc((size + 1u) * sizeof(tpbrt_char_t));
 		if (buffer == TPBRT_NULL) { return TPBRT_ERROR_OUT_OF_MEMORY; }
 
 	tpbrt_size_t out = 0u;
@@ -1705,6 +1756,31 @@ static tpbrt_error_t tpbrt_scene_shrink_to_fit(tpbrt_scene_t* const scene) {
 	return tpbrt_objects_list_shrink_to_fit(&scene->objects);
 }
 
+/**
+ * @brief Finishes a parsed scene: the camera (when the scene has no WorldBegin), the options working on the whole scene
+ * (instances, final transforms), compact lists and at last the images, so their index arrays follow the final lists.
+ * @param settings Load settings.
+ * @param camera_create_info Camera data.
+ * @param camera_created TPBRT_TRUE if the camera was already created at WorldBegin.
+ * @param transforms_list_builder Transforms list builder.
+ * @param scene Scene.
+ * @return Error code.
+ * @ingroup scene-private
+ */
+static tpbrt_error_t tpbrt_scene_finish(const tpbrt_load_settings_t* const settings,
+  tpbrt_camera_create_info_t* const camera_create_info, const tpbrt_bool_t camera_created,
+  tpbrt_transforms_list_builder_t* const transforms_list_builder, tpbrt_scene_t* const scene) {
+	tpbrt_error_t err = camera_created == TPBRT_FALSE ?
+						  tpbrt_scene_create_camera(camera_create_info, transforms_list_builder, scene) :
+						  TPBRT_ERROR_NONE;
+		if (err == TPBRT_ERROR_NONE) { err = tpbrt_load_settings_apply_to_scene(settings, transforms_list_builder, scene); }
+		if (err == TPBRT_ERROR_NONE) { err = tpbrt_scene_shrink_to_fit(scene); }
+		if (err == TPBRT_ERROR_NONE && tpbrt_load_settings_has(settings, TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES) == TPBRT_TRUE) {
+			err = tpbrt_scene_load_images(settings, scene);
+		}
+	return err;
+}
+
 static tpbrt_error_t tpbrt_scene_load(const tpbrt_char_t* data, const tpbrt_char_t* working_directory,
   const tpbrt_load_settings_t* settings, tpbrt_scene_t* out_scene);
 
@@ -1724,17 +1800,22 @@ tpbrt_error_t tpbrt_scene_load_from_memory_ex(const tpbrt_char_t* const data, co
 	tpbrt_error_t err = tpbrt_load_settings_init(options, &settings);
 		if (err != TPBRT_ERROR_NONE) { return err; }
 
+	// everything below allocates with the allocator of the scene
+	tpbrt_memory_scope_t scope;
+	tpbrt_memory_scope_begin(settings.has_allocator == TPBRT_TRUE ? &settings.allocator : TPBRT_NULL, &scope);
+
 	// file paths are resolved against the absolute working directory (the directory of the main file, like Include)
 	tpbrt_string_t base_directory = TPBRT_EMPTY_STRING;
 		if (tpbrt_load_settings_has(&settings, TPBRT_LOAD_OPTION_FLAG_RESOLVE_FILE_PATHS) == TPBRT_TRUE ||
-			tpbrt_load_settings_has(&settings, TPBRT_LOAD_OPTION_FLAG_LOAD_WAVELENGTHS_FILES) == TPBRT_TRUE) {
+			tpbrt_load_settings_has(&settings, TPBRT_LOAD_OPTION_FLAG_LOAD_WAVELENGTHS_FILES) == TPBRT_TRUE ||
+			tpbrt_load_settings_has(&settings, TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES) == TPBRT_TRUE) {
 			err = tpbrt_path_absolute_directory(working_directory, &base_directory);
-				if (err != TPBRT_ERROR_NONE) { return err; }
 			settings.base_directory = base_directory;
 		}
 
-	err = tpbrt_scene_load(data, working_directory, &settings, out_scene);
+		if (err == TPBRT_ERROR_NONE) { err = tpbrt_scene_load(data, working_directory, &settings, out_scene); }
 	tpbrt_string_free(&base_directory);
+	tpbrt_memory_scope_end(&scope);
 	return err;
 }
 
@@ -1752,6 +1833,12 @@ static tpbrt_error_t tpbrt_scene_load(const tpbrt_char_t* const data, const tpbr
 	tpbrt_error_t err = TPBRT_ERROR_NONE;
 
 		if (memset(out_scene, 0, sizeof(tpbrt_scene_t)) == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
+
+	// the scene remembers its allocator for tpbrt_scene_free()
+	out_scene->internal = tpbrt_malloc(sizeof(tpbrt_scene_internal_t));
+		if (out_scene->internal == TPBRT_NULL) { return TPBRT_ERROR_OUT_OF_MEMORY; }
+	out_scene->internal->has_allocator = settings->has_allocator;
+	out_scene->internal->allocator	   = settings->allocator;
 
 	err = tpbrt_scene_init_defaults(out_scene);
 		if (err != TPBRT_ERROR_NONE) {
@@ -1844,19 +1931,14 @@ static tpbrt_error_t tpbrt_scene_load(const tpbrt_char_t* const data, const tpbr
 				if (last_error != TPBRT_ERROR_NONE) { break; }
 		}
 
-		if (last_error == TPBRT_ERROR_NONE && camera_created == TPBRT_FALSE) {
-			last_error = tpbrt_scene_create_camera(&camera_create_info, &transforms_list_builder, out_scene);
-		}
-		// options working on the whole scene (instances, final transforms)
 		if (last_error == TPBRT_ERROR_NONE) {
-			last_error = tpbrt_load_settings_apply_to_scene(settings, &transforms_list_builder, out_scene);
+			last_error = tpbrt_scene_finish(settings, &camera_create_info, camera_created, &transforms_list_builder, out_scene);
 		}
-		if (last_error == TPBRT_ERROR_NONE) { last_error = tpbrt_scene_shrink_to_fit(out_scene); }
 	tpbrt_camera_create_info_free(&camera_create_info);
 
 		if (current_state.active_object != TPBRT_NULL) {
 			tpbrt_object_free(current_state.active_object);
-			free(current_state.active_object);
+			tpbrt_free(current_state.active_object);
 		}
 
 	tpbrt_string_array_free(&includes);
@@ -1873,6 +1955,12 @@ static tpbrt_error_t tpbrt_scene_load(const tpbrt_char_t* const data, const tpbr
 void tpbrt_scene_free(tpbrt_scene_t* scene) {
 		if (scene == TPBRT_NULL) { return; }
 
+	// a copy: the internal data is freed with everything else
+	tpbrt_scene_internal_t internal = { 0 };
+		if (scene->internal != TPBRT_NULL) { internal = *scene->internal; }
+	tpbrt_memory_scope_t scope;
+	tpbrt_memory_scope_begin(internal.has_allocator == TPBRT_TRUE ? &internal.allocator : TPBRT_NULL, &scope);
+
 	tpbrt_options_free(&scene->options);
 
 	tpbrt_camera_free(&scene->camera);
@@ -1887,4 +1975,9 @@ void tpbrt_scene_free(tpbrt_scene_t* scene) {
 	tpbrt_transforms_list_free(&scene->transforms);
 
 	tpbrt_shapes_list_free(&scene->shapes);
+
+	tpbrt_scene_extensions_free(scene);
+	tpbrt_free(scene->internal);
+	scene->internal = TPBRT_NULL;
+	tpbrt_memory_scope_end(&scope);
 }

@@ -2,6 +2,8 @@
 
 #include <tinypbrt/detail/common_internal.h>
 
+#include <tinypbrt/detail/memory_internal.h>
+
 #include <tinypbrt/detail/error.h>
 #include <tinypbrt/detail/math_internal.h>
 
@@ -302,7 +304,7 @@ tpbrt_error_t tpbrt_string_copy_unescaped(tpbrt_string_t* const dst, const tpbrt
 			return TPBRT_ERROR_NONE;
 		}
 
-	tpbrt_char_t* const out = malloc(sizeof(tpbrt_char_t) * (src.size + 1u));
+	tpbrt_char_t* const out = tpbrt_malloc(sizeof(tpbrt_char_t) * (src.size + 1u));
 		if (out == TPBRT_NULL) { return TPBRT_ERROR_OUT_OF_MEMORY; }
 
 	tpbrt_size_t n = 0;
@@ -337,7 +339,7 @@ tpbrt_error_t tpbrt_string_copy_unescaped(tpbrt_string_t* const dst, const tpbrt
 								break;
 							}
 							default: {
-								free(out);
+								tpbrt_free(out);
 								return TPBRT_ERROR_INVALID_STRING;
 							}
 						}
@@ -357,7 +359,7 @@ tpbrt_error_t tpbrt_string_copy(tpbrt_string_t* const dst, const tpbrt_string_t 
 			return TPBRT_ERROR_NONE;
 		}
 
-	dst->data = malloc(sizeof(tpbrt_char_t) * (src.size + 1));
+	dst->data = tpbrt_malloc(sizeof(tpbrt_char_t) * (src.size + 1));
 		if (dst->data == TPBRT_NULL) { return TPBRT_ERROR_OUT_OF_MEMORY; }
 
 	static const tpbrt_char_t NullTerminator = '\0';
@@ -389,7 +391,7 @@ tpbrt_bool_t tpbrt_string_equals_cstr(const tpbrt_string_t a, const tpbrt_char_t
 void tpbrt_string_free(tpbrt_string_t* str) {
 		if (str == TPBRT_NULL || str->data == TPBRT_NULL) { return; }
 
-	free((tpbrt_char_t*)str->data);
+	tpbrt_free((tpbrt_char_t*)str->data);
 	*str = TPBRT_EMPTY_STRING;
 }
 
@@ -402,7 +404,7 @@ void tpbrt_string_array_free(tpbrt_string_array_t* const array) {
 
 		for (tpbrt_size_t i = 0; i < array->count; ++i) { tpbrt_string_free(&array->data[i]); }
 
-	free(array->data);
+	tpbrt_free(array->data);
 	*array = TPBRT_EMPTY_STRING_ARRAY;
 }
 

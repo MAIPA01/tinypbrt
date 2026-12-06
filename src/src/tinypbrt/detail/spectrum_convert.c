@@ -2,6 +2,8 @@
 
 #include <tinypbrt/detail/spectrum_convert_internal.h>
 
+#include <tinypbrt/detail/memory_internal.h>
+
 #include <tinypbrt/detail/color_internal.h>
 #include <tinypbrt/detail/common_internal.h>
 #include <tinypbrt/detail/path_internal.h>
@@ -173,7 +175,7 @@ static tpbrt_error_t tpbrt_spectrum_file_append(tpbrt_wavelength_array_t* const 
 		if (samples->count == *capacity) {
 			static const tpbrt_size_t InitialCapacity = 64u;
 			const tpbrt_size_t new_capacity			  = *capacity == 0u ? InitialCapacity : *capacity * 2u;
-			tpbrt_wavelength_t* const grown			  = realloc(samples->data, new_capacity * sizeof(tpbrt_wavelength_t));
+			tpbrt_wavelength_t* const grown			  = tpbrt_realloc(samples->data, new_capacity * sizeof(tpbrt_wavelength_t));
 				if (grown == TPBRT_NULL) { return TPBRT_ERROR_OUT_OF_MEMORY; }
 			samples->data = grown;
 			*capacity	  = new_capacity;

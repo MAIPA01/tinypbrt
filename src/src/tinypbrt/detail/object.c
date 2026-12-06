@@ -1,6 +1,8 @@
 #include <tinypbrt/pch.h>
 
 #include <tinypbrt/detail/name_index_internal.h>
+
+#include <tinypbrt/detail/memory_internal.h>
 #include <tinypbrt/detail/object_internal.h>
 
 #include <tinypbrt/detail/common_internal.h>
@@ -69,8 +71,11 @@ tpbrt_error_t tpbrt_objects_list_append(tpbrt_objects_list_t* const objects_list
 	objects_list->objects  = new_list;
 	objects_list->count	   = idx + 1u;
 
-	return tpbrt_name_index_insert(&objects_list->names, &(TPBRT_NAME_INDEX_VIEW(new_list, idx + 1u, tpbrt_object_t)),
-	  (tpbrt_idx_t)idx);
+	const tpbrt_error_t err = tpbrt_name_index_insert(&objects_list->names,
+	  &(TPBRT_NAME_INDEX_VIEW(new_list, idx + 1u, tpbrt_object_t)), (tpbrt_idx_t)idx);
+		// the list owns the element only when it is fully registered
+		if (err != TPBRT_ERROR_NONE) { objects_list->count = idx; }
+	return err;
 }
 
 tpbrt_error_t tpbrt_objects_list_get(const tpbrt_objects_list_t* const objects_list, const tpbrt_string_t object_name,
@@ -125,7 +130,7 @@ void tpbrt_objects_list_free(tpbrt_objects_list_t* const objects_list) {
 
 		for (tpbrt_size_t i = 0; i < objects_list->count; ++i) { tpbrt_object_free(objects_list->objects + i); }
 
-	free(objects_list->objects);
+	tpbrt_free(objects_list->objects);
 	*objects_list = TPBRT_EMPTY_OBJECTS_LIST;
 }
 

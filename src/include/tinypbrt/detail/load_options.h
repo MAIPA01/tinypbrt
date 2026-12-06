@@ -5,6 +5,7 @@
 #include <tinypbrt/detail/fwd.h>
 
 #include <tinypbrt/detail/common.h>
+#include <tinypbrt/detail/export.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -101,13 +102,30 @@ extern "C" {
 		/// Relative paths are resolved like with TPBRT_LOAD_OPTION_FLAG_RESOLVE_FILE_PATHS. A missing file is
 		/// TPBRT_ERROR_FILE_NOT_FOUND, an invalid one TPBRT_ERROR_PARSE_FLOAT or TPBRT_ERROR_INVALID_PARAM_VALUE.
 		TPBRT_LOAD_OPTION_FLAG_LOAD_WAVELENGTHS_FILES				  = 1u << 19,
+		/// @brief Reads the images the scene refers to (image map textures, normal maps, light and area light images) into
+		/// the TPBRT_SCENE_EXTENSION_TYPE_IMAGES extension (tpbrt_scene_images_t). Every file is read once, relative paths
+		/// are resolved like with TPBRT_LOAD_OPTION_FLAG_RESOLVE_FILE_PATHS. Pixels are kept as stored in the file (8 or
+		/// 16 bit integers, or floats for EXR, PFM and HDR) unless TPBRT_LOAD_OPTION_FLAG_APPLY_IMAGE_TEXTURE_PARAMS is
+		/// set. Needs a library built with TINYPBRT_ENABLE_LOAD_IMAGES, see tpbrt_supported_load_option_flags().
+		TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES							  = 1u << 20,
+		/// @brief Implies TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES. Converts every image to linear floats like pbrt-v4 reads them:
+		/// integer images of image map textures are decoded with the "encoding" of the texture, then "scale" and
+		/// "invert" are applied (max(0, 1 - scale * value)); images of lights are decoded as sRGB, normal maps as linear.
+		/// Alpha channels are only converted to floats. A file used with different parameters gives several images.
+		TPBRT_LOAD_OPTION_FLAG_APPLY_IMAGE_TEXTURE_PARAMS			  = 1u << 21,
 		/// @brief All flags known by this version of the library.
-		TPBRT_LOAD_OPTION_FLAG_ALL									  = (1u << 20) - 1u,
+		TPBRT_LOAD_OPTION_FLAG_ALL									  = (1u << 22) - 1u,
 	} tpbrt_load_option_flag_t;
 
 	/**
-	 * @brief Custom memory allocator (not implemented yet, a non-null tpbrt_load_options_t::allocator is rejected).
-	 * @details Function names are not malloc/realloc/free on purpose: those are often function-like macros (e.g. CRT
+	 * @brief Custom memory allocator.
+	 * @details The loader copies the structure into the scene and uses it for every allocation of the scene and of the
+	 * loading itself; tpbrt_scene_free() frees the scene with it, so user_data has to stay valid until then. allocate and
+	 * deallocate are required, reallocate is optional (without it a new block is allocated and the data copied). The
+	 * library passes the exact sizes of the blocks. Several threads may load scenes at the same time, each one calls only
+	 * the allocator of its own scene.
+	 *
+	 * Function names are not malloc/realloc/free on purpose: those are often function-like macros (e.g. CRT
 	 * debug heap), which would break calls like allocator->free(...).
 	 * @ingroup load-options-public
 	 */
@@ -155,14 +173,23 @@ extern "C" {
 		tpbrt_uint_t sphere_u_segments;
 		/// @brief Segments from zmin to zmax of a converted sphere, at least 2 (0 = 16).
 		tpbrt_uint_t sphere_v_segments;
-		/// @brief Custom allocator, TPBRT_NULL for malloc/realloc/free (not implemented yet).
-		tpbrt_allocator_t* allocator;
+		/// @brief Custom allocator, TPBRT_NULL for malloc/realloc/free. See tpbrt_allocator_t.
+		const tpbrt_allocator_t* allocator;
 	} tpbrt_load_options_t;
 
 /**
  * @brief Initializer of tpbrt_load_options_t with default values.
  * @ingroup load-options-public
  */
+	/**
+	 * @brief Returns the load option flags this build of the library supports: TPBRT_LOAD_OPTION_FLAG_ALL without
+	 * TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES and TPBRT_LOAD_OPTION_FLAG_APPLY_IMAGE_TEXTURE_PARAMS when it was built without
+	 * TINYPBRT_ENABLE_LOAD_IMAGES. Other flags fail with TPBRT_ERROR_FEATURE_DISABLED.
+	 * @return Supported flags.
+	 * @ingroup load-options-public
+	 */
+	TPBRT_API tpbrt_uint_t tpbrt_supported_load_option_flags(void);
+
 #define TPBRT_LOAD_OPTIONS_INIT                                                                               \
 	{ sizeof(tpbrt_load_options_t), TPBRT_LOAD_OPTION_FLAG_NONE, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, TPBRT_NULL }
 

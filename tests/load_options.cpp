@@ -92,7 +92,7 @@ TEST(load_options, zeroed_options_without_size_are_rejected) {
 }
 
 TEST(load_options, unknown_flags_are_rejected) {
-	const tpbrt_load_options_t options = options_with(1u << 20);
+	const tpbrt_load_options_t options = options_with(TPBRT_LOAD_OPTION_FLAG_ALL + 1u);
 	const Scene s("WorldBegin\n", &options);
 	EXPECT_EQ(s.error(), TPBRT_ERROR_INVALID_LOAD_OPTIONS);
 }
@@ -807,18 +807,19 @@ TEST(load_options, convert_spectra_to_rgb_reports_file_errors) {
 
 // endregion
 
-TEST(load_options, allocator_is_not_supported_yet) {
-	tpbrt_allocator_t allocator {};
-	tpbrt_load_options_t options = TPBRT_LOAD_OPTIONS_INIT;
-	options.allocator			 = &allocator;
-	const Scene s("WorldBegin\n", &options);
-	EXPECT_EQ(s.error(), TPBRT_ERROR_INVALID_LOAD_OPTIONS);
-}
-
-TEST(load_options, every_flag_is_accepted) {
-	const tpbrt_load_options_t options = options_with(TPBRT_LOAD_OPTION_FLAG_ALL);
+TEST(load_options, every_supported_flag_is_accepted) {
+	const tpbrt_load_options_t options = options_with(tpbrt_supported_load_option_flags());
 	const Scene s("WorldBegin\nShape \"sphere\"\nShape \"curve\" \"point3 P\" [ 0 0 0  1 0 0  2 0 0  3 0 0 ]\n", &options);
 	ASSERT_TRUE(s.ok()) << s.error();
+}
+
+TEST(load_options, flags_left_out_of_the_build_are_reported) {
+	const tpbrt_uint_t missing = TPBRT_LOAD_OPTION_FLAG_ALL & ~tpbrt_supported_load_option_flags();
+		if (missing == 0u) { GTEST_SKIP() << "every flag is built in"; }
+	EXPECT_EQ(missing, TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES | TPBRT_LOAD_OPTION_FLAG_APPLY_IMAGE_TEXTURE_PARAMS);
+	const tpbrt_load_options_t options = options_with(TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES);
+	const Scene s("WorldBegin\n", &options);
+	EXPECT_EQ(s.error(), TPBRT_ERROR_FEATURE_DISABLED);
 }
 
 // region FLATTEN_AND_BAKE

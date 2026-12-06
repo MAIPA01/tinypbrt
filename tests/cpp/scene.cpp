@@ -92,3 +92,43 @@ TEST(cpp_scene, value_comparison) {
 	EXPECT_EQ(va.materials()[0], vb.materials()[0]);
 	EXPECT_NE(va.materials()[0], vc.materials()[0]);
 }
+
+TEST(cpp_scene, extensions_of_a_scene) {
+	const tpbrt::scene plain = load("WorldBegin\nShape \"sphere\"\n");
+	EXPECT_EQ(plain.find_extension(TPBRT_SCENE_EXTENSION_TYPE_IMAGES), nullptr);
+	EXPECT_EQ(plain.images(), nullptr);
+
+		if ((tpbrt_supported_load_option_flags() & TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES) == 0u) {
+			GTEST_SKIP() << "built without TINYPBRT_ENABLE_LOAD_IMAGES";
+		}
+
+	const auto dir = std::filesystem::temp_directory_path() / "tinypbrt_cpp_scene_images_test";
+	std::filesystem::create_directories(dir);
+	{
+		// 1x1 RGB big endian PFM: (0.25, 0.5, 4)
+		const unsigned char pfm[] = { 'P', 'F', '\n', '1', ' ', '1', '\n', '1', '\n', 0x3E, 0x80, 0, 0, 0x3F, 0, 0, 0, 0x40, 0x80,
+			0, 0 };
+		std::ofstream(dir / "light.pfm", std::ios::binary).write(reinterpret_cast<const char*>(pfm), sizeof(pfm));
+	}
+
+	tpbrt_load_options_t options = TPBRT_LOAD_OPTIONS_INIT;
+	options.flags				 = TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES;
+	tpbrt_scene_t c_scene;
+	std::memset(&c_scene, 0, sizeof(c_scene));
+	ASSERT_EQ(tpbrt_scene_load_from_memory_ex("WorldBegin\nLightSource \"infinite\" \"string filename\" \"light.pfm\"\n",
+				dir.string().c_str(), &options, &c_scene),
+	  TPBRT_ERROR_NONE);
+	{
+		const tpbrt::scene_view view			 = c_scene;
+		const tpbrt_scene_images_t* const images = view.images();
+		ASSERT_NE(images, nullptr);
+		EXPECT_EQ(static_cast<const void*>(images),
+		  static_cast<const void*>(view.find_extension(TPBRT_SCENE_EXTENSION_TYPE_IMAGES)));
+		ASSERT_EQ(images->images_count, 1u);
+		EXPECT_EQ(images->light_sources[0], 0u);
+		EXPECT_EQ(images->images[0].format, TPBRT_IMAGE_FORMAT_F32);
+		EXPECT_FLOAT_EQ(static_cast<const float*>(images->images[0].pixels)[2], 4.0f);
+	}
+	tpbrt_scene_free(&c_scene);
+	std::filesystem::remove_all(dir);
+}

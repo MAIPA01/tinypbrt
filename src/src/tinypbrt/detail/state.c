@@ -2,6 +2,8 @@
 
 #include <tinypbrt/detail/state_internal.h>
 
+#include <tinypbrt/detail/memory_internal.h>
+
 #include <tinypbrt/detail/color_internal.h>
 #include <tinypbrt/detail/light_internal.h>
 #include <tinypbrt/detail/material_internal.h>
@@ -106,7 +108,7 @@ tpbrt_error_t tpbrt_states_stack_push(tpbrt_states_stack_t* const stack, const t
 
 		if (stack->count >= stack->capacity) {
 			const tpbrt_uint_t new_capacity = stack->capacity == 0 ? MinCapacity : stack->capacity * 2u;
-			tpbrt_state_t* const new_states = realloc(stack->states, new_capacity * sizeof(tpbrt_state_t));
+			tpbrt_state_t* const new_states = tpbrt_realloc(stack->states, new_capacity * sizeof(tpbrt_state_t));
 				if (new_states == TPBRT_NULL) { return TPBRT_ERROR_OUT_OF_MEMORY; }
 			stack->states	= new_states;
 			stack->capacity = new_capacity;
@@ -128,7 +130,7 @@ void tpbrt_states_stack_free(tpbrt_states_stack_t* const stack) {
 		if (stack == TPBRT_NULL) { return; }
 
 		for (tpbrt_uint_t i = 0; i < stack->count; i++) { tpbrt_state_free(stack->states + i); }
-	free(stack->states);
+	tpbrt_free(stack->states);
 
 	*stack = TPBRT_EMPTY_STATE_STACK;
 }

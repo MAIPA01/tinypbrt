@@ -8,8 +8,10 @@
 #include <tinypbrt/detail/camera.h>
 #include <tinypbrt/detail/common.h>
 #include <tinypbrt/detail/error.h>
+#include <tinypbrt/detail/extension.h>
 #include <tinypbrt/detail/film.h>
 #include <tinypbrt/detail/filter.h>
+#include <tinypbrt/detail/image.h>
 #include <tinypbrt/detail/integrator.h>
 #include <tinypbrt/detail/light.h>
 #include <tinypbrt/detail/load_options.h>
@@ -73,6 +75,11 @@ extern "C" {
 		tpbrt_objects_instances_list_t instances;
 		/// @brief List with all unique transforms.
 		tpbrt_transforms_list_t transforms;
+
+		/// @brief First extension of the chain (TPBRT_NULL when there are none), see tpbrt_scene_find_extension().
+		const tpbrt_scene_extension_t* extensions;
+		/// @brief Data of the library (the allocator of the scene), never read or changed by the user.
+		tpbrt_scene_internal_t* internal;
 	} tpbrt_scene_t;
 
 	/**
@@ -122,6 +129,16 @@ extern "C" {
 	 * @ingroup scene-public
 	 */
 	TPBRT_API void tpbrt_scene_free(tpbrt_scene_t* scene);
+
+	/**
+	 * @brief Finds an extension of the scene.
+	 * @param scene Scene.
+	 * @param type Type of the extension.
+	 * @return The first extension of the type, TPBRT_NULL when the scene has none (or scene is TPBRT_NULL).
+	 * @ingroup scene-public
+	 */
+	TPBRT_API const tpbrt_scene_extension_t* tpbrt_scene_find_extension(const tpbrt_scene_t* scene,
+	  tpbrt_scene_extension_type_t type);
 
 #ifdef __cplusplus
 }

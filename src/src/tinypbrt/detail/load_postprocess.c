@@ -2,6 +2,8 @@
 
 #include <tinypbrt/detail/load_options_internal.h>
 
+#include <tinypbrt/detail/memory_internal.h>
+
 #include <tinypbrt/detail/math_internal.h>
 #include <tinypbrt/detail/object_instance_internal.h>
 #include <tinypbrt/detail/object_internal.h>
@@ -248,7 +250,7 @@ static tpbrt_error_t tpbrt_postprocess_flatten_instances(tpbrt_transforms_list_b
 	tpbrt_objects_list_t* const objects		   = &scene->objects;
 	tpbrt_objects_instances_list_t* const list = &scene->instances;
 
-	tpbrt_size_t* const remaining			   = objects->count > 0u ? calloc(objects->count, sizeof(tpbrt_size_t)) : TPBRT_NULL;
+	tpbrt_size_t* const remaining = objects->count > 0u ? tpbrt_calloc(objects->count, sizeof(tpbrt_size_t)) : TPBRT_NULL;
 		if (objects->count > 0u && remaining == TPBRT_NULL) { return TPBRT_ERROR_OUT_OF_MEMORY; }
 		for (tpbrt_size_t i = 0u; i < list->count; ++i) {
 			const tpbrt_object_idx_t idx = list->instances[i].object.object_idx;
@@ -269,7 +271,7 @@ static tpbrt_error_t tpbrt_postprocess_flatten_instances(tpbrt_transforms_list_b
 				}
 		}
 
-	free(remaining);
+	tpbrt_free(remaining);
 		if (err != TPBRT_ERROR_NONE) { return err; }
 
 	// everything is in the shapes list now

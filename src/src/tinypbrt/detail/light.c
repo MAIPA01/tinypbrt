@@ -1,6 +1,8 @@
 #include <tinypbrt/pch.h>
 
 #include <tinypbrt/detail/light_internal.h>
+
+#include <tinypbrt/detail/memory_internal.h>
 #include <tinypbrt/detail/name_index_internal.h>
 
 #include <tinypbrt/detail/color_internal.h>
@@ -568,14 +570,14 @@ void tpbrt_lights_list_free(tpbrt_lights_list_t* const lights_list) {
 		if (lights_sources->lights != TPBRT_NULL) {
 				for (tpbrt_size_t i = 0; i < lights_sources->count; ++i) { tpbrt_light_source_free(lights_sources->lights + i); }
 
-			free(lights_sources->lights);
+			tpbrt_free(lights_sources->lights);
 		}
 
 	const tpbrt_area_lights_list_t* const area_lights = &lights_list->area_lights;
 		if (area_lights->lights != TPBRT_NULL) {
 				for (tpbrt_size_t i = 0; i < area_lights->count; ++i) { tpbrt_area_light_free(area_lights->lights + i); }
 
-			free(area_lights->lights);
+			tpbrt_free(area_lights->lights);
 		}
 
 	*lights_list = TPBRT_EMPTY_LIGHTS_LIST;

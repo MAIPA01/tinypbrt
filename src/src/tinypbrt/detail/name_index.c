@@ -2,6 +2,8 @@
 
 #include <tinypbrt/detail/name_index_internal.h>
 
+#include <tinypbrt/detail/memory_internal.h>
+
 #include <tinypbrt/detail/math_internal.h>
 
 #pragma region NAME_INDEX
@@ -95,7 +97,7 @@ static void tpbrt_name_index_place(tpbrt_idx_t* const slots, const tpbrt_uint_t 
  */
 static tpbrt_error_t tpbrt_name_index_rebuild(tpbrt_name_index_t* const index, const tpbrt_name_index_view_t* const view,
   const tpbrt_uint_t capacity) {
-	tpbrt_idx_t* const slots = malloc(sizeof(tpbrt_idx_t) * capacity);
+	tpbrt_idx_t* const slots = tpbrt_malloc(sizeof(tpbrt_idx_t) * capacity);
 		if (slots == TPBRT_NULL) { return TPBRT_ERROR_OUT_OF_MEMORY; }
 
 		for (tpbrt_uint_t i = 0u; i < capacity; ++i) { slots[i] = TPBRT_IDX_INVALID; }
@@ -106,7 +108,7 @@ static tpbrt_error_t tpbrt_name_index_rebuild(tpbrt_name_index_t* const index, c
 			tpbrt_name_index_place(slots, capacity, tpbrt_name_index_hash(*name), (tpbrt_idx_t)i);
 		}
 
-	free(index->slots);
+	tpbrt_free(index->slots);
 	index->slots	= slots;
 	index->capacity = capacity;
 	return TPBRT_ERROR_NONE;
@@ -134,7 +136,10 @@ tpbrt_error_t tpbrt_name_index_insert(tpbrt_name_index_t* const index, const tpb
 
 		if (index->capacity == 0u || (uint64_t)index->count * 4u > (uint64_t)index->capacity * 3u) {
 			const tpbrt_uint_t capacity = index->capacity == 0u ? 4u * TPBRT_NAME_INDEX_LINEAR_MAX : index->capacity * 2u;
-			return tpbrt_name_index_rebuild(index, view, capacity);
+			const tpbrt_error_t err		= tpbrt_name_index_rebuild(index, view, capacity);
+				// the old slots stay valid, so only the count has to be restored
+				if (err != TPBRT_ERROR_NONE) { --index->count; }
+			return err;
 		}
 
 	tpbrt_name_index_place(index->slots, index->capacity, tpbrt_name_index_hash(*name), element_idx);
@@ -176,7 +181,7 @@ tpbrt_error_t tpbrt_name_index_shrink(tpbrt_name_index_t* const index, const tpb
 		if (index == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 		if (index->count <= TPBRT_NAME_INDEX_LINEAR_MAX) {
-			free(index->slots);
+			tpbrt_free(index->slots);
 			index->slots	= TPBRT_NULL;
 			index->capacity = 0u;
 			return TPBRT_ERROR_NONE;
@@ -189,7 +194,7 @@ tpbrt_error_t tpbrt_name_index_shrink(tpbrt_name_index_t* const index, const tpb
 
 void tpbrt_name_index_free(tpbrt_name_index_t* const index) {
 		if (index == TPBRT_NULL) { return; }
-	free(index->slots);
+	tpbrt_free(index->slots);
 	index->slots	= TPBRT_NULL;
 	index->capacity = 0u;
 	index->count	= 0u;
@@ -205,20 +210,20 @@ void* tpbrt_array_reserve_append(void* const data, const tpbrt_size_t count, con
 	const tpbrt_size_t new_capacity = count == 0u ? 1u : count * 2u;
 		if (element_size == 0u || new_capacity < count || new_capacity > SIZE_MAX / element_size) { return TPBRT_NULL; }
 
-	return realloc(data, new_capacity * element_size);
+	return tpbrt_realloc(data, new_capacity * element_size);
 }
 
 void* tpbrt_array_shrink_to_fit(void* const data, const tpbrt_size_t count, const tpbrt_size_t element_size) {
 		if (data == TPBRT_NULL) { return TPBRT_NULL; }
 
 		if (count == 0u) {
-			free(data);
+			tpbrt_free(data);
 			return TPBRT_NULL;
 		}
 
 		if ((count & (count - 1u)) == 0u) { return data; }
 
-	void* const new_data = realloc(data, count * element_size);
+	void* const new_data = tpbrt_realloc(data, count * element_size);
 	return new_data != TPBRT_NULL ? new_data : data;
 }
 

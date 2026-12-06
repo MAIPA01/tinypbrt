@@ -77,6 +77,11 @@ extern "C" {
 	 */
 	typedef uint8_t tpbrt_bool_t;
 	/**
+	 * @brief Unsigned short type.
+	 * @ingroup math-public
+	 */
+	typedef uint16_t tpbrt_ushort_t;
+	/**
 	 * @brief Int type.
 	 * @ingroup math-public
 	 */
@@ -105,22 +110,22 @@ extern "C" {
 	 * @brief Long type.
 	 * @ingroup math-public
 	 */
-	typedef long tpbrt_long_t;
+	typedef int32_t tpbrt_long_t;
 	/**
 	 * @brief Unsigned long type.
 	 * @ingroup math-public
 	 */
-	typedef unsigned long tpbrt_ulong_t;
+	typedef uint32_t tpbrt_ulong_t;
 	/**
 	 * @brief Long long type.
 	 * @ingroup math-public
 	 */
-	typedef long long tpbrt_longlong_t;
+	typedef int64_t tpbrt_longlong_t;
 	/**
 	 * @brief Unsigned long long type.
 	 * @ingroup math-public
 	 */
-	typedef unsigned long long tpbrt_ulonglong_t;
+	typedef uint64_t tpbrt_ulonglong_t;
 
 	/**
 	 * @brief Index type.
@@ -276,6 +281,12 @@ extern "C" {
 
 #pragma region SCENE
 	typedef struct tpbrt_scene_t tpbrt_scene_t;
+
+	/**
+	 * @brief Private data of a scene (defined only inside the library).
+	 * @ingroup scene-public
+	 */
+	typedef struct tpbrt_scene_internal_t tpbrt_scene_internal_t;
 #pragma endregion
 
 #pragma region LOAD_OPTIONS

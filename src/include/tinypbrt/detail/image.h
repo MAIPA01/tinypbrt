@@ -1,0 +1,95 @@
+#pragma once
+#ifndef _TINYPBRT_IMAGE_H_
+#define _TINYPBRT_IMAGE_H_
+
+#include <tinypbrt/detail/fwd.h>
+
+#include <tinypbrt/detail/common.h>
+#include <tinypbrt/detail/extension.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+	/**
+	 * @defgroup image-public Image
+	 * @ingroup tinypbrt-public
+	 * @brief Images read with TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES (library built with TINYPBRT_ENABLE_LOAD_IMAGES).
+	 */
+
+	/**
+	 * @brief Type of the channel values of an image.
+	 * @ingroup image-public
+	 */
+	typedef enum tpbrt_image_format_t {
+		/// @brief 8-bit unsigned integers (0 - 255), e.g. PNG, JPEG, TGA, BMP.
+		TPBRT_IMAGE_FORMAT_U8	   = 0,
+		/// @brief 16-bit unsigned integers (0 - 65535), 16 bit PNG and PNM.
+		TPBRT_IMAGE_FORMAT_U16	   = 1,
+		/// @brief 32-bit floats: EXR, PFM, HDR, and every image converted with
+		/// TPBRT_LOAD_OPTION_FLAG_APPLY_IMAGE_TEXTURE_PARAMS.
+		TPBRT_IMAGE_FORMAT_F32	   = 2,
+		/// @brief Count of available image formats.
+		TPBRT_IMAGE_FORMAT_MAX_NUM = 3,
+	} tpbrt_image_format_t;
+
+	/**
+	 * @brief Decoded image.
+	 * @ingroup image-public
+	 */
+	typedef struct tpbrt_image_t {
+		/// @brief File name as it is written in the scene parameter.
+		tpbrt_string_t file_name;
+		/// @brief Pixels: rows from the top to the bottom, channels of a pixel next to each other (width * height *
+		/// channels values of format).
+		union {
+			tpbrt_uchar_t* u8_pixels;
+			tpbrt_ushort_t* u16_pixels;
+			tpbrt_float_t* f32_pixels;
+		};
+		/// @brief Width in pixels.
+		tpbrt_uint_t width;
+		/// @brief Height in pixels.
+		tpbrt_uint_t height;
+		/// @brief Channels of a pixel: 1 (gray), 2 (gray, alpha), 3 (RGB) or 4 (RGBA).
+		tpbrt_uint_t channels;
+		/// @brief Type of the values.
+		tpbrt_image_format_t format;
+		/// @brief TPBRT_TRUE when the values are linear (floats from TPBRT_LOAD_OPTION_FLAG_APPLY_IMAGE_TEXTURE_PARAMS,
+		/// EXR, PFM and HDR), TPBRT_FALSE when they are the values stored in the file.
+		tpbrt_bool_t linear;
+	} tpbrt_image_t;
+
+/**
+ * @brief Image index of an object without an image.
+ * @ingroup image-public
+ */
+#define TPBRT_IMAGE_IDX_INVALID TPBRT_IDX_INVALID
+
+	/**
+	 * @brief TPBRT_SCENE_EXTENSION_TYPE_IMAGES extension: every image of the scene and which object uses it.
+	 * @details The index arrays have one item per object of the scene, in the order of its list. An object without an
+	 * image has TPBRT_IMAGE_IDX_INVALID.
+	 * @ingroup image-public
+	 */
+	typedef struct tpbrt_scene_images_t {
+		/// @brief Extension header (type TPBRT_SCENE_EXTENSION_TYPE_IMAGES).
+		tpbrt_scene_extension_t header;
+		/// @brief Images.
+		tpbrt_image_t* images;
+		/// @brief Number of images.
+		tpbrt_size_t images_count;
+		/// @brief Image of every texture (image map) of tpbrt_scene_t::textures.
+		tpbrt_idx_t* textures;
+		/// @brief Normal map of every material of tpbrt_scene_t::materials.
+		tpbrt_idx_t* materials;
+		/// @brief Image of every light source (goniometric, infinite, projection) of tpbrt_lights_list_t::lights_sources.
+		tpbrt_idx_t* light_sources;
+		/// @brief Image of every area light of tpbrt_lights_list_t::area_lights.
+		tpbrt_idx_t* area_lights;
+	} tpbrt_scene_images_t;
+
+#ifdef __cplusplus
+}
+#endif
+#endif // _TINYPBRT_IMAGE_H_

@@ -77,6 +77,8 @@ tpbrt_size_t tpbrt_get_error_message(const tpbrt_error_t error, tpbrt_char_t* co
 		TPBRT_STRING_INIT("Named medium redefined"),		 // TPBRT_ERROR_DUPLICATE_MEDIUM_NAME
 		TPBRT_STRING_INIT("Unsupported scattering builtin"), // TPBRT_ERROR_INVALID_SCATTERING_BUILTIN
 		TPBRT_STRING_INIT("Invalid load options"),			 // TPBRT_ERROR_INVALID_LOAD_OPTIONS
+		TPBRT_STRING_INIT("Feature disabled in this build"), // TPBRT_ERROR_FEATURE_DISABLED
+		TPBRT_STRING_INIT("Unsupported or damaged image"),	 // TPBRT_ERROR_INVALID_IMAGE
 		TPBRT_STRING_INIT("Undefined error"),				 // DEFAULT
 	};
 

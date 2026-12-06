@@ -1,6 +1,8 @@
 #include <tinypbrt/pch.h>
 
 #include <tinypbrt/detail/name_index_internal.h>
+
+#include <tinypbrt/detail/memory_internal.h>
 #include <tinypbrt/detail/shape_internal.h>
 
 #include <tinypbrt/detail/color_internal.h>
@@ -101,7 +103,7 @@ static tpbrt_error_t tpbrt_shape_read_bilinear_mesh(tpbrt_shape_bilinear_mesh_pa
 		if (err == TPBRT_ERROR_NOT_FOUND) {
 				if (bilinear_mesh->p.count != 4u) { return TPBRT_ERROR_MISSING_REQUIRED_PARAMETER; }
 
-			bilinear_mesh->indices.data = malloc(4u * sizeof(tpbrt_uint_t));
+			bilinear_mesh->indices.data = tpbrt_malloc(4u * sizeof(tpbrt_uint_t));
 				if (bilinear_mesh->indices.data == TPBRT_NULL) { return TPBRT_ERROR_OUT_OF_MEMORY; }
 
 			bilinear_mesh->indices.data[0] = 0u;
@@ -331,7 +333,7 @@ static tpbrt_error_t tpbrt_shape_read_triangle_mesh(tpbrt_shape_triangle_mesh_pa
 		if (err == TPBRT_ERROR_NOT_FOUND) {
 				if (triangle_mesh->p.count != 3u) { return TPBRT_ERROR_MISSING_REQUIRED_PARAMETER; }
 
-			triangle_mesh->indices.data = malloc(3u * sizeof(tpbrt_uint_t));
+			triangle_mesh->indices.data = tpbrt_malloc(3u * sizeof(tpbrt_uint_t));
 				if (triangle_mesh->indices.data == TPBRT_NULL) { return TPBRT_ERROR_OUT_OF_MEMORY; }
 
 			triangle_mesh->indices.data[0] = 0u;
@@ -510,7 +512,7 @@ void tpbrt_shape_free(tpbrt_shape_t* const shape) {
 static void* tpbrt_shape_dup_items(const void* const src, const tpbrt_size_t count, const tpbrt_size_t item_size) {
 		if (count == 0u || src == TPBRT_NULL || count > SIZE_MAX / item_size) { return TPBRT_NULL; }
 
-	void* const dst = malloc(count * item_size);
+	void* const dst = tpbrt_malloc(count * item_size);
 		if (dst != TPBRT_NULL) { memcpy(dst, src, count * item_size); }
 	return dst;
 }
@@ -835,7 +837,7 @@ void tpbrt_shapes_list_free(tpbrt_shapes_list_t* const shapes_list) {
 
 		for (tpbrt_size_t i = 0; i < shapes_list->count; ++i) { tpbrt_shape_free(shapes_list->shapes + i); }
 
-	free(shapes_list->shapes);
+	tpbrt_free(shapes_list->shapes);
 	*shapes_list = TPBRT_EMPTY_SHAPES_LIST;
 }
 

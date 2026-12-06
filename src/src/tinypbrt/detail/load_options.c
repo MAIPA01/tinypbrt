@@ -2,6 +2,8 @@
 
 #include <tinypbrt/detail/load_options_internal.h>
 
+#include <tinypbrt/detail/memory_internal.h>
+
 /**
  * @brief Checks if the caller's structure contains the given field (fields are only appended, so a smaller size means an
  * older version of the structure).
@@ -89,6 +91,27 @@ static tpbrt_error_t tpbrt_load_settings_init_segments(const tpbrt_load_options_
 	return err;
 }
 
+tpbrt_uint_t tpbrt_supported_load_option_flags(void) {
+#if defined(TINYPBRT_LOAD_IMAGES)
+	return (tpbrt_uint_t)TPBRT_LOAD_OPTION_FLAG_ALL;
+#else
+	return (tpbrt_uint_t)TPBRT_LOAD_OPTION_FLAG_ALL &
+		   ~(tpbrt_uint_t)(TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES | TPBRT_LOAD_OPTION_FLAG_APPLY_IMAGE_TEXTURE_PARAMS);
+#endif
+}
+
+tpbrt_error_t tpbrt_load_settings_get_allocator(const tpbrt_load_options_t* const options,
+  const tpbrt_allocator_t** const out_allocator) {
+		if (out_allocator == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
+	*out_allocator = TPBRT_NULL;
+		if (options == TPBRT_NULL || TPBRT_LOAD_OPTIONS_HAS(options, allocator) == 0 || options->allocator == TPBRT_NULL) {
+			return TPBRT_ERROR_NONE;
+		}
+		if (tpbrt_allocator_is_valid(options->allocator) == TPBRT_FALSE) { return TPBRT_ERROR_INVALID_LOAD_OPTIONS; }
+	*out_allocator = options->allocator;
+	return TPBRT_ERROR_NONE;
+}
+
 tpbrt_error_t tpbrt_load_settings_init(const tpbrt_load_options_t* const options, tpbrt_load_settings_t* const settings) {
 		if (settings == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
@@ -99,14 +122,24 @@ tpbrt_error_t tpbrt_load_settings_init(const tpbrt_load_options_t* const options
 		if (TPBRT_LOAD_OPTIONS_HAS(src, flags) == 0) { return TPBRT_ERROR_INVALID_LOAD_OPTIONS; }
 		// unknown flags come from a newer header than this library or from a typo
 		if ((src->flags & ~(tpbrt_uint_t)TPBRT_LOAD_OPTION_FLAG_ALL) != 0u) { return TPBRT_ERROR_INVALID_LOAD_OPTIONS; }
-		// custom allocators are not supported yet
-		if (TPBRT_LOAD_OPTIONS_HAS(src, allocator) && src->allocator != TPBRT_NULL) { return TPBRT_ERROR_INVALID_LOAD_OPTIONS; }
+		// flags of features left out of this build
+		if ((src->flags & ~tpbrt_supported_load_option_flags()) != 0u) { return TPBRT_ERROR_FEATURE_DISABLED; }
+
+	const tpbrt_allocator_t* const allocator = TPBRT_LOAD_OPTIONS_GET(src, allocator);
+	settings->has_allocator					 = allocator != TPBRT_NULL ? TPBRT_TRUE : TPBRT_FALSE;
+		if (settings->has_allocator == TPBRT_TRUE) {
+				if (tpbrt_allocator_is_valid(allocator) == TPBRT_FALSE) { return TPBRT_ERROR_INVALID_LOAD_OPTIONS; }
+			settings->allocator = *allocator;
+		}
 
 	settings->flags = src->flags;
 		// rgb needs the samples of builtin spectra and of spectrum files
 		if ((settings->flags & (tpbrt_uint_t)TPBRT_LOAD_OPTION_FLAG_CONVERT_SPECTRA_TO_RGB) != 0u) {
 			settings->flags |=
 			  (tpbrt_uint_t)(TPBRT_LOAD_OPTION_FLAG_RESOLVE_BUILTIN_SPECTRA | TPBRT_LOAD_OPTION_FLAG_LOAD_WAVELENGTHS_FILES);
+		}
+		if ((settings->flags & (tpbrt_uint_t)TPBRT_LOAD_OPTION_FLAG_APPLY_IMAGE_TEXTURE_PARAMS) != 0u) {
+			settings->flags |= (tpbrt_uint_t)TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES;
 		}
 	// set by the loader, it knows the working directory
 	settings->base_directory = (tpbrt_string_t) { .data = TPBRT_NULL, .size = 0u };

@@ -2,6 +2,8 @@
 
 #include <tinypbrt/detail/transform_internal.h>
 
+#include <tinypbrt/detail/memory_internal.h>
+
 #include <tinypbrt/detail/math_internal.h>
 
 #pragma region TRANSFORMS_LIST
@@ -26,7 +28,7 @@ tpbrt_error_t tpbrt_transforms_list_append(tpbrt_transforms_list_t* const transf
 
 	const tpbrt_size_t new_count = transforms_list->count + 1;
 
-	tpbrt_mat4_t* new_list		 = realloc(transforms_list->transforms, sizeof(tpbrt_mat4_t) * new_count);
+	tpbrt_mat4_t* new_list		 = tpbrt_realloc(transforms_list->transforms, sizeof(tpbrt_mat4_t) * new_count);
 		if (new_list == TPBRT_NULL) { return TPBRT_ERROR_OUT_OF_MEMORY; }
 
 	transforms_list->transforms							= new_list;
@@ -53,7 +55,7 @@ tpbrt_error_t tpbrt_transforms_list_get(const tpbrt_transforms_list_t* const tra
 void tpbrt_transforms_list_free(tpbrt_transforms_list_t* const transforms_list) {
 		if (transforms_list == TPBRT_NULL || transforms_list->transforms == TPBRT_NULL) { return; }
 
-	free(transforms_list->transforms);
+	tpbrt_free(transforms_list->transforms);
 	*transforms_list = TPBRT_EMPTY_TRANSFORMS_LIST;
 }
 
@@ -78,7 +80,7 @@ static tpbrt_error_t tpbrt_transforms_list_builder_rehash(tpbrt_transforms_list_
   const tpbrt_size_t new_buckets_count) {
 		if (builder == TPBRT_NULL || builder->list == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	tpbrt_transform_idx_t* const new_buckets = realloc(builder->buckets, new_buckets_count * sizeof(tpbrt_transform_idx_t));
+	tpbrt_transform_idx_t* const new_buckets = tpbrt_realloc(builder->buckets, new_buckets_count * sizeof(tpbrt_transform_idx_t));
 		if (new_buckets == TPBRT_NULL) { return TPBRT_ERROR_OUT_OF_MEMORY; }
 	memset(new_buckets, TPBRT_TRANSFORM_IDX_INVALID, new_buckets_count * sizeof(tpbrt_transform_idx_t));
 
@@ -122,7 +124,7 @@ tpbrt_error_t tpbrt_transforms_list_builder_append(tpbrt_transforms_list_builder
 		if (list->count >= (tpbrt_size_t)TPBRT_TRANSFORM_IDX_INVALID) { return TPBRT_ERROR_OUT_OF_MEMORY; }
 		if (list->count == builder->capacity) {
 			const tpbrt_size_t cap	= builder->capacity == 0u ? 16u : builder->capacity * 2u;
-			tpbrt_mat4_t* const tmp = realloc(list->transforms, cap * sizeof(tpbrt_mat4_t));
+			tpbrt_mat4_t* const tmp = tpbrt_realloc(list->transforms, cap * sizeof(tpbrt_mat4_t));
 				if (tmp == TPBRT_NULL) { return TPBRT_ERROR_OUT_OF_MEMORY; }
 			list->transforms  = tmp;
 			builder->capacity = cap;
@@ -150,11 +152,11 @@ tpbrt_error_t tpbrt_transforms_list_builder_append_animated(tpbrt_transforms_lis
 void tpbrt_transforms_list_builder_finish(tpbrt_transforms_list_builder_t* const builder) {
 		if (builder == TPBRT_NULL) { return; }
 
-	free(builder->buckets);
+	tpbrt_free(builder->buckets);
 
 	tpbrt_transforms_list_t* const list = builder->list;
 		if (list != TPBRT_NULL && list->count > 0u && builder->capacity > list->count) {
-			tpbrt_mat4_t* const tmp = realloc(list->transforms, list->count * sizeof(tpbrt_mat4_t));
+			tpbrt_mat4_t* const tmp = tpbrt_realloc(list->transforms, list->count * sizeof(tpbrt_mat4_t));
 				if (tmp != TPBRT_NULL) { list->transforms = tmp; }
 		}
 

@@ -2,6 +2,8 @@
 
 #include <tinypbrt/detail/path_internal.h>
 
+#include <tinypbrt/detail/memory_internal.h>
+
 #include <tinypbrt/detail/common_internal.h>
 
 #include <errno.h>
@@ -123,7 +125,7 @@ static tpbrt_size_t tpbrt_path_normalize(tpbrt_char_t* const path, const tpbrt_s
  */
 static tpbrt_error_t tpbrt_path_join(const tpbrt_string_t a, const tpbrt_string_t b, tpbrt_string_t* const out_path) {
 	const tpbrt_size_t size	   = a.size + 1u + b.size;
-	tpbrt_char_t* const buffer = malloc((size + 1u) * sizeof(tpbrt_char_t));
+	tpbrt_char_t* const buffer = tpbrt_malloc((size + 1u) * sizeof(tpbrt_char_t));
 		if (buffer == TPBRT_NULL) { return TPBRT_ERROR_OUT_OF_MEMORY; }
 
 		if (a.size > 0u) { memcpy(buffer, a.data, a.size * sizeof(tpbrt_char_t)); }
@@ -145,7 +147,7 @@ static tpbrt_error_t tpbrt_path_current_directory(tpbrt_string_t* const out_path
 	enum { INITIAL_SIZE = 256, MAX_SIZE = 1 << 16 };
 
 		for (tpbrt_size_t size = INITIAL_SIZE; size <= MAX_SIZE; size *= 2u) {
-			tpbrt_char_t* const buffer = malloc(size * sizeof(tpbrt_char_t));
+			tpbrt_char_t* const buffer = tpbrt_malloc(size * sizeof(tpbrt_char_t));
 				if (buffer == TPBRT_NULL) { return TPBRT_ERROR_OUT_OF_MEMORY; }
 #if defined(_WIN32)
 			const tpbrt_char_t* const result = _getcwd(buffer, (int)size);
@@ -157,7 +159,7 @@ static tpbrt_error_t tpbrt_path_current_directory(tpbrt_string_t* const out_path
 					out_path->size = strlen(buffer);
 					return TPBRT_ERROR_NONE;
 				}
-			free(buffer);
+			tpbrt_free(buffer);
 				// anything else than a too small buffer (ERANGE) will not get better with a bigger one
 				if (errno != ERANGE) { break; }
 		}
@@ -232,7 +234,7 @@ tpbrt_error_t tpbrt_file_read(const tpbrt_char_t* const path, tpbrt_string_t* co
 			return TPBRT_ERROR_FILE_NOT_FOUND;
 		}
 
-	tpbrt_char_t* buffer = malloc((tpbrt_size_t)size + 1u);
+	tpbrt_char_t* buffer = tpbrt_malloc((tpbrt_size_t)size + 1u);
 		if (buffer == TPBRT_NULL) {
 			fclose(f);
 			return TPBRT_ERROR_OUT_OF_MEMORY;

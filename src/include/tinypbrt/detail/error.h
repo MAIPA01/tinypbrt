@@ -148,8 +148,13 @@ extern "C" {
 		TPBRT_ERROR_INVALID_SCATTERING_BUILTIN				  = 63,
 		/// @brief Invalid load options (unknown flag, too few segments or size smaller than the first two fields).
 		TPBRT_ERROR_INVALID_LOAD_OPTIONS					  = 64,
+		/// @brief The feature was left out when the library was built (e.g. TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES without
+		/// TINYPBRT_ENABLE_LOAD_IMAGES).
+		TPBRT_ERROR_FEATURE_DISABLED						  = 65,
+		/// @brief An image file has an unsupported format or is damaged.
+		TPBRT_ERROR_INVALID_IMAGE							  = 66,
 		/// @brief Count of available error codes.
-		TPBRT_ERROR_MAX_NUM									  = 65,
+		TPBRT_ERROR_MAX_NUM									  = 67,
 	} tpbrt_error_t;
 
 	/**

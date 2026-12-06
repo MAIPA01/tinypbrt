@@ -2,6 +2,8 @@
 
 #include <tinypbrt/detail/coord_internal.h>
 
+#include <tinypbrt/detail/memory_internal.h>
+
 #include <tinypbrt/detail/common_internal.h>
 #include <tinypbrt/detail/math_internal.h>
 
@@ -56,7 +58,7 @@ tpbrt_error_t tpbrt_coord_system_map_insert(tpbrt_coord_system_map_t* const map,
 			static const tpbrt_uint_t DefaultMinCapacity = 8u;
 			const tpbrt_uint_t new_capacity				 = map->capacity == 0 ? DefaultMinCapacity : map->capacity * 2u;
 			tpbrt_coord_system_map_entry_t* const new_entries =
-			  realloc(map->entries, new_capacity * sizeof(tpbrt_coord_system_map_entry_t));
+			  tpbrt_realloc(map->entries, new_capacity * sizeof(tpbrt_coord_system_map_entry_t));
 				if (new_entries == TPBRT_NULL) { return TPBRT_ERROR_OUT_OF_MEMORY; }
 			map->entries  = new_entries;
 			map->capacity = new_capacity;
@@ -82,6 +84,6 @@ tpbrt_error_t tpbrt_coord_system_map_get(const tpbrt_coord_system_map_t* const m
 void tpbrt_coord_system_map_free(tpbrt_coord_system_map_t* const map) {
 		if (map == TPBRT_NULL) { return; }
 
-		if (map->entries != TPBRT_NULL) { free(map->entries); }
+		if (map->entries != TPBRT_NULL) { tpbrt_free(map->entries); }
 	*map = TPBRT_EMPTY_COORD_SYSTEM_MAP;
 }

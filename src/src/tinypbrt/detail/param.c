@@ -2,6 +2,8 @@
 
 #include <tinypbrt/detail/param_internal.h>
 
+#include <tinypbrt/detail/memory_internal.h>
+
 #include <tinypbrt/detail/color_internal.h>
 #include <tinypbrt/detail/common_internal.h>
 #include <tinypbrt/detail/math_internal.h>
@@ -94,7 +96,7 @@ tpbrt_error_t tpbrt_param_as_strings(const tpbrt_param_t* const param, tpbrt_str
 			return TPBRT_ERROR_NONE;
 		}
 
-	out_vals->data = calloc(count, sizeof(tpbrt_string_t));
+	out_vals->data = tpbrt_calloc(count, sizeof(tpbrt_string_t));
 		if (out_vals->data == TPBRT_NULL) { return TPBRT_ERROR_OUT_OF_MEMORY; }
 	out_vals->count	 = count;
 
@@ -185,7 +187,7 @@ tpbrt_error_t tpbrt_param_as_bools(const tpbrt_param_t* const param, tpbrt_bool_
 			return TPBRT_ERROR_NONE;
 		}
 
-	out_vals->data = malloc(sizeof(tpbrt_bool_t) * count);
+	out_vals->data = tpbrt_malloc(sizeof(tpbrt_bool_t) * count);
 		if (out_vals->data == TPBRT_NULL) { return TPBRT_ERROR_OUT_OF_MEMORY; }
 	out_vals->count	 = count;
 
@@ -270,7 +272,7 @@ tpbrt_error_t tpbrt_param_as_floats(const tpbrt_param_t* const param, tpbrt_floa
 			return TPBRT_ERROR_NONE;
 		}
 
-	out_vals->data = malloc(sizeof(tpbrt_float_t) * count);
+	out_vals->data = tpbrt_malloc(sizeof(tpbrt_float_t) * count);
 		if (out_vals->data == TPBRT_NULL) { return TPBRT_ERROR_OUT_OF_MEMORY; }
 	out_vals->count	 = count;
 
@@ -355,7 +357,7 @@ tpbrt_error_t tpbrt_param_as_ints(const tpbrt_param_t* const param, tpbrt_int_ar
 			return TPBRT_ERROR_NONE;
 		}
 
-	out_vals->data = malloc(sizeof(*out_vals->data) * count);
+	out_vals->data = tpbrt_malloc(sizeof(*out_vals->data) * count);
 		if (out_vals->data == TPBRT_NULL) { return TPBRT_ERROR_OUT_OF_MEMORY; }
 	out_vals->count	 = count;
 
@@ -440,7 +442,7 @@ tpbrt_error_t tpbrt_param_as_uints(const tpbrt_param_t* const param, tpbrt_uint_
 			return TPBRT_ERROR_NONE;
 		}
 
-	out_vals->data = malloc(sizeof(*out_vals->data) * count);
+	out_vals->data = tpbrt_malloc(sizeof(*out_vals->data) * count);
 		if (out_vals->data == TPBRT_NULL) { return TPBRT_ERROR_OUT_OF_MEMORY; }
 	out_vals->count	 = count;
 
@@ -549,7 +551,7 @@ tpbrt_error_t tpbrt_param_as_wavelengths(const tpbrt_param_t* const param, tpbrt
 
 	count /= 2;
 
-	out_vals->data = malloc(sizeof(tpbrt_wavelength_t) * count);
+	out_vals->data = tpbrt_malloc(sizeof(tpbrt_wavelength_t) * count);
 		if (out_vals->data == TPBRT_NULL) { return TPBRT_ERROR_OUT_OF_MEMORY; }
 	out_vals->count	 = count;
 
@@ -677,7 +679,7 @@ tpbrt_error_t tpbrt_param_as_vec2s(const tpbrt_param_t* const param, tpbrt_vec2_
 
 	count /= 2;
 
-	out_vals->data = malloc(sizeof(tpbrt_vec2_t) * count);
+	out_vals->data = tpbrt_malloc(sizeof(tpbrt_vec2_t) * count);
 		if (out_vals->data == TPBRT_NULL) { return TPBRT_ERROR_OUT_OF_MEMORY; }
 	out_vals->count	 = count;
 
@@ -779,7 +781,7 @@ tpbrt_error_t tpbrt_param_as_vec3s(const tpbrt_param_t* const param, tpbrt_vec3_
 
 	count /= 3;
 
-	out_vals->data = malloc(sizeof(tpbrt_vec3_t) * count);
+	out_vals->data = tpbrt_malloc(sizeof(tpbrt_vec3_t) * count);
 		if (out_vals->data == TPBRT_NULL) { return TPBRT_ERROR_OUT_OF_MEMORY; }
 	out_vals->count	 = count;
 
@@ -1024,7 +1026,7 @@ tpbrt_error_t tpbrt_params_list_reserve(tpbrt_params_list_t* const params_list, 
 
 		if (params_list->capacity >= new_capacity) { return TPBRT_ERROR_NONE; }
 
-	tpbrt_param_t* new_list = realloc(params_list->params, sizeof(tpbrt_param_t) * new_capacity);
+	tpbrt_param_t* new_list = tpbrt_realloc(params_list->params, sizeof(tpbrt_param_t) * new_capacity);
 		if (new_list == TPBRT_NULL) { return TPBRT_ERROR_OUT_OF_MEMORY; }
 
 	*params_list = (tpbrt_params_list_t) { .params = new_list, .count = params_list->count, .capacity = new_capacity };
@@ -1034,7 +1036,7 @@ tpbrt_error_t tpbrt_params_list_reserve(tpbrt_params_list_t* const params_list, 
 tpbrt_error_t tpbrt_params_list_resize(tpbrt_params_list_t* const params_list, const tpbrt_size_t new_size) {
 		if (params_list == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	tpbrt_param_t* new_list = realloc(params_list->params, sizeof(tpbrt_param_t) * new_size);
+	tpbrt_param_t* new_list = tpbrt_realloc(params_list->params, sizeof(tpbrt_param_t) * new_size);
 		if (new_list == TPBRT_NULL) { return TPBRT_ERROR_OUT_OF_MEMORY; }
 
 	*params_list = (tpbrt_params_list_t) { .params = new_list, .count = new_size, .capacity = new_size };
@@ -1056,7 +1058,8 @@ tpbrt_error_t tpbrt_params_list_extend(tpbrt_params_list_t* const dst_params_lis
   const tpbrt_params_list_t* const src_params_list) {
 		if (dst_params_list == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	tpbrt_params_list_reserve(dst_params_list, dst_params_list->count + src_params_list->count);
+	const tpbrt_error_t reserve_err = tpbrt_params_list_reserve(dst_params_list, dst_params_list->count + src_params_list->count);
+		if (reserve_err != TPBRT_ERROR_NONE) { return reserve_err; }
 
 		for (tpbrt_size_t i = 0; i < src_params_list->count; i++) {
 			tpbrt_param_t* existing;
@@ -1075,7 +1078,8 @@ tpbrt_error_t tpbrt_params_list_extend_missing(tpbrt_params_list_t* const dst_pa
   const tpbrt_params_list_t* const src_params_list) {
 		if (dst_params_list == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	tpbrt_params_list_reserve(dst_params_list, dst_params_list->count + src_params_list->count);
+	const tpbrt_error_t reserve_err = tpbrt_params_list_reserve(dst_params_list, dst_params_list->count + src_params_list->count);
+		if (reserve_err != TPBRT_ERROR_NONE) { return reserve_err; }
 
 		for (tpbrt_size_t i = 0; i < src_params_list->count; i++) {
 			tpbrt_param_t* existing;
@@ -1220,7 +1224,7 @@ static tpbrt_error_t tpbrt_params_list_get_vec3_typed(const tpbrt_params_list_t*
 void tpbrt_params_list_free(tpbrt_params_list_t* const params_list) {
 		if (params_list == TPBRT_NULL || params_list->params == TPBRT_NULL) { return; }
 
-	free(params_list->params);
+	tpbrt_free(params_list->params);
 	*params_list = TPBRT_EMPTY_PARAMS_LIST;
 }
 

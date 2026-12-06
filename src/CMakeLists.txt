@@ -111,6 +111,10 @@ function(tinypbrt_configure_c_library TARGET)
     endif()
     # endregion
 
+    # region LOAD_IMAGES (cmake/load_images.cmake)
+    tinypbrt_configure_load_images(${TARGET})
+    # endregion
+
     # region SANITIZERS
     tinypbrt_enable_sanitizers(${TARGET})
     # endregion
@@ -274,6 +278,12 @@ endif()
 if(TINYPBRT_INSTALL)
     include(CMakePackageConfigHelpers)
 
+    if (TINYPBRT_ENABLE_LOAD_IMAGES AND TINYPBRT_USE_EXTERNAL_TINYEXR AND NOT TINYPBRT_BUILD_SHARED)
+        set(TINYPBRT_CONFIG_FIND_TINYEXR TRUE)
+    else()
+        set(TINYPBRT_CONFIG_FIND_TINYEXR FALSE)
+    endif()
+
     function(tinypbrt_install_package TARGET HEADER_PATTERN)
         install(DIRECTORY ${BUILD_PUBLIC_HEADERS_DIR}/${C_TARGET_NAME}/
                 DESTINATION ${INSTALL_HEADERS_DIR}/${C_TARGET_NAME}
@@ -312,11 +322,13 @@ if(TINYPBRT_INSTALL)
         )
     endfunction()
 
-    # licenses: tinypbrt and the third party data compiled into the library (pbrt-v4 spectra, Apache-2.0)
+    # licenses: tinypbrt and the third party code and data compiled into the library (pbrt-v4 spectra, Apache-2.0; stb_image,
+    # and tinyexr with TINYPBRT_ENABLE_LOAD_IMAGES)
     install(FILES
             "${PROJECT_SOURCE_DIR}/LICENSE"
             "${PROJECT_SOURCE_DIR}/THIRD_PARTY_NOTICES.md"
             "${PROJECT_SOURCE_DIR}/licenses/pbrt-v4-LICENSE.txt"
+            ${TINYPBRT_LOAD_IMAGES_LICENSES}
             DESTINATION share/doc/${PROJECT_NAME}
     )
 

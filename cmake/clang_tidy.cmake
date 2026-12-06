@@ -259,6 +259,8 @@ function(disable_clang_tidy_for_file FILE)
         "${FILE}"
         PROPERTIES
         CXX_CLANG_TIDY ""
+        # the target property CXX_CLANG_TIDY runs at compile time, SKIP_LINTING takes the file out of it
+        SKIP_LINTING ON
     )
 
     message(STATUS "clang-tidy disabled for: ${FILE}")

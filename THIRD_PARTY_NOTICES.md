@@ -16,3 +16,23 @@ original licenses.
 - Changes: the data is converted to C arrays of (wavelength, value) pairs, every spectrum is stored as pbrt-v4 builds
   it at runtime (extended to 360-830 nm, illuminants normalized to a luminance of 1) and the RGB color space matrices
   are precomputed. Only data is used, no pbrt-v4 code is compiled into tinypbrt.
+
+## stb_image
+
+- Project: https://github.com/nothings/stb (`stb_image.h` v2.34, downloaded by CMake or provided by your project)
+- Copyright (c) 2017 Sean Barrett
+- License: MIT License or public domain (your choice) - [licenses/stb-LICENSE.txt](licenses/stb-LICENSE.txt)
+- Used in: `src/images/image_stb.c`, only with `TINYPBRT_ENABLE_LOAD_IMAGES=ON`
+- What is used: the decoders of PNG, JPEG, TGA, BMP, PSD, GIF, HDR, PIC and PNM, and its zlib decoder for the ZIP
+  compression of OpenEXR files. It is compiled unchanged with `STB_IMAGE_STATIC`, `STBI_NO_STDIO` and the allocation
+  functions of tinypbrt.
+
+## tinyexr
+
+- Project: https://github.com/syoyo/tinyexr (v1.0.12, downloaded by CMake unless `TINYPBRT_USE_EXTERNAL_TINYEXR=ON`)
+- Copyright (c) 2014 - 2021, Syoyo Fujita and many contributors; includes code from OpenEXR, Copyright (c) 2002,
+  Industrial Light & Magic, a division of Lucas Digital Ltd. LLC
+- License: BSD 3-Clause License - [licenses/tinyexr-LICENSE.txt](licenses/tinyexr-LICENSE.txt)
+- Used in: `src/images/image_exr.cpp`, only with `TINYPBRT_ENABLE_LOAD_IMAGES=ON`
+- What is used: the OpenEXR decoder. It is compiled unchanged with `TINYEXR_USE_MINIZ=0` and `TINYEXR_USE_STB_ZLIB=1`
+  (the zlib of stb_image instead of miniz, so miniz is not part of tinypbrt).

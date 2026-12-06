@@ -2,6 +2,8 @@
 
 #include <tinypbrt/detail/color_internal.h>
 
+#include <tinypbrt/detail/memory_internal.h>
+
 #include <tinypbrt/detail/common_internal.h>
 #include <tinypbrt/detail/math_internal.h>
 
@@ -92,7 +94,7 @@ tpbrt_error_t tpbrt_wavelengths_array_copy(tpbrt_wavelength_array_t* const dst, 
 			return TPBRT_ERROR_NONE;
 		}
 
-	dst->data = malloc(sizeof(tpbrt_wavelength_t) * src.count);
+	dst->data = tpbrt_malloc(sizeof(tpbrt_wavelength_t) * src.count);
 		if (dst->data == TPBRT_NULL) { return TPBRT_ERROR_OUT_OF_MEMORY; }
 
 	memcpy(dst->data, src.data, sizeof(tpbrt_wavelength_t) * src.count);
@@ -103,7 +105,7 @@ tpbrt_error_t tpbrt_wavelengths_array_copy(tpbrt_wavelength_array_t* const dst, 
 void tpbrt_wavelength_array_free(tpbrt_wavelength_array_t* const wavelength_array) {
 		if (wavelength_array == TPBRT_NULL || wavelength_array->data == TPBRT_NULL) { return; }
 
-	free(wavelength_array->data);
+	tpbrt_free(wavelength_array->data);
 	*wavelength_array = TPBRT_EMPTY_WAVELENGTHS_ARRAY;
 }
 

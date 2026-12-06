@@ -1,6 +1,8 @@
 #include <tinypbrt/pch.h>
 
 #include <tinypbrt/detail/name_index_internal.h>
+
+#include <tinypbrt/detail/memory_internal.h>
 #include <tinypbrt/detail/object_instance_internal.h>
 
 #include <tinypbrt/detail/object_internal.h>
@@ -67,7 +69,7 @@ void tpbrt_objects_instances_list_free(tpbrt_objects_instances_list_t* const ins
 
 		for (tpbrt_size_t i = 0; i < instances_list->count; ++i) { tpbrt_object_instance_free(instances_list->instances + i); }
 
-	free(instances_list->instances);
+	tpbrt_free(instances_list->instances);
 	*instances_list = TPBRT_EMPTY_OBJECTS_INSTANCES_LIST;
 }
 

@@ -7,6 +7,7 @@
 
 #include <array>
 #include <atomic>
+#include <cstdlib>
 #include <cstring>
 #include <filesystem>
 #include <fstream>
@@ -186,6 +187,58 @@ namespace tpbrt_test {
 		std::filesystem::path _path;
 	};
 
+	/// Allocator that counts blocks and bytes, so every block has to come back with the size it was allocated with.
+	struct counting_allocator {
+		std::atomic<long long> blocks { 0 };
+		std::atomic<long long> bytes { 0 };
+		std::atomic<long long> calls { 0 };
+		/// allocate and reallocate fail after this many calls (negative: never).
+		long long fail_after = -1;
+		tpbrt_allocator_t native {};
+
+		explicit counting_allocator(const bool with_reallocate = true) {
+			native.allocate	  = &allocate;
+			native.reallocate = with_reallocate ? &reallocate : nullptr;
+			native.deallocate = &deallocate;
+			native.user_data  = this;
+		}
+
+		bool should_fail() {
+			const long long call = calls++;
+			return fail_after >= 0 && call >= fail_after;
+		}
+
+		static void* allocate(void* const user, const size_t size) {
+			auto* const self = static_cast<counting_allocator*>(user);
+				if (self->should_fail()) { return nullptr; }
+			++self->blocks;
+			self->bytes += static_cast<long long>(size);
+			return std::malloc(size); // NOLINT(cppcoreguidelines-no-malloc)
+		}
+
+		static void* reallocate(void* const user, void* const ptr, const size_t old_size, const size_t new_size) {
+			auto* const self = static_cast<counting_allocator*>(user);
+				if (self->should_fail()) { return nullptr; }
+			void* const grown = std::realloc(ptr, new_size); // NOLINT(cppcoreguidelines-no-malloc)
+				if (grown != nullptr) { self->bytes += static_cast<long long>(new_size) - static_cast<long long>(old_size); }
+			return grown;
+		}
+
+		static void deallocate(void* const user, void* const ptr, const size_t size) {
+			auto* const self = static_cast<counting_allocator*>(user);
+			--self->blocks;
+			self->bytes -= static_cast<long long>(size);
+			std::free(ptr); // NOLINT(cppcoreguidelines-no-malloc)
+		}
+	};
+
+	/// Load options with an allocator and flags.
+	inline tpbrt_load_options_t options_with_allocator(const tpbrt_allocator_t* const allocator, const tpbrt_uint_t flags = 0u) {
+		tpbrt_load_options_t options = TPBRT_LOAD_OPTIONS_INIT;
+		options.flags				 = flags;
+		options.allocator			 = allocator;
+		return options;
+	}
 } // namespace tpbrt_test
 
 #endif // _TINYPBRT_TESTS_TEST_HELPERS_HPP_

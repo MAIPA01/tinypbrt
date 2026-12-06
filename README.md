@@ -43,6 +43,9 @@ if (const auto scene = tpbrt::load_scene_from_file("scene.pbrt")) {
 - [Quick start](#quick-start)
 - [Using the scene](#using-the-scene)
 - [Load options](#load-options)
+    - [Images](#images)
+    - [Custom allocator](#custom-allocator)
+- [Scene extensions](#scene-extensions)
 - [Error handling](#error-handling)
 - [C++ wrapper](#c-wrapper)
 - [CMake options](#cmake-options)
@@ -77,6 +80,9 @@ if (const auto scene = tpbrt::load_scene_from_file("scene.pbrt")) {
 - **Validation**: unknown types, wrong parameter types, out-of-range mesh indices, mismatched
   `AttributeBegin`/`ObjectBegin` nesting, include cycles - every problem is reported as an error code
 - **Compact output**: identical matrices are stored once and referenced by handles
+- **Optional image loading** (`TINYPBRT_ENABLE_LOAD_IMAGES`): PNG, JPEG, TGA, BMP, HDR, ... (stb_image), OpenEXR
+  (tinyexr) and PFM, raw or converted with the texture parameters like pbrt-v4 does
+- **Custom allocator** per scene, thread safe: every byte of the scene and of the loading goes through it
 - **C++20 wrapper** (`tinypbrt::tinypbrt_cpp`, header-only): RAII scene, zero-copy views, `std::variant` for every
   tagged union, ranges-compatible lists and `tpbrt::result<T>` instead of output parameters - with the same performance
   as the C API
@@ -139,7 +145,8 @@ CPMAddPackage(
         GITHUB_REPOSITORY MAIPA01/tinypbrt
         GIT_TAG main            # branch, tag or commit hash
         OPTIONS
-        "TINYPBRT_BUILD_SHARED ON"   # optional: build tinypbrt as a .dll/.so (default: static)
+        "TINYPBRT_BUILD_SHARED ON"         # optional: build tinypbrt as a .dll/.so (default: static)
+        "TINYPBRT_ENABLE_LOAD_IMAGES ON"   # optional: read images with stb_image and tinyexr (default: off)
 )
 ```
 
@@ -323,7 +330,7 @@ Things worth knowing:
 - **Spectra** (`tpbrt_spectrum_t`) are RGB (in the color space active at that point), blackbody temperature,
   wavelength/value pairs, a built-in name, a file name or a constant.
 - **External files** (PLY meshes, images, spectra, NanoVDB grids, lens files) are not opened; their paths are stored as
-  written in the scene file.
+  written in the scene file. Images and spectrum files can be read with [load options](#load-options).
 
 ## Load options
 
@@ -356,12 +363,84 @@ tpbrt_error_t err = tpbrt_scene_load_from_file_ex("scene.pbrt", &options, &scene
 | `..._LOAD_WAVELENGTHS_FILES`                        | spectrum files are read into `(wavelength, value)` samples (`#` comments, paths resolved like `RESOLVE_FILE_PATHS`)                                                                                                                                       |
 | `..._CONVERT_SPECTRA_TO_RGB`                        | implies the two flags above, then every spectrum (samples, blackbody) becomes rgb in the color space active where it was defined                                                                                                                          |
 | `..._CONVERT_TO_RHS`                                | the world is mirrored over x and the camera looks along -z (OpenGL/glTF), so a right-handed renderer gives the pbrt-v4 image; meshes and curves are mirrored in their data and keep the handedness of their transforms, see [below](#right-handed-scenes) |
+| `..._LOAD_IMAGES`                                   | images of image map textures, normal maps, lights and area lights are read into the images [extension](#scene-extensions), every file once, pixels as stored in the file; needs `TINYPBRT_ENABLE_LOAD_IMAGES`, see [below](#images)                       |
+| `..._APPLY_IMAGE_TEXTURE_PARAMS`                    | implies `LOAD_IMAGES`, the pixels become linear floats with `encoding`, `scale` and `invert` of the texture applied like in pbrt-v4, see [below](#images)                                                                                                 |
 
 Converted shapes keep everything else (transform, material, area light, media, alpha) and the geometric normal of the
 original shape. Shapes inside `ObjectBegin` and included files are converted too. Invalid options (unknown flag, too few
-segments, `size` not set) fail with `TPBRT_ERROR_INVALID_LOAD_OPTIONS`. New fields are only appended to the
-structure and `size` tells the library which fields the caller knows, so a program built against an older header keeps
-working with a newer shared library.
+segments, `size` not set, an incomplete allocator) fail with `TPBRT_ERROR_INVALID_LOAD_OPTIONS`; a flag the library was
+built without fails with `TPBRT_ERROR_FEATURE_DISABLED` (`tpbrt_supported_load_option_flags()` returns the flags of the
+build). New fields are only appended to the structure and `size` tells the library which fields the caller knows, so a
+program built against an older header keeps working with a newer shared library.
+
+### Images
+
+With `-DTINYPBRT_ENABLE_LOAD_IMAGES=ON` (off by default) `LOAD_IMAGES` reads every image the scene refers to:
+
+| Format                                  | Decoder   | Pixels (`tpbrt_image_t::format`)      |
+|-----------------------------------------|-----------|---------------------------------------|
+| PNG, JPEG, TGA, BMP, PSD, GIF, PIC, PNM | stb_image | `U8`, or `U16` for 16 bit PNG and PNM |
+| Radiance HDR                            | stb_image | `F32`                                 |
+| OpenEXR (single part, gray or RGB(A))   | tinyexr   | `F32` (half floats become floats)     |
+| PFM                                     | tinypbrt  | `F32`                                 |
+
+```c
+tpbrt_load_options_t options = TPBRT_LOAD_OPTIONS_INIT;
+options.flags = TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES;
+tpbrt_scene_t scene;
+if (tpbrt_scene_load_from_file_ex("scene.pbrt", &options, &scene) == TPBRT_ERROR_NONE) {
+	const tpbrt_scene_images_t* images =
+	  (const tpbrt_scene_images_t*)tpbrt_scene_find_extension(&scene, TPBRT_SCENE_EXTENSION_TYPE_IMAGES);
+	for (tpbrt_size_t i = 0; i < scene.textures.count; ++i) {
+		if (images->textures[i] == TPBRT_IMAGE_IDX_INVALID) { continue; }   // not an image map
+		const tpbrt_image_t* image = &images->images[images->textures[i]];
+		// image->width x image->height pixels, image->channels values each, rows from the top
+	}
+	tpbrt_scene_free(&scene);
+}
+```
+
+`tpbrt_scene_images_t` has one index array per list of the scene (`textures`, `materials` for normal maps,
+`light_sources` for `goniometric`, `infinite` and `projection` lights, `area_lights`), so objects that use the same
+file share one image. The pixels are the values of the file: `encoding`, `scale` and `invert` of a texture are not
+applied, rows go from the top to the bottom, channels of a pixel are next to each other. With
+`APPLY_IMAGE_TEXTURE_PARAMS` every image becomes linear `F32` the way pbrt-v4 reads it: integer values of image map
+textures are decoded with the texture `encoding` (`sRGB`, `linear`, `gamma g`; float images are linear already), then
+multiplied by `scale` and inverted (`max(0, 1 - v)`) when `invert` is set; light images are decoded as sRGB and normal
+maps as linear; alpha is only normalized. A file used with different parameters then gives one image per combination.
+A missing file is `TPBRT_ERROR_FILE_NOT_FOUND`, a damaged or unsupported one `TPBRT_ERROR_INVALID_IMAGE`.
+
+stb_image and tinyexr are downloaded with CPM, or taken from your project with `TINYPBRT_USE_EXTERNAL_STB_IMAGE`
+(`stb_image.h` found with `find_path`) and `TINYPBRT_USE_EXTERNAL_TINYEXR` (a tinyexr target, from
+`find_package(tinyexr CONFIG)` or `TINYPBRT_TINYEXR_TARGET`). stb_image is compiled with `STB_IMAGE_STATIC`, so it never
+clashes with another copy in your program, and allocates through the [allocator](#custom-allocator) of the scene. The
+built-in tinyexr decodes ZIP with the zlib of stb_image (no miniz). Keep in mind:
+
+- tinyexr is C++, so with image loading the C library needs the C++ runtime (CMake links it for you);
+- the API of tinyexr has C names: a **static** tinypbrt with the built-in tinyexr cannot be linked into a program that
+  has its own tinyexr - use `TINYPBRT_USE_EXTERNAL_TINYEXR=ON` then (a shared tinypbrt keeps it hidden);
+- tinyexr allocates its temporary data with `malloc`, the decoded pixels go to the allocator of the scene.
+
+### Custom allocator
+
+`options.allocator` points to a `tpbrt_allocator_t` used for every allocation of the scene and of the loading itself
+(the file contents, temporary lists, images). `tpbrt_scene_free` frees the scene with the same allocator, which the
+scene keeps, so `user_data` has to live until then:
+
+```c
+static void* my_allocate(void* user, size_t size) { return arena_alloc(user, size); }
+static void my_deallocate(void* user, void* ptr, size_t size) { arena_free(user, ptr, size); }
+
+tpbrt_allocator_t allocator = { 0 };
+allocator.allocate   = my_allocate;
+allocator.deallocate = my_deallocate;    // reallocate is optional: allocate + copy + deallocate without it
+allocator.user_data  = &arena;
+options.allocator    = &allocator;       // copied by the loader
+```
+
+`allocate` and `deallocate` are required (`TPBRT_ERROR_INVALID_LOAD_OPTIONS` otherwise). The library passes the exact
+size of every block to `deallocate` and `reallocate` and expects `malloc` alignment. Each thread may load its own scene
+with its own allocator at the same time.
 
 ### Right-handed scenes
 
@@ -392,6 +471,18 @@ runtime. The conversion to rgb follows what pbrt-v4 would render with an rgb fil
 The data comes from [pbrt-v4](https://github.com/mmp/pbrt-v4) under the Apache License 2.0; it is generated into
 `src/src/tinypbrt/detail/spectrum_data.c` by `tools/generate_spectrum_data.py`. See
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+## Scene extensions
+
+Data added after 2.0 does not change `tpbrt_scene_t`: it hangs on `scene.extensions`, a chain of structures that all
+start with `tpbrt_scene_extension_t { type, size, next }` (like `pNext` in Vulkan). Look for the ones you know with
+`tpbrt_scene_find_extension(&scene, type)` and cast the result to the structure of the type; a library that does not
+write a type returns `TPBRT_NULL`. Extensions only ever grow at the end: `TPBRT_SCENE_EXTENSION_HAS(ext, type, field)`
+tells if the library that wrote one knows a field. They are owned by the scene and freed by `tpbrt_scene_free`.
+
+| Type                                | Structure              | Written with                       |
+|-------------------------------------|------------------------|------------------------------------|
+| `TPBRT_SCENE_EXTENSION_TYPE_IMAGES` | `tpbrt_scene_images_t` | `LOAD_IMAGES` ([details](#images)) |
 
 ## Error handling
 
@@ -452,6 +543,7 @@ int main(int argc, char** argv) {
 | C                                           | C++                                                                                    |
 |---------------------------------------------|----------------------------------------------------------------------------------------|
 | `tpbrt_scene_t` + `tpbrt_scene_free`        | `tpbrt::scene` (RAII, move-only) or `tpbrt::scene_view` over a scene you own           |
+| `tpbrt_scene_find_extension`                | `scene.find_extension(type)`, `scene.images()`                                         |
 | `tpbrt_error_t` + output parameter          | `tpbrt::result<T>` (`if (r)`, `*r`, `r->`, `get_error()`, `value_or()`, `visit()`)     |
 | `tpbrt_string_t`                            | `tpbrt::string` (`std::string_view`-like, comparable with strings)                     |
 | `{ data, count }` arrays and lists          | `tpbrt::array<...>`: `size()`, `[]`, `at()`, iterators, `std::ranges` algorithms/views |
@@ -475,23 +567,26 @@ Things worth knowing:
 
 ## CMake options
 
-| Option                         | Default             | Description                                                                            |
-|--------------------------------|---------------------|----------------------------------------------------------------------------------------|
-| `TINYPBRT_BUILD_SHARED`        | `BUILD_SHARED_LIBS` | build tinypbrt as a shared library ([details](#static-or-shared-library))              |
-| `TINYPBRT_BUILD_CPP_WRAPPER`   | `ON`                | provide the C++20 wrapper `tinypbrt::tinypbrt_cpp` ([details](#c-wrapper))             |
-| `BUILD_SHARED_LIBS`            | `OFF`               | CMake's global default for all libraries (also GoogleTest in this repository)          |
-| `TINYPBRT_BUILD_TESTS`         | top-level only      | build the GoogleTest suites (C library and C++ wrapper) and the C API test             |
-| `TINYPBRT_BUILD_BENCHMARK`     | top-level only      | build benchmarks (C and C++)                                                           |
-| `TINYPBRT_BUILD_EXAMPLES`      | top-level only      | build examples                                                                         |
-| `TINYPBRT_BUILD_DOCUMENTATION` | top-level only      | Doxygen documentation: `docs` target ([details](#documentation))                       |
-| `TINYPBRT_BUILD_COVERAGE`      | top-level only      | LLVM coverage instrumentation and the `coverage` target (Clang) ([details](#coverage)) |
-| `TINYPBRT_ENABLE_CLANG_TIDY`   | top-level only      | `clang_tidy_*` targets ([details](#clang-tidy))                                        |
-| `TINYPBRT_WARNINGS_AS_ERRORS`  | top-level only      | treat compiler warnings as errors when building tinypbrt                               |
-| `TINYPBRT_ENABLE_PEDANTIC`     | `ON`                | build tinypbrt with `-Wpedantic` (GCC/Clang): only ISO C11, no compiler extensions     |
-| `TINYPBRT_ENABLE_SANITIZERS`   | `OFF`               | build the library and tests with sanitizers                                            |
-| `TINYPBRT_SANITIZERS`          | `address;undefined` | sanitizers to use (`address`, `undefined`, `leak`, `memory`, `thread`)                 |
-| `TINYPBRT_INSTALL`             | top-level only      | generate install rules                                                                 |
-| `TINYPBRT_SYNC_VERSION`        | top-level only      | write the version into README.md and `examples/cpm_project` ([details](#versioning))   |
+| Option                            | Default             | Description                                                                            |
+|-----------------------------------|---------------------|----------------------------------------------------------------------------------------|
+| `TINYPBRT_BUILD_SHARED`           | `BUILD_SHARED_LIBS` | build tinypbrt as a shared library ([details](#static-or-shared-library))              |
+| `TINYPBRT_BUILD_CPP_WRAPPER`      | `ON`                | provide the C++20 wrapper `tinypbrt::tinypbrt_cpp` ([details](#c-wrapper))             |
+| `BUILD_SHARED_LIBS`               | `OFF`               | CMake's global default for all libraries (also GoogleTest in this repository)          |
+| `TINYPBRT_BUILD_TESTS`            | top-level only      | build the GoogleTest suites (C library and C++ wrapper) and the C API test             |
+| `TINYPBRT_BUILD_BENCHMARK`        | top-level only      | build benchmarks (C and C++)                                                           |
+| `TINYPBRT_BUILD_EXAMPLES`         | top-level only      | build examples                                                                         |
+| `TINYPBRT_BUILD_DOCUMENTATION`    | top-level only      | Doxygen documentation: `docs` target ([details](#documentation))                       |
+| `TINYPBRT_BUILD_COVERAGE`         | top-level only      | LLVM coverage instrumentation and the `coverage` target (Clang) ([details](#coverage)) |
+| `TINYPBRT_ENABLE_CLANG_TIDY`      | top-level only      | `clang_tidy_*` targets ([details](#clang-tidy))                                        |
+| `TINYPBRT_WARNINGS_AS_ERRORS`     | top-level only      | treat compiler warnings as errors when building tinypbrt                               |
+| `TINYPBRT_ENABLE_PEDANTIC`        | `ON`                | build tinypbrt with `-Wpedantic` (GCC/Clang): only ISO C11, no compiler extensions     |
+| `TINYPBRT_ENABLE_SANITIZERS`      | `OFF`               | build the library and tests with sanitizers                                            |
+| `TINYPBRT_SANITIZERS`             | `address;undefined` | sanitizers to use (`address`, `undefined`, `leak`, `memory`, `thread`)                 |
+| `TINYPBRT_INSTALL`                | top-level only      | generate install rules                                                                 |
+| `TINYPBRT_SYNC_VERSION`           | top-level only      | write the version into README.md and `examples/cpm_project` ([details](#versioning))   |
+| `TINYPBRT_ENABLE_LOAD_IMAGES`     | `OFF`               | build image loading with stb_image and tinyexr ([details](#images))                    |
+| `TINYPBRT_USE_EXTERNAL_STB_IMAGE` | `OFF`               | use `stb_image.h` of your project (`TINYPBRT_STB_IMAGE_INCLUDE_DIR`) instead of CPM    |
+| `TINYPBRT_USE_EXTERNAL_TINYEXR`   | `OFF`               | link a tinyexr target of your project (`TINYPBRT_TINYEXR_TARGET`) instead of CPM       |
 
 Compiler warnings and optimization flags used to build tinypbrt are private to the library: they are not added to your
 targets. Link-time optimization and static linking are left to your project (e.g. `CMAKE_INTERPROCEDURAL_OPTIMIZATION`).
@@ -667,4 +762,6 @@ tinypbrt is released under the BSD 3-Clause License with an attribution requirem
 
 The spectral data in `src/src/tinypbrt/detail/spectrum_data.c` comes from pbrt-v4 and stays under the Apache License
 2.0 ([licenses/pbrt-v4-LICENSE.txt](licenses/pbrt-v4-LICENSE.txt)) - see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-Both files are installed to `share/doc/tinypbrt` together with `LICENSE`.
+With `TINYPBRT_ENABLE_LOAD_IMAGES` the library also contains stb_image (MIT or public domain) and tinyexr (BSD 3-Clause,
+with code from OpenEXR); their licenses are in [`licenses/`](licenses). All of them are installed to
+`share/doc/tinypbrt` together with `LICENSE`.

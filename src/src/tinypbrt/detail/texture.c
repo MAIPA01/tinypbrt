@@ -1,6 +1,8 @@
 #include <tinypbrt/pch.h>
 
 #include <tinypbrt/detail/name_index_internal.h>
+
+#include <tinypbrt/detail/memory_internal.h>
 #include <tinypbrt/detail/texture_internal.h>
 
 #include <tinypbrt/detail/common_internal.h>
@@ -946,8 +948,11 @@ tpbrt_error_t tpbrt_textures_list_append(tpbrt_textures_list_t* const textures_l
 	textures_list->textures = new_list;
 	textures_list->count	= idx + 1u;
 
-	return tpbrt_name_index_insert(&textures_list->names, &(TPBRT_NAME_INDEX_VIEW(new_list, idx + 1u, tpbrt_texture_t)),
-	  (tpbrt_idx_t)idx);
+	const tpbrt_error_t err = tpbrt_name_index_insert(&textures_list->names,
+	  &(TPBRT_NAME_INDEX_VIEW(new_list, idx + 1u, tpbrt_texture_t)), (tpbrt_idx_t)idx);
+		// the list owns the element only when it is fully registered
+		if (err != TPBRT_ERROR_NONE) { textures_list->count = idx; }
+	return err;
 }
 
 tpbrt_error_t tpbrt_textures_list_get(const tpbrt_textures_list_t* const textures_list, const tpbrt_string_t texture_name,
@@ -1034,7 +1039,7 @@ void tpbrt_textures_list_free(tpbrt_textures_list_t* const textures_list) {
 		if (textures_list->textures != TPBRT_NULL) {
 				for (tpbrt_size_t i = 0; i < textures_list->count; ++i) { tpbrt_texture_free(textures_list->textures + i); }
 
-			free(textures_list->textures);
+			tpbrt_free(textures_list->textures);
 		}
 
 	*textures_list = TPBRT_EMPTY_TEXTURES_LIST;

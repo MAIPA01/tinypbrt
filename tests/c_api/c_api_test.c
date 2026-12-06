@@ -70,6 +70,17 @@ int main(void) {
 				if (material != NULL) { CHECK(material->type == TPBRT_MATERIAL_TYPE_DIFFUSE); }
 		}
 
+	// extensions: the images extension exists only with TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES, the field check is plain C
+	CHECK(scene.extensions == NULL);
+	CHECK(tpbrt_scene_find_extension(&scene, TPBRT_SCENE_EXTENSION_TYPE_IMAGES) == NULL);
+	{
+		tpbrt_scene_images_t images;
+		memset(&images, 0, sizeof(images));
+		images.header.size = (tpbrt_uint_t)offsetof(tpbrt_scene_images_t, textures);
+		CHECK(TPBRT_SCENE_EXTENSION_HAS(&images, tpbrt_scene_images_t, images_count));
+		CHECK(!TPBRT_SCENE_EXTENSION_HAS(&images, tpbrt_scene_images_t, textures));
+	}
+
 	tpbrt_scene_free(&scene);
 
 	tpbrt_scene_t broken;

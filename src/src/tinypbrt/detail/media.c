@@ -2,6 +2,8 @@
 
 #include <tinypbrt/detail/media_internal.h>
 
+#include <tinypbrt/detail/memory_internal.h>
+
 #include <tinypbrt/detail/color_internal.h>
 #include <tinypbrt/detail/common_internal.h>
 #include <tinypbrt/detail/math_internal.h>
@@ -538,8 +540,11 @@ tpbrt_error_t tpbrt_medias_list_append(tpbrt_medias_list_t* const medias_list, c
 	medias_list->medias	   = new_list;
 	medias_list->count	   = idx + 1u;
 
-	return tpbrt_name_index_insert(&medias_list->names, &(TPBRT_NAME_INDEX_VIEW(new_list, idx + 1u, tpbrt_media_t)),
-	  (tpbrt_idx_t)idx);
+	const tpbrt_error_t err =
+	  tpbrt_name_index_insert(&medias_list->names, &(TPBRT_NAME_INDEX_VIEW(new_list, idx + 1u, tpbrt_media_t)), (tpbrt_idx_t)idx);
+		// the list owns the element only when it is fully registered
+		if (err != TPBRT_ERROR_NONE) { medias_list->count = idx; }
+	return err;
 }
 
 tpbrt_error_t tpbrt_medias_list_get(const tpbrt_medias_list_t* const medias_list, const tpbrt_string_t media_name,
@@ -590,7 +595,7 @@ void tpbrt_medias_list_free(tpbrt_medias_list_t* const medias_list) {
 
 		for (tpbrt_size_t i = 0u; i < medias_list->count; ++i) { tpbrt_media_free(medias_list->medias + i); }
 
-	free(medias_list->medias);
+	tpbrt_free(medias_list->medias);
 	*medias_list = TPBRT_EMPTY_MEDIAS_LIST;
 }
 

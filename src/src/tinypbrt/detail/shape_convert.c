@@ -2,6 +2,8 @@
 
 #include <tinypbrt/detail/shape_internal.h>
 
+#include <tinypbrt/detail/memory_internal.h>
+
 #include <tinypbrt/detail/common_internal.h>
 #include <tinypbrt/detail/load_options_internal.h>
 #include <tinypbrt/detail/math_internal.h>
@@ -21,18 +23,18 @@ tpbrt_error_t tpbrt_triangle_mesh_alloc(tpbrt_shape_triangle_mesh_params_t* cons
 			return TPBRT_ERROR_OUT_OF_MEMORY;
 		}
 
-	mesh->indices.data = malloc(triangles_count * 3u * sizeof(tpbrt_uint_t));
-	mesh->p.data	   = malloc(vertices_count * sizeof(tpbrt_vec3_t));
-	mesh->n.data	   = with_normals == TPBRT_TRUE ? malloc(vertices_count * sizeof(tpbrt_vec3_t)) : TPBRT_NULL;
-	mesh->uv.data	   = with_uvs == TPBRT_TRUE ? malloc(vertices_count * sizeof(tpbrt_vec2_t)) : TPBRT_NULL;
+	mesh->indices.data = tpbrt_malloc(triangles_count * 3u * sizeof(tpbrt_uint_t));
+	mesh->p.data	   = tpbrt_malloc(vertices_count * sizeof(tpbrt_vec3_t));
+	mesh->n.data	   = with_normals == TPBRT_TRUE ? tpbrt_malloc(vertices_count * sizeof(tpbrt_vec3_t)) : TPBRT_NULL;
+	mesh->uv.data	   = with_uvs == TPBRT_TRUE ? tpbrt_malloc(vertices_count * sizeof(tpbrt_vec2_t)) : TPBRT_NULL;
 
 		if (mesh->indices.data == TPBRT_NULL || mesh->p.data == TPBRT_NULL ||
 			(with_normals == TPBRT_TRUE && mesh->n.data == TPBRT_NULL) ||
 			(with_uvs == TPBRT_TRUE && mesh->uv.data == TPBRT_NULL)) {
-			free(mesh->indices.data);
-			free(mesh->p.data);
-			free(mesh->n.data);
-			free(mesh->uv.data);
+			tpbrt_free(mesh->indices.data);
+			tpbrt_free(mesh->p.data);
+			tpbrt_free(mesh->n.data);
+			tpbrt_free(mesh->uv.data);
 			memset(mesh, 0, sizeof(*mesh));
 			return TPBRT_ERROR_OUT_OF_MEMORY;
 		}
@@ -456,11 +458,11 @@ static int tpbrt_loop_half_edge_compare(const void* const lhs, const void* const
  * @ingroup shape-private
  */
 static void tpbrt_loop_topology_free(tpbrt_loop_topology_t* const topology) {
-	free(topology->edges);
-	free(topology->slot_edges);
-	free(topology->valence);
-	free(topology->boundary_neighbors);
-	free(topology->boundary_count);
+	tpbrt_free(topology->edges);
+	tpbrt_free(topology->slot_edges);
+	tpbrt_free(topology->valence);
+	tpbrt_free(topology->boundary_neighbors);
+	tpbrt_free(topology->boundary_count);
 	memset(topology, 0, sizeof(*topology));
 }
 
@@ -474,11 +476,11 @@ static tpbrt_error_t tpbrt_loop_topology_alloc(const tpbrt_size_t slots, const t
 		if (slots > SIZE_MAX / sizeof(tpbrt_loop_half_edge_t) || vertices > SIZE_MAX / (2u * sizeof(tpbrt_uint_t))) {
 			return TPBRT_ERROR_OUT_OF_MEMORY;
 		}
-	topology->edges				 = malloc(slots * sizeof(tpbrt_loop_edge_t));
-	topology->slot_edges		 = malloc(slots * sizeof(tpbrt_size_t));
-	topology->valence			 = calloc(vertices, sizeof(tpbrt_uint_t));
-	topology->boundary_neighbors = calloc(vertices * 2u, sizeof(tpbrt_uint_t));
-	topology->boundary_count	 = calloc(vertices, sizeof(tpbrt_uint_t));
+	topology->edges				 = tpbrt_malloc(slots * sizeof(tpbrt_loop_edge_t));
+	topology->slot_edges		 = tpbrt_malloc(slots * sizeof(tpbrt_size_t));
+	topology->valence			 = tpbrt_calloc(vertices, sizeof(tpbrt_uint_t));
+	topology->boundary_neighbors = tpbrt_calloc(vertices * 2u, sizeof(tpbrt_uint_t));
+	topology->boundary_count	 = tpbrt_calloc(vertices, sizeof(tpbrt_uint_t));
 		if (topology->edges == TPBRT_NULL || topology->slot_edges == TPBRT_NULL || topology->valence == TPBRT_NULL ||
 			topology->boundary_neighbors == TPBRT_NULL || topology->boundary_count == TPBRT_NULL) {
 			tpbrt_loop_topology_free(topology);
@@ -556,7 +558,7 @@ static tpbrt_error_t tpbrt_loop_topology_build(const tpbrt_uint_t* const indices
 	tpbrt_error_t err		 = tpbrt_loop_topology_alloc(slots, vertices, topology);
 		if (err != TPBRT_ERROR_NONE) { return err; }
 
-	tpbrt_loop_half_edge_t* const halves = malloc(slots * sizeof(tpbrt_loop_half_edge_t));
+	tpbrt_loop_half_edge_t* const halves = tpbrt_malloc(slots * sizeof(tpbrt_loop_half_edge_t));
 		if (halves == TPBRT_NULL) {
 			tpbrt_loop_topology_free(topology);
 			return TPBRT_ERROR_OUT_OF_MEMORY;
@@ -572,7 +574,7 @@ static tpbrt_error_t tpbrt_loop_topology_build(const tpbrt_uint_t* const indices
 			i = end;
 		}
 
-	free(halves);
+	tpbrt_free(halves);
 		if (err != TPBRT_ERROR_NONE) { tpbrt_loop_topology_free(topology); }
 	return err;
 }
@@ -713,11 +715,11 @@ static tpbrt_error_t tpbrt_loop_subdivide_once(tpbrt_loop_vec_t** const position
 			return TPBRT_ERROR_OUT_OF_MEMORY;
 		}
 
-	tpbrt_loop_vec_t* const new_positions = malloc(new_vertices * sizeof(tpbrt_loop_vec_t));
-	tpbrt_uint_t* const new_indices		  = malloc(*triangles * SplitIndices * sizeof(tpbrt_uint_t));
+	tpbrt_loop_vec_t* const new_positions = tpbrt_malloc(new_vertices * sizeof(tpbrt_loop_vec_t));
+	tpbrt_uint_t* const new_indices		  = tpbrt_malloc(*triangles * SplitIndices * sizeof(tpbrt_uint_t));
 		if (new_positions == TPBRT_NULL || new_indices == TPBRT_NULL) {
-			free(new_positions);
-			free(new_indices);
+			tpbrt_free(new_positions);
+			tpbrt_free(new_indices);
 			tpbrt_loop_topology_free(&topology);
 			return TPBRT_ERROR_OUT_OF_MEMORY;
 		}
@@ -727,8 +729,8 @@ static tpbrt_error_t tpbrt_loop_subdivide_once(tpbrt_loop_vec_t** const position
 	tpbrt_loop_split_triangles(*indices, *triangles, *vertices, &topology, new_indices);
 
 	tpbrt_loop_topology_free(&topology);
-	free(*positions);
-	free(*indices);
+	tpbrt_free(*positions);
+	tpbrt_free(*indices);
 	*positions = new_positions;
 	*indices   = new_indices;
 	*vertices  = new_vertices;
@@ -798,7 +800,7 @@ static tpbrt_error_t tpbrt_loop_build_limit_mesh(tpbrt_loop_vec_t* const positio
 	tpbrt_error_t err = tpbrt_loop_topology_build(indices, triangles, vertices, &topology);
 		if (err != TPBRT_ERROR_NONE) { return err; }
 
-	tpbrt_loop_vec_t* const limit = malloc(vertices * sizeof(tpbrt_loop_vec_t));
+	tpbrt_loop_vec_t* const limit = tpbrt_malloc(vertices * sizeof(tpbrt_loop_vec_t));
 	err = limit != TPBRT_NULL ? tpbrt_triangle_mesh_alloc(mesh, vertices, triangles, TPBRT_TRUE, TPBRT_FALSE) :
 								TPBRT_ERROR_OUT_OF_MEMORY;
 		if (err == TPBRT_ERROR_NONE) {
@@ -810,7 +812,7 @@ static tpbrt_error_t tpbrt_loop_build_limit_mesh(tpbrt_loop_vec_t* const positio
 			tpbrt_loop_vertex_normals(limit, indices, triangles, vertices, positions, mesh->n.data);
 		}
 
-	free(limit);
+	tpbrt_free(limit);
 	tpbrt_loop_topology_free(&topology);
 	return err;
 }
@@ -827,11 +829,11 @@ static tpbrt_error_t tpbrt_shape_apply_loop_subdivision(tpbrt_shape_t* const sha
 
 	tpbrt_size_t vertices		= src->p.count;
 	tpbrt_size_t triangles		= src->indices.count / TPBRT_LOOP_TRIANGLE_SIZE;
-	tpbrt_loop_vec_t* positions = malloc(vertices * sizeof(tpbrt_loop_vec_t));
-	tpbrt_uint_t* indices		= malloc(src->indices.count * sizeof(tpbrt_uint_t));
+	tpbrt_loop_vec_t* positions = tpbrt_malloc(vertices * sizeof(tpbrt_loop_vec_t));
+	tpbrt_uint_t* indices		= tpbrt_malloc(src->indices.count * sizeof(tpbrt_uint_t));
 		if (positions == TPBRT_NULL || indices == TPBRT_NULL) {
-			free(positions);
-			free(indices);
+			tpbrt_free(positions);
+			tpbrt_free(indices);
 			return TPBRT_ERROR_OUT_OF_MEMORY;
 		}
 		for (tpbrt_size_t v = 0u; v < vertices; ++v) {
@@ -846,8 +848,8 @@ static tpbrt_error_t tpbrt_shape_apply_loop_subdivision(tpbrt_shape_t* const sha
 	tpbrt_shape_triangle_mesh_params_t mesh = { 0 };
 		if (err == TPBRT_ERROR_NONE) { err = tpbrt_loop_build_limit_mesh(positions, indices, vertices, triangles, &mesh); }
 
-	free(positions);
-	free(indices);
+	tpbrt_free(positions);
+	tpbrt_free(indices);
 		if (err != TPBRT_ERROR_NONE) {
 			tpbrt_triangle_mesh_release(&mesh);
 			return err;

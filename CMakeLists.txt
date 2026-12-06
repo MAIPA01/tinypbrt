@@ -50,6 +50,7 @@ include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/sanitizers.cmake)
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/coverage_report.cmake)
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/get_cpm.cmake)
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/third_party.cmake)
+include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/load_images.cmake)
 
 if (TINYPBRT_ENABLE_CLANG_TIDY)
 	include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/clang_tidy.cmake)

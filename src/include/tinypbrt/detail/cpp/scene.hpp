@@ -96,6 +96,26 @@ namespace tpbrt {
 		/// @brief Returns transforms value.
 		[[nodiscard]] constexpr tpbrt::transforms_list transforms() const noexcept { return _native->transforms; }
 
+		/**
+		 * @brief Returns the first extension of a type (the chain of tpbrt_scene_t::extensions).
+		 * @param type Extension type.
+		 * @return Extension or nullptr when the scene has none of this type.
+		 */
+		[[nodiscard]] const tpbrt_scene_extension_t* find_extension(const tpbrt_scene_extension_type_t type) const noexcept {
+			return tpbrt_scene_find_extension(_native, type);
+		}
+
+		/**
+		 * @brief Returns the images of the scene (TPBRT_SCENE_EXTENSION_TYPE_IMAGES).
+		 * @return Images or nullptr when the scene was loaded without TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES.
+		 */
+		[[nodiscard]] const tpbrt_scene_images_t* images() const noexcept {
+			// the header is the first member of every extension
+			return reinterpret_cast<const tpbrt_scene_images_t*>( // NOLINT(cppcoreguidelines-pro-type-reinterpret-cast)
+			  find_extension(TPBRT_SCENE_EXTENSION_TYPE_IMAGES)
+			);
+		}
+
 		/// @brief Conversion to tuple.
 		[[nodiscard]] constexpr auto reflect() const noexcept {
 			return std::make_tuple(options(), camera(), film(), integrator(), accelerator(), sampler(), start_time(), filter(),
