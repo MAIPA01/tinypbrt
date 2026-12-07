@@ -741,7 +741,8 @@ tpbrt_error_t tpbrt_texture_init(const tpbrt_string_t name, const tpbrt_string_t
 			tpbrt_texture_free(texture);
 			return err;
 		}
-	texture->type = type;
+	texture->type		 = type;
+	texture->color_space = TPBRT_COLOR_SPACE_SRGB;
 
 	tpbrt_texture_class_t tex_class;
 	err = tpbrt_texture_class_from_string(class_str, &tex_class);

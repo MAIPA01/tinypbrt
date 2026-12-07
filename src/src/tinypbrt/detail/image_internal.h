@@ -8,6 +8,7 @@
 #include <tinypbrt/detail/image.h>
 #include <tinypbrt/detail/load_options_internal.h>
 #include <tinypbrt/detail/scene.h>
+#include <tinypbrt/detail/texture.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -16,7 +17,7 @@ extern "C" {
 	/**
 	 * @defgroup image-private Image
 	 * @ingroup tinypbrt-private
-	 * @brief TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES and TPBRT_LOAD_OPTION_FLAG_APPLY_IMAGE_TEXTURE_PARAMS. Decoders: PFM
+	 * @brief TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES and TPBRT_LOAD_OPTION_FLAG_CONVERT_IMAGES_TO_LINEAR. Decoders: PFM
 	 * (always built in), EXR (tinyexr) and everything else (stb_image) when built with TINYPBRT_ENABLE_LOAD_IMAGES.
 	 */
 
@@ -37,6 +38,27 @@ extern "C" {
 	 * @ingroup image-private
 	 */
 	void tpbrt_scene_images_free(tpbrt_scene_images_t* images);
+
+	/**
+	 * @brief Gamma exponent of an image map ("gamma" or 1).
+	 * @param map Image map parameters.
+	 * @return Exponent of TPBRT_TEXTURE_ENCODING_GAMMA.
+	 * @ingroup image-private
+	 */
+	tpbrt_float_t tpbrt_image_map_gamma(const tpbrt_texture_image_map_params_t* map);
+
+	/**
+	 * @brief Makes a linear float copy of an image: color channels of integer images are decoded with the encoding (like
+	 * pbrt-v4 reads them), alpha channels are normalized, float images are copied.
+	 * @param raw Image.
+	 * @param encoding Encoding of integer values.
+	 * @param gamma Exponent of TPBRT_TEXTURE_ENCODING_GAMMA.
+	 * @param out_image Output image (pixels and description, the file name is not set).
+	 * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_OUT_OF_MEMORY, TPBRT_ERROR_NONE).
+	 * @ingroup image-private
+	 */
+	tpbrt_error_t tpbrt_image_convert_to_linear(const tpbrt_image_t* raw, tpbrt_texture_encoding_t encoding, tpbrt_float_t gamma,
+	  tpbrt_image_t* out_image);
 
 	/**
 	 * @brief Frees the file name and the pixels of an image.

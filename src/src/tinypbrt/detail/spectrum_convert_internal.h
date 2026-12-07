@@ -66,6 +66,20 @@ extern "C" {
 	  tpbrt_color_space_t color_space, tpbrt_spectrum_usage_t usage);
 
 	/**
+	 * @brief Converts any spectrum to rgb without changing it (builtin spectra and spectrum files are read as needed).
+	 * @param spectrum Spectrum.
+	 * @param base_directory Directory of relative spectrum files.
+	 * @param color_space Color space of the rgb result.
+	 * @param usage How the spectrum is used.
+	 * @param out_rgb Output rgb (rgb values are copied, a constant c gives (c, c, c)).
+	 * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_OUT_OF_MEMORY,
+	 * TPBRT_ERROR_FILE_NOT_FOUND, TPBRT_ERROR_PARSE_FLOAT, TPBRT_ERROR_INVALID_PARAM_VALUE, TPBRT_ERROR_NONE).
+	 * @ingroup spectrum-convert-private
+	 */
+	tpbrt_error_t tpbrt_spectrum_to_rgb(const tpbrt_spectrum_t* spectrum, tpbrt_string_t base_directory,
+	  tpbrt_color_space_t color_space, tpbrt_spectrum_usage_t usage, tpbrt_rgb_t* out_rgb);
+
+	/**
 	 * @brief Applies the spectrum load options to every spectrum of a material.
 	 * @param material Material to change.
 	 * @param settings Load settings.

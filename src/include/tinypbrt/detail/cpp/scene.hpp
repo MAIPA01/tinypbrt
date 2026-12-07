@@ -116,6 +116,17 @@ namespace tpbrt {
 			);
 		}
 
+		/**
+		 * @brief Returns the texture images of the scene (TPBRT_SCENE_EXTENSION_TYPE_TEXTURE_IMAGES).
+		 * @return Texture images or nullptr when the scene was loaded without TPBRT_LOAD_OPTION_FLAG_APPLY_IMAGE_TEXTURE_PARAMS
+		 * and TPBRT_LOAD_OPTION_FLAG_GENERATE_TEXTURE_IMAGES.
+		 */
+		[[nodiscard]] const tpbrt_scene_texture_images_t* texture_images() const noexcept {
+			return reinterpret_cast<const tpbrt_scene_texture_images_t*>( // NOLINT(cppcoreguidelines-pro-type-reinterpret-cast)
+			  find_extension(TPBRT_SCENE_EXTENSION_TYPE_TEXTURE_IMAGES)
+			);
+		}
+
 		/// @brief Conversion to tuple.
 		[[nodiscard]] constexpr auto reflect() const noexcept {
 			return std::make_tuple(options(), camera(), film(), integrator(), accelerator(), sampler(), start_time(), filter(),

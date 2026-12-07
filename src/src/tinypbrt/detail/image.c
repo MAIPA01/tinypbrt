@@ -12,7 +12,7 @@
 // made from it.
 
 /**
- * @brief How an image is converted (TPBRT_LOAD_OPTION_FLAG_APPLY_IMAGE_TEXTURE_PARAMS).
+ * @brief How an image is converted (TPBRT_LOAD_OPTION_FLAG_CONVERT_IMAGES_TO_LINEAR).
  * @ingroup image-private
  */
 typedef struct tpbrt_image_conversion_t {
@@ -22,10 +22,6 @@ typedef struct tpbrt_image_conversion_t {
 	tpbrt_texture_encoding_t encoding;
 	/// @brief Exponent of TPBRT_TEXTURE_ENCODING_GAMMA.
 	tpbrt_float_t gamma;
-	/// @brief Factor applied to color values.
-	tpbrt_float_t scale;
-	/// @brief TPBRT_TRUE gives max(0, 1 - value).
-	tpbrt_bool_t invert;
 } tpbrt_image_conversion_t;
 
 /**
@@ -62,7 +58,7 @@ static tpbrt_bool_t tpbrt_image_request_equals(const tpbrt_image_request_t* cons
 	const tpbrt_image_conversion_t* const ca = &a->conversion;
 	const tpbrt_image_conversion_t* const cb = &b->conversion;
 	return tpbrt_string_equals(a->file_name, b->file_name) == TPBRT_TRUE && ca->convert == cb->convert &&
-			   ca->encoding == cb->encoding && ca->gamma == cb->gamma && ca->scale == cb->scale && ca->invert == cb->invert ?
+			   ca->encoding == cb->encoding && ca->gamma == cb->gamma ?
 			 TPBRT_TRUE :
 			 TPBRT_FALSE;
 }
@@ -113,9 +109,12 @@ static tpbrt_image_request_t tpbrt_image_plain_request(const tpbrt_string_t file
 			request.conversion.convert	= TPBRT_TRUE;
 			request.conversion.encoding = encoding;
 			request.conversion.gamma	= 1.0f;
-			request.conversion.scale	= 1.0f;
 		}
 	return request;
+}
+
+tpbrt_float_t tpbrt_image_map_gamma(const tpbrt_texture_image_map_params_t* const map) {
+	return map->gamma.has_value ? map->gamma.value : 1.0f;
 }
 
 /**
@@ -132,9 +131,7 @@ static tpbrt_image_request_t tpbrt_image_texture_request(const tpbrt_texture_t* 
 		if (convert == TPBRT_TRUE) {
 			request.conversion.convert	= TPBRT_TRUE;
 			request.conversion.encoding = map->encoding;
-			request.conversion.gamma	= map->gamma.has_value ? map->gamma.value : 1.0f;
-			request.conversion.scale	= map->scale;
-			request.conversion.invert	= map->invert;
+			request.conversion.gamma	= tpbrt_image_map_gamma(map);
 		}
 	return request;
 }
@@ -293,8 +290,8 @@ static tpbrt_float_t tpbrt_image_fetch(const tpbrt_image_t* const raw, const tpb
 }
 
 /**
- * @brief Makes a linear float image like pbrt-v4 reads it: decoded with the encoding, then scale and invert are applied
- * to the color channels.
+ * @brief Makes a linear float image like pbrt-v4 reads it: color channels of integer images are decoded with the
+ * encoding, alpha channels are normalized, floats are kept.
  * @param raw Decoded file.
  * @param conversion Conversion.
  * @param out_image Output image (pixels and the image description).
@@ -317,12 +314,7 @@ static tpbrt_error_t tpbrt_image_convert(const tpbrt_image_t* const raw, const t
 	const tpbrt_uint_t color_channels = tpbrt_image_color_channels(raw->channels);
 		for (tpbrt_size_t i = 0u; i < values; ++i) {
 			const tpbrt_bool_t color = i % raw->channels < color_channels ? TPBRT_TRUE : TPBRT_FALSE;
-			tpbrt_float_t value		 = tpbrt_image_fetch(raw, i, color, conversion, lut);
-				if (color == TPBRT_TRUE) {
-					value *= conversion->scale;
-						if (conversion->invert == TPBRT_TRUE) { value = value < 1.0f ? 1.0f - value : 0.0f; }
-				}
-			pixels[i] = value;
+			pixels[i]				 = tpbrt_image_fetch(raw, i, color, conversion, lut);
 		}
 
 	out_image->pixels	= pixels;
@@ -332,6 +324,13 @@ static tpbrt_error_t tpbrt_image_convert(const tpbrt_image_t* const raw, const t
 	out_image->format	= TPBRT_IMAGE_FORMAT_F32;
 	out_image->linear	= TPBRT_TRUE;
 	return TPBRT_ERROR_NONE;
+}
+
+tpbrt_error_t tpbrt_image_convert_to_linear(const tpbrt_image_t* const raw, const tpbrt_texture_encoding_t encoding,
+  const tpbrt_float_t gamma, tpbrt_image_t* const out_image) {
+		if (raw == TPBRT_NULL || out_image == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
+	const tpbrt_image_conversion_t conversion = { .convert = TPBRT_TRUE, .encoding = encoding, .gamma = gamma };
+	return tpbrt_image_convert(raw, &conversion, out_image);
 }
 
 #pragma endregion
@@ -414,7 +413,7 @@ tpbrt_error_t tpbrt_scene_load_images(const tpbrt_load_settings_t* const setting
 	// owned by the scene from now on, so every error below leaves it to tpbrt_scene_free
 	tpbrt_scene_append_extension(scene, &images->header);
 
-	const tpbrt_bool_t convert		= tpbrt_load_settings_has(settings, TPBRT_LOAD_OPTION_FLAG_APPLY_IMAGE_TEXTURE_PARAMS);
+	const tpbrt_bool_t convert		= tpbrt_load_settings_has(settings, TPBRT_LOAD_OPTION_FLAG_CONVERT_IMAGES_TO_LINEAR);
 	tpbrt_image_requests_t requests = { .data = TPBRT_NULL, .count = 0u, .capacity = 0u };
 	tpbrt_error_t err				= tpbrt_image_collect(scene, convert, images, &requests);
 

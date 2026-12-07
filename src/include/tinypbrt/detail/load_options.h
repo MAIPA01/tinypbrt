@@ -105,16 +105,30 @@ extern "C" {
 		/// @brief Reads the images the scene refers to (image map textures, normal maps, light and area light images) into
 		/// the TPBRT_SCENE_EXTENSION_TYPE_IMAGES extension (tpbrt_scene_images_t). Every file is read once, relative paths
 		/// are resolved like with TPBRT_LOAD_OPTION_FLAG_RESOLVE_FILE_PATHS. Pixels are kept as stored in the file (8 or
-		/// 16 bit integers, or floats for EXR, PFM and HDR) unless TPBRT_LOAD_OPTION_FLAG_APPLY_IMAGE_TEXTURE_PARAMS is
-		/// set. Needs a library built with TINYPBRT_ENABLE_LOAD_IMAGES, see tpbrt_supported_load_option_flags().
+		/// 16 bit integers, or floats for EXR, PFM and HDR) unless TPBRT_LOAD_OPTION_FLAG_CONVERT_IMAGES_TO_LINEAR is set.
+		/// Needs a library built with TINYPBRT_ENABLE_LOAD_IMAGES, see tpbrt_supported_load_option_flags().
 		TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES							  = 1u << 20,
-		/// @brief Implies TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES. Converts every image to linear floats like pbrt-v4 reads them:
-		/// integer images of image map textures are decoded with the "encoding" of the texture, then "scale" and
-		/// "invert" are applied (max(0, 1 - scale * value)); images of lights are decoded as sRGB, normal maps as linear.
-		/// Alpha channels are only converted to floats. A file used with different parameters gives several images.
-		TPBRT_LOAD_OPTION_FLAG_APPLY_IMAGE_TEXTURE_PARAMS			  = 1u << 21,
+		/// @brief Implies TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES. The images of tpbrt_scene_images_t become linear floats with
+		/// the encoding pbrt-v4 decodes them with: integer images of image map textures with the "encoding" of the
+		/// texture, images of lights as sRGB, normal maps as linear. Float images (EXR, PFM, HDR) are kept, alpha channels
+		/// are only converted to floats. "scale" and "invert" of textures are not applied here (see
+		/// TPBRT_LOAD_OPTION_FLAG_APPLY_IMAGE_TEXTURE_PARAMS). A file used with different encodings gives several images.
+		TPBRT_LOAD_OPTION_FLAG_CONVERT_IMAGES_TO_LINEAR				  = 1u << 21,
+		/// @brief Implies TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES. Every image map texture gets an image in the
+		/// TPBRT_SCENE_EXTENSION_TYPE_TEXTURE_IMAGES extension (tpbrt_scene_texture_images_t) with the values pbrt-v4
+		/// evaluates: decoded with "encoding", sampled with the texture mapping, "wrap" and "filter" (bilinear or point,
+		/// always from the full resolution image), multiplied by "scale" and inverted when "invert" is set. Textures with a
+		/// mapping other than "uv" get no image. See tpbrt_scene_texture_images_t for the layout and the resolution.
+		TPBRT_LOAD_OPTION_FLAG_APPLY_IMAGE_TEXTURE_PARAMS			  = 1u << 22,
+		/// @brief Renders procedural textures into the TPBRT_SCENE_EXTENSION_TYPE_TEXTURE_IMAGES extension
+		/// (tpbrt_scene_texture_images_t) with the formulas of pbrt-v4: "constant", "bilerp", 2D "checkerboard" (with its
+		/// antialiasing over the pixel), "dots", "mix" and "scale" (when their inputs can be rendered too; image map
+		/// inputs need TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES). Textures defined in 3D ("fbm", "wrinkled", "windy",
+		/// "marble", 3D "checkerboard"), "directionmix", "ptex" and textures with a mapping other than "uv" get no image.
+		/// Works without TINYPBRT_ENABLE_LOAD_IMAGES.
+		TPBRT_LOAD_OPTION_FLAG_GENERATE_TEXTURE_IMAGES				  = 1u << 23,
 		/// @brief All flags known by this version of the library.
-		TPBRT_LOAD_OPTION_FLAG_ALL									  = (1u << 22) - 1u,
+		TPBRT_LOAD_OPTION_FLAG_ALL									  = (1u << 24) - 1u,
 	} tpbrt_load_option_flag_t;
 
 	/**
@@ -139,6 +153,19 @@ extern "C" {
 		/// @brief Value passed to every function.
 		void* user_data;
 	} tpbrt_allocator_t;
+
+	/**
+	 * @brief Callback choosing the resolution of the image of a texture in tpbrt_scene_texture_images_t.
+	 * @param user_data tpbrt_load_options_t::texture_image_user_data.
+	 * @param textures Textures of the scene (inputs of a texture have smaller indices).
+	 * @param texture_idx Index of the texture.
+	 * @param width In: resolution chosen by the rules of tpbrt_load_options_t::texture_image_width, out: the width.
+	 * @param height In: resolution chosen by the rules, out: the height.
+	 * @return TPBRT_FALSE when the texture should get no image (a width or height of 0 means the same).
+	 * @ingroup load-options-public
+	 */
+	typedef tpbrt_bool_t (*tpbrt_texture_image_resolution_t)(void* user_data, const tpbrt_textures_list_t* textures,
+	  tpbrt_size_t texture_idx, tpbrt_uint_t* width, tpbrt_uint_t* height);
 
 	/**
 	 * @brief Options for loading a scene.
@@ -175,12 +202,29 @@ extern "C" {
 		tpbrt_uint_t sphere_v_segments;
 		/// @brief Custom allocator, TPBRT_NULL for malloc/realloc/free. See tpbrt_allocator_t.
 		const tpbrt_allocator_t* allocator;
+		/// @brief Width of the images of procedural textures (0 = 512). Constant textures get 1 x 1, image maps the
+		/// resolution of the file times "uscale" and "vscale", "mix" and "scale" the largest resolution of their inputs.
+		tpbrt_uint_t texture_image_width;
+		/// @brief Height of the images of procedural textures (0 = 512), see texture_image_width.
+		tpbrt_uint_t texture_image_height;
+		/// @brief Optional callback changing the resolution of every texture image (TPBRT_NULL keeps the rules of
+		/// texture_image_width). Resolutions are limited to TPBRT_TEXTURE_IMAGE_MAX_SIZE on every side.
+		tpbrt_texture_image_resolution_t texture_image_resolution;
+		/// @brief Passed to texture_image_resolution.
+		void* texture_image_user_data;
 	} tpbrt_load_options_t;
 
 /**
- * @brief Initializer of tpbrt_load_options_t with default values.
+ * @brief Largest width and height of an image in tpbrt_scene_texture_images_t: larger values in the options are
+ * TPBRT_ERROR_INVALID_LOAD_OPTIONS, larger results of tpbrt_load_options_t::texture_image_resolution are clamped.
  * @ingroup load-options-public
  */
+#define TPBRT_TEXTURE_IMAGE_MAX_SIZE 16384u
+
+	/**
+	 * @brief Initializer of tpbrt_load_options_t with default values.
+	 * @ingroup load-options-public
+	 */
 	/**
 	 * @brief Returns the load option flags this build of the library supports: TPBRT_LOAD_OPTION_FLAG_ALL without
 	 * TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES and TPBRT_LOAD_OPTION_FLAG_APPLY_IMAGE_TEXTURE_PARAMS when it was built without
@@ -190,8 +234,9 @@ extern "C" {
 	 */
 	TPBRT_API tpbrt_uint_t tpbrt_supported_load_option_flags(void);
 
-#define TPBRT_LOAD_OPTIONS_INIT                                                                               \
-	{ sizeof(tpbrt_load_options_t), TPBRT_LOAD_OPTION_FLAG_NONE, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, TPBRT_NULL }
+#define TPBRT_LOAD_OPTIONS_INIT                                                                                                  \
+	{ sizeof(tpbrt_load_options_t), TPBRT_LOAD_OPTION_FLAG_NONE, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, TPBRT_NULL, 0u, 0u, TPBRT_NULL, \
+		TPBRT_NULL }
 
 #ifdef __cplusplus
 }

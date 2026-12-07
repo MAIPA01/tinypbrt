@@ -394,6 +394,8 @@ extern "C" {
 		tpbrt_texture_class_t tex_class : 5;
 		/// @brief Texture mapping.
 		tpbrt_texture_mapping_t mapping : 4;
+		/// @brief Color space of the RGB values of the texture (the ColorSpace in effect when it was defined).
+		tpbrt_color_space_t color_space : 4;
 		/// @brief Texture name.
 		tpbrt_string_t name;
 

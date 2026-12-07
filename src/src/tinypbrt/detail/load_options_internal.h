@@ -41,12 +41,21 @@ extern "C" {
 		/// @brief Segments from zmin to zmax of a converted sphere (>= 2).
 		tpbrt_uint_t sphere_v_segments;
 		/// @brief Absolute directory relative file paths are resolved against (TPBRT_LOAD_OPTION_FLAG_RESOLVE_FILE_PATHS,
-		/// TPBRT_LOAD_OPTION_FLAG_LOAD_WAVELENGTHS_FILES), data TPBRT_NULL when no flag needs it. Owned by the loader.
+		/// TPBRT_LOAD_OPTION_FLAG_LOAD_WAVELENGTHS_FILES, images and spectrum files of generated textures), data
+		/// TPBRT_NULL when no flag needs it. Owned by the loader.
 		tpbrt_string_t base_directory;
 		/// @brief Copy of the custom allocator (valid when has_allocator is TPBRT_TRUE).
 		tpbrt_allocator_t allocator;
 		/// @brief TPBRT_TRUE when the options give a custom allocator.
 		tpbrt_bool_t has_allocator;
+		/// @brief Width of the images of procedural textures (>= 1).
+		tpbrt_uint_t texture_image_width;
+		/// @brief Height of the images of procedural textures (>= 1).
+		tpbrt_uint_t texture_image_height;
+		/// @brief Optional callback changing the resolution of texture images.
+		tpbrt_texture_image_resolution_t texture_image_resolution;
+		/// @brief Passed to texture_image_resolution.
+		void* texture_image_user_data;
 	} tpbrt_load_settings_t;
 
 	/**

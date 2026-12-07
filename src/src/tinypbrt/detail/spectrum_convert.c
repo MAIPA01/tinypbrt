@@ -274,6 +274,41 @@ tpbrt_error_t tpbrt_spectrum_apply_load_settings(tpbrt_spectrum_t* const spectru
 	return TPBRT_ERROR_NONE;
 }
 
+tpbrt_error_t tpbrt_spectrum_to_rgb(const tpbrt_spectrum_t* const spectrum, const tpbrt_string_t base_directory,
+  const tpbrt_color_space_t color_space, const tpbrt_spectrum_usage_t usage, tpbrt_rgb_t* const out_rgb) {
+		if (spectrum == TPBRT_NULL || out_rgb == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
+
+		switch (spectrum->type) {
+		case TPBRT_SPECTRUM_TYPE_RGB:		   *out_rgb = spectrum->as.rgb; return TPBRT_ERROR_NONE;
+			case TPBRT_SPECTRUM_TYPE_CONSTANT: {
+				*out_rgb = TPBRT_RGB(spectrum->as.constant, spectrum->as.constant, spectrum->as.constant);
+				return TPBRT_ERROR_NONE;
+			}
+			case TPBRT_SPECTRUM_TYPE_BUILTIN: {
+					if (spectrum->as.builtin >= TPBRT_SPECTRUM_BUILTIN_MAX_NUM) { return TPBRT_ERROR_INVALID_PARAM_VALUE; }
+				// a view of the static samples, nothing is allocated
+				const tpbrt_builtin_spectrum_data_t* const data = &tpbrt_builtin_spectra[spectrum->as.builtin];
+				tpbrt_spectrum_t samples;
+				samples.type = TPBRT_SPECTRUM_TYPE_WAVELENGTHS;
+				samples.as.wavelengths =
+				  (tpbrt_wavelength_array_t) { .data = (tpbrt_wavelength_t*)data->samples, .count = data->count };
+				*out_rgb = tpbrt_spectrum_rgb(&samples, color_space, usage);
+				return TPBRT_ERROR_NONE;
+			}
+			case TPBRT_SPECTRUM_TYPE_FILE: {
+				tpbrt_spectrum_t samples;
+				samples.type = TPBRT_SPECTRUM_TYPE_WAVELENGTHS;
+				const tpbrt_error_t err =
+				  tpbrt_spectrum_read_file(spectrum->as.file_name, base_directory, &samples.as.wavelengths);
+					if (err != TPBRT_ERROR_NONE) { return err; }
+				*out_rgb = tpbrt_spectrum_rgb(&samples, color_space, usage);
+				tpbrt_spectrum_free(&samples);
+				return TPBRT_ERROR_NONE;
+			}
+		default: *out_rgb = tpbrt_spectrum_rgb(spectrum, color_space, usage); return TPBRT_ERROR_NONE;
+		}
+}
+
 #pragma region OBJECTS
 
 /**

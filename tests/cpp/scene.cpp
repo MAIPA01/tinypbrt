@@ -97,6 +97,28 @@ TEST(cpp_scene, extensions_of_a_scene) {
 	const tpbrt::scene plain = load("WorldBegin\nShape \"sphere\"\n");
 	EXPECT_EQ(plain.find_extension(TPBRT_SCENE_EXTENSION_TYPE_IMAGES), nullptr);
 	EXPECT_EQ(plain.images(), nullptr);
+	EXPECT_EQ(plain.texture_images(), nullptr);
+
+	{
+		// generated textures need no image support
+		tpbrt_load_options_t options = TPBRT_LOAD_OPTIONS_INIT;
+		options.flags				 = TPBRT_LOAD_OPTION_FLAG_GENERATE_TEXTURE_IMAGES;
+		tpbrt_scene_t c_scene;
+		std::memset(&c_scene, 0, sizeof(c_scene));
+		ASSERT_EQ(tpbrt_scene_load_from_memory_ex(
+					"WorldBegin\nColorSpace \"dci-p3\"\nTexture \"k\" \"float\" \"constant\" \"float value\" 0.5\n", ".",
+					&options, &c_scene
+				  ),
+		  TPBRT_ERROR_NONE);
+		const tpbrt::scene_view view					 = c_scene;
+		const tpbrt_scene_texture_images_t* const images = view.texture_images();
+		ASSERT_NE(images, nullptr);
+		ASSERT_EQ(images->images_count, 1u);
+		EXPECT_EQ(images->textures[0], 0u);
+		EXPECT_EQ(images->images[0].f32_pixels[0], 0.5f);
+		EXPECT_EQ(view.textures()[0].color_space(), tpbrt::color_space::DCI_P3);
+		tpbrt_scene_free(&c_scene);
+	}
 
 		if ((tpbrt_supported_load_option_flags() & TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES) == 0u) {
 			GTEST_SKIP() << "built without TINYPBRT_ENABLE_LOAD_IMAGES";

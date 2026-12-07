@@ -876,6 +876,11 @@ namespace tpbrt {
 			return static_cast<texture_mapping>(_native->mapping);
 		}
 
+		/// @brief Returns color_space value.
+		[[nodiscard]] constexpr tpbrt::color_space color_space() const noexcept {
+			return static_cast<tpbrt::color_space>(_native->color_space);
+		}
+
 		/// @brief Returns true if type is uv.
 		[[nodiscard]] constexpr bool_t is_mapping_uv() const noexcept { return mapping() == texture_mapping::UV; }
 
@@ -936,7 +941,8 @@ namespace tpbrt {
 
 		/// @brief Conversion to tuple.
 		[[nodiscard]] constexpr auto reflect() const noexcept {
-			return std::make_tuple(idx(), type(), tex_class(), mapping(), name(), mapping_to_variant(), to_variant());
+			return std::make_tuple(idx(), type(), tex_class(), mapping(), color_space(), name(), mapping_to_variant(),
+			  to_variant());
 		}
 	};
 

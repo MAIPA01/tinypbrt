@@ -238,9 +238,23 @@ namespace {
 
 	bool images_supported() { return (tpbrt_supported_load_option_flags() & TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES) != 0u; }
 
-	constexpr tpbrt_uint_t LoadImages  = TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES;
-	constexpr tpbrt_uint_t ApplyParams = TPBRT_LOAD_OPTION_FLAG_APPLY_IMAGE_TEXTURE_PARAMS;
-	constexpr float Eps				   = 1e-6f;
+	constexpr tpbrt_uint_t LoadImages	 = TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES;
+	constexpr tpbrt_uint_t ConvertLinear = TPBRT_LOAD_OPTION_FLAG_CONVERT_IMAGES_TO_LINEAR;
+	constexpr tpbrt_uint_t ApplyParams	 = TPBRT_LOAD_OPTION_FLAG_APPLY_IMAGE_TEXTURE_PARAMS;
+	constexpr tpbrt_uint_t Generate		 = TPBRT_LOAD_OPTION_FLAG_GENERATE_TEXTURE_IMAGES;
+	constexpr float Eps					 = 1e-6f;
+
+	const tpbrt_scene_texture_images_t* texture_images_of(const tpbrt_scene_t& scene) {
+		return reinterpret_cast<const tpbrt_scene_texture_images_t*>(tpbrt_scene_find_extension(&scene,
+		  TPBRT_SCENE_EXTENSION_TYPE_TEXTURE_IMAGES));
+	}
+
+	/// Values of the image of a texture (empty when the texture has none).
+	std::vector<float> texture_values(const tpbrt_scene_t& scene, const tpbrt_size_t texture) {
+		const tpbrt_scene_texture_images_t* const images = texture_images_of(scene);
+			if (images == nullptr || images->textures[texture] == TPBRT_IMAGE_IDX_INVALID) { return {}; }
+		return values_of<float>(images->images[images->textures[texture]]);
+	}
 } // namespace
 
 #define SKIP_WITHOUT_IMAGES()                                                                     \
@@ -383,25 +397,28 @@ TEST(images, every_object_points_to_one_image_per_file) {
 	EXPECT_EQ(to_std(image_at(images, images->area_lights[0])->file_name), "be.pfm");
 }
 
-TEST(images, texture_parameters_are_applied_with_the_flag) {
+TEST(images, images_become_linear_with_the_flag) {
 	SKIP_WITHOUT_IMAGES();
 	const image_files files;
 	const Scene scene = load(files,
 	  // PNG: sRGB by default
 	  "Texture \"srgb\" \"spectrum\" \"imagemap\" \"string filename\" \"rgba8.png\"\n"
-	  "Texture \"inv\" \"float\" \"imagemap\" \"string filename\" \"rgb8.png\" \"string encoding\" \"linear\""
+	  // scale and invert belong to the texture images
+	  "Texture \"lin\" \"float\" \"imagemap\" \"string filename\" \"rgb8.png\" \"string encoding\" \"linear\""
 	  " \"float scale\" 0.5 \"bool invert\" true\n"
 	  "Texture \"gamma\" \"float\" \"imagemap\" \"string filename\" \"gray16.png\" \"string encoding\" \"gamma 2.2\"\n"
 	  // the encoding is only for integer values
 	  "Texture \"hdr\" \"spectrum\" \"imagemap\" \"string filename\" \"one.hdr\" \"string encoding\" \"sRGB\" \"float scale\" 2\n"
-	  // normal maps are linear, lights sRGB
+	  // normal maps are linear (the same image as "lin"), lights sRGB
 	  "MakeNamedMaterial \"bumpy\" \"string type\" \"diffuse\" \"string normalmap\" \"rgb8.png\"\n"
 	  "LightSource \"infinite\" \"string filename\" \"rgb8.png\"\n",
-	  ApplyParams);
+	  ConvertLinear);
 	ASSERT_TRUE(scene.ok()) << scene.error();
+	EXPECT_EQ(texture_images_of(*scene), nullptr) << "texture images are made only with their own flags";
 	const tpbrt_scene_images_t* const images = images_of(*scene);
 	ASSERT_NE(images, nullptr);
-	ASSERT_EQ(images->images_count, 6u);
+	ASSERT_EQ(images->images_count, 5u);
+	EXPECT_EQ(images->materials[0], images->textures[1]);
 		for (tpbrt_size_t i = 0u; i < images->images_count; ++i) {
 			EXPECT_EQ(images->images[i].format, TPBRT_IMAGE_FORMAT_F32);
 			EXPECT_EQ(images->images[i].linear, TPBRT_TRUE);
@@ -415,26 +432,108 @@ TEST(images, texture_parameters_are_applied_with_the_flag) {
 	EXPECT_NEAR(srgb[2], 1.0f, Eps);
 	EXPECT_NEAR(srgb[3], 128.0f / 255.0f, Eps) << "alpha is only normalized";
 
-	const std::vector<float> inv = values_of<float>(*image_at(images, images->textures[1]));
-	ASSERT_EQ(inv.size(), 6u);
-	const float half = 128.0f / 255.0f;
-	const std::vector<float> expected_inv { 0.5f, 1.0f, 1.0f, 1.0f, 1.0f - 0.5f * half, 0.5f };
-		for (std::size_t i = 0; i < inv.size(); ++i) { EXPECT_NEAR(inv[i], expected_inv[i], Eps) << i; }
+	const float half			 = 128.0f / 255.0f;
+	const std::vector<float> lin = values_of<float>(*image_at(images, images->textures[1]));
+	const std::vector<float> linear_rgb { 1.0f, 0.0f, 0.0f, 0.0f, half, 1.0f };
+	ASSERT_EQ(lin.size(), linear_rgb.size());
+		for (std::size_t i = 0; i < lin.size(); ++i) { EXPECT_NEAR(lin[i], linear_rgb[i], Eps) << i; }
 
 	const std::vector<float> gamma = values_of<float>(*image_at(images, images->textures[2]));
 	ASSERT_EQ(gamma.size(), 1u);
 	EXPECT_NEAR(gamma[0], std::pow(32768.0f / 65535.0f, 2.2f), Eps);
 
-	EXPECT_EQ(values_of<float>(*image_at(images, images->textures[3])), f32s({ 128.5f / 64.0f, 64.5f / 64.0f, 32.5f / 64.0f }));
-
-	const std::vector<float> normal = values_of<float>(*image_at(images, images->materials[0]));
-	const std::vector<float> expected_normal { 1.0f, 0.0f, 0.0f, 0.0f, half, 1.0f };
-	ASSERT_EQ(normal.size(), expected_normal.size());
-		for (std::size_t i = 0; i < normal.size(); ++i) { EXPECT_NEAR(normal[i], expected_normal[i], Eps) << i; }
+	EXPECT_EQ(values_of<float>(*image_at(images, images->textures[3])),
+	  f32s({ 128.5f / 128.0f, 64.5f / 128.0f, 32.5f / 128.0f }));
 
 	const std::vector<float> light = values_of<float>(*image_at(images, images->light_sources[0]));
 	ASSERT_EQ(light.size(), 6u);
 	EXPECT_NEAR(light[4], srgb_to_linear(half), Eps);
+}
+
+TEST(images, image_maps_get_texture_images_with_their_parameters) {
+	SKIP_WITHOUT_IMAGES();
+	const image_files files;
+	const Scene scene = load(files,
+	  // 0: the defaults: sRGB, scale 1, rgb kept
+	  "Texture \"plain\" \"spectrum\" \"imagemap\" \"string filename\" \"rgb8.png\"\n"
+	  // 1: scale and invert, spectrum values are clamped at 0
+	  "Texture \"inv\" \"spectrum\" \"imagemap\" \"string filename\" \"rgb8.png\" \"string encoding\" \"linear\""
+	  " \"float scale\" 2 \"bool invert\" true\n"
+	  // 2: a float texture averages rgb
+	  "Texture \"avg\" \"float\" \"imagemap\" \"string filename\" \"rgb8.png\" \"string encoding\" \"linear\"\n"
+	  // 3: ... and takes the alpha of an RGBA image whose alpha is not all 1
+	  "Texture \"alpha\" \"float\" \"imagemap\" \"string filename\" \"rgba8.png\"\n"
+	  // 4: the mapping is in the image: twice the file across
+	  "Texture \"tiled\" \"spectrum\" \"imagemap\" \"string filename\" \"rgb8.png\" \"string encoding\" \"linear\""
+	  " \"float uscale\" 2\n"
+	  // 5: outside of the file with the black wrap
+	  "Texture \"black\" \"spectrum\" \"imagemap\" \"string filename\" \"rgb8.png\" \"string wrap\" \"black\""
+	  " \"float udelta\" 1\n"
+	  // 6, 7: between the texels, bilinear and point
+	  "Texture \"bilinear\" \"float\" \"imagemap\" \"string filename\" \"rgb8.png\" \"string encoding\" \"linear\""
+	  " \"float udelta\" 0.1\n"
+	  "Texture \"point\" \"float\" \"imagemap\" \"string filename\" \"rgb8.png\" \"string encoding\" \"linear\""
+	  " \"float udelta\" 0.1 \"string filter\" \"point\"\n"
+	  // 8: float images ignore the encoding
+	  "Texture \"hdr\" \"spectrum\" \"imagemap\" \"string filename\" \"one.hdr\" \"float scale\" 2\n"
+	  // 9: other mappings need the point on the surface
+	  "Texture \"sphere\" \"spectrum\" \"imagemap\" \"string filename\" \"rgb8.png\" \"string mapping\" \"spherical\"\n",
+	  ApplyParams);
+	ASSERT_TRUE(scene.ok()) << scene.error();
+	const tpbrt_scene_texture_images_t* const images = texture_images_of(*scene);
+	ASSERT_NE(images, nullptr);
+	ASSERT_NE(images_of(*scene), nullptr) << "APPLY_IMAGE_TEXTURE_PARAMS implies LOAD_IMAGES";
+	ASSERT_EQ(images->images_count, 9u);
+
+	const float half		 = 128.0f / 255.0f;
+	const auto expect_values = [&](const tpbrt_size_t texture, const std::vector<float>& expected) {
+		const std::vector<float> values = texture_values(*scene, texture);
+		ASSERT_EQ(values.size(), expected.size()) << "texture " << texture;
+			for (std::size_t i = 0; i < values.size(); ++i) {
+				EXPECT_NEAR(values[i], expected[i], Eps) << "texture " << texture << " value " << i;
+			}
+	};
+	expect_values(0, { 1.0f, 0.0f, 0.0f, 0.0f, srgb_to_linear(half), 1.0f });
+	// 1 - 2 * 128 / 255 is below 0
+	expect_values(1, { 0.0f, 1.0f, 1.0f, 1.0f, 0.0f, 0.0f });
+	expect_values(2, { 1.0f / 3.0f, (half + 1.0f) / 3.0f });
+	expect_values(3, { half });
+	expect_values(4, { 1.0f, 0.0f, 0.0f, 0.0f, half, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, half, 1.0f });
+	expect_values(5, { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f });
+	// u = 0.25 and 0.75 become s = 0.35 and 0.85: 0.2 of the way to the next texel (repeated)
+	const float t0 = 1.0f / 3.0f;
+	const float t1 = (half + 1.0f) / 3.0f;
+	expect_values(6, { 0.8f * t0 + 0.2f * t1, 0.8f * t1 + 0.2f * t0 });
+	expect_values(7, { t0, t1 });
+	expect_values(8, { 128.5f / 64.0f, 64.5f / 64.0f, 32.5f / 64.0f });
+	EXPECT_EQ(images->textures[9], TPBRT_IMAGE_IDX_INVALID);
+
+	const tpbrt_image_t& tiled = images->images[images->textures[4]];
+	EXPECT_EQ(tiled.width, 4u) << "the resolution of the file times uscale";
+	EXPECT_EQ(tiled.height, 1u);
+	EXPECT_EQ(tiled.channels, 3u);
+	EXPECT_EQ(std::string(tiled.file_name.data, tiled.file_name.size), "rgb8.png");
+}
+
+TEST(images, generated_textures_sample_image_maps) {
+	SKIP_WITHOUT_IMAGES();
+	const image_files files;
+	const std::string world = "Texture \"map\" \"float\" \"imagemap\" \"string filename\" \"rgb8.png\""
+							  " \"string encoding\" \"linear\"\n"
+							  "Texture \"half\" \"float\" \"scale\" \"texture tex\" \"map\" \"float scale\" 0.5\n";
+	// the image map is evaluated for "scale" but gets no image of its own without APPLY_IMAGE_TEXTURE_PARAMS
+	const Scene scene		= load(files, world, LoadImages | Generate);
+	ASSERT_TRUE(scene.ok()) << scene.error();
+	EXPECT_TRUE(texture_values(*scene, 0).empty());
+	const std::vector<float> half = texture_values(*scene, 1);
+	ASSERT_EQ(half.size(), 2u) << "the resolution of the image map input";
+	EXPECT_NEAR(half[0], 0.5f / 3.0f, Eps);
+	EXPECT_NEAR(half[1], 0.5f * (128.0f / 255.0f + 1.0f) / 3.0f, Eps);
+
+	// without the images there is nothing to sample
+	const Scene without_images = load(files, world, Generate);
+	ASSERT_TRUE(without_images.ok()) << without_images.error();
+	EXPECT_TRUE(texture_values(*without_images, 1).empty());
 }
 
 TEST(images, missing_and_damaged_files_are_reported) {
@@ -487,7 +586,7 @@ TEST(images, images_use_the_allocator_of_the_scene) {
 	const std::string world = "Texture \"png\" \"spectrum\" \"imagemap\" \"string filename\" \"rgb8.png\"\n"
 							  "Texture \"exr\" \"spectrum\" \"imagemap\" \"string filename\" \"rgba.exr\"\n"
 							  "Texture \"pfm\" \"spectrum\" \"imagemap\" \"string filename\" \"be.pfm\" \"float scale\" 3\n";
-		for (const tpbrt_uint_t flags : { LoadImages, ApplyParams }) {
+		for (const tpbrt_uint_t flags : { LoadImages, ConvertLinear | ApplyParams | Generate }) {
 			counting_allocator counter;
 			{
 				const Scene scene = load(files, world, flags, &counter.native);
@@ -508,13 +607,14 @@ TEST(images, out_of_memory_while_reading_images_leaks_nothing) {
 							  "Texture \"exr\" \"spectrum\" \"imagemap\" \"string filename\" \"zip.exr\"\n"
 							  "Texture \"yc\" \"spectrum\" \"imagemap\" \"string filename\" \"yc.exr\"\n"
 							  "Texture \"tiled\" \"spectrum\" \"imagemap\" \"string filename\" \"tiled.exr\"\n"
+							  "Texture \"mix\" \"spectrum\" \"mix\" \"texture tex1\" \"png\" \"texture tex2\" \"inv\"\n"
 							  "LightSource \"infinite\" \"string filename\" \"le.pfm\"\n";
 	bool loaded = false;
 		for (long long fail_after = 0; fail_after < 100'000 && !loaded; ++fail_after) {
 			counting_allocator counter;
 			counter.fail_after = fail_after;
 			{
-				const Scene scene = load(files, world, ApplyParams, &counter.native);
+				const Scene scene = load(files, world, ConvertLinear | ApplyParams | Generate, &counter.native);
 				loaded			  = scene.ok();
 					if (!loaded) {
 						ASSERT_EQ(scene.error(), TPBRT_ERROR_OUT_OF_MEMORY)

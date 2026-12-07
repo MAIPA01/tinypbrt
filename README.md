@@ -44,6 +44,7 @@ if (const auto scene = tpbrt::load_scene_from_file("scene.pbrt")) {
 - [Using the scene](#using-the-scene)
 - [Load options](#load-options)
     - [Images](#images)
+    - [Texture images](#texture-images)
     - [Custom allocator](#custom-allocator)
 - [Scene extensions](#scene-extensions)
 - [Error handling](#error-handling)
@@ -81,7 +82,9 @@ if (const auto scene = tpbrt::load_scene_from_file("scene.pbrt")) {
   `AttributeBegin`/`ObjectBegin` nesting, include cycles - every problem is reported as an error code
 - **Compact output**: identical matrices are stored once and referenced by handles
 - **Optional image loading** (`TINYPBRT_ENABLE_LOAD_IMAGES`): PNG, JPEG, TGA, BMP, HDR, ... (stb_image), OpenEXR
-  (tinyexr) and PFM, raw or converted with the texture parameters like pbrt-v4 does
+  (tinyexr) and PFM, raw or converted to linear floats
+- **Texture images**: image maps with their `scale`, `invert`, mapping and wrap applied, and procedural textures
+  (`checkerboard`, `dots`, `bilerp`, `mix`, ...) rendered with the formulas of pbrt-v4, ready to upload to a GPU
 - **Custom allocator** per scene, thread safe: every byte of the scene and of the loading goes through it
 - **C++20 wrapper** (`tinypbrt::tinypbrt_cpp`, header-only): RAII scene, zero-copy views, `std::variant` for every
   tagged union, ranges-compatible lists and `tpbrt::result<T>` instead of output parameters - with the same performance
@@ -364,7 +367,9 @@ tpbrt_error_t err = tpbrt_scene_load_from_file_ex("scene.pbrt", &options, &scene
 | `..._CONVERT_SPECTRA_TO_RGB`                        | implies the two flags above, then every spectrum (samples, blackbody) becomes rgb in the color space active where it was defined                                                                                                                          |
 | `..._CONVERT_TO_RHS`                                | the world is mirrored over x and the camera looks along -z (OpenGL/glTF), so a right-handed renderer gives the pbrt-v4 image; meshes and curves are mirrored in their data and keep the handedness of their transforms, see [below](#right-handed-scenes) |
 | `..._LOAD_IMAGES`                                   | images of image map textures, normal maps, lights and area lights are read into the images [extension](#scene-extensions), every file once, pixels as stored in the file; needs `TINYPBRT_ENABLE_LOAD_IMAGES`, see [below](#images)                       |
-| `..._APPLY_IMAGE_TEXTURE_PARAMS`                    | implies `LOAD_IMAGES`, the pixels become linear floats with `encoding`, `scale` and `invert` of the texture applied like in pbrt-v4, see [below](#images)                                                                                                 |
+| `..._CONVERT_IMAGES_TO_LINEAR`                      | implies `LOAD_IMAGES`, the images become linear floats decoded with the encoding of their use (texture `encoding`, sRGB for lights, linear for normal maps), see [below](#images)                                                                         |
+| `..._APPLY_IMAGE_TEXTURE_PARAMS`                    | implies `LOAD_IMAGES`, every image map texture gets an image in the texture images extension with `encoding`, `scale`, `invert`, mapping, `wrap` and `filter` applied, see [below](#texture-images)                                                       |
+| `..._GENERATE_TEXTURE_IMAGES`                       | procedural textures (`constant`, `bilerp`, 2D `checkerboard`, `dots`, `mix`, `scale`) are rendered into the texture images extension (`texture_image_width` x `texture_image_height`), works in every build, see [below](#texture-images)                 |
 
 Converted shapes keep everything else (transform, material, area light, media, alpha) and the geometric normal of the
 original shape. Shapes inside `ObjectBegin` and included files are converted too. Invalid options (unknown flag, too few
@@ -402,13 +407,12 @@ if (tpbrt_scene_load_from_file_ex("scene.pbrt", &options, &scene) == TPBRT_ERROR
 
 `tpbrt_scene_images_t` has one index array per list of the scene (`textures`, `materials` for normal maps,
 `light_sources` for `goniometric`, `infinite` and `projection` lights, `area_lights`), so objects that use the same
-file share one image. The pixels are the values of the file: `encoding`, `scale` and `invert` of a texture are not
-applied, rows go from the top to the bottom, channels of a pixel are next to each other. With
-`APPLY_IMAGE_TEXTURE_PARAMS` every image becomes linear `F32` the way pbrt-v4 reads it: integer values of image map
-textures are decoded with the texture `encoding` (`sRGB`, `linear`, `gamma g`; float images are linear already), then
-multiplied by `scale` and inverted (`max(0, 1 - v)`) when `invert` is set; light images are decoded as sRGB and normal
-maps as linear; alpha is only normalized. A file used with different parameters then gives one image per combination.
-A missing file is `TPBRT_ERROR_FILE_NOT_FOUND`, a damaged or unsupported one `TPBRT_ERROR_INVALID_IMAGE`.
+file share one image. The pixels are the values of the file, rows go from the top to the bottom, channels of a pixel are
+next to each other. pbrt-v4 decodes integer images of lights as sRGB, normal maps as linear and image map textures with
+their `encoding`; with `CONVERT_IMAGES_TO_LINEAR` the images are decoded that way into linear `F32` (`sRGB`, `linear`,
+`gamma g`; float images are linear already, alpha is only normalized), a file used with different encodings then gives
+one image per encoding. `scale` and `invert` of textures are applied only in the [texture images](#texture-images). A
+missing file is `TPBRT_ERROR_FILE_NOT_FOUND`, a damaged or unsupported one `TPBRT_ERROR_INVALID_IMAGE`.
 
 From an EXR file the first part with flat pixels is read (scanline or tiled, level 0, every compression of tinyexr
 but DWAA/DWAB): one channel as gray, `R`, `G`, `B` and the optional `A`, or luminance with subsampled chroma
@@ -422,6 +426,49 @@ tinyexr comes from `malloc`). stb_image is compiled with `STB_IMAGE_STATIC`, so
 it never clashes with another copy in your program. The functions of tinyexr have C names (`exr_*`): a **static**
 tinypbrt with the built-in tinyexr cannot be linked into a program that has its own tinyexr 3.x - use
 `TINYPBRT_USE_EXTERNAL_TINYEXR=ON` then (a shared tinypbrt keeps them hidden).
+
+### Texture images
+
+`APPLY_IMAGE_TEXTURE_PARAMS` and `GENERATE_TEXTURE_IMAGES` give every texture they can an image with what pbrt-v4
+evaluates for it at the (u, v) of a surface: `tpbrt_scene_texture_images_t::textures[i]` is the image of
+`scene.textures.textures[i]` (or `TPBRT_IMAGE_IDX_INVALID`). The images are linear `F32` with 1 channel for float
+textures and RGB (in `tpbrt_texture_t::color_space`) for spectrum textures. An image covers u and v from 0 to 1 with the
+mapping of the texture (`uscale`, `vscale`, `udelta`, `vdelta`) already in it, laid out like an image file: pixel
+(x, y) is the value at u = (x + 0.5) / width, v = 1 - (y + 0.5) / height, so a renderer samples it with the plain uv of
+the mesh. Outside of [0, 1] repeating the image matches pbrt-v4 only for periodic patterns (a checkerboard with an even
+`uscale`); spectrum values are not clamped to [0, 1] (pbrt-v4 clamps albedo where the texture is used).
+
+| Texture                                                                                                   | Image                                                                                                                                                                     |
+|-----------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `imagemap`                                                                                                | `encoding`, `scale`, `invert`, `wrap`, `filter` (bilinear or point from the full resolution image); a float texture averages RGB or takes a non-opaque alpha like pbrt-v4 |
+| `constant`                                                                                                | 1 x 1                                                                                                                                                                     |
+| `bilerp`, `dots`                                                                                          | the formulas of pbrt-v4 (`dots` with its Perlin noise, so the dots are at the same places)                                                                                |
+| `checkerboard` (`dimension` 2)                                                                            | antialiased like pbrt-v4 with the filter width of one pixel                                                                                                               |
+| `mix`, `scale`                                                                                            | from their inputs, which have to get an image too (image map inputs need `LOAD_IMAGES`)                                                                                   |
+| `fbm`, `wrinkled`, `windy`, `marble`, 3D `checkerboard`, `directionmix`, `ptex`, mappings other than `uv` | no image: they need the point or the normal of the surface, not only (u, v)                                                                                               |
+
+The resolution comes from rules: `texture_image_width` x `texture_image_height` of the options for procedural textures
+(0 = 512), 1 x 1 for constants, the file resolution times `uscale` and `vscale` for image maps, the largest input for
+`mix` and `scale`. An optional callback changes it per texture, or skips a texture:
+
+```c
+static tpbrt_bool_t resolution(void* user, const tpbrt_textures_list_t* textures, tpbrt_size_t i,
+                               tpbrt_uint_t* width, tpbrt_uint_t* height) {
+	const tpbrt_texture_t* t = &textures->textures[i];
+	if (t->tex_class == TPBRT_TEXTURE_CLASS_CHECKER_BOARD) {   // 16 pixels per check
+		*width  = (tpbrt_uint_t)(16.0f * fabsf(t->mapping_as.uv.u_scale));
+		*height = (tpbrt_uint_t)(16.0f * fabsf(t->mapping_as.uv.v_scale));
+	}
+	return TPBRT_TRUE;                                          // TPBRT_FALSE: no image for this texture
+}
+
+options.flags |= TPBRT_LOAD_OPTION_FLAG_GENERATE_TEXTURE_IMAGES;
+options.texture_image_width = options.texture_image_height = 256;
+options.texture_image_resolution = resolution;
+```
+
+Resolutions are limited to `TPBRT_TEXTURE_IMAGE_MAX_SIZE` (16384) per side: larger option values are
+`TPBRT_ERROR_INVALID_LOAD_OPTIONS`, larger callback results are clamped.
 
 ### Custom allocator
 
@@ -484,9 +531,10 @@ start with `tpbrt_scene_extension_t { type, size, next }` (like `pNext` in Vulka
 write a type returns `TPBRT_NULL`. Extensions only ever grow at the end: `TPBRT_SCENE_EXTENSION_HAS(ext, type, field)`
 tells if the library that wrote one knows a field. They are owned by the scene and freed by `tpbrt_scene_free`.
 
-| Type                                | Structure              | Written with                       |
-|-------------------------------------|------------------------|------------------------------------|
-| `TPBRT_SCENE_EXTENSION_TYPE_IMAGES` | `tpbrt_scene_images_t` | `LOAD_IMAGES` ([details](#images)) |
+| Type                                        | Structure                      | Written with                                                                         |
+|---------------------------------------------|--------------------------------|--------------------------------------------------------------------------------------|
+| `TPBRT_SCENE_EXTENSION_TYPE_IMAGES`         | `tpbrt_scene_images_t`         | `LOAD_IMAGES` ([details](#images))                                                   |
+| `TPBRT_SCENE_EXTENSION_TYPE_TEXTURE_IMAGES` | `tpbrt_scene_texture_images_t` | `APPLY_IMAGE_TEXTURE_PARAMS`, `GENERATE_TEXTURE_IMAGES` ([details](#texture-images)) |
 
 ## Error handling
 
@@ -547,7 +595,7 @@ int main(int argc, char** argv) {
 | C                                           | C++                                                                                    |
 |---------------------------------------------|----------------------------------------------------------------------------------------|
 | `tpbrt_scene_t` + `tpbrt_scene_free`        | `tpbrt::scene` (RAII, move-only) or `tpbrt::scene_view` over a scene you own           |
-| `tpbrt_scene_find_extension`                | `scene.find_extension(type)`, `scene.images()`                                         |
+| `tpbrt_scene_find_extension`                | `scene.find_extension(type)`, `scene.images()`, `scene.texture_images()`               |
 | `tpbrt_error_t` + output parameter          | `tpbrt::result<T>` (`if (r)`, `*r`, `r->`, `get_error()`, `value_or()`, `visit()`)     |
 | `tpbrt_string_t`                            | `tpbrt::string` (`std::string_view`-like, comparable with strings)                     |
 | `{ data, count }` arrays and lists          | `tpbrt::array<...>`: `size()`, `[]`, `at()`, iterators, `std::ranges` algorithms/views |

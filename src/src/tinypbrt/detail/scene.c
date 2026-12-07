@@ -5,6 +5,7 @@
 #include <tinypbrt/detail/image_internal.h>
 #include <tinypbrt/detail/memory_internal.h>
 #include <tinypbrt/detail/scene_internal.h>
+#include <tinypbrt/detail/texture_image_internal.h>
 
 #include <tinypbrt/detail/accelerator_internal.h>
 #include <tinypbrt/detail/camera_internal.h>
@@ -1249,6 +1250,7 @@ static tpbrt_error_t tpbrt_scene_directive_texture(const tpbrt_state_t* const cu
 			tpbrt_texture_free(&tex);
 			return TPBRT_ERROR_DUPLICATE_TEXTURE_NAME;
 		}
+	tex.color_space = current_state->current_color_space;
 
 		if (tpbrt_load_settings_has_spectrum_flags(settings) == TPBRT_TRUE) {
 			err = tpbrt_texture_apply_spectrum_settings(&tex, settings, current_state->current_color_space);
@@ -1786,6 +1788,10 @@ static tpbrt_error_t tpbrt_scene_finish(const tpbrt_load_settings_t* const setti
 		if (err == TPBRT_ERROR_NONE && tpbrt_load_settings_has(settings, TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES) == TPBRT_TRUE) {
 			err = tpbrt_scene_load_images(settings, scene);
 		}
+		// after the images: image maps are sampled from them
+		if (err == TPBRT_ERROR_NONE && tpbrt_load_settings_wants_texture_images(settings) == TPBRT_TRUE) {
+			err = tpbrt_scene_make_texture_images(settings, scene);
+		}
 	return err;
 }
 
@@ -1859,7 +1865,8 @@ static tpbrt_error_t tpbrt_scene_load_memory(const tpbrt_char_t* const data, con
 	tpbrt_string_t base_directory = TPBRT_EMPTY_STRING;
 		if (tpbrt_load_settings_has(settings, TPBRT_LOAD_OPTION_FLAG_RESOLVE_FILE_PATHS) == TPBRT_TRUE ||
 			tpbrt_load_settings_has(settings, TPBRT_LOAD_OPTION_FLAG_LOAD_WAVELENGTHS_FILES) == TPBRT_TRUE ||
-			tpbrt_load_settings_has(settings, TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES) == TPBRT_TRUE) {
+			tpbrt_load_settings_has(settings, TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES) == TPBRT_TRUE ||
+			tpbrt_load_settings_has(settings, TPBRT_LOAD_OPTION_FLAG_GENERATE_TEXTURE_IMAGES) == TPBRT_TRUE) {
 			err						 = tpbrt_path_absolute_directory(working_directory, &base_directory);
 			settings->base_directory = base_directory;
 		}

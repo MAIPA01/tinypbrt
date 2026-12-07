@@ -816,7 +816,9 @@ TEST(load_options, every_supported_flag_is_accepted) {
 TEST(load_options, flags_left_out_of_the_build_are_reported) {
 	const tpbrt_uint_t missing = TPBRT_LOAD_OPTION_FLAG_ALL & ~tpbrt_supported_load_option_flags();
 		if (missing == 0u) { GTEST_SKIP() << "every flag is built in"; }
-	EXPECT_EQ(missing, TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES | TPBRT_LOAD_OPTION_FLAG_APPLY_IMAGE_TEXTURE_PARAMS);
+	// generating textures needs no decoder
+	EXPECT_EQ(missing, TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES | TPBRT_LOAD_OPTION_FLAG_CONVERT_IMAGES_TO_LINEAR |
+						 TPBRT_LOAD_OPTION_FLAG_APPLY_IMAGE_TEXTURE_PARAMS);
 	const tpbrt_load_options_t options = options_with(TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES);
 	const Scene s("WorldBegin\n", &options);
 	EXPECT_EQ(s.error(), TPBRT_ERROR_FEATURE_DISABLED);

@@ -91,12 +91,35 @@ static tpbrt_error_t tpbrt_load_settings_init_segments(const tpbrt_load_options_
 	return err;
 }
 
+/**
+ * @brief Resolves the resolution of texture images and the resolution callback.
+ * @ingroup load-options-private
+ */
+static tpbrt_error_t tpbrt_load_settings_init_texture_images(const tpbrt_load_options_t* const src,
+  tpbrt_load_settings_t* const settings) {
+	static const tpbrt_uint_t DefaultSize = 512u;
+	const tpbrt_uint_t width			  = TPBRT_LOAD_OPTIONS_GET(src, texture_image_width);
+	const tpbrt_uint_t height			  = TPBRT_LOAD_OPTIONS_GET(src, texture_image_height);
+		if (width > TPBRT_TEXTURE_IMAGE_MAX_SIZE || height > TPBRT_TEXTURE_IMAGE_MAX_SIZE) {
+			return TPBRT_ERROR_INVALID_LOAD_OPTIONS;
+		}
+	settings->texture_image_width  = width == 0u ? DefaultSize : width;
+	settings->texture_image_height = height == 0u ? DefaultSize : height;
+	settings->texture_image_resolution =
+	  TPBRT_LOAD_OPTIONS_HAS(src, texture_image_resolution) ? src->texture_image_resolution : TPBRT_NULL;
+	settings->texture_image_user_data =
+	  TPBRT_LOAD_OPTIONS_HAS(src, texture_image_user_data) ? src->texture_image_user_data : TPBRT_NULL;
+	return TPBRT_ERROR_NONE;
+}
+
 tpbrt_uint_t tpbrt_supported_load_option_flags(void) {
 #if defined(TINYPBRT_LOAD_IMAGES)
 	return (tpbrt_uint_t)TPBRT_LOAD_OPTION_FLAG_ALL;
 #else
+	// generating textures needs no decoder
 	return (tpbrt_uint_t)TPBRT_LOAD_OPTION_FLAG_ALL &
-		   ~(tpbrt_uint_t)(TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES | TPBRT_LOAD_OPTION_FLAG_APPLY_IMAGE_TEXTURE_PARAMS);
+		   ~(tpbrt_uint_t)(TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES | TPBRT_LOAD_OPTION_FLAG_CONVERT_IMAGES_TO_LINEAR |
+						   TPBRT_LOAD_OPTION_FLAG_APPLY_IMAGE_TEXTURE_PARAMS);
 #endif
 }
 
@@ -126,11 +149,15 @@ tpbrt_error_t tpbrt_load_settings_init(const tpbrt_load_options_t* const options
 			settings->flags |=
 			  (tpbrt_uint_t)(TPBRT_LOAD_OPTION_FLAG_RESOLVE_BUILTIN_SPECTRA | TPBRT_LOAD_OPTION_FLAG_LOAD_WAVELENGTHS_FILES);
 		}
-		if ((settings->flags & (tpbrt_uint_t)TPBRT_LOAD_OPTION_FLAG_APPLY_IMAGE_TEXTURE_PARAMS) != 0u) {
+		// both work on the decoded files
+		if ((settings->flags & (tpbrt_uint_t)(TPBRT_LOAD_OPTION_FLAG_CONVERT_IMAGES_TO_LINEAR |
+											  TPBRT_LOAD_OPTION_FLAG_APPLY_IMAGE_TEXTURE_PARAMS)) != 0u) {
 			settings->flags |= (tpbrt_uint_t)TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES;
 		}
 	// set by the loader, it knows the working directory
 	settings->base_directory = (tpbrt_string_t) { .data = TPBRT_NULL, .size = 0u };
 
+	const tpbrt_error_t err	 = tpbrt_load_settings_init_texture_images(src, settings);
+		if (err != TPBRT_ERROR_NONE) { return err; }
 	return tpbrt_load_settings_init_segments(src, settings);
 }
