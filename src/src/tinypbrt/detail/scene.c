@@ -87,7 +87,20 @@ static tpbrt_error_t tpbrt_scene_keep_buffer(tpbrt_string_array_t* const include
 	return TPBRT_ERROR_NONE;
 }
 
-static tpbrt_error_t tpbrt_scene_load_file(const tpbrt_char_t* filepath, const tpbrt_load_options_t* options,
+/**
+ * @brief Source of a scene: a file, or a string with its working directory.
+ * @ingroup scene-private
+ */
+typedef struct tpbrt_scene_source_t {
+	/// @brief Path to the scene file, TPBRT_NULL for a string.
+	const tpbrt_char_t* filepath;
+	/// @brief Scene string (must end with '\0') when filepath is TPBRT_NULL.
+	const tpbrt_char_t* data;
+	/// @brief Working directory of the string.
+	const tpbrt_char_t* working_directory;
+} tpbrt_scene_source_t;
+
+static tpbrt_error_t tpbrt_scene_load_source(const tpbrt_scene_source_t* source, const tpbrt_load_options_t* options,
   tpbrt_scene_t* out_scene);
 
 tpbrt_error_t tpbrt_scene_load_from_file(const tpbrt_char_t* const filepath, tpbrt_scene_t* const out_scene) {
@@ -98,27 +111,22 @@ tpbrt_error_t tpbrt_scene_load_from_file_ex(const tpbrt_char_t* const filepath, 
   tpbrt_scene_t* const out_scene) {
 		if (filepath == TPBRT_NULL || out_scene == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	// the file buffer comes from the allocator of the scene too
-	const tpbrt_allocator_t* allocator = TPBRT_NULL;
-	tpbrt_error_t err				   = tpbrt_load_settings_get_allocator(options, &allocator);
-		if (err != TPBRT_ERROR_NONE) { return err; }
-
-	tpbrt_memory_scope_t scope;
-	tpbrt_memory_scope_begin(allocator, &scope);
-	err = tpbrt_scene_load_file(filepath, options, out_scene);
-	tpbrt_memory_scope_end(&scope);
-	return err;
+	const tpbrt_scene_source_t source = { filepath, TPBRT_NULL, TPBRT_NULL };
+	return tpbrt_scene_load_source(&source, options, out_scene);
 }
+
+static tpbrt_error_t tpbrt_scene_load_memory(const tpbrt_char_t* data, const tpbrt_char_t* working_directory,
+  tpbrt_load_settings_t* settings, tpbrt_scene_t* out_scene);
 
 /**
  * @brief Reads the scene file and loads it, the working directory is the directory of the file.
  * @param filepath Path to the scene file.
- * @param options Load options or TPBRT_NULL.
- * @param out_scene Output scene.
+ * @param settings Load settings.
+ * @param out_scene Output scene (zeroed, with its internal data).
  * @return Error code.
  * @ingroup scene-private
  */
-static tpbrt_error_t tpbrt_scene_load_file(const tpbrt_char_t* const filepath, const tpbrt_load_options_t* const options,
+static tpbrt_error_t tpbrt_scene_load_file(const tpbrt_char_t* const filepath, tpbrt_load_settings_t* const settings,
   tpbrt_scene_t* const out_scene) {
 	tpbrt_string_t file_data;
 	tpbrt_error_t err = tpbrt_file_read(filepath, &file_data);
@@ -146,7 +154,7 @@ static tpbrt_error_t tpbrt_scene_load_file(const tpbrt_char_t* const filepath, c
 				}
 		}
 
-	err = tpbrt_scene_load_from_memory_ex(file_data.data, working_directory, options, out_scene);
+	err = tpbrt_scene_load_memory(file_data.data, working_directory, settings, out_scene);
 	tpbrt_string_free(&file_data);
 
 	return err;
@@ -1795,27 +1803,70 @@ tpbrt_error_t tpbrt_scene_load_from_memory_ex(const tpbrt_char_t* const data, co
 			return TPBRT_ERROR_INVALID_POINTER;
 		}
 
-	// options are resolved and validated once, the loader below only reads the result
+	const tpbrt_scene_source_t source = { TPBRT_NULL, data, working_directory };
+	return tpbrt_scene_load_source(&source, options, out_scene);
+}
+
+/**
+ * @brief Loads a scene: the options are resolved and validated once, the scene gets its internal data (with its
+ * allocator) first and everything else is allocated inside the memory scope of that allocator.
+ * @param source File or string.
+ * @param options Load options or TPBRT_NULL.
+ * @param out_scene Output scene.
+ * @return Error code. If not TPBRT_ERROR_NONE then out_scene is not initialized.
+ * @ingroup scene-private
+ */
+static tpbrt_error_t tpbrt_scene_load_source(const tpbrt_scene_source_t* const source, const tpbrt_load_options_t* const options,
+  tpbrt_scene_t* const out_scene) {
 	tpbrt_load_settings_t settings;
 	tpbrt_error_t err = tpbrt_load_settings_init(options, &settings);
 		if (err != TPBRT_ERROR_NONE) { return err; }
 
-	// everything below allocates with the allocator of the scene
-	tpbrt_memory_scope_t scope;
-	tpbrt_memory_scope_begin(settings.has_allocator == TPBRT_TRUE ? &settings.allocator : TPBRT_NULL, &scope);
+	// every block of the scene belongs to the copy of the allocator kept by the scene, so freeing works without the
+	// options and without the internal data (each block knows its allocator)
+	memset(out_scene, 0, sizeof(tpbrt_scene_t));
+	tpbrt_scene_internal_t* const internal =
+	  tpbrt_malloc_allocator_owner(settings.has_allocator == TPBRT_TRUE ? &settings.allocator : TPBRT_NULL,
+		sizeof(tpbrt_scene_internal_t));
+		if (internal == TPBRT_NULL) { return TPBRT_ERROR_OUT_OF_MEMORY; }
+	internal->has_allocator = settings.has_allocator;
+	out_scene->internal		= internal;
 
+	tpbrt_memory_scope_t scope;
+	tpbrt_memory_scope_begin(internal->has_allocator == TPBRT_TRUE ? &internal->allocator : TPBRT_NULL, &scope);
+	err = source->filepath != TPBRT_NULL ? tpbrt_scene_load_file(source->filepath, &settings, out_scene) :
+										   tpbrt_scene_load_memory(source->data, source->working_directory, &settings, out_scene);
+	tpbrt_memory_scope_end(&scope);
+
+	// the temporary data is freed already, so the scene (and its allocator last) can go
+		if (err != TPBRT_ERROR_NONE) { tpbrt_scene_free(out_scene); }
+	return err;
+}
+
+/**
+ * @brief Loads a scene string inside the memory scope of the scene.
+ * @param data Scene string (must end with '\0').
+ * @param working_directory Directory used by Include and Import.
+ * @param settings Load settings (the base directory is set here).
+ * @param out_scene Output scene (zeroed, with its internal data).
+ * @return Error code.
+ * @ingroup scene-private
+ */
+static tpbrt_error_t tpbrt_scene_load_memory(const tpbrt_char_t* const data, const tpbrt_char_t* const working_directory,
+  tpbrt_load_settings_t* const settings, tpbrt_scene_t* const out_scene) {
 	// file paths are resolved against the absolute working directory (the directory of the main file, like Include)
+	tpbrt_error_t err			  = TPBRT_ERROR_NONE;
 	tpbrt_string_t base_directory = TPBRT_EMPTY_STRING;
-		if (tpbrt_load_settings_has(&settings, TPBRT_LOAD_OPTION_FLAG_RESOLVE_FILE_PATHS) == TPBRT_TRUE ||
-			tpbrt_load_settings_has(&settings, TPBRT_LOAD_OPTION_FLAG_LOAD_WAVELENGTHS_FILES) == TPBRT_TRUE ||
-			tpbrt_load_settings_has(&settings, TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES) == TPBRT_TRUE) {
-			err = tpbrt_path_absolute_directory(working_directory, &base_directory);
-			settings.base_directory = base_directory;
+		if (tpbrt_load_settings_has(settings, TPBRT_LOAD_OPTION_FLAG_RESOLVE_FILE_PATHS) == TPBRT_TRUE ||
+			tpbrt_load_settings_has(settings, TPBRT_LOAD_OPTION_FLAG_LOAD_WAVELENGTHS_FILES) == TPBRT_TRUE ||
+			tpbrt_load_settings_has(settings, TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES) == TPBRT_TRUE) {
+			err						 = tpbrt_path_absolute_directory(working_directory, &base_directory);
+			settings->base_directory = base_directory;
 		}
 
-		if (err == TPBRT_ERROR_NONE) { err = tpbrt_scene_load(data, working_directory, &settings, out_scene); }
+		if (err == TPBRT_ERROR_NONE) { err = tpbrt_scene_load(data, working_directory, settings, out_scene); }
 	tpbrt_string_free(&base_directory);
-	tpbrt_memory_scope_end(&scope);
+	settings->base_directory = TPBRT_EMPTY_STRING;
 	return err;
 }
 
@@ -1824,25 +1875,14 @@ tpbrt_error_t tpbrt_scene_load_from_memory_ex(const tpbrt_char_t* const data, co
  * @param data Scene string (must end with '\0').
  * @param working_directory Directory used by Include and Import.
  * @param settings Load settings.
- * @param out_scene Output scene.
- * @return Error code. If not TPBRT_ERROR_NONE then out_scene is not initialized.
+ * @param out_scene Output scene (zeroed, with its internal data), freed by the caller on error.
+ * @return Error code.
  * @ingroup scene-private
  */
 static tpbrt_error_t tpbrt_scene_load(const tpbrt_char_t* const data, const tpbrt_char_t* const working_directory,
   const tpbrt_load_settings_t* const settings, tpbrt_scene_t* const out_scene) {
-	tpbrt_error_t err = TPBRT_ERROR_NONE;
-
-		if (memset(out_scene, 0, sizeof(tpbrt_scene_t)) == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
-
-	// the scene remembers its allocator for tpbrt_scene_free()
-	out_scene->internal = tpbrt_malloc(sizeof(tpbrt_scene_internal_t));
-		if (out_scene->internal == TPBRT_NULL) { return TPBRT_ERROR_OUT_OF_MEMORY; }
-	out_scene->internal->has_allocator = settings->has_allocator;
-	out_scene->internal->allocator	   = settings->allocator;
-
-	err = tpbrt_scene_init_defaults(out_scene);
+	tpbrt_error_t err = tpbrt_scene_init_defaults(out_scene);
 		if (err != TPBRT_ERROR_NONE) {
-			tpbrt_scene_free(out_scene);
 			return err;
 		}
 
@@ -1850,42 +1890,36 @@ static tpbrt_error_t tpbrt_scene_load(const tpbrt_char_t* const data, const tpbr
 	tpbrt_bool_t camera_created = TPBRT_FALSE;
 	err							= tpbrt_camera_create_info_init_default(&camera_create_info);
 		if (err != TPBRT_ERROR_NONE) {
-			tpbrt_scene_free(out_scene);
 			return err;
 		}
 
 	tpbrt_string_t file_view;
 	err = tpbrt_string_from_cstr(data, &file_view);
 		if (err != TPBRT_ERROR_NONE) {
-			tpbrt_scene_free(out_scene);
 			return err;
 		}
 
 	tpbrt_state_t current_state;
 	err = tpbrt_state_init(&current_state);
 		if (err != TPBRT_ERROR_NONE) {
-			tpbrt_scene_free(out_scene);
 			return err;
 		}
 
 	tpbrt_states_stack_t states;
 	err = tpbrt_states_stack_init(&states);
 		if (err != TPBRT_ERROR_NONE) {
-			tpbrt_scene_free(out_scene);
 			return err;
 		}
 
 	tpbrt_coord_system_map_t named_coord_systems;
 	err = tpbrt_coord_system_map_init(&named_coord_systems);
 		if (err != TPBRT_ERROR_NONE) {
-			tpbrt_scene_free(out_scene);
 			return err;
 		}
 
 	tpbrt_transforms_list_builder_t transforms_list_builder;
 	err = tpbrt_transforms_list_builder_init(&transforms_list_builder, &out_scene->transforms);
 		if (err != TPBRT_ERROR_NONE) {
-			tpbrt_scene_free(out_scene);
 			return err;
 		}
 
@@ -1893,7 +1927,6 @@ static tpbrt_error_t tpbrt_scene_load(const tpbrt_char_t* const data, const tpbr
 	tpbrt_size_t parsers_count = 1u;
 	err						   = tpbrt_parser_init(&parsers[0], file_view);
 		if (err != TPBRT_ERROR_NONE) {
-			tpbrt_scene_free(out_scene);
 			return err;
 		}
 
@@ -1947,20 +1980,13 @@ static tpbrt_error_t tpbrt_scene_load(const tpbrt_char_t* const data, const tpbr
 	tpbrt_states_stack_free(&states);
 	tpbrt_coord_system_map_free(&named_coord_systems);
 
-		if (last_error != TPBRT_ERROR_NONE) { tpbrt_scene_free(out_scene); }
-
 	return last_error;
 }
 
 void tpbrt_scene_free(tpbrt_scene_t* scene) {
 		if (scene == TPBRT_NULL) { return; }
 
-	// a copy: the internal data is freed with everything else
-	tpbrt_scene_internal_t internal = { 0 };
-		if (scene->internal != TPBRT_NULL) { internal = *scene->internal; }
-	tpbrt_memory_scope_t scope;
-	tpbrt_memory_scope_begin(internal.has_allocator == TPBRT_TRUE ? &internal.allocator : TPBRT_NULL, &scope);
-
+	// every block goes back to its own allocator, so no memory scope is needed here
 	tpbrt_options_free(&scene->options);
 
 	tpbrt_camera_free(&scene->camera);
@@ -1977,7 +2003,7 @@ void tpbrt_scene_free(tpbrt_scene_t* scene) {
 	tpbrt_shapes_list_free(&scene->shapes);
 
 	tpbrt_scene_extensions_free(scene);
+	// last: the allocator of the other blocks lives in it
 	tpbrt_free(scene->internal);
-	scene->internal = TPBRT_NULL;
-	tpbrt_memory_scope_end(&scope);
+	memset(scene, 0, sizeof(tpbrt_scene_t));
 }

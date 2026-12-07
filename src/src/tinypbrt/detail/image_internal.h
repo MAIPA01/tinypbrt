@@ -80,8 +80,8 @@ extern "C" {
 	tpbrt_error_t tpbrt_image_decode_stb(const unsigned char* data, tpbrt_size_t size, tpbrt_image_t* out_image);
 
 	/**
-	 * @brief Decodes a single part OpenEXR file with tinyexr (src/images/image_exr.cpp) into floats: one channel (gray)
-	 * or R, G, B and the optional A.
+	 * @brief Decodes the first flat part of an OpenEXR file with tinyexr (src/images/image_exr.c) into floats: one
+	 * channel (gray), R, G, B and the optional A, or luminance and chroma (Y, RY, BY) converted to RGBA.
 	 * @param data File contents.
 	 * @param size File size in bytes.
 	 * @param out_image Output image.
@@ -89,32 +89,6 @@ extern "C" {
 	 * @ingroup image-private
 	 */
 	tpbrt_error_t tpbrt_image_decode_exr(const unsigned char* data, tpbrt_size_t size, tpbrt_image_t* out_image);
-
-#if defined(TINYPBRT_TINYEXR_IMPLEMENTATION)
-	/**
-	 * @brief zlib decoder of stb_image (src/images/image_stb.c) used by the built-in tinyexr in place of miniz, under a
-	 * name of tinypbrt, so it never clashes with another stb_image of the program.
-	 * @param out_buffer Output buffer.
-	 * @param out_size Output buffer size in bytes.
-	 * @param in_buffer Compressed data.
-	 * @param in_size Compressed data size in bytes.
-	 * @return Number of decoded bytes, -1 on error.
-	 * @ingroup image-private
-	 */
-	int tpbrt_image_zlib_decode_buffer(char* out_buffer, int out_size, const char* in_buffer, int in_size);
-
-	/**
-	 * @brief zlib compressor required by the built-in tinyexr (src/images/image_exr.cpp). tinypbrt only reads EXR files,
-	 * so it always fails.
-	 * @param data Data to compress.
-	 * @param data_size Data size in bytes.
-	 * @param out_size Output size in bytes (0).
-	 * @param quality Compression quality.
-	 * @return TPBRT_NULL.
-	 * @ingroup image-private
-	 */
-	unsigned char* tpbrt_image_zlib_compress(unsigned char* data, int data_size, int* out_size, int quality);
-#endif
 #endif
 
 #ifdef __cplusplus

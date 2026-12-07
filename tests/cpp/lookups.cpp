@@ -8,12 +8,22 @@ using namespace tpbrt_cpp_test;
 
 namespace {
 	const char* const NAMED_SCENE =
-	  "MakeNamedMedium \"fog\" \"string type\" \"homogeneous\"\n" "WorldBegin\n" "Texture \"checks\" \"spectrum\" "
-																				 "\"checkerboard\" \"rgb tex1\" [ .1 .1 .1 ] "
-																				 "\"rgb tex2\" [ .8 .8 .8 ]\n" "MakeNamedMaterial"
-																											   " \"gold\" "
-																											   "\"string type\" "
-																											   "\"conductor\"\n" "MakeNamedMaterial \"wall\" \"string type\" \"diffuse\" \"texture reflectance\" \"checks\"\n" "ObjectBegin \"tree\"\nShape \"sphere\" \"float radius\" 2\nObjectEnd\n" "AttributeBegin\nNamedMaterial \"wall\"\nMediumInterface \"fog\" \"\"\nAreaLightSource \"diffuse\"\nTranslate 1 2 3\n" "Shape \"disk\"\nAttributeEnd\n" "ObjectInstance \"tree\"\n";
+	  "MakeNamedMedium \"fog\" \"string type\" \"homogeneous\"\n"
+	  "WorldBegin\n"
+	  "Texture \"checks\" \"spectrum\" \"checkerboard\" \"rgb tex1\" [ .1 .1 .1 ] \"rgb tex2\" [ .8 .8 .8 ]\n"
+	  "MakeNamedMaterial \"gold\" \"string type\" \"conductor\"\n"
+	  "MakeNamedMaterial \"wall\" \"string type\" \"diffuse\" \"texture reflectance\" \"checks\"\n"
+	  "ObjectBegin \"tree\"\n"
+	  "Shape \"sphere\" \"float radius\" 2\n"
+	  "ObjectEnd\n"
+	  "AttributeBegin\n"
+	  "NamedMaterial \"wall\"\n"
+	  "MediumInterface \"fog\" \"\"\n"
+	  "AreaLightSource \"diffuse\"\n"
+	  "Translate 1 2 3\n"
+	  "Shape \"disk\"\n"
+	  "AttributeEnd\n"
+	  "ObjectInstance \"tree\"\n";
 } // namespace
 
 TEST(cpp_lookups, by_handle) {

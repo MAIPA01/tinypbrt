@@ -100,18 +100,6 @@ tpbrt_uint_t tpbrt_supported_load_option_flags(void) {
 #endif
 }
 
-tpbrt_error_t tpbrt_load_settings_get_allocator(const tpbrt_load_options_t* const options,
-  const tpbrt_allocator_t** const out_allocator) {
-		if (out_allocator == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
-	*out_allocator = TPBRT_NULL;
-		if (options == TPBRT_NULL || TPBRT_LOAD_OPTIONS_HAS(options, allocator) == 0 || options->allocator == TPBRT_NULL) {
-			return TPBRT_ERROR_NONE;
-		}
-		if (tpbrt_allocator_is_valid(options->allocator) == TPBRT_FALSE) { return TPBRT_ERROR_INVALID_LOAD_OPTIONS; }
-	*out_allocator = options->allocator;
-	return TPBRT_ERROR_NONE;
-}
-
 tpbrt_error_t tpbrt_load_settings_init(const tpbrt_load_options_t* const options, tpbrt_load_settings_t* const settings) {
 		if (settings == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 

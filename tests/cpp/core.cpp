@@ -70,11 +70,10 @@ TEST(cpp_string, compares_characters_not_pointers) {
 }
 
 TEST(cpp_array, indexing_iteration_and_bounds) {
-	const tpbrt::
-	  scene
-		s = load("WorldBegin\nShape \"sphere\" \"float radius\" 1\nShape \"sphere\" \"float radius\" 2\n" "Shape \"sphere\" "
-																										  "\"float " "radiu" "s\""
-																															 " " "3\n");
+	const tpbrt::scene s			= load("WorldBegin\n"
+										   "Shape \"sphere\" \"float radius\" 1\n"
+										   "Shape \"sphere\" \"float radius\" 2\n"
+										   "Shape \"sphere\" \"float radius\" 3\n");
 	const tpbrt::shapes_list shapes = s.shapes();
 	ASSERT_EQ(shapes.size(), 3u);
 	EXPECT_FALSE(shapes.empty());

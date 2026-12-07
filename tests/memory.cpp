@@ -141,6 +141,49 @@ TEST(memory, threads_use_their_own_allocators) {
 		}
 }
 
+TEST(memory, every_block_goes_back_to_its_allocator) {
+	counting_allocator owner;
+	const tpbrt_load_options_t options = options_with_allocator(&owner.native);
+	tpbrt_scene_t scene;
+	ASSERT_EQ(tpbrt_scene_load_from_memory_ex(scene_source, ".", &options, &scene), TPBRT_ERROR_NONE);
+
+	// a copy of the structure freed on another thread, which is loading with its own allocator meanwhile
+	tpbrt_scene_t moved = scene;
+	counting_allocator other;
+	std::thread([&moved, &other] {
+		const tpbrt_load_options_t other_options = options_with_allocator(&other.native);
+		tpbrt_scene_t other_scene;
+		ASSERT_EQ(tpbrt_scene_load_from_memory_ex(scene_source, ".", &other_options, &other_scene), TPBRT_ERROR_NONE);
+		tpbrt_scene_free(&moved);
+		tpbrt_scene_free(&other_scene);
+	}).join();
+	EXPECT_EQ(owner.blocks.load(), 0);
+	EXPECT_EQ(other.blocks.load(), 0);
+
+	// a freed scene is empty, so freeing it again does nothing
+	EXPECT_EQ(moved.internal, nullptr);
+	EXPECT_EQ(moved.shapes.shapes, nullptr);
+	tpbrt_scene_free(&moved);
+}
+
+TEST(memory, scene_without_its_internal_data_is_still_freed) {
+	counting_allocator counter;
+	const tpbrt_load_options_t options = options_with_allocator(&counter.native);
+	tpbrt_scene_t scene;
+	ASSERT_EQ(tpbrt_scene_load_from_memory_ex(scene_source, ".", &options, &scene), TPBRT_ERROR_NONE);
+
+	// every block knows its allocator: without the internal data only that one block stays
+	tpbrt_scene_internal_t* const internal = scene.internal;
+	scene.internal						   = nullptr;
+	tpbrt_scene_free(&scene);
+	EXPECT_EQ(counter.blocks.load(), 1);
+
+	scene.internal = internal;
+	tpbrt_scene_free(&scene);
+	EXPECT_EQ(counter.blocks.load(), 0);
+	EXPECT_EQ(counter.bytes.load(), 0);
+}
+
 TEST(memory, incomplete_allocator_is_rejected) {
 	counting_allocator counter;
 	counter.native.deallocate		   = nullptr;

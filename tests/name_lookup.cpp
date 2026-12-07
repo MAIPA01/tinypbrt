@@ -88,33 +88,27 @@ TEST_P(name_lookup, every_name_resolves_to_its_own_element) {
 }
 
 TEST(name_lookup, redefinitions_are_errors_like_in_pbrt_v4) {
-	EXPECT_EQ(
-	  Scene(
-		"WorldBegin\nMakeNamedMaterial \"m\" \"string type\" \"diffuse\"\n" "MakeNamedMaterial \"m\" \"string type\" " "\"conduct" "or\"\n"
-	  )
-		.error(),
-	  TPBRT_ERROR_DUPLICATE_MATERIAL_NAME
-	);
+	EXPECT_EQ(Scene("WorldBegin\n"
+					"MakeNamedMaterial \"m\" \"string type\" \"diffuse\"\n"
+					"MakeNamedMaterial \"m\" \"string type\" \"conductor\"\n")
+				.error(),
+	  TPBRT_ERROR_DUPLICATE_MATERIAL_NAME);
 	EXPECT_EQ(Scene("WorldBegin\nTexture \"t\" \"float\" \"constant\"\nTexture \"t\" \"float\" \"fbm\"\n").error(),
 	  TPBRT_ERROR_DUPLICATE_TEXTURE_NAME);
-	EXPECT_EQ(
-	  Scene(
-		"MakeNamedMedium \"m\" \"string type\" \"homogeneous\"\n" "MakeNamedMedium \"m\" \"string type\" " "\"homogeneous" "\"\n" "WorldB" "egin\n"
-	  )
-		.error(),
-	  TPBRT_ERROR_DUPLICATE_MEDIUM_NAME
-	);
+	EXPECT_EQ(Scene("MakeNamedMedium \"m\" \"string type\" \"homogeneous\"\n"
+					"MakeNamedMedium \"m\" \"string type\" \"homogeneous\"\n"
+					"WorldBegin\n")
+				.error(),
+	  TPBRT_ERROR_DUPLICATE_MEDIUM_NAME);
 	EXPECT_EQ(Scene("WorldBegin\nObjectBegin \"o\"\nObjectEnd\nObjectBegin \"o\"\nObjectEnd\n").error(),
 	  TPBRT_ERROR_DUPLICATE_OBJECT_NAME);
 
-	// clang-format off
-	EXPECT_TRUE(Scene(
-	  "WorldBegin\nTexture \"t\" \"float\" \"constant\"\nTexture \"t\" \"spectrum\" \"constant\"\n" "Material " "\"diffuse\"\nMat"
-																												"erial " "\"diffu"
-																														 "se\"\n"
-	)
+	EXPECT_TRUE(Scene("WorldBegin\n"
+					  "Texture \"t\" \"float\" \"constant\"\n"
+					  "Texture \"t\" \"spectrum\" \"constant\"\n"
+					  "Material \"diffuse\"\n"
+					  "Material \"diffuse\"\n")
 		.ok());
-	// clang-format on
 }
 
 TEST(name_lookup, texture_of_other_type_is_reported) {

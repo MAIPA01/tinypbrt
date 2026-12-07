@@ -381,7 +381,7 @@ With `-DTINYPBRT_ENABLE_LOAD_IMAGES=ON` (off by default) `LOAD_IMAGES` reads eve
 |-----------------------------------------|-----------|---------------------------------------|
 | PNG, JPEG, TGA, BMP, PSD, GIF, PIC, PNM | stb_image | `U8`, or `U16` for 16 bit PNG and PNM |
 | Radiance HDR                            | stb_image | `F32`                                 |
-| OpenEXR (single part, gray or RGB(A))   | tinyexr   | `F32` (half floats become floats)     |
+| OpenEXR (gray, RGB(A), Y/RY/BY)         | tinyexr   | `F32` (half and uint become floats)   |
 | PFM                                     | tinypbrt  | `F32`                                 |
 
 ```c
@@ -410,22 +410,24 @@ multiplied by `scale` and inverted (`max(0, 1 - v)`) when `invert` is set; light
 maps as linear; alpha is only normalized. A file used with different parameters then gives one image per combination.
 A missing file is `TPBRT_ERROR_FILE_NOT_FOUND`, a damaged or unsupported one `TPBRT_ERROR_INVALID_IMAGE`.
 
-stb_image and tinyexr are downloaded with CPM, or taken from your project with `TINYPBRT_USE_EXTERNAL_STB_IMAGE`
-(`stb_image.h` found with `find_path`) and `TINYPBRT_USE_EXTERNAL_TINYEXR` (a tinyexr target, from
-`find_package(tinyexr CONFIG)` or `TINYPBRT_TINYEXR_TARGET`). stb_image is compiled with `STB_IMAGE_STATIC`, so it never
-clashes with another copy in your program, and allocates through the [allocator](#custom-allocator) of the scene. The
-built-in tinyexr decodes ZIP with the zlib of stb_image (no miniz). Keep in mind:
+From an EXR file the first part with flat pixels is read (scanline or tiled, level 0, every compression of tinyexr
+but DWAA/DWAB): one channel as gray, `R`, `G`, `B` and the optional `A`, or luminance with subsampled chroma
+(`Y`, `RY`, `BY`) converted to RGBA.
 
-- tinyexr is C++, so with image loading the C library needs the C++ runtime (CMake links it for you);
-- the API of tinyexr has C names: a **static** tinypbrt with the built-in tinyexr cannot be linked into a program that
-  has its own tinyexr - use `TINYPBRT_USE_EXTERNAL_TINYEXR=ON` then (a shared tinypbrt keeps it hidden);
-- tinyexr allocates its temporary data with `malloc`, the decoded pixels go to the allocator of the scene.
+stb_image and tinyexr 3.4.0 (pure C11) are downloaded with CPM and compiled into tinypbrt, or taken from your project
+with `TINYPBRT_USE_EXTERNAL_STB_IMAGE` (`stb_image.h` found with `find_path`) and `TINYPBRT_USE_EXTERNAL_TINYEXR` (a
+target of tinyexr 3.x in `TINYPBRT_TINYEXR_TARGET`, optionally from `find_package(${TINYPBRT_TINYEXR_PACKAGE} CONFIG)`).
+Both allocate through the [allocator](#custom-allocator) of the scene (only the small state of the ZSTD decoder inside
+tinyexr comes from `malloc`). stb_image is compiled with `STB_IMAGE_STATIC`, so
+it never clashes with another copy in your program. The functions of tinyexr have C names (`exr_*`): a **static**
+tinypbrt with the built-in tinyexr cannot be linked into a program that has its own tinyexr 3.x - use
+`TINYPBRT_USE_EXTERNAL_TINYEXR=ON` then (a shared tinypbrt keeps them hidden).
 
 ### Custom allocator
 
 `options.allocator` points to a `tpbrt_allocator_t` used for every allocation of the scene and of the loading itself
-(the file contents, temporary lists, images). `tpbrt_scene_free` frees the scene with the same allocator, which the
-scene keeps, so `user_data` has to live until then:
+(the file contents, temporary lists, images). The scene keeps a copy of it and `tpbrt_scene_free` gives every block
+back to it, so `user_data` has to live until then:
 
 ```c
 static void* my_allocate(void* user, size_t size) { return arena_alloc(user, size); }
@@ -440,7 +442,9 @@ options.allocator    = &allocator;       // copied by the loader
 
 `allocate` and `deallocate` are required (`TPBRT_ERROR_INVALID_LOAD_OPTIONS` otherwise). The library passes the exact
 size of every block to `deallocate` and `reallocate` and expects `malloc` alignment. Each thread may load its own scene
-with its own allocator at the same time.
+with its own allocator at the same time. Every block remembers its allocator in a small header, so freeing does not
+depend on the thread or on `scene.internal`: a scene can be moved (copied as a structure) and freed anywhere, and a freed
+scene is zeroed, so freeing it twice is harmless.
 
 ### Right-handed scenes
 
@@ -586,7 +590,7 @@ Things worth knowing:
 | `TINYPBRT_SYNC_VERSION`           | top-level only      | write the version into README.md and `examples/cpm_project` ([details](#versioning))   |
 | `TINYPBRT_ENABLE_LOAD_IMAGES`     | `OFF`               | build image loading with stb_image and tinyexr ([details](#images))                    |
 | `TINYPBRT_USE_EXTERNAL_STB_IMAGE` | `OFF`               | use `stb_image.h` of your project (`TINYPBRT_STB_IMAGE_INCLUDE_DIR`) instead of CPM    |
-| `TINYPBRT_USE_EXTERNAL_TINYEXR`   | `OFF`               | link a tinyexr target of your project (`TINYPBRT_TINYEXR_TARGET`) instead of CPM       |
+| `TINYPBRT_USE_EXTERNAL_TINYEXR`   | `OFF`               | link a tinyexr 3.x target of your project (`TINYPBRT_TINYEXR_TARGET`) instead of CPM   |
 
 Compiler warnings and optimization flags used to build tinypbrt are private to the library: they are not added to your
 targets. Link-time optimization and static linking are left to your project (e.g. `CMAKE_INTERPROCEDURAL_OPTIMIZATION`).
@@ -762,6 +766,6 @@ tinypbrt is released under the BSD 3-Clause License with an attribution requirem
 
 The spectral data in `src/src/tinypbrt/detail/spectrum_data.c` comes from pbrt-v4 and stays under the Apache License
 2.0 ([licenses/pbrt-v4-LICENSE.txt](licenses/pbrt-v4-LICENSE.txt)) - see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-With `TINYPBRT_ENABLE_LOAD_IMAGES` the library also contains stb_image (MIT or public domain) and tinyexr (BSD 3-Clause,
-with code from OpenEXR); their licenses are in [`licenses/`](licenses). All of them are installed to
+With `TINYPBRT_ENABLE_LOAD_IMAGES` the library also contains stb_image (MIT or public domain), tinyexr (BSD 3-Clause,
+with notices of fpnge and fpng) and Zstandard (BSD 3-Clause); their licenses are in [`licenses/`](licenses). All of them are installed to
 `share/doc/tinypbrt` together with `LICENSE`.

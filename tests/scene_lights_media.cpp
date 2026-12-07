@@ -30,8 +30,11 @@ TEST(scene_lights, wavelengths_and_power) {
 }
 
 TEST(scene_lights, area_light_scale_and_power) {
-	const Scene s("WorldBegin\nAttributeBegin\nAreaLightSource \"diffuse\" \"float scale\" 2 \"float power\" 100 \"bool "
-				  "twosided\" true\n" "Shape \"sphere\"\nAttributeEnd\n");
+	const Scene s("WorldBegin\n"
+				  "AttributeBegin\n"
+				  "AreaLightSource \"diffuse\" \"float scale\" 2 \"float power\" 100 \"bool twosided\" true\n"
+				  "Shape \"sphere\"\n"
+				  "AttributeEnd\n");
 	ASSERT_TRUE(s.ok()) << s.error();
 	ASSERT_EQ(s->lights.area_lights.count, 1u);
 	const tpbrt_area_light_t& a = s->lights.area_lights.lights[0];

@@ -42,8 +42,8 @@ TEST(scene_shapes, cylinder_and_disk) {
 
 TEST(scene_shapes, trianglemesh) {
 	/* clang-format off */
-	const Scene s("WorldBegin\nShape \"trianglemesh\" \"point3 P\" [ 0 0 0  1 0 0  0 1 0  1 1 0 ] \"integer indices\" [ 0 1 2  2 "
-				  "1 3 ]" " \"point2 uv\" [ 0 0 1 0 0 1 1 1 ] \"normal N\" [ 0 0 1 0 0 1 0 0 1 0 0 1 ]\n");
+	const Scene s("WorldBegin\n"
+		"Shape \"trianglemesh\" \"point3 P\" [ 0 0 0  1 0 0  0 1 0  1 1 0 ] \"integer indices\" [ 0 1 2  2 1 3 ] \"point2 uv\" [ 0 0 1 0 0 1 1 1 ] \"normal N\" [ 0 0 1 0 0 1 0 0 1 0 0 1 ]\n");
 	/* clang-format on */
 	ASSERT_TRUE(s.ok()) << s.error();
 	const tpbrt_shape_triangle_mesh_params_t& m = s->shapes.shapes[0].as.triangle_mesh;
@@ -81,8 +81,8 @@ TEST(scene_shapes, trianglemesh_errors) {
 TEST(scene_shapes, bilinearmesh) {
 	/* clang-format off */
 	const Scene s(
-	  "WorldBegin\nShape \"bilinearmesh\" \"point3 P\" [ 0 0 0 1 0 0 2 0 0 0 1 0 1 1 0 2 1 0 ]" " \"integer indices\" [ 0 1 3 4  "
-																								"1 2 4 5 ]\n"
+	  "WorldBegin\n"
+	  	"Shape \"bilinearmesh\" \"point3 P\" [ 0 0 0 1 0 0 2 0 0 0 1 0 1 1 0 2 1 0 ] \"integer indices\" [ 0 1 3 4  1 2 4 5 ]\n"
 	);
 	/* clang-format on */
 	ASSERT_TRUE(s.ok()) << s.error();

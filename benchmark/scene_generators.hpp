@@ -41,7 +41,13 @@ namespace tpbrt_bench {
 	inline void append_uint(std::string& out, const std::size_t value) { out += std::to_string(value); }
 
 	inline std::string header() {
-		return "LookAt 0 5 -20  0 0 0  0 1 0\n" "Camera \"perspective\" \"float fov\" 45\n" "Film \"rgb\" \"integer " "xresolutio" "n\" 1280 " "\"integer " "yresolution\" 720 \"string " "filename\" \"out.exr\"\n" "Sampler " "\"zsobol" "\" " "\"integer" " pixelsam" "ples\" " "64\n" "In" "te" "gr" "at" "or" " " "\"" "vo" "lp" "at" "h" "\"" " " "\"" "in" "te" "ge" "r " "ma" "xd" "ep" "th" "\"" " 8" "\n" "WorldBegin\n" "LightSource \"infinite\" \"rgb L\" [ .4 .45 .5 ]\n";
+		return "LookAt 0 5 -20  0 0 0  0 1 0\n"
+			   "Camera \"perspective\" \"float fov\" 45\n"
+			   "Film \"rgb\" \"integer xresolution\" 1280 \"integer yresolution\" 720 \"string filename\" \"out.exr\"\n"
+			   "Sampler \"zsobol\" \"integer pixelsamples\" 64\n"
+			   "Integrator \"volpath\" \"integer maxdepth\" 8\n"
+			   "WorldBegin\n"
+			   "LightSource \"infinite\" \"rgb L\" [ .4 .45 .5 ]\n";
 	}
 
 	inline std::string spheres(const std::size_t count) {
@@ -116,7 +122,7 @@ namespace tpbrt_bench {
 			for (std::size_t i = 0; i < count; ++i) {
 				const std::string id = std::to_string(i);
 				s += "Texture \"checks" + id +
-					 "\" \"spectrum\" \"checkerboard\" \"float uscale\" 8 \"float vscale\" 8" " \"rgb tex1\" [ ";
+					 "\" \"spectrum\" \"checkerboard\" \"float uscale\" 8 \"float vscale\" 8 \"rgb tex1\" [ ";
 				append_float(s, rng.next01());
 				s += " .1 .1 ] \"rgb tex2\" [ .9 .9 .9 ]\n";
 				s += "Texture \"rough" + id + "\" \"float\" \"fbm\" \"integer octaves\" 4\n";
@@ -137,8 +143,11 @@ namespace tpbrt_bench {
 		rng rng(4u);
 		std::string s = header();
 		s.reserve(s.size() + (count * 90u)); // NOLINT(readability-magic-numbers)
-		s +=
-		  "ObjectBegin \"tree\"\n" "  Shape \"cylinder\" \"float radius\" .1 \"float zmin\" 0 \"float zmax\" 2\n" "  " "Transl" "ate" " " "0 0 " "2\n  " "Shape " "\"sphere\" " "\"float " "radius\" " ".8\n" "Obje" "ctEn" "d\n";
+		s += "ObjectBegin \"tree\"\n"
+			 "  Shape \"cylinder\" \"float radius\" .1 \"float zmin\" 0 \"float zmax\" 2\n"
+			 "  Translate 0 0 2\n"
+			 "  Shape \"sphere\" \"float radius\" .8\n"
+			 "ObjectEnd\n";
 			for (std::size_t i = 0; i < count; ++i) {
 				s += "AttributeBegin\n  Translate ";
 				append_float(s, rng.range(-500.0f, 500.0f)); // NOLINT(readability-magic-numbers)
@@ -175,9 +184,16 @@ namespace tpbrt_bench {
 	inline std::string mixed(const std::size_t scale) {
 		std::string s = header();
 		s +=
-		  "MakeNamedMedium \"fog\" \"string type\" \"homogeneous\" \"rgb sigma_a\" [ .01 .01 .01 ] \"rgb sigma_s\" [ .1 .1 .1 " "]\n" "LightSource \"distant\" \"point3 from\" [ 0 10 0 ] \"point3 to\" [ 0 0 0 ] \"blackbody L\" 5500\n" "Texture " "\"wood\" " "\"spectru" "m\" " "\"imagema" "p\" " "\"string " "filename" "\" " "\"wood." "png\"\n" "MakeNamedMaterial \"floor\" \"string type\" \"diffuse\" \"texture reflectance\" \"wood\"\n" "MakeNamedMaterial \"gold\" \"string type\" \"conductor\" \"spectrum eta\" \"metal-Au-eta\" \"spectrum k\" \"metal-Au-k\" \"float roughness\" .05\n" "MakeNamedMaterial \"glass\" \"string type\" \"dielectric\" \"spectrum eta\" \"glass-BK7\"\n";
-		s +=
-		  "AttributeBegin\n  NamedMaterial \"floor\"\n  Shape \"bilinearmesh\" \"point3 P\" [ -100 0 -100 100 0 -100 -100 0 " "10" "0 " "10" "0 " "0 " "10" "0 " "]" "\n" "At" "tr" "ib" "ut" "eE" "nd" "\n";
+		  "MakeNamedMedium \"fog\" \"string type\" \"homogeneous\" \"rgb sigma_a\" [ .01 .01 .01 ] \"rgb sigma_s\" [ .1 .1 .1 ]\n"
+		  "LightSource \"distant\" \"point3 from\" [ 0 10 0 ] \"point3 to\" [ 0 0 0 ] \"blackbody L\" 5500\n"
+		  "Texture \"wood\" \"spectrum\" \"imagemap\" \"string filename\" \"wood.png\"\n"
+		  "MakeNamedMaterial \"floor\" \"string type\" \"diffuse\" \"texture reflectance\" \"wood\"\n"
+		  "MakeNamedMaterial \"gold\" \"string type\" \"conductor\" \"spectrum eta\" \"metal-Au-eta\" \"spectrum k\" \"metal-Au-k\" \"float roughness\" .05\n"
+		  "MakeNamedMaterial \"glass\" \"string type\" \"dielectric\" \"spectrum eta\" \"glass-BK7\"\n";
+		s += "AttributeBegin\n"
+			 "  NamedMaterial \"floor\"\n"
+			 "  Shape \"bilinearmesh\" \"point3 P\" [ -100 0 -100 100 0 -100 -100 0 100 100 0 100 ]\n"
+			 "AttributeEnd\n";
 		s += instances(scale).substr(header().size());
 		s += spheres(scale).substr(header().size());
 		s += triangle_mesh(scale * 10u).substr(header().size()); // NOLINT(readability-magic-numbers)

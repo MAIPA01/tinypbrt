@@ -16,7 +16,8 @@ extern "C" {
 	 * @ingroup scene-private
 	 */
 	struct tpbrt_scene_internal_t {
-		/// @brief Copy of the custom allocator (valid when has_allocator is TPBRT_TRUE).
+		/// @brief Copy of the custom allocator (valid when has_allocator is TPBRT_TRUE), the first member: the block of
+		/// the internal data and every block of the scene belong to it (tpbrt_malloc_allocator_owner()).
 		tpbrt_allocator_t allocator;
 		/// @brief TPBRT_TRUE when the scene was loaded with a custom allocator.
 		tpbrt_bool_t has_allocator;

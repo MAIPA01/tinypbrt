@@ -125,9 +125,12 @@ TEST(scattering, every_builtin_name_parses) {
 
 TEST(scattering, coord_sys_transform_uses_the_stored_system) {
 	// regression: tpbrt_coord_system_map_get returns tpbrt_error_t (TPBRT_ERROR_NONE == 0 == TPBRT_FALSE)
-	const Scene s(
-	  "WorldBegin\nTranslate 1 2 3\nCoordinateSystem \"a\"\nIdentity\nCoordSysTransform \"a\"\n" "Shape \"sphere\"\n"
-	);
+	const Scene s("WorldBegin\n"
+				  "Translate 1 2 3\n"
+				  "CoordinateSystem \"a\"\n"
+				  "Identity\n"
+				  "CoordSysTransform \"a\"\n"
+				  "Shape \"sphere\"\n");
 	ASSERT_TRUE(s.ok()) << s.error();
 	ASSERT_EQ(s->shapes.count, 1u);
 }

@@ -41,10 +41,15 @@ extern "C" {
 		/// @brief File name as it is written in the scene parameter.
 		tpbrt_string_t file_name;
 		/// @brief Pixels: rows from the top to the bottom, channels of a pixel next to each other (width * height *
-		/// channels values of format).
+		/// channels values of format). Read the member that matches format.
 		union {
+			/// @brief Pixels of any format.
+			void* pixels;
+			/// @brief Pixels of TPBRT_IMAGE_FORMAT_U8.
 			tpbrt_uchar_t* u8_pixels;
+			/// @brief Pixels of TPBRT_IMAGE_FORMAT_U16.
 			tpbrt_ushort_t* u16_pixels;
+			/// @brief Pixels of TPBRT_IMAGE_FORMAT_F32.
 			tpbrt_float_t* f32_pixels;
 		};
 		/// @brief Width in pixels.

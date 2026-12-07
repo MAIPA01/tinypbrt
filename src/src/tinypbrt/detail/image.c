@@ -409,7 +409,7 @@ tpbrt_error_t tpbrt_scene_load_images(const tpbrt_load_settings_t* const setting
 
 	tpbrt_scene_images_t* const images = tpbrt_calloc(1u, sizeof(tpbrt_scene_images_t));
 		if (images == TPBRT_NULL) { return TPBRT_ERROR_OUT_OF_MEMORY; }
-	images->header.type = (tpbrt_uint_t)TPBRT_SCENE_EXTENSION_TYPE_IMAGES;
+	images->header.type = TPBRT_SCENE_EXTENSION_TYPE_IMAGES;
 	images->header.size = (tpbrt_uint_t)sizeof(tpbrt_scene_images_t);
 	// owned by the scene from now on, so every error below leaves it to tpbrt_scene_free
 	tpbrt_scene_append_extension(scene, &images->header);

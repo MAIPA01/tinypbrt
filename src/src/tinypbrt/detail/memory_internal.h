@@ -25,12 +25,12 @@ extern "C" {
 	/**
 	 * @defgroup memory-private Memory
 	 * @ingroup tinypbrt-private
-	 * @brief Every allocation of the library. The public entry points (loading and tpbrt_scene_free()) open a scope with
-	 * the allocator of the scene, everything allocated or freed inside the scope uses it. Outside of a scope (internal
-	 * functions called directly) malloc, realloc and free are used.
+	 * @brief Every allocation of the library. The public entry points (loading) open a scope with the allocator of the
+	 * scene, every block allocated inside the scope comes from it. Outside of a scope malloc is used.
 	 * @details The scope is thread local, so loading scenes on many threads at once works, every thread with its own
-	 * allocator. A custom allocator gets the exact size of every block: the library keeps the size in a small header in
-	 * front of the block.
+	 * allocator. Every block starts with a small header that keeps its size (a custom allocator gets the exact size of
+	 * every block) and its allocator, so freeing and resizing never depend on a scope or on the data of the scene: a
+	 * block always goes back where it came from.
 	 */
 
 	/**
@@ -66,6 +66,16 @@ extern "C" {
 	tpbrt_bool_t tpbrt_allocator_is_valid(const tpbrt_allocator_t* allocator);
 
 	/**
+	 * @brief Allocates a zeroed block that starts with a copy of an allocator and belongs to that copy. Blocks allocated
+	 * in a scope of the copy belong to it too, so the block has to be freed (tpbrt_free()) after all of them.
+	 * @param allocator Allocator to copy, TPBRT_NULL for malloc (nothing is copied then).
+	 * @param size Size of the block in bytes, at least sizeof(tpbrt_allocator_t).
+	 * @return Block (the copy at its beginning) or TPBRT_NULL when out of memory.
+	 * @ingroup memory-private
+	 */
+	void* tpbrt_malloc_allocator_owner(const tpbrt_allocator_t* allocator, tpbrt_size_t size);
+
+	/**
 	 * @brief Allocates size bytes (malloc). A request of 0 bytes gets a block of 1 byte, so TPBRT_NULL always means out
 	 * of memory (malloc(0) may return TPBRT_NULL).
 	 * @ingroup memory-private
@@ -79,13 +89,14 @@ extern "C" {
 	void* tpbrt_calloc(tpbrt_size_t count, tpbrt_size_t size);
 
 	/**
-	 * @brief Resizes a block (realloc), TPBRT_NULL ptr allocates. 0 bytes like tpbrt_malloc(), never frees the block.
+	 * @brief Resizes a block (realloc) with the allocator of the block, TPBRT_NULL ptr allocates. 0 bytes like
+	 * tpbrt_malloc(), never frees the block.
 	 * @ingroup memory-private
 	 */
 	void* tpbrt_realloc(void* ptr, tpbrt_size_t size);
 
 	/**
-	 * @brief Frees a block (free), TPBRT_NULL is ignored.
+	 * @brief Frees a block (free) with the allocator of the block, TPBRT_NULL is ignored.
 	 * @ingroup memory-private
 	 */
 	void tpbrt_free(void* ptr);

@@ -35,9 +35,9 @@ namespace {
 
 TEST(cpp_variants, blackbody_is_not_a_constant_spectrum) {
 	// in C tpbrt_blackbody_t is tpbrt_float_t, the C++ wrapper keeps them apart
-	const tpbrt::scene s = load(
-	  "WorldBegin\nMaterial \"diffuse\" \"blackbody reflectance\" 3000\n" "Material \"diffuse\" \"float reflectance\" 0.25\n"
-	);
+	const tpbrt::scene s			= load("WorldBegin\n"
+										   "Material \"diffuse\" \"blackbody reflectance\" 3000\n"
+										   "Material \"diffuse\" \"float reflectance\" 0.25\n");
 	const tpbrt::spectrum blackbody = diffuse_reflectance(s, 0);
 	const tpbrt::spectrum constant	= diffuse_reflectance(s, 1);
 
@@ -52,12 +52,10 @@ TEST(cpp_variants, blackbody_is_not_a_constant_spectrum) {
 }
 
 TEST(cpp_variants, every_spectrum_kind) {
-	const tpbrt::scene s = load(
-	  "WorldBegin\nMaterial \"diffuse\" \"rgb reflectance\" [ .1 .2 .3 ]\n" "Material \"diffuse\" \"spectrum reflectance\" [ 300 "
-																			".3 400 .6 500 .2 ]\n" "Material \"diffuse\" "
-																								   "\"spectrum reflectance\" "
-																								   "\"stdillum-D65\"\n"
-	);
+	const tpbrt::scene s = load("WorldBegin\n"
+								"Material \"diffuse\" \"rgb reflectance\" [ .1 .2 .3 ]\n"
+								"Material \"diffuse\" \"spectrum reflectance\" [ 300 .3 400 .6 500 .2 ]\n"
+								"Material \"diffuse\" \"spectrum reflectance\" \"stdillum-D65\"\n");
 	EXPECT_EQ(spectrum_kind(diffuse_reflectance(s, 0)), "rgb");
 	EXPECT_EQ(spectrum_kind(diffuse_reflectance(s, 1)), "wavelengths");
 	EXPECT_EQ(spectrum_kind(diffuse_reflectance(s, 2)), "builtin");
@@ -75,11 +73,10 @@ TEST(cpp_variants, every_spectrum_kind) {
 }
 
 TEST(cpp_variants, noise_textures_are_distinguishable) {
-	const tpbrt::scene s = load(
-	  "WorldBegin\nTexture \"a\" \"float\" \"fbm\" \"integer octaves\" 3\n" "Texture \"b\" \"float\" \"wrinkled\" \"integer "
-																			"octaves\" 4\n" "Texture \"c\" \"float\" \"windy\" "
-																							"\"integer octaves\" 5\n"
-	);
+	const tpbrt::scene s = load("WorldBegin\n"
+								"Texture \"a\" \"float\" \"fbm\" \"integer octaves\" 3\n"
+								"Texture \"b\" \"float\" \"wrinkled\" \"integer octaves\" 4\n"
+								"Texture \"c\" \"float\" \"windy\" \"integer octaves\" 5\n");
 	ASSERT_EQ(s.textures().size(), 3u);
 	const auto kind = [](const tpbrt::texture texture) {
 		return texture
@@ -100,26 +97,10 @@ TEST(cpp_variants, noise_textures_are_distinguishable) {
 }
 
 TEST(cpp_variants, texture_mappings_are_distinguishable) {
-	const tpbrt::
-	  scene
-		s =
-		  load(
-			"WorldBegin\nTexture \"s\" \"float\" \"checkerboard\" \"string mapping\" \"spherical\"\n" "Texture \"c\" \"float\" "
-																									  "\"checkerboard\" \"string "
-																									  "mapping\" "
-																									  "\"cylindrical\"\n" "Textur"
-																														  "e "
-																														  "\"u\" "
-																														  "\"floa"
-																														  "t\" "
-																														  "\"chec"
-																														  "kerboa"
-																														  "rd\" "
-																														  "\"floa"
-																														  "t "
-																														  "uscale"
-																														  "\" 4\n"
-		  );
+	const tpbrt::scene s = load("WorldBegin\n"
+								"Texture \"s\" \"float\" \"checkerboard\" \"string mapping\" \"spherical\"\n"
+								"Texture \"c\" \"float\" \"checkerboard\" \"string mapping\" \"cylindrical\"\n"
+								"Texture \"u\" \"float\" \"checkerboard\" \"float uscale\" 4\n");
 	const auto mapping = [](const tpbrt::texture texture) {
 		return texture
 		  .visit_mapping(overloaded {
@@ -137,8 +118,9 @@ TEST(cpp_variants, texture_mappings_are_distinguishable) {
 }
 
 TEST(cpp_variants, conductor_eta_k_and_reflectance) {
-	const tpbrt::scene s = load("WorldBegin\nMaterial \"conductor\" \"spectrum eta\" \"metal-Au-eta\" \"spectrum k\" "
-								"\"metal-Au-k\"\n" "Material \"conductor\" \"rgb reflectance\" [ .9 .5 .1 ]\n");
+	const tpbrt::scene s = load("WorldBegin\n"
+								"Material \"conductor\" \"spectrum eta\" \"metal-Au-eta\" \"spectrum k\" \"metal-Au-k\"\n"
+								"Material \"conductor\" \"rgb reflectance\" [ .9 .5 .1 ]\n");
 	const tpbrt::material_conductor_params eta_k	   = *s.materials()[0].as_conductor();
 	const tpbrt::material_conductor_params reflectance = *s.materials()[1].as_conductor();
 
@@ -161,16 +143,12 @@ TEST(cpp_variants, conductor_eta_k_and_reflectance) {
 }
 
 TEST(cpp_variants, subsurface_and_media_scattering) {
-	const tpbrt::scene s = load(
-	  "MakeNamedMedium \"fog\" \"string type\" \"homogeneous\" \"rgb sigma_a\" [ 1 2 3 ]\n" "MakeNamedMedium \"sea\" \"string "
-																							"type\" \"homogeneous\" \"string "
-																							"preset\" \"Pacific Ocean Surface "
-																							"Water\"\n" "WorldBegin\nMaterial "
-																										"\"subsurface\" \"string "
-																										"name\" "
-																										"\"Skin1\"\nMaterial "
-																										"\"subsurface\"\n"
-	);
+	const tpbrt::scene s =
+	  load("MakeNamedMedium \"fog\" \"string type\" \"homogeneous\" \"rgb sigma_a\" [ 1 2 3 ]\n"
+		   "MakeNamedMedium \"sea\" \"string type\" \"homogeneous\" \"string preset\" \"Pacific Ocean Surface Water\"\n"
+		   "WorldBegin\n"
+		   "Material \"subsurface\" \"string name\" \"Skin1\"\n"
+		   "Material \"subsurface\"\n");
 	const tpbrt::media_scattering fog = s.medias()[0].as_homogeneous()->scattering();
 	ASSERT_TRUE(fog.holds<tpbrt::media_sigma>());
 	EXPECT_FLOAT_EQ(fog.as_sigma()->sigma_a().as_rgb()->b(), 3.0f);
@@ -184,44 +162,16 @@ TEST(cpp_variants, subsurface_and_media_scattering) {
 }
 
 TEST(cpp_variants, every_shape_type) {
-	const tpbrt::scene s = load(
-	  "WorldBegin\n" "Shape \"sphere\" \"float radius\" 3\n" "Shape \"cylinder\" \"float radius\" 2\n" "Shape \"disk\" \"float "
-																									   "innerradius\" 0.5\n" "Sha"
-																															 "pe "
-																															 "\"t"
-																															 "ria"
-																															 "ngl"
-																															 "eme"
-																															 "sh"
-																															 "\" "
-																															 "\"p"
-																															 "oin"
-																															 "t3 "
-																															 "P\""
-																															 " [ "
-																															 "0 "
-																															 "0 "
-																															 "0  "
-																															 "1 "
-																															 "0 "
-																															 "0  "
-																															 "0 "
-																															 "1 "
-																															 "0 "
-																															 "] "
-																															 "\"i"
-																															 "nte"
-																															 "ger"
-																															 " in"
-																															 "dic"
-																															 "es"
-																															 "\" "
-																															 "[ "
-																															 "0 "
-																															 "1 "
-																															 "2 "
-																															 "]\n" "Shape \"bilinearmesh\" \"point3 P\" [ 0 0 0  1 0 0  0 1 0  1 1 0 ] \"integer indices\" [ 0 1 2 3 ]\n" "Shape \"curve\" \"point3 P\" [ 0 0 0 1 0 0 2 0 0 3 0 0 ] \"float width\" 0.5\n" "Shape \"plymesh\" \"string filename\" \"mesh.ply\"\n" "Shape \"loopsubdiv\" \"point3 P\" [ 0 0 0  1 0 0  0 1 0 ] \"integer indices\" [ 0 1 2 ]\n"
-	);
+	const tpbrt::scene s =
+	  load("WorldBegin\n"
+		   "Shape \"sphere\" \"float radius\" 3\n"
+		   "Shape \"cylinder\" \"float radius\" 2\n"
+		   "Shape \"disk\" \"float innerradius\" 0.5\n"
+		   "Shape \"trianglemesh\" \"point3 P\" [ 0 0 0  1 0 0  0 1 0 ] \"integer indices\" [ 0 1 2 ]\n"
+		   "Shape \"bilinearmesh\" \"point3 P\" [ 0 0 0  1 0 0  0 1 0  1 1 0 ] \"integer indices\" [ 0 1 2 3 ]\n"
+		   "Shape \"curve\" \"point3 P\" [ 0 0 0 1 0 0 2 0 0 3 0 0 ] \"float width\" 0.5\n"
+		   "Shape \"plymesh\" \"string filename\" \"mesh.ply\"\n"
+		   "Shape \"loopsubdiv\" \"point3 P\" [ 0 0 0  1 0 0  0 1 0 ] \"integer indices\" [ 0 1 2 ]\n");
 	ASSERT_EQ(s.shapes().size(), 8u);
 	std::string kinds;
 		for (const tpbrt::shape shape : s.shapes()) {
@@ -268,22 +218,18 @@ TEST(cpp_variants, unknown_type_gives_empty_optional) {
 }
 
 TEST(cpp_variants, lights_and_scene_settings) {
-	const tpbrt::
-	  scene
-		s =
-		  load(
-			"Camera \"orthographic\"\nFilm \"gbuffer\"\nPixelFilter \"gaussian\" \"float sigma\" 0.25\n" "Sampler \"halton\" "
-																										 "\"integer "
-																										 "pixelsamples\" "
-																										 "32\nIntegrator "
-																										 "\"bdpt\" \"integer "
-																										 "maxdepth\" 7\n" "Accele"
-																														  "rator "
-																														  "\"kdtr"
-																														  "ee\"\n"
-																														  "WorldB"
-																														  "egin\n" "LightSource \"point\" \"spectrum I\" \"stdillum-D65\" \"point3 from\" [ 1 2 3 ]\n" "AttributeBegin\nAreaLightSource \"diffuse\" \"float scale\" 2 \"float power\" 100\nShape \"sphere\"\n" "AttributeEnd\n"
-		  );
+	const tpbrt::scene s = load("Camera \"orthographic\"\n"
+								"Film \"gbuffer\"\n"
+								"PixelFilter \"gaussian\" \"float sigma\" 0.25\n"
+								"Sampler \"halton\" \"integer pixelsamples\" 32\n"
+								"Integrator \"bdpt\" \"integer maxdepth\" 7\n"
+								"Accelerator \"kdtree\"\n"
+								"WorldBegin\n"
+								"LightSource \"point\" \"spectrum I\" \"stdillum-D65\" \"point3 from\" [ 1 2 3 ]\n"
+								"AttributeBegin\n"
+								"AreaLightSource \"diffuse\" \"float scale\" 2 \"float power\" 100\n"
+								"Shape \"sphere\"\n"
+								"AttributeEnd\n");
 	EXPECT_EQ(s.camera().type(), tpbrt::camera_type::ORTHOGRAPHIC);
 	EXPECT_TRUE(s.camera().holds<tpbrt::camera_orthographic_params>());
 	EXPECT_EQ(s.film().type(), tpbrt::film_type::GBUFFER);

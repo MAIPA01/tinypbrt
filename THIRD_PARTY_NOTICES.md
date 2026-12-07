@@ -23,16 +23,25 @@ original licenses.
 - Copyright (c) 2017 Sean Barrett
 - License: MIT License or public domain (your choice) - [licenses/stb-LICENSE.txt](licenses/stb-LICENSE.txt)
 - Used in: `src/images/image_stb.c`, only with `TINYPBRT_ENABLE_LOAD_IMAGES=ON`
-- What is used: the decoders of PNG, JPEG, TGA, BMP, PSD, GIF, HDR, PIC and PNM, and its zlib decoder for the ZIP
-  compression of OpenEXR files. It is compiled unchanged with `STB_IMAGE_STATIC`, `STBI_NO_STDIO` and the allocation
-  functions of tinypbrt.
+- What is used: the decoders of PNG, JPEG, TGA, BMP, PSD, GIF, HDR, PIC and PNM. It is compiled unchanged with
+  `STB_IMAGE_STATIC`, `STBI_NO_STDIO` and the allocation functions of tinypbrt.
 
 ## tinyexr
 
-- Project: https://github.com/syoyo/tinyexr (v1.0.12, downloaded by CMake unless `TINYPBRT_USE_EXTERNAL_TINYEXR=ON`)
-- Copyright (c) 2014 - 2021, Syoyo Fujita and many contributors; includes code from OpenEXR, Copyright (c) 2002,
-  Industrial Light & Magic, a division of Lucas Digital Ltd. LLC
-- License: BSD 3-Clause License - [licenses/tinyexr-LICENSE.txt](licenses/tinyexr-LICENSE.txt)
-- Used in: `src/images/image_exr.cpp`, only with `TINYPBRT_ENABLE_LOAD_IMAGES=ON`
-- What is used: the OpenEXR decoder. It is compiled unchanged with `TINYEXR_USE_MINIZ=0` and `TINYEXR_USE_STB_ZLIB=1`
-  (the zlib of stb_image instead of miniz, so miniz is not part of tinypbrt).
+- Project: https://github.com/syoyo/tinyexr (v3.4.0, the pure C11 library; downloaded by CMake unless
+  `TINYPBRT_USE_EXTERNAL_TINYEXR=ON`)
+- Copyright (C) 2014 - Present, Syoyo Fujita and many contributors
+- License: BSD 3-Clause License - [licenses/tinyexr-LICENSE.txt](licenses/tinyexr-LICENSE.txt). Parts of its DEFLATE
+  code come from fpnge (Copyright 2021 Google LLC, Apache License 2.0, full text in
+  [licenses/pbrt-v4-LICENSE.txt](licenses/pbrt-v4-LICENSE.txt)) and fpng (public domain); their notices are in
+  [licenses/tinyexr-NOTICE.txt](licenses/tinyexr-NOTICE.txt), the NOTICE file of tinyexr.
+- Used in: `src/images/image_exr.c`, only with `TINYPBRT_ENABLE_LOAD_IMAGES=ON`
+- What is used: the reading part of the library (`src/*.c` without stdio, the writer, tone mapping, spectral helpers,
+  GPU backends and libdeflate), compiled unchanged with the allocator of tinypbrt.
+
+## Zstandard
+
+- Project: https://github.com/facebook/zstd (the amalgamation `deps/zstd/tinyexr_zstd.c` shipped with tinyexr)
+- Copyright (c) Meta Platforms, Inc. and affiliates
+- License: BSD 3-Clause License - [licenses/zstd-LICENSE.txt](licenses/zstd-LICENSE.txt)
+- Used in: the built-in tinyexr, for the ZSTD compression of OpenEXR files

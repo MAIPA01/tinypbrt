@@ -84,9 +84,3 @@ tpbrt_error_t tpbrt_image_decode_stb(const unsigned char* const data, const tpbr
 	out_image->channels = (tpbrt_uint_t)channels;
 	return TPBRT_ERROR_NONE;
 }
-
-#if defined(TINYPBRT_TINYEXR_IMPLEMENTATION)
-int tpbrt_image_zlib_decode_buffer(char* const out_buffer, const int out_size, const char* const in_buffer, const int in_size) {
-	return stbi_zlib_decode_buffer(out_buffer, out_size, in_buffer, in_size);
-}
-#endif

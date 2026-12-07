@@ -27,8 +27,10 @@ TEST(scene_include, missing_file) {
 TEST(scene_include, nested_paths_relative_to_main_file) {
 	const TempDir dir;
 	/* clang-format off */
-	const std::string main = dir.write("scenes/main.pbrt", "Film \"rgb\" \"integer xresolution\" 400 \"integer yresolution\" "
-														   "800\n" "WorldBegin\nInclude \"geometry/a.pbrt\"\nShape \"disk\"\n");
+	const std::string main = dir.write("scenes/main.pbrt", "Film \"rgb\" \"integer xresolution\" 400 \"integer yresolution\" 800\n"
+		"WorldBegin\n"
+		"Include \"geometry/a.pbrt\"\n"
+		"Shape \"disk\"\n");
 	/* clang-format on */
 	std::ignore = dir.write("scenes/geometry/a.pbrt", "Material \"conductor\"\nShape \"sphere\"\nInclude \"geometry/b.pbrt\"\n");
 	std::ignore = dir.write("scenes/geometry/b.pbrt", "Shape \"cylinder\"\n");
@@ -58,7 +60,9 @@ TEST(scene_include, camera_in_included_file) {
 	const TempDir dir;
 	/* clang-format off */
 	const std::string main = dir.write("main.pbrt",
-	  "Include \"cam.pbrt\"\nFilm \"rgb\" \"integer xresolution\" 400 \"integer yresolution\" 800\n" "WorldBegin\n");
+	  "Include \"cam.pbrt\"\n"
+	  	"Film \"rgb\" \"integer xresolution\" 400 \"integer yresolution\" 800\n"
+	  	"WorldBegin\n");
 	std::ignore			   = dir.write("cam.pbrt", "Translate 0 0 5\nCamera \"perspective\" \"float fov\" 30\n");
 	/* clang-format on */
 

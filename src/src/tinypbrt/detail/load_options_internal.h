@@ -56,16 +56,6 @@ extern "C" {
 	 * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_INVALID_LOAD_OPTIONS, TPBRT_ERROR_NONE).
 	 * @ingroup load-options-private
 	 */
-	/**
-	 * @brief Returns the custom allocator of the options without resolving the rest of them (used before the scene file is
-	 * read, so the file buffer comes from the allocator too).
-	 * @param options Load options or TPBRT_NULL.
-	 * @param out_allocator Allocator, TPBRT_NULL for malloc.
-	 * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_INVALID_LOAD_OPTIONS, TPBRT_ERROR_NONE).
-	 * @ingroup load-options-private
-	 */
-	tpbrt_error_t tpbrt_load_settings_get_allocator(const tpbrt_load_options_t* options, const tpbrt_allocator_t** out_allocator);
-
 	tpbrt_error_t tpbrt_load_settings_init(const tpbrt_load_options_t* options, tpbrt_load_settings_t* settings);
 
 	/**

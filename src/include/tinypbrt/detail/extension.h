@@ -32,9 +32,7 @@ extern "C" {
 		/// @brief Images read with TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES (tpbrt_scene_images_t).
 		TPBRT_SCENE_EXTENSION_TYPE_IMAGES = 1,
 		/// @brief Keeps the enumeration 32 bits wide.
-		// clang-format off
 		TPBRT_SCENE_EXTENSION_TYPE_MAX_ENUM = 0x7FFFFFFF,
-		// clang-format on
 	} tpbrt_scene_extension_type_t;
 
 	/**

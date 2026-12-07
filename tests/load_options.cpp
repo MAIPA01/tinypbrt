@@ -330,8 +330,8 @@ TEST(load_options, loop_subdivision_levels) {
 TEST(load_options, loop_subdivision_boundary_stays_planar) {
 	const tpbrt_load_options_t options = options_with(TPBRT_LOAD_OPTION_FLAG_APPLY_LOOP_SUBDIVISION);
 	const Scene s(
-	  "WorldBegin\nShape \"loopsubdiv\" \"point3 P\" [ 0 0 0  4 0 0  0 4 0 ] \"integer indices\" [ 0 1 2 ] " "\"integer " "levels"
-																														  "\" " "1\n",
+	  "WorldBegin\n"
+	  "Shape \"loopsubdiv\" \"point3 P\" [ 0 0 0  4 0 0  0 4 0 ] \"integer indices\" [ 0 1 2 ] \"integer levels\" 1\n",
 	  &options
 	);
 	ASSERT_TRUE(s.ok()) << s.error();
@@ -354,9 +354,8 @@ TEST(load_options, loop_subdivision_errors) {
 
 	// three triangles sharing the edge 0-1
 	const Scene non_manifold(
-	  "WorldBegin\nShape \"loopsubdiv\" \"point3 P\" [ 0 0 0 1 0 0 0 1 0 0 -1 0 0 0 1 ]" " \"integer indices\" [ 0 " "1 2  1 0 3 "
-																													 " 0 " "1 4 "
-																														   "]\n",
+	  "WorldBegin\n"
+	  "Shape \"loopsubdiv\" \"point3 P\" [ 0 0 0 1 0 0 0 1 0 0 -1 0 0 0 1 ] \"integer indices\" [ 0 1 2  1 0 3  0 1 4 ]\n",
 	  &options
 	);
 	EXPECT_EQ(non_manifold.error(), TPBRT_ERROR_INVALID_PARAM_VALUE);
@@ -516,8 +515,10 @@ TEST(load_options, array_string_parameters_are_unescaped_once) {
 
 // region IGNORE_UNKNOWN
 TEST(load_options, ignore_unknown_directives) {
-	const std::string source =
-	  "WorldBegin\nMakeNamedHair \"h\" \"float width\" [ 1 2 ] \"string x\" \"Shape\"\n" "Shape \"sphere\"\nFutureDirective\n";
+	const std::string source = "WorldBegin\n"
+							   "MakeNamedHair \"h\" \"float width\" [ 1 2 ] \"string x\" \"Shape\"\n"
+							   "Shape \"sphere\"\n"
+							   "FutureDirective\n";
 	const Scene strict(source);
 	EXPECT_EQ(strict.error(), TPBRT_ERROR_INVALID_DIRECTIVE);
 
@@ -531,10 +532,9 @@ TEST(load_options, ignore_unknown_directives) {
 }
 
 TEST(load_options, ignore_unknown_parameters) {
-	const std::string source =
-	  "Option \"vector5 future\" [ 1 2 3 4 5 ]\nWorldBegin\n" "Material \"diffuse\" \"color Kd\" [ 1 0 " "0 ] \"rgb "
-																										 "reflectance\" [ 0 1 0 "
-																										 "]\n";
+	const std::string source = "Option \"vector5 future\" [ 1 2 3 4 5 ]\n"
+							   "WorldBegin\n"
+							   "Material \"diffuse\" \"color Kd\" [ 1 0 0 ] \"rgb reflectance\" [ 0 1 0 ]\n";
 	const Scene strict(source);
 	EXPECT_EQ(strict.error(), TPBRT_ERROR_INVALID_PARAM_TYPE);
 
@@ -882,8 +882,14 @@ TEST(load_options, flatten_instances) {
 
 TEST(load_options, flatten_animated_instance) {
 	tpbrt_load_options_t options = options_with(TPBRT_LOAD_OPTION_FLAG_FLATTEN_INSTANCES);
-	const Scene s("WorldBegin\nObjectBegin \"o\"\nShape \"sphere\"\nObjectEnd\n" "ActiveTransform EndTime\nTranslate 5 0 "
-																				 "0\nActiveTransform All\nObjectInstance \"o\"\n",
+	const Scene s("WorldBegin\n"
+				  "ObjectBegin \"o\"\n"
+				  "Shape \"sphere\"\n"
+				  "ObjectEnd\n"
+				  "ActiveTransform EndTime\n"
+				  "Translate 5 0 0\n"
+				  "ActiveTransform All\n"
+				  "ObjectInstance \"o\"\n",
 	  &options);
 	ASSERT_TRUE(s.ok()) << s.error();
 	ASSERT_EQ(s->shapes.count, 1u);
@@ -918,10 +924,11 @@ TEST(load_options, bake_transforms) {
 }
 
 TEST(load_options, bake_mirror_keeps_orientation) {
-	const std::string
-	  mirrored = "WorldBegin\nScale -1 1 1\n" "Shape \"trianglemesh\" \"point3 P\" [ 0 0 0  1 0 0  0 1 0 ] \"integer indices\" [ "
-											  "0 1 2 ]\n" "Shape \"trianglemesh\" \"point3 P\" [ 0 0 0  1 0 0  0 1 0 ] \"integer "
-														  "indices\" [ 0 1 2 ]" " \"normal N\" [ 0 0 1  0 0 1  0 0 1 ]\n";
+	const std::string mirrored =
+	  "WorldBegin\n"
+	  "Scale -1 1 1\n"
+	  "Shape \"trianglemesh\" \"point3 P\" [ 0 0 0  1 0 0  0 1 0 ] \"integer indices\" [ 0 1 2 ]\n"
+	  "Shape \"trianglemesh\" \"point3 P\" [ 0 0 0  1 0 0  0 1 0 ] \"integer indices\" [ 0 1 2 ] \"normal N\" [ 0 0 1  0 0 1  0 0 1 ]\n";
 
 	// pbrt-v4: without normals the geometric normal is flipped when the transform swaps handedness
 	const tpbrt_load_options_t bake = options_with(TPBRT_LOAD_OPTION_FLAG_BAKE_TRANSFORMS);
@@ -944,8 +951,10 @@ TEST(load_options, bake_mirror_keeps_orientation) {
 	EXPECT_GT(face_normal(m, 0).z, 0.0);
 
 	// ReverseOrientation and the mirror cancel each other
-	const Scene cancelled("WorldBegin\nReverseOrientation\nScale -1 1 1\n" "Shape \"trianglemesh\" \"point3 P\" [ 0 0 0  1 0 0  "
-																		   "0 1 0 ] \"integer indices\" [ 0 1 2 ]\n",
+	const Scene cancelled("WorldBegin\n"
+						  "ReverseOrientation\n"
+						  "Scale -1 1 1\n"
+						  "Shape \"trianglemesh\" \"point3 P\" [ 0 0 0  1 0 0  0 1 0 ] \"integer indices\" [ 0 1 2 ]\n",
 	  &both);
 	ASSERT_TRUE(cancelled.ok()) << cancelled.error();
 	EXPECT_FALSE(cancelled->shapes.shapes[0].reverse_orientation);
@@ -954,9 +963,11 @@ TEST(load_options, bake_mirror_keeps_orientation) {
 
 TEST(load_options, bake_skips_animated_transforms) {
 	const tpbrt_load_options_t options = options_with(TPBRT_LOAD_OPTION_FLAG_BAKE_TRANSFORMS);
-	const Scene s("WorldBegin\nActiveTransform EndTime\nTranslate 1 0 0\nActiveTransform All\n" "Shape \"trianglemesh\" \"point3 "
-																								"P\" [ 0 0 0  1 0 0  0 1 0 ] "
-																								"\"integer indices\" [ 0 1 2 ]\n",
+	const Scene s("WorldBegin\n"
+				  "ActiveTransform EndTime\n"
+				  "Translate 1 0 0\n"
+				  "ActiveTransform All\n"
+				  "Shape \"trianglemesh\" \"point3 P\" [ 0 0 0  1 0 0  0 1 0 ] \"integer indices\" [ 0 1 2 ]\n",
 	  &options);
 	ASSERT_TRUE(s.ok()) << s.error();
 	EXPECT_FLOAT_EQ(matrix_of(*s, s->shapes.shapes[0].transform.end_transform).m03, 1.0f);
@@ -966,8 +977,11 @@ TEST(load_options, bake_skips_animated_transforms) {
 TEST(load_options, bake_converted_and_subdivided_meshes) {
 	const tpbrt_load_options_t options =
 	  options_with(TPBRT_LOAD_OPTION_FLAG_BAKE_TRANSFORMS | TPBRT_LOAD_OPTION_FLAG_CONVERT_SPHERE_TO_TRIANGLE_MESH);
-	const Scene s("WorldBegin\nTranslate 0 0 5\nShape \"sphere\"\nShape \"bilinearmesh\" \"point3 P\" [ 0 0 0 1 0 0 0 1 0 1 1 0 "
-				  "]\n" "Shape \"loopsubdiv\" \"point3 P\" [ 0 0 0 1 0 0 0 1 0 ] \"integer indices\" [ 0 1 2 ]\n",
+	const Scene s("WorldBegin\n"
+				  "Translate 0 0 5\n"
+				  "Shape \"sphere\"\n"
+				  "Shape \"bilinearmesh\" \"point3 P\" [ 0 0 0 1 0 0 0 1 0 1 1 0 ]\n"
+				  "Shape \"loopsubdiv\" \"point3 P\" [ 0 0 0 1 0 0 0 1 0 ] \"integer indices\" [ 0 1 2 ]\n",
 	  &options);
 	ASSERT_TRUE(s.ok()) << s.error();
 		for (tpbrt_size_t i = 0; i < 3; ++i) {
