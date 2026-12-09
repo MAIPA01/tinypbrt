@@ -2,11 +2,6 @@
 
 #include <tinypbrt/detail/scene.h>
 
-#include <tinypbrt/detail/image_internal.h>
-#include <tinypbrt/detail/memory_internal.h>
-#include <tinypbrt/detail/scene_internal.h>
-#include <tinypbrt/detail/texture_image_internal.h>
-
 #include <tinypbrt/detail/accelerator_internal.h>
 #include <tinypbrt/detail/camera_internal.h>
 #include <tinypbrt/detail/color_internal.h>
@@ -14,12 +9,14 @@
 #include <tinypbrt/detail/coord_internal.h>
 #include <tinypbrt/detail/film_internal.h>
 #include <tinypbrt/detail/filter_internal.h>
+#include <tinypbrt/detail/image_internal.h>
 #include <tinypbrt/detail/integrator_internal.h>
 #include <tinypbrt/detail/light_internal.h>
 #include <tinypbrt/detail/load_options_internal.h>
 #include <tinypbrt/detail/material_internal.h>
 #include <tinypbrt/detail/math_internal.h>
 #include <tinypbrt/detail/media_internal.h>
+#include <tinypbrt/detail/memory_internal.h>
 #include <tinypbrt/detail/object_instance_internal.h>
 #include <tinypbrt/detail/object_internal.h>
 #include <tinypbrt/detail/options_internal.h>
@@ -27,9 +24,11 @@
 #include <tinypbrt/detail/parser_internal.h>
 #include <tinypbrt/detail/path_internal.h>
 #include <tinypbrt/detail/sampler_internal.h>
+#include <tinypbrt/detail/scene_internal.h>
 #include <tinypbrt/detail/shape_internal.h>
 #include <tinypbrt/detail/spectrum_convert_internal.h>
 #include <tinypbrt/detail/state_internal.h>
+#include <tinypbrt/detail/texture_image_internal.h>
 #include <tinypbrt/detail/texture_internal.h>
 #include <tinypbrt/detail/token_internal.h>
 #include <tinypbrt/detail/transform_internal.h>
@@ -51,11 +50,11 @@
  * @param path Path to include file.
  * @param out Output path.
  * @param out_size Output path size.
- * @return Error code (possible errors TPBRT_ERROR_OUT_OF_MEMORY, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_OUT_OF_MEMORY).
  * @ingroup scene-private
  */
-static tpbrt_error_t tpbrt_resolve_include_path(const tpbrt_char_t* const working_directory, const tpbrt_string_t path,
-												tpbrt_char_t* const out, const tpbrt_size_t out_size) {
+static tpbrt_result_t tpbrt_resolve_include_path(const tpbrt_char_t* const working_directory, const tpbrt_string_t path,
+  tpbrt_char_t* const out, const tpbrt_size_t out_size) {
 	const tpbrt_bool_t is_absolute =
 	  path.size > 0u && (path.data[0] == '/' || path.data[0] == '\\' || (path.size > 1u && path.data[1] == ':')) ? TPBRT_TRUE :
 																												   TPBRT_FALSE;
@@ -64,8 +63,8 @@ static tpbrt_error_t tpbrt_resolve_include_path(const tpbrt_char_t* const workin
 
 	tpbrt_size_t pos = 0u;
 		if (dir_len > 0u) {
-			const tpbrt_error_t err = tpbrt_copy_chars(out, out_size, working_directory, dir_len);
-				if (err != TPBRT_ERROR_NONE) { return err; }
+			const tpbrt_result_t err = tpbrt_copy_chars(out, out_size, working_directory, dir_len);
+				if (err != TPBRT_SUCCESS) { return err; }
 
 			pos		   = dir_len;
 			out[pos++] = '/';
@@ -77,15 +76,15 @@ static tpbrt_error_t tpbrt_resolve_include_path(const tpbrt_char_t* const workin
  * @brief Adds buffer to includes array.
  * @param includes Included paths.
  * @param buffer Path buffer.
- * @return Error code (possible errors TPBRT_ERROR_OUT_OF_MEMORY, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_OUT_OF_MEMORY).
  * @ingroup scene-private
  */
-static tpbrt_error_t tpbrt_scene_keep_buffer(tpbrt_string_array_t* const includes, const tpbrt_string_t buffer) {
+static tpbrt_result_t tpbrt_scene_keep_buffer(tpbrt_string_array_t* const includes, const tpbrt_string_t buffer) {
 	tpbrt_string_t* const tmp = tpbrt_realloc(includes->data, (includes->count + 1u) * sizeof(tpbrt_string_t));
 		if (tmp == TPBRT_NULL) { return TPBRT_ERROR_OUT_OF_MEMORY; }
 	includes->data					  = tmp;
 	includes->data[includes->count++] = buffer;
-	return TPBRT_ERROR_NONE;
+	return TPBRT_SUCCESS;
 }
 
 /**
@@ -101,37 +100,37 @@ typedef struct tpbrt_scene_source_t {
 	const tpbrt_char_t* working_directory;
 } tpbrt_scene_source_t;
 
-static tpbrt_error_t tpbrt_scene_load_source(const tpbrt_scene_source_t* source, const tpbrt_load_options_t* options,
-											 tpbrt_scene_t* out_scene);
+static tpbrt_result_t tpbrt_scene_load_source(const tpbrt_scene_source_t* source, const tpbrt_load_options_t* options,
+  tpbrt_scene_t* out_scene);
 
-tpbrt_error_t tpbrt_scene_load_from_file(const tpbrt_char_t* const filepath, tpbrt_scene_t* const out_scene) {
+tpbrt_result_t tpbrt_scene_load_from_file(const tpbrt_char_t* const filepath, tpbrt_scene_t* const out_scene) {
 	return tpbrt_scene_load_from_file_ex(filepath, TPBRT_NULL, out_scene);
 }
 
-tpbrt_error_t tpbrt_scene_load_from_file_ex(const tpbrt_char_t* const filepath, const tpbrt_load_options_t* const options,
-											tpbrt_scene_t* const out_scene) {
+tpbrt_result_t tpbrt_scene_load_from_file_ex(const tpbrt_char_t* const filepath, const tpbrt_load_options_t* const options,
+  tpbrt_scene_t* const out_scene) {
 		if (filepath == TPBRT_NULL || out_scene == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	const tpbrt_scene_source_t source = { filepath, TPBRT_NULL, TPBRT_NULL };
 	return tpbrt_scene_load_source(&source, options, out_scene);
 }
 
-static tpbrt_error_t tpbrt_scene_load_memory(const tpbrt_char_t* data, const tpbrt_char_t* working_directory,
-											 tpbrt_load_settings_t* settings, tpbrt_scene_t* out_scene);
+static tpbrt_result_t tpbrt_scene_load_memory(const tpbrt_char_t* data, const tpbrt_char_t* working_directory,
+  tpbrt_load_settings_t* settings, tpbrt_scene_t* out_scene);
 
 /**
  * @brief Reads the scene file and loads it, the working directory is the directory of the file.
  * @param filepath Path to the scene file.
  * @param settings Load settings.
  * @param out_scene Output scene (zeroed, with its internal data).
- * @return Error code.
+ * @return Result code.
  * @ingroup scene-private
  */
-static tpbrt_error_t tpbrt_scene_load_file(const tpbrt_char_t* const filepath, tpbrt_load_settings_t* const settings,
-										   tpbrt_scene_t* const out_scene) {
+static tpbrt_result_t tpbrt_scene_load_file(const tpbrt_char_t* const filepath, tpbrt_load_settings_t* const settings,
+  tpbrt_scene_t* const out_scene) {
 	tpbrt_string_t file_data;
-	tpbrt_error_t err = tpbrt_file_read(filepath, &file_data);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+	tpbrt_result_t err = tpbrt_file_read(filepath, &file_data);
+		if (err != TPBRT_SUCCESS) { return err; }
 
 	enum { WORKING_DIRECTORY_MAX_LENGTH = 1024 };
 
@@ -148,7 +147,7 @@ static tpbrt_error_t tpbrt_scene_load_file(const tpbrt_char_t* const filepath, t
 				if (dir_len < WORKING_DIRECTORY_MAX_LENGTH) {
 					err =
 					  tpbrt_copy_chars(working_directory, WORKING_DIRECTORY_MAX_LENGTH * sizeof(tpbrt_char_t), filepath, dir_len);
-						if (err != TPBRT_ERROR_NONE) {
+						if (err != TPBRT_SUCCESS) {
 							tpbrt_string_free(&file_data);
 							return err;
 						}
@@ -166,19 +165,18 @@ static tpbrt_error_t tpbrt_scene_load_file(const tpbrt_char_t* const filepath, t
  * @param info Camera create info.
  * @param transforms_list_builder Transforms list builder.
  * @param scene Current loading scene.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
  * @ingroup scene-private
  */
-static tpbrt_error_t tpbrt_scene_create_camera(tpbrt_camera_create_info_t* const info,
-											   tpbrt_transforms_list_builder_t* const transforms_list_builder,
-											   tpbrt_scene_t* const scene) {
+static tpbrt_result_t tpbrt_scene_create_camera(tpbrt_camera_create_info_t* const info,
+  tpbrt_transforms_list_builder_t* const transforms_list_builder, tpbrt_scene_t* const scene) {
 		if (info->camera_transform.start_transform.transform_idx == TPBRT_TRANSFORM_IDX_INVALID) {
 			tpbrt_mat4_animated_t identity;
 			tpbrt_mat4_identity(&identity.start);
 			tpbrt_mat4_identity(&identity.end);
-			const tpbrt_error_t err =
+			const tpbrt_result_t err =
 			  tpbrt_transforms_list_builder_append_animated(transforms_list_builder, &identity, &info->camera_transform);
-				if (err != TPBRT_ERROR_NONE) { return err; }
+				if (err != TPBRT_SUCCESS) { return err; }
 		}
 	tpbrt_camera_free(&scene->camera);
 	return tpbrt_camera_init(info, &scene->film, &scene->camera);
@@ -187,48 +185,48 @@ static tpbrt_error_t tpbrt_scene_create_camera(tpbrt_camera_create_info_t* const
 /**
  * @brief Initializes default scene values.
  * @param out_scene Output scene data.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
  * @ingroup scene-private
  */
-static tpbrt_error_t tpbrt_scene_init_defaults(tpbrt_scene_t* const out_scene) {
+static tpbrt_result_t tpbrt_scene_init_defaults(tpbrt_scene_t* const out_scene) {
 	out_scene->start_time = 0.0f;
 	out_scene->end_time	  = 1.0f;
 
-	tpbrt_error_t err	  = tpbrt_options_init(&out_scene->options);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+	tpbrt_result_t err	  = tpbrt_options_init(&out_scene->options);
+		if (err != TPBRT_SUCCESS) { return err; }
 
 	err = tpbrt_textures_list_init(&out_scene->textures);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+		if (err != TPBRT_SUCCESS) { return err; }
 
 	err = tpbrt_materials_list_init(&out_scene->materials);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+		if (err != TPBRT_SUCCESS) { return err; }
 
 	err = tpbrt_lights_list_init(&out_scene->lights);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+		if (err != TPBRT_SUCCESS) { return err; }
 
 	err = tpbrt_medias_list_init(&out_scene->medias);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+		if (err != TPBRT_SUCCESS) { return err; }
 
 	err = tpbrt_objects_list_init(&out_scene->objects);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+		if (err != TPBRT_SUCCESS) { return err; }
 
 	err = tpbrt_objects_instances_list_init(&out_scene->instances);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+		if (err != TPBRT_SUCCESS) { return err; }
 
 	err = tpbrt_accelerator_init_default(&out_scene->accelerator);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+		if (err != TPBRT_SUCCESS) { return err; }
 
 	err = tpbrt_integrator_init_default(&out_scene->integrator);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+		if (err != TPBRT_SUCCESS) { return err; }
 
 	err = tpbrt_sampler_init_default(&out_scene->sampler);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+		if (err != TPBRT_SUCCESS) { return err; }
 
 	err = tpbrt_film_init_default(&out_scene->film);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+		if (err != TPBRT_SUCCESS) { return err; }
 
 	err = tpbrt_filter_init_default(&out_scene->filter);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+		if (err != TPBRT_SUCCESS) { return err; }
 
 	return tpbrt_shapes_list_init(&out_scene->shapes);
 }
@@ -237,10 +235,10 @@ static tpbrt_error_t tpbrt_scene_init_defaults(tpbrt_scene_t* const out_scene) {
  * @brief Set current transform matrix.
  * @param current_state Current state.
  * @param transform Transform to set.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
  * @ingroup scene-private
  */
-static tpbrt_error_t tpbrt_scene_ctm_set(tpbrt_state_t* const current_state, const tpbrt_mat4_t* const transform) {
+static tpbrt_result_t tpbrt_scene_ctm_set(tpbrt_state_t* const current_state, const tpbrt_mat4_t* const transform) {
 		if (current_state == TPBRT_NULL || transform == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 		if (current_state->active_ctm == TPBRT_ACTIVE_CTM_ALL || current_state->active_ctm == TPBRT_ACTIVE_CTM_START_TIME) {
@@ -250,18 +248,18 @@ static tpbrt_error_t tpbrt_scene_ctm_set(tpbrt_state_t* const current_state, con
 		if (current_state->active_ctm == TPBRT_ACTIVE_CTM_ALL || current_state->active_ctm == TPBRT_ACTIVE_CTM_END_TIME) {
 			current_state->ctm.end = *transform;
 		}
-	return TPBRT_ERROR_NONE;
+	return TPBRT_SUCCESS;
 }
 
 /**
  * @brief Set animated current transform matrix.
  * @param current_state Current state.
  * @param transform Animated transform to set.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
  * @ingroup scene-private
  */
-static tpbrt_error_t tpbrt_scene_ctm_set_animated(tpbrt_state_t* const current_state,
-												  const tpbrt_mat4_animated_t* const transform) {
+static tpbrt_result_t tpbrt_scene_ctm_set_animated(tpbrt_state_t* const current_state,
+  const tpbrt_mat4_animated_t* const transform) {
 		if (current_state == TPBRT_NULL || transform == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 		if (current_state->active_ctm == TPBRT_ACTIVE_CTM_ALL || current_state->active_ctm == TPBRT_ACTIVE_CTM_START_TIME) {
@@ -272,17 +270,17 @@ static tpbrt_error_t tpbrt_scene_ctm_set_animated(tpbrt_state_t* const current_s
 			current_state->ctm.end = transform->end;
 		}
 
-	return TPBRT_ERROR_NONE;
+	return TPBRT_SUCCESS;
 }
 
 /**
  * @brief Multiply current transform matrix.
  * @param current_state Current state.
  * @param transform Transform to multiply.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
  * @ingroup scene-private
  */
-static tpbrt_error_t tpbrt_scene_ctm_multiply(tpbrt_state_t* const current_state, const tpbrt_mat4_t* const transform) {
+static tpbrt_result_t tpbrt_scene_ctm_multiply(tpbrt_state_t* const current_state, const tpbrt_mat4_t* const transform) {
 		if (current_state == TPBRT_NULL || transform == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	tpbrt_mat4_t res;
@@ -297,16 +295,16 @@ static tpbrt_error_t tpbrt_scene_ctm_multiply(tpbrt_state_t* const current_state
 			current_state->ctm.end = res;
 		}
 
-	return TPBRT_ERROR_NONE;
+	return TPBRT_SUCCESS;
 }
 
 /**
  * @brief Process identity directive.
  * @param current_state Current state.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
  * @ingroup scene-private
  */
-static tpbrt_error_t tpbrt_scene_directive_identity(tpbrt_state_t* const current_state) {
+static tpbrt_result_t tpbrt_scene_directive_identity(tpbrt_state_t* const current_state) {
 		if (current_state == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	tpbrt_mat4_t identity;
@@ -319,10 +317,10 @@ static tpbrt_error_t tpbrt_scene_directive_identity(tpbrt_state_t* const current
  * @brief Process translate directive.
  * @param current_state Current state.
  * @param element Parsed element data.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
  * @ingroup scene-private
  */
-static tpbrt_error_t tpbrt_scene_directive_translate(tpbrt_state_t* const current_state, const tpbrt_element_t* const element) {
+static tpbrt_result_t tpbrt_scene_directive_translate(tpbrt_state_t* const current_state, const tpbrt_element_t* const element) {
 		if (current_state == TPBRT_NULL || element == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	tpbrt_mat4_t translation;
@@ -335,10 +333,10 @@ static tpbrt_error_t tpbrt_scene_directive_translate(tpbrt_state_t* const curren
  * @brief Process scale directive.
  * @param current_state Current state.
  * @param element Parsed element data.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
  * @ingroup scene-private
  */
-static tpbrt_error_t tpbrt_scene_directive_scale(tpbrt_state_t* const current_state, const tpbrt_element_t* const element) {
+static tpbrt_result_t tpbrt_scene_directive_scale(tpbrt_state_t* const current_state, const tpbrt_element_t* const element) {
 		if (current_state == TPBRT_NULL || element == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	tpbrt_mat4_t scale;
@@ -351,10 +349,10 @@ static tpbrt_error_t tpbrt_scene_directive_scale(tpbrt_state_t* const current_st
  * @brief Process rotate directive.
  * @param current_state Current state.
  * @param element Parsed element data.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
  * @ingroup scene-private
  */
-static tpbrt_error_t tpbrt_scene_directive_rotate(tpbrt_state_t* const current_state, const tpbrt_element_t* const element) {
+static tpbrt_result_t tpbrt_scene_directive_rotate(tpbrt_state_t* const current_state, const tpbrt_element_t* const element) {
 		if (current_state == TPBRT_NULL || element == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	tpbrt_mat4_t rotation;
@@ -367,10 +365,10 @@ static tpbrt_error_t tpbrt_scene_directive_rotate(tpbrt_state_t* const current_s
  * @brief Process look at directive.
  * @param current_state Current state.
  * @param element Parsed element data.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
  * @ingroup scene-private
  */
-static tpbrt_error_t tpbrt_scene_directive_look_at(tpbrt_state_t* const current_state, const tpbrt_element_t* const element) {
+static tpbrt_result_t tpbrt_scene_directive_look_at(tpbrt_state_t* const current_state, const tpbrt_element_t* const element) {
 		if (current_state == TPBRT_NULL || element == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	tpbrt_mat4_t look_at;
@@ -384,12 +382,11 @@ static tpbrt_error_t tpbrt_scene_directive_look_at(tpbrt_state_t* const current_
  * @param current_state Current state.
  * @param element Parsed element data.
  * @param named_coord_systems Named coordinate systems map.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
  * @ingroup scene-private
  */
-static tpbrt_error_t tpbrt_scene_directive_coordintate_system(const tpbrt_state_t* const current_state,
-															  const tpbrt_element_t* const element,
-															  tpbrt_coord_system_map_t* const named_coord_systems) {
+static tpbrt_result_t tpbrt_scene_directive_coordintate_system(const tpbrt_state_t* const current_state,
+  const tpbrt_element_t* const element, tpbrt_coord_system_map_t* const named_coord_systems) {
 		if (current_state == TPBRT_NULL || element == TPBRT_NULL || named_coord_systems == TPBRT_NULL) {
 			return TPBRT_ERROR_INVALID_POINTER;
 		}
@@ -402,19 +399,18 @@ static tpbrt_error_t tpbrt_scene_directive_coordintate_system(const tpbrt_state_
  * @param current_state Current state.
  * @param element Parsed element data.
  * @param named_coord_systems Named coordinate systems map.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
  * @ingroup scene-private
  */
-static tpbrt_error_t tpbrt_scene_directive_coord_sys_transform(tpbrt_state_t* const current_state,
-															   const tpbrt_element_t* const element,
-															   const tpbrt_coord_system_map_t* const named_coord_systems) {
+static tpbrt_result_t tpbrt_scene_directive_coord_sys_transform(tpbrt_state_t* const current_state,
+  const tpbrt_element_t* const element, const tpbrt_coord_system_map_t* const named_coord_systems) {
 		if (current_state == TPBRT_NULL || element == TPBRT_NULL || named_coord_systems == TPBRT_NULL) {
 			return TPBRT_ERROR_INVALID_POINTER;
 		}
 
 	tpbrt_mat4_animated_t mat;
-		if (tpbrt_coord_system_map_get(named_coord_systems, element->as.named_entity.name, &mat) != TPBRT_ERROR_NONE) {
-			return TPBRT_ERROR_NONE;
+		if (tpbrt_coord_system_map_get(named_coord_systems, element->as.named_entity.name, &mat) != TPBRT_SUCCESS) {
+			return TPBRT_SUCCESS;
 		}
 
 	return tpbrt_scene_ctm_set_animated(current_state, &mat);
@@ -424,10 +420,10 @@ static tpbrt_error_t tpbrt_scene_directive_coord_sys_transform(tpbrt_state_t* co
  * @brief Process transform directive.
  * @param current_state Current state.
  * @param element Parsed element data.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
  * @ingroup scene-private
  */
-static tpbrt_error_t tpbrt_scene_directive_transform(tpbrt_state_t* const current_state, const tpbrt_element_t* const element) {
+static tpbrt_result_t tpbrt_scene_directive_transform(tpbrt_state_t* const current_state, const tpbrt_element_t* const element) {
 		if (current_state == TPBRT_NULL || element == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	tpbrt_mat4_t transform;
@@ -440,11 +436,11 @@ static tpbrt_error_t tpbrt_scene_directive_transform(tpbrt_state_t* const curren
  * @brief Process concat transform directive.
  * @param current_state Current state.
  * @param element Parsed element data.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
  * @ingroup scene-private
  */
-static tpbrt_error_t tpbrt_scene_directive_concat_transform(tpbrt_state_t* const current_state,
-															const tpbrt_element_t* const element) {
+static tpbrt_result_t tpbrt_scene_directive_concat_transform(tpbrt_state_t* const current_state,
+  const tpbrt_element_t* const element) {
 		if (current_state == TPBRT_NULL || element == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	tpbrt_mat4_t right;
@@ -458,48 +454,48 @@ static tpbrt_error_t tpbrt_scene_directive_concat_transform(tpbrt_state_t* const
  * @param element Parsed element data.
  * @param is_world_block TPBRT_TRUE if world begin directive was already processed else TPBRT_FALSE.
  * @param out_scene Output scene data.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
  * @ingroup scene-private
  */
-static tpbrt_error_t tpbrt_scene_directive_transform_times(const tpbrt_element_t* const element,
-														   const tpbrt_bool_t is_world_block, tpbrt_scene_t* const out_scene) {
+static tpbrt_result_t tpbrt_scene_directive_transform_times(const tpbrt_element_t* const element,
+  const tpbrt_bool_t is_world_block, tpbrt_scene_t* const out_scene) {
 		if (element == TPBRT_NULL || out_scene == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 		if (is_world_block == TPBRT_TRUE) { return TPBRT_ERROR_UNEXPECTED_TOKEN; }
 
 	out_scene->start_time = element->as.transform_times.start;
 	out_scene->end_time	  = element->as.transform_times.end;
-	return TPBRT_ERROR_NONE;
+	return TPBRT_SUCCESS;
 }
 
 /**
  * @brief Process active transform directive.
  * @param current_state Current state.
  * @param element Parsed element data.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
  * @ingroup scene-private
  */
-static tpbrt_error_t tpbrt_scene_directive_active_transform(tpbrt_state_t* const current_state,
-															const tpbrt_element_t* const element) {
+static tpbrt_result_t tpbrt_scene_directive_active_transform(tpbrt_state_t* const current_state,
+  const tpbrt_element_t* const element) {
 		if (current_state == TPBRT_NULL || element == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	static const tpbrt_string_t StartTimeStr = TPBRT_STRING_INIT("StartTime");
-	static const tpbrt_string_t EndTimeStr	 = TPBRT_STRING_INIT("EndTime");
-	static const tpbrt_string_t AllStr		 = TPBRT_STRING_INIT("All");
+	static const tpbrt_string_t START_TIME_STR = TPBRT_STRING_INIT("StartTime");
+	static const tpbrt_string_t END_TIME_STR   = TPBRT_STRING_INIT("EndTime");
+	static const tpbrt_string_t ALL_STR		   = TPBRT_STRING_INIT("All");
 
-		if (tpbrt_string_equals(element->as.single_string.type_name, StartTimeStr)) {
+		if (tpbrt_string_equals(element->as.single_string.type_name, START_TIME_STR)) {
 			current_state->active_ctm = TPBRT_ACTIVE_CTM_START_TIME;
-			return TPBRT_ERROR_NONE;
+			return TPBRT_SUCCESS;
 		}
 
-		if (tpbrt_string_equals(element->as.single_string.type_name, EndTimeStr)) {
+		if (tpbrt_string_equals(element->as.single_string.type_name, END_TIME_STR)) {
 			current_state->active_ctm = TPBRT_ACTIVE_CTM_END_TIME;
-			return TPBRT_ERROR_NONE;
+			return TPBRT_SUCCESS;
 		}
 
-		if (tpbrt_string_equals(element->as.single_string.type_name, AllStr)) {
+		if (tpbrt_string_equals(element->as.single_string.type_name, ALL_STR)) {
 			current_state->active_ctm = TPBRT_ACTIVE_CTM_ALL;
-			return TPBRT_ERROR_NONE;
+			return TPBRT_SUCCESS;
 		}
 
 	return TPBRT_ERROR_UNEXPECTED_TOKEN;
@@ -512,13 +508,12 @@ static tpbrt_error_t tpbrt_scene_directive_active_transform(tpbrt_state_t* const
  * @param parsers Parsers array.
  * @param parsers_count Number of parsers.
  * @param element Parsed element data.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
  * @ingroup scene-private
  */
-static tpbrt_error_t tpbrt_scene_directive_include(const tpbrt_char_t* const working_directory,
-												   tpbrt_string_array_t* const includes,
-												   tpbrt_parser_t parsers[TPBRT_MAX_INCLUDE_DEPTH],
-												   tpbrt_size_t* const parsers_count, const tpbrt_element_t* const element) {
+static tpbrt_result_t tpbrt_scene_directive_include(const tpbrt_char_t* const working_directory,
+  tpbrt_string_array_t* const includes, tpbrt_parser_t parsers[TPBRT_MAX_INCLUDE_DEPTH], tpbrt_size_t* const parsers_count,
+  const tpbrt_element_t* const element) {
 		if (working_directory == TPBRT_NULL || includes == TPBRT_NULL || parsers == TPBRT_NULL || element == TPBRT_NULL ||
 			parsers_count == TPBRT_NULL) {
 			return TPBRT_ERROR_INVALID_POINTER;
@@ -529,24 +524,24 @@ static tpbrt_error_t tpbrt_scene_directive_include(const tpbrt_char_t* const wor
 	enum { MAX_PATH_LENGTH = 4096 };
 
 	tpbrt_char_t path[MAX_PATH_LENGTH];
-	tpbrt_error_t err = tpbrt_resolve_include_path(working_directory, element->as.include_import.path, path, MAX_PATH_LENGTH);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+	tpbrt_result_t err = tpbrt_resolve_include_path(working_directory, element->as.include_import.path, path, MAX_PATH_LENGTH);
+		if (err != TPBRT_SUCCESS) { return err; }
 
 	tpbrt_string_t file_data;
 	err = tpbrt_file_read(path, &file_data);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+		if (err != TPBRT_SUCCESS) { return err; }
 
 	err = tpbrt_scene_keep_buffer(includes, file_data);
-		if (err != TPBRT_ERROR_NONE) {
+		if (err != TPBRT_SUCCESS) {
 			tpbrt_string_free(&file_data);
 			return err;
 		}
 
 	err = tpbrt_parser_init(&parsers[*parsers_count], file_data);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+		if (err != TPBRT_SUCCESS) { return err; }
 	++(*parsers_count);
 
-	return TPBRT_ERROR_NONE;
+	return TPBRT_SUCCESS;
 }
 
 /**
@@ -556,13 +551,12 @@ static tpbrt_error_t tpbrt_scene_directive_include(const tpbrt_char_t* const wor
  * @param parsers Parsers array.
  * @param parsers_count Number of parsers.
  * @param element Parsed element data.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
  * @ingroup scene-private
  */
-static tpbrt_error_t tpbrt_scene_directive_import(const tpbrt_char_t* const working_directory,
-												  tpbrt_string_array_t* const includes,
-												  tpbrt_parser_t parsers[TPBRT_MAX_INCLUDE_DEPTH],
-												  tpbrt_size_t* const parsers_count, const tpbrt_element_t* const element) {
+static tpbrt_result_t tpbrt_scene_directive_import(const tpbrt_char_t* const working_directory,
+  tpbrt_string_array_t* const includes, tpbrt_parser_t parsers[TPBRT_MAX_INCLUDE_DEPTH], tpbrt_size_t* const parsers_count,
+  const tpbrt_element_t* const element) {
 	return tpbrt_scene_directive_include(working_directory, includes, parsers, parsers_count, element);
 }
 
@@ -571,11 +565,11 @@ static tpbrt_error_t tpbrt_scene_directive_import(const tpbrt_char_t* const work
  * @param options Options data.
  * @param is_world_block TPBRT_TRUE if world begin directive was already processed else TPBRT_FALSE.
  * @param element Parsed element data.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
  * @ingroup scene-private
  */
-static tpbrt_error_t tpbrt_scene_directive_option(tpbrt_options_t* const options, const tpbrt_bool_t is_world_block,
-												  const tpbrt_element_t* const element) {
+static tpbrt_result_t tpbrt_scene_directive_option(tpbrt_options_t* const options, const tpbrt_bool_t is_world_block,
+  const tpbrt_element_t* const element) {
 		if (options == TPBRT_NULL || element == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 		if (is_world_block == TPBRT_TRUE) { return TPBRT_ERROR_UNEXPECTED_TOKEN; }
@@ -591,14 +585,12 @@ static tpbrt_error_t tpbrt_scene_directive_option(tpbrt_options_t* const options
  * @param is_world_block TPBRT_TRUE if world begin directive was already processed else TPBRT_FALSE.
  * @param element Parsed element data.
  * @param named_coord_systems Named coordinates systems map.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
  * @ingroup scene-private
  */
-static tpbrt_error_t tpbrt_scene_directive_camera(const tpbrt_state_t* const current_state,
-												  tpbrt_transforms_list_builder_t* const transforms_list_builder,
-												  tpbrt_camera_create_info_t* const camera_create_info,
-												  const tpbrt_bool_t is_world_block, const tpbrt_element_t* const element,
-												  tpbrt_coord_system_map_t* const named_coord_systems) {
+static tpbrt_result_t tpbrt_scene_directive_camera(const tpbrt_state_t* const current_state,
+  tpbrt_transforms_list_builder_t* const transforms_list_builder, tpbrt_camera_create_info_t* const camera_create_info,
+  const tpbrt_bool_t is_world_block, const tpbrt_element_t* const element, tpbrt_coord_system_map_t* const named_coord_systems) {
 		if (current_state == TPBRT_NULL || transforms_list_builder == TPBRT_NULL || camera_create_info == TPBRT_NULL ||
 			element == TPBRT_NULL || named_coord_systems == TPBRT_NULL) {
 			return TPBRT_ERROR_INVALID_POINTER;
@@ -611,17 +603,16 @@ static tpbrt_error_t tpbrt_scene_directive_camera(const tpbrt_state_t* const cur
 	tpbrt_mat4_inverse(&camera_to_world.end, &current_state->ctm.end);
 
 	tpbrt_transform_animated_t transform;
-	tpbrt_error_t err = tpbrt_transforms_list_builder_append_animated(transforms_list_builder, &camera_to_world, &transform);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+	tpbrt_result_t err = tpbrt_transforms_list_builder_append_animated(transforms_list_builder, &camera_to_world, &transform);
+		if (err != TPBRT_SUCCESS) { return err; }
 
 	tpbrt_camera_create_info_free(camera_create_info);
 	err = tpbrt_camera_create_info_init(element->as.generic_with_params.type_name, &element->as.generic_with_params.params,
-										transform, current_state->current_inside_medium, current_state->current_outside_medium,
-										camera_create_info);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+	  transform, current_state->current_inside_medium, current_state->current_outside_medium, camera_create_info);
+		if (err != TPBRT_SUCCESS) { return err; }
 
-	static const tpbrt_string_t CamStr = TPBRT_STRING_INIT("camera");
-	return tpbrt_coord_system_map_insert(named_coord_systems, CamStr, &camera_to_world);
+	static const tpbrt_string_t CAM_STR = TPBRT_STRING_INIT("camera");
+	return tpbrt_coord_system_map_insert(named_coord_systems, CAM_STR, &camera_to_world);
 }
 
 /**
@@ -629,11 +620,11 @@ static tpbrt_error_t tpbrt_scene_directive_camera(const tpbrt_state_t* const cur
  * @param is_world_block TPBRT_TRUE if world begin directive was already processed else TPBRT_FALSE.
  * @param element Parsed element data.
  * @param sampler Output sampler data.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
  * @ingroup scene-private
  */
-static tpbrt_error_t tpbrt_scene_directive_sampler(const tpbrt_bool_t is_world_block, const tpbrt_element_t* const element,
-												   tpbrt_sampler_t* const sampler) {
+static tpbrt_result_t tpbrt_scene_directive_sampler(const tpbrt_bool_t is_world_block, const tpbrt_element_t* const element,
+  tpbrt_sampler_t* const sampler) {
 		if (element == TPBRT_NULL || sampler == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 		if (is_world_block == TPBRT_TRUE) { return TPBRT_ERROR_UNEXPECTED_TOKEN; }
@@ -645,14 +636,15 @@ static tpbrt_error_t tpbrt_scene_directive_sampler(const tpbrt_bool_t is_world_b
  * @brief Process color space directive.
  * @param current_state Current state.
  * @param element Parsed element data.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
  * @ingroup scene-private
  */
-static tpbrt_error_t tpbrt_scene_directive_color_space(tpbrt_state_t* const current_state, const tpbrt_element_t* const element) {
+static tpbrt_result_t tpbrt_scene_directive_color_space(tpbrt_state_t* const current_state,
+  const tpbrt_element_t* const element) {
 		if (current_state == TPBRT_NULL || element == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	tpbrt_color_space_t color_space	   = TPBRT_COLOR_SPACE_MAX_NUM;
-	const tpbrt_error_t err			   = tpbrt_color_space_from_string(element->as.single_string.type_name, &color_space);
+	const tpbrt_result_t err		   = tpbrt_color_space_from_string(element->as.single_string.type_name, &color_space);
 	current_state->current_color_space = color_space;
 	return err;
 }
@@ -662,11 +654,11 @@ static tpbrt_error_t tpbrt_scene_directive_color_space(tpbrt_state_t* const curr
  * @param is_world_block TPBRT_TRUE if world begin directive was already processed else TPBRT_FALSE.
  * @param element Parsed element data.
  * @param film Output film data.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
  * @ingroup scene-private
  */
-static tpbrt_error_t tpbrt_scene_directive_film(const tpbrt_bool_t is_world_block, const tpbrt_element_t* const element,
-												tpbrt_film_t* const film) {
+static tpbrt_result_t tpbrt_scene_directive_film(const tpbrt_bool_t is_world_block, const tpbrt_element_t* const element,
+  tpbrt_film_t* const film) {
 		if (element == TPBRT_NULL || film == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 		if (is_world_block == TPBRT_TRUE) { return TPBRT_ERROR_UNEXPECTED_TOKEN; }
@@ -681,11 +673,11 @@ static tpbrt_error_t tpbrt_scene_directive_film(const tpbrt_bool_t is_world_bloc
  * @param is_world_block TPBRT_TRUE if world begin directive was already processed else TPBRT_FALSE.
  * @param element Parsed element data.
  * @param filter Output filter data.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
  * @ingroup scene-private
  */
-static tpbrt_error_t tpbrt_scene_directive_pixel_filter(const tpbrt_bool_t is_world_block, const tpbrt_element_t* const element,
-														tpbrt_filter_t* const filter) {
+static tpbrt_result_t tpbrt_scene_directive_pixel_filter(const tpbrt_bool_t is_world_block, const tpbrt_element_t* const element,
+  tpbrt_filter_t* const filter) {
 		if (element == TPBRT_NULL || filter == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 		if (is_world_block == TPBRT_TRUE) { return TPBRT_ERROR_UNEXPECTED_TOKEN; }
@@ -698,11 +690,11 @@ static tpbrt_error_t tpbrt_scene_directive_pixel_filter(const tpbrt_bool_t is_wo
  * @param is_world_block TPBRT_TRUE if world begin directive was already processed else TPBRT_FALSE.
  * @param element Parsed element data.
  * @param integrator Output integrator data.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
  * @ingroup scene-private
  */
-static tpbrt_error_t tpbrt_scene_directive_integrator(const tpbrt_bool_t is_world_block, const tpbrt_element_t* const element,
-													  tpbrt_integrator_t* const integrator) {
+static tpbrt_result_t tpbrt_scene_directive_integrator(const tpbrt_bool_t is_world_block, const tpbrt_element_t* const element,
+  tpbrt_integrator_t* const integrator) {
 		if (element == TPBRT_NULL || integrator == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 		if (is_world_block == TPBRT_TRUE) { return TPBRT_ERROR_UNEXPECTED_TOKEN; }
@@ -715,17 +707,17 @@ static tpbrt_error_t tpbrt_scene_directive_integrator(const tpbrt_bool_t is_worl
  * @param is_world_block TPBRT_TRUE if world begin directive was already processed else TPBRT_FALSE.
  * @param element Parsed element data.
  * @param accelerator Output accelerator data.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
  * @ingroup scene-private
  */
-static tpbrt_error_t tpbrt_scene_directive_accelerator(const tpbrt_bool_t is_world_block, const tpbrt_element_t* const element,
-													   tpbrt_accelerator_t* const accelerator) {
+static tpbrt_result_t tpbrt_scene_directive_accelerator(const tpbrt_bool_t is_world_block, const tpbrt_element_t* const element,
+  tpbrt_accelerator_t* const accelerator) {
 		if (element == TPBRT_NULL || accelerator == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 		if (is_world_block == TPBRT_TRUE) { return TPBRT_ERROR_UNEXPECTED_TOKEN; }
 
 	return tpbrt_accelerator_init(element->as.generic_with_params.type_name, &element->as.generic_with_params.params,
-								  accelerator);
+	  accelerator);
 }
 
 /**
@@ -736,14 +728,12 @@ static tpbrt_error_t tpbrt_scene_directive_accelerator(const tpbrt_bool_t is_wor
  * @param is_world_block TPBRT_TRUE if world begin directive was already processed else TPBRT_FALSE.
  * @param camera_created Sets camera create to true if camera was created.
  * @param out_scene Output scene data.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
  * @ingroup scene-private
  */
-static tpbrt_error_t tpbrt_scene_directive_world_begin(tpbrt_state_t* const current_state,
-													   tpbrt_camera_create_info_t* const camera_create_info,
-													   tpbrt_transforms_list_builder_t* const transforms_list_builder,
-													   tpbrt_bool_t* const is_world_block, tpbrt_bool_t* const camera_created,
-													   tpbrt_scene_t* const out_scene) {
+static tpbrt_result_t tpbrt_scene_directive_world_begin(tpbrt_state_t* const current_state,
+  tpbrt_camera_create_info_t* const camera_create_info, tpbrt_transforms_list_builder_t* const transforms_list_builder,
+  tpbrt_bool_t* const is_world_block, tpbrt_bool_t* const camera_created, tpbrt_scene_t* const out_scene) {
 		if (current_state == TPBRT_NULL || camera_create_info == TPBRT_NULL || transforms_list_builder == TPBRT_NULL ||
 			is_world_block == TPBRT_NULL || camera_created == TPBRT_NULL || out_scene == TPBRT_NULL) {
 			return TPBRT_ERROR_INVALID_POINTER;
@@ -751,31 +741,31 @@ static tpbrt_error_t tpbrt_scene_directive_world_begin(tpbrt_state_t* const curr
 
 		if (*is_world_block == TPBRT_TRUE) { return TPBRT_ERROR_WORLD_ALREADY_STARTED; }
 
-	const tpbrt_error_t err = tpbrt_scene_create_camera(camera_create_info, transforms_list_builder, out_scene);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+	const tpbrt_result_t err = tpbrt_scene_create_camera(camera_create_info, transforms_list_builder, out_scene);
+		if (err != TPBRT_SUCCESS) { return err; }
 	*camera_created = TPBRT_TRUE;
 
 	*is_world_block = TPBRT_TRUE;
 	tpbrt_mat4_identity(&current_state->ctm.start);
 	tpbrt_mat4_identity(&current_state->ctm.end);
-	return TPBRT_ERROR_NONE;
+	return TPBRT_SUCCESS;
 }
 
 /**
  * @brief Process attribute begin directive.
  * @param current_state Current state.
  * @param states States stack.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
  * @ingroup scene-private
  */
-static tpbrt_error_t tpbrt_scene_directive_attribute_begin(const tpbrt_state_t* const current_state,
-														   tpbrt_states_stack_t* const states) {
+static tpbrt_result_t tpbrt_scene_directive_attribute_begin(const tpbrt_state_t* const current_state,
+  tpbrt_states_stack_t* const states) {
 		if (current_state == TPBRT_NULL || states == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	tpbrt_state_t cloned;
 
-	const tpbrt_error_t err = tpbrt_state_clone(&cloned, current_state);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+	const tpbrt_result_t err = tpbrt_state_clone(&cloned, current_state);
+		if (err != TPBRT_SUCCESS) { return err; }
 
 	cloned.type = TPBRT_STATE_TYPE_ATTRIBUTE;
 	return tpbrt_states_stack_push(states, &cloned);
@@ -785,11 +775,11 @@ static tpbrt_error_t tpbrt_scene_directive_attribute_begin(const tpbrt_state_t* 
  * @brief Process transform begin directive.
  * @param current_state Current state.
  * @param states States stack.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
  * @ingroup scene-private
  */
-static tpbrt_error_t tpbrt_scene_directive_transform_begin(const tpbrt_state_t* const current_state,
-														   tpbrt_states_stack_t* const states) {
+static tpbrt_result_t tpbrt_scene_directive_transform_begin(const tpbrt_state_t* const current_state,
+  tpbrt_states_stack_t* const states) {
 	return tpbrt_scene_directive_attribute_begin(current_state, states);
 }
 
@@ -797,10 +787,11 @@ static tpbrt_error_t tpbrt_scene_directive_transform_begin(const tpbrt_state_t* 
  * @brief Process attribute end directive.
  * @param current_state Current state.
  * @param states Statest stack.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
  * @ingroup scene-private
  */
-static tpbrt_error_t tpbrt_scene_directive_attribute_end(tpbrt_state_t* const current_state, tpbrt_states_stack_t* const states) {
+static tpbrt_result_t tpbrt_scene_directive_attribute_end(tpbrt_state_t* const current_state,
+  tpbrt_states_stack_t* const states) {
 		if (current_state == TPBRT_NULL || states == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 		if (states->count == 0) { return TPBRT_ERROR_TOO_MANY_END_ATTRIBUTES; }
@@ -815,10 +806,11 @@ static tpbrt_error_t tpbrt_scene_directive_attribute_end(tpbrt_state_t* const cu
  * @brief Process transform end directive.
  * @param current_state Current state.
  * @param states States stack.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
  * @ingroup scene-private
  */
-static tpbrt_error_t tpbrt_scene_directive_transform_end(tpbrt_state_t* const current_state, tpbrt_states_stack_t* const states) {
+static tpbrt_result_t tpbrt_scene_directive_transform_end(tpbrt_state_t* const current_state,
+  tpbrt_states_stack_t* const states) {
 	return tpbrt_scene_directive_attribute_end(current_state, states);
 }
 
@@ -826,52 +818,52 @@ static tpbrt_error_t tpbrt_scene_directive_transform_end(tpbrt_state_t* const cu
  * @brief Process attribute directive.
  * @param current_state Current state.
  * @param element Parsed element data.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
  * @ingroup scene-private
  */
-static tpbrt_error_t tpbrt_scene_directive_attribute(tpbrt_state_t* const current_state, const tpbrt_element_t* const element) {
+static tpbrt_result_t tpbrt_scene_directive_attribute(tpbrt_state_t* const current_state, const tpbrt_element_t* const element) {
 		if (current_state == TPBRT_NULL || element == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	static const tpbrt_string_t ShapeStr	= TPBRT_STRING_INIT("shape");
-	static const tpbrt_string_t LightStr	= TPBRT_STRING_INIT("light");
-	static const tpbrt_string_t MaterialStr = TPBRT_STRING_INIT("material");
-	static const tpbrt_string_t TextureStr	= TPBRT_STRING_INIT("texture");
-	static const tpbrt_string_t MediumStr	= TPBRT_STRING_INIT("medium");
+	static const tpbrt_string_t SHAPE_STR	 = TPBRT_STRING_INIT("shape");
+	static const tpbrt_string_t LIGHT_STR	 = TPBRT_STRING_INIT("light");
+	static const tpbrt_string_t MATERIAL_STR = TPBRT_STRING_INIT("material");
+	static const tpbrt_string_t TEXTURE_STR	 = TPBRT_STRING_INIT("texture");
+	static const tpbrt_string_t MEDIUM_STR	 = TPBRT_STRING_INIT("medium");
 
-		if (tpbrt_string_equals(element->as.attribute.target, ShapeStr)) {
+		if (tpbrt_string_equals(element->as.attribute.target, SHAPE_STR)) {
 			return tpbrt_params_list_extend(&current_state->shape_params, &element->as.attribute.params);
 		}
 
-		if (tpbrt_string_equals(element->as.attribute.target, LightStr)) {
+		if (tpbrt_string_equals(element->as.attribute.target, LIGHT_STR)) {
 			return tpbrt_params_list_extend(&current_state->light_params, &element->as.attribute.params);
 		}
 
-		if (tpbrt_string_equals(element->as.attribute.target, MaterialStr)) {
+		if (tpbrt_string_equals(element->as.attribute.target, MATERIAL_STR)) {
 			return tpbrt_params_list_extend(&current_state->material_params, &element->as.attribute.params);
 		}
 
-		if (tpbrt_string_equals(element->as.attribute.target, TextureStr)) {
+		if (tpbrt_string_equals(element->as.attribute.target, TEXTURE_STR)) {
 			return tpbrt_params_list_extend(&current_state->texture_params, &element->as.attribute.params);
 		}
 
-		if (tpbrt_string_equals(element->as.attribute.target, MediumStr)) {
+		if (tpbrt_string_equals(element->as.attribute.target, MEDIUM_STR)) {
 			return tpbrt_params_list_extend(&current_state->medium_params, &element->as.attribute.params);
 		}
 
-	return TPBRT_ERROR_NONE;
+	return TPBRT_SUCCESS;
 }
 
 /**
  * @brief Process reverse orientation directive.
  * @param current_state Current state.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
  * @ingroup scene-private
  */
-static tpbrt_error_t tpbrt_scene_directive_reverse_orientation(tpbrt_state_t* const current_state) {
+static tpbrt_result_t tpbrt_scene_directive_reverse_orientation(tpbrt_state_t* const current_state) {
 		if (current_state == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	current_state->reverse_orientation = current_state->reverse_orientation == TPBRT_TRUE ? TPBRT_FALSE : TPBRT_TRUE;
-	return TPBRT_ERROR_NONE;
+	return TPBRT_SUCCESS;
 }
 
 /**
@@ -883,13 +875,12 @@ static tpbrt_error_t tpbrt_scene_directive_reverse_orientation(tpbrt_state_t* co
  * @param textures Textures list (TPBRT_NULL when textures are skipped).
  * @param settings Load settings (shape conversions).
  * @param out_scene Output scene data.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
  * @ingroup scene-private
  */
-static tpbrt_error_t tpbrt_scene_directive_shape(const tpbrt_state_t* const current_state, const tpbrt_bool_t is_world_block,
-												 tpbrt_transforms_list_builder_t* const transforms_list_builder,
-												 tpbrt_element_t* const element, const tpbrt_textures_list_t* const textures,
-												 const tpbrt_load_settings_t* const settings, tpbrt_scene_t* const out_scene) {
+static tpbrt_result_t tpbrt_scene_directive_shape(const tpbrt_state_t* const current_state, const tpbrt_bool_t is_world_block,
+  tpbrt_transforms_list_builder_t* const transforms_list_builder, tpbrt_element_t* const element,
+  const tpbrt_textures_list_t* const textures, const tpbrt_load_settings_t* const settings, tpbrt_scene_t* const out_scene) {
 		if (current_state == TPBRT_NULL || transforms_list_builder == TPBRT_NULL || element == TPBRT_NULL ||
 			settings == TPBRT_NULL || out_scene == TPBRT_NULL) {
 			return TPBRT_ERROR_INVALID_POINTER;
@@ -897,27 +888,26 @@ static tpbrt_error_t tpbrt_scene_directive_shape(const tpbrt_state_t* const curr
 
 		if (is_world_block == TPBRT_FALSE) { return TPBRT_ERROR_UNEXPECTED_TOKEN; }
 
-	tpbrt_error_t err = tpbrt_params_list_extend_missing(&element->as.generic_with_params.params, &current_state->shape_params);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+	tpbrt_result_t err = tpbrt_params_list_extend_missing(&element->as.generic_with_params.params, &current_state->shape_params);
+		if (err != TPBRT_SUCCESS) { return err; }
 
 	tpbrt_transform_animated_t transform;
 	err = tpbrt_transforms_list_builder_append_animated(transforms_list_builder, &current_state->ctm, &transform);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+		if (err != TPBRT_SUCCESS) { return err; }
 
 	tpbrt_shape_t shape;
-	err =
-	  tpbrt_shape_init(element->as.generic_with_params.type_name, &element->as.generic_with_params.params, textures, transform,
-					   current_state->material_handle, current_state->current_area_light, current_state->current_inside_medium,
-					   current_state->current_outside_medium, current_state->reverse_orientation, &shape);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+	err = tpbrt_shape_init(element->as.generic_with_params.type_name, &element->as.generic_with_params.params, textures,
+	  transform, current_state->material_handle, current_state->current_area_light, current_state->current_inside_medium,
+	  current_state->current_outside_medium, current_state->reverse_orientation, &shape);
+		if (err != TPBRT_SUCCESS) { return err; }
 
 	err = tpbrt_shape_apply_load_settings(&shape, settings);
-		if (err == TPBRT_ERROR_NONE) {
+		if (err == TPBRT_SUCCESS) {
 			err = current_state->active_object != TPBRT_NULL ? tpbrt_object_add_shape(current_state->active_object, &shape) :
 															   tpbrt_shapes_list_append(&out_scene->shapes, &shape);
 		}
 		// the list takes ownership only on success
-		if (err != TPBRT_ERROR_NONE) { tpbrt_shape_free(&shape); }
+		if (err != TPBRT_SUCCESS) { tpbrt_shape_free(&shape); }
 	return err;
 }
 
@@ -927,12 +917,11 @@ static tpbrt_error_t tpbrt_scene_directive_shape(const tpbrt_state_t* const curr
  * @param is_world_block TPBRT_TRUE if world begin directive was already processed else TPBRT_FALSE.
  * @param element Parsed element data.
  * @param states States stack.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
  * @ingroup scene-private
  */
-static tpbrt_error_t tpbrt_scene_directive_object_begin(tpbrt_state_t* const current_state, const tpbrt_bool_t is_world_block,
-														const tpbrt_element_t* const element,
-														tpbrt_states_stack_t* const states) {
+static tpbrt_result_t tpbrt_scene_directive_object_begin(tpbrt_state_t* const current_state, const tpbrt_bool_t is_world_block,
+  const tpbrt_element_t* const element, tpbrt_states_stack_t* const states) {
 		if (current_state == TPBRT_NULL || element == TPBRT_NULL || states == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 		if (is_world_block == TPBRT_FALSE) { return TPBRT_ERROR_UNEXPECTED_TOKEN; }
@@ -940,12 +929,12 @@ static tpbrt_error_t tpbrt_scene_directive_object_begin(tpbrt_state_t* const cur
 		if (current_state->active_object != TPBRT_NULL) { return TPBRT_ERROR_INVALID_TOKEN; }
 
 	tpbrt_state_t cloned;
-	tpbrt_error_t err = tpbrt_state_clone(&cloned, current_state);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+	tpbrt_result_t err = tpbrt_state_clone(&cloned, current_state);
+		if (err != TPBRT_SUCCESS) { return err; }
 	cloned.type = TPBRT_STATE_TYPE_OBJECT;
 
 	err			= tpbrt_states_stack_push(states, &cloned);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+		if (err != TPBRT_SUCCESS) { return err; }
 
 	current_state->active_object = tpbrt_malloc(sizeof(tpbrt_object_t));
 		if (current_state->active_object == TPBRT_NULL) { return TPBRT_ERROR_OUT_OF_MEMORY; }
@@ -958,11 +947,11 @@ static tpbrt_error_t tpbrt_scene_directive_object_begin(tpbrt_state_t* const cur
  * @param is_world_block TPBRT_TRUE if world begin directive was already processed else TPBRT_FALSE.
  * @param states States stack.
  * @param objects Objects list (TPBRT_NULL when shapes are skipped: the object is dropped).
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
  * @ingroup scene-private
  */
-static tpbrt_error_t tpbrt_scene_directive_object_end(tpbrt_state_t* const current_state, const tpbrt_bool_t is_world_block,
-													  tpbrt_states_stack_t* const states, tpbrt_objects_list_t* const objects) {
+static tpbrt_result_t tpbrt_scene_directive_object_end(tpbrt_state_t* const current_state, const tpbrt_bool_t is_world_block,
+  tpbrt_states_stack_t* const states, tpbrt_objects_list_t* const objects) {
 		if (current_state == TPBRT_NULL || states == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 		if (is_world_block == TPBRT_FALSE) { return TPBRT_ERROR_UNEXPECTED_TOKEN; }
@@ -975,12 +964,12 @@ static tpbrt_error_t tpbrt_scene_directive_object_end(tpbrt_state_t* const curre
 		if (objects == TPBRT_NULL) { tpbrt_object_free(current_state->active_object); }
 		else {
 			const tpbrt_object_t* existing = TPBRT_NULL;
-				if (tpbrt_objects_list_get(objects, current_state->active_object->name, &existing) == TPBRT_ERROR_NONE) {
+				if (tpbrt_objects_list_get(objects, current_state->active_object->name, &existing) == TPBRT_SUCCESS) {
 					return TPBRT_ERROR_DUPLICATE_OBJECT_NAME;
 				}
 
-			const tpbrt_error_t err = tpbrt_objects_list_append(objects, current_state->active_object);
-				if (err != TPBRT_ERROR_NONE) { return err; }
+			const tpbrt_result_t err = tpbrt_objects_list_append(objects, current_state->active_object);
+				if (err != TPBRT_SUCCESS) { return err; }
 		}
 
 	tpbrt_free(current_state->active_object);
@@ -997,13 +986,12 @@ static tpbrt_error_t tpbrt_scene_directive_object_end(tpbrt_state_t* const curre
  * @param is_world_block TPBRT_TRUE if world begin directive was already processed else TPBRT_FALSE.
  * @param element Parsed element data.
  * @param out_scene Output scene data.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
  * @ingroup scene-private
  */
-static tpbrt_error_t tpbrt_scene_directive_object_instance(const tpbrt_state_t* const current_state,
-														   tpbrt_transforms_list_builder_t* const transforms_list_builder,
-														   const tpbrt_bool_t is_world_block,
-														   const tpbrt_element_t* const element, tpbrt_scene_t* const out_scene) {
+static tpbrt_result_t tpbrt_scene_directive_object_instance(const tpbrt_state_t* const current_state,
+  tpbrt_transforms_list_builder_t* const transforms_list_builder, const tpbrt_bool_t is_world_block,
+  const tpbrt_element_t* const element, tpbrt_scene_t* const out_scene) {
 		if (current_state == TPBRT_NULL || transforms_list_builder == TPBRT_NULL || element == TPBRT_NULL ||
 			out_scene == TPBRT_NULL) {
 			return TPBRT_ERROR_INVALID_POINTER;
@@ -1012,12 +1000,12 @@ static tpbrt_error_t tpbrt_scene_directive_object_instance(const tpbrt_state_t* 
 		if (is_world_block == TPBRT_FALSE) { return TPBRT_ERROR_UNEXPECTED_TOKEN; }
 
 	tpbrt_transform_animated_t transform;
-	tpbrt_error_t err = tpbrt_transforms_list_builder_append_animated(transforms_list_builder, &current_state->ctm, &transform);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+	tpbrt_result_t err = tpbrt_transforms_list_builder_append_animated(transforms_list_builder, &current_state->ctm, &transform);
+		if (err != TPBRT_SUCCESS) { return err; }
 
 	tpbrt_object_instance_t inst;
 	err = tpbrt_object_instance_init(element->as.named_entity.name, &out_scene->objects, transform, &inst);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+		if (err != TPBRT_SUCCESS) { return err; }
 
 	return tpbrt_objects_instances_list_append(&out_scene->instances, &inst);
 }
@@ -1030,14 +1018,12 @@ static tpbrt_error_t tpbrt_scene_directive_object_instance(const tpbrt_state_t* 
  * @param element Parsed element data.
  * @param settings Load settings.
  * @param lights Lights list.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
  * @ingroup scene-private
  */
-static tpbrt_error_t tpbrt_scene_directive_light_source(const tpbrt_state_t* const current_state,
-														tpbrt_transforms_list_builder_t* const transforms_list_builder,
-														const tpbrt_bool_t is_world_block, tpbrt_element_t* const element,
-														const tpbrt_load_settings_t* const settings,
-														tpbrt_lights_list_t* const lights) {
+static tpbrt_result_t tpbrt_scene_directive_light_source(const tpbrt_state_t* const current_state,
+  tpbrt_transforms_list_builder_t* const transforms_list_builder, const tpbrt_bool_t is_world_block,
+  tpbrt_element_t* const element, const tpbrt_load_settings_t* const settings, tpbrt_lights_list_t* const lights) {
 		if (current_state == TPBRT_NULL || transforms_list_builder == TPBRT_NULL || element == TPBRT_NULL ||
 			settings == TPBRT_NULL || lights == TPBRT_NULL) {
 			return TPBRT_ERROR_INVALID_POINTER;
@@ -1045,22 +1031,22 @@ static tpbrt_error_t tpbrt_scene_directive_light_source(const tpbrt_state_t* con
 
 		if (is_world_block == TPBRT_FALSE) { return TPBRT_ERROR_UNEXPECTED_TOKEN; }
 
-	tpbrt_error_t err = tpbrt_params_list_extend_missing(&element->as.generic_with_params.params, &current_state->light_params);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+	tpbrt_result_t err = tpbrt_params_list_extend_missing(&element->as.generic_with_params.params, &current_state->light_params);
+		if (err != TPBRT_SUCCESS) { return err; }
 
 	tpbrt_transform_handle_t transform;
 	err = tpbrt_transforms_list_builder_append(transforms_list_builder, &current_state->ctm.start, &transform);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+		if (err != TPBRT_SUCCESS) { return err; }
 
 	tpbrt_light_source_t light;
 	err = tpbrt_light_source_init(element->as.generic_with_params.type_name, &element->as.generic_with_params.params,
-								  current_state->current_color_space, transform, current_state->current_inside_medium,
-								  current_state->current_outside_medium, &light);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+	  current_state->current_color_space, transform, current_state->current_inside_medium, current_state->current_outside_medium,
+	  &light);
+		if (err != TPBRT_SUCCESS) { return err; }
 
 		if (tpbrt_load_settings_has_spectrum_flags(settings) == TPBRT_TRUE) {
 			err = tpbrt_light_source_apply_spectrum_settings(&light, settings, current_state->current_color_space);
-				if (err != TPBRT_ERROR_NONE) {
+				if (err != TPBRT_SUCCESS) {
 					tpbrt_light_source_free(&light);
 					return err;
 				}
@@ -1068,7 +1054,7 @@ static tpbrt_error_t tpbrt_scene_directive_light_source(const tpbrt_state_t* con
 
 	err = tpbrt_lights_list_append_light_source(lights, &light);
 		// the list takes ownership only on success
-		if (err != TPBRT_ERROR_NONE) { tpbrt_light_source_free(&light); }
+		if (err != TPBRT_SUCCESS) { tpbrt_light_source_free(&light); }
 	return err;
 }
 
@@ -1079,30 +1065,29 @@ static tpbrt_error_t tpbrt_scene_directive_light_source(const tpbrt_state_t* con
  * @param element Parsed element data.
  * @param settings Load settings.
  * @param lights Lights list.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
  * @ingroup scene-private
  */
-static tpbrt_error_t tpbrt_scene_directive_area_light_source(tpbrt_state_t* const current_state,
-															 const tpbrt_bool_t is_world_block, tpbrt_element_t* const element,
-															 const tpbrt_load_settings_t* const settings,
-															 tpbrt_lights_list_t* const lights) {
+static tpbrt_result_t tpbrt_scene_directive_area_light_source(tpbrt_state_t* const current_state,
+  const tpbrt_bool_t is_world_block, tpbrt_element_t* const element, const tpbrt_load_settings_t* const settings,
+  tpbrt_lights_list_t* const lights) {
 		if (current_state == TPBRT_NULL || element == TPBRT_NULL || settings == TPBRT_NULL || lights == TPBRT_NULL) {
 			return TPBRT_ERROR_INVALID_POINTER;
 		}
 
 		if (is_world_block == TPBRT_FALSE) { return TPBRT_ERROR_UNEXPECTED_TOKEN; }
 
-	tpbrt_error_t err = tpbrt_params_list_extend_missing(&element->as.generic_with_params.params, &current_state->light_params);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+	tpbrt_result_t err = tpbrt_params_list_extend_missing(&element->as.generic_with_params.params, &current_state->light_params);
+		if (err != TPBRT_SUCCESS) { return err; }
 
 	tpbrt_area_light_t area_light;
 	err = tpbrt_area_light_init(element->as.generic_with_params.type_name, &element->as.generic_with_params.params,
-								current_state->current_color_space, &area_light);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+	  current_state->current_color_space, &area_light);
+		if (err != TPBRT_SUCCESS) { return err; }
 
 		if (tpbrt_load_settings_has_spectrum_flags(settings) == TPBRT_TRUE) {
 			err = tpbrt_area_light_apply_spectrum_settings(&area_light, settings, current_state->current_color_space);
-				if (err != TPBRT_ERROR_NONE) {
+				if (err != TPBRT_SUCCESS) {
 					tpbrt_area_light_free(&area_light);
 					return err;
 				}
@@ -1110,7 +1095,7 @@ static tpbrt_error_t tpbrt_scene_directive_area_light_source(tpbrt_state_t* cons
 
 	err = tpbrt_lights_list_append_area_light(lights, &current_state->current_area_light, &area_light);
 		// the list takes ownership only on success
-		if (err != TPBRT_ERROR_NONE) { tpbrt_area_light_free(&area_light); }
+		if (err != TPBRT_SUCCESS) { tpbrt_area_light_free(&area_light); }
 	return err;
 }
 
@@ -1119,16 +1104,15 @@ static tpbrt_error_t tpbrt_scene_directive_area_light_source(tpbrt_state_t* cons
  * @param material Material.
  * @param settings Load settings.
  * @param color_space Current color space.
- * @return Error code, see tpbrt_spectrum_apply_load_settings().
+ * @return Result code, see tpbrt_spectrum_apply_load_settings().
  * @ingroup scene-private
  */
-static tpbrt_error_t tpbrt_scene_material_apply_settings(tpbrt_material_t* const material,
-														 const tpbrt_load_settings_t* const settings,
-														 const tpbrt_color_space_t color_space) {
-		if (tpbrt_load_settings_has_spectrum_flags(settings) == TPBRT_FALSE) { return TPBRT_ERROR_NONE; }
+static tpbrt_result_t tpbrt_scene_material_apply_settings(tpbrt_material_t* const material,
+  const tpbrt_load_settings_t* const settings, const tpbrt_color_space_t color_space) {
+		if (tpbrt_load_settings_has_spectrum_flags(settings) == TPBRT_FALSE) { return TPBRT_SUCCESS; }
 
-	const tpbrt_error_t err = tpbrt_material_apply_spectrum_settings(material, settings, color_space);
-		if (err != TPBRT_ERROR_NONE) { tpbrt_material_free(material); }
+	const tpbrt_result_t err = tpbrt_material_apply_spectrum_settings(material, settings, color_space);
+		if (err != TPBRT_SUCCESS) { tpbrt_material_free(material); }
 	return err;
 }
 
@@ -1140,34 +1124,33 @@ static tpbrt_error_t tpbrt_scene_material_apply_settings(tpbrt_material_t* const
  * @param textures Textures list (TPBRT_NULL when textures are skipped).
  * @param settings Load settings.
  * @param materials Materials list.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
  * @ingroup scene-private
  */
-static tpbrt_error_t tpbrt_scene_directive_material(tpbrt_state_t* const current_state, const tpbrt_bool_t is_world_block,
-													tpbrt_element_t* const element, const tpbrt_textures_list_t* const textures,
-													const tpbrt_load_settings_t* const settings,
-													tpbrt_materials_list_t* const materials) {
+static tpbrt_result_t tpbrt_scene_directive_material(tpbrt_state_t* const current_state, const tpbrt_bool_t is_world_block,
+  tpbrt_element_t* const element, const tpbrt_textures_list_t* const textures, const tpbrt_load_settings_t* const settings,
+  tpbrt_materials_list_t* const materials) {
 		if (current_state == TPBRT_NULL || element == TPBRT_NULL || settings == TPBRT_NULL || materials == TPBRT_NULL) {
 			return TPBRT_ERROR_INVALID_POINTER;
 		}
 
 		if (is_world_block == TPBRT_FALSE) { return TPBRT_ERROR_UNEXPECTED_TOKEN; }
 
-	tpbrt_error_t err =
+	tpbrt_result_t err =
 	  tpbrt_params_list_extend_missing(&element->as.generic_with_params.params, &current_state->material_params);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+		if (err != TPBRT_SUCCESS) { return err; }
 
 	tpbrt_material_t mat;
 	err = tpbrt_material_init(element->as.generic_with_params.type_name, &element->as.generic_with_params.params, textures,
-							  materials, &mat);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+	  materials, &mat);
+		if (err != TPBRT_SUCCESS) { return err; }
 
 	err = tpbrt_scene_material_apply_settings(&mat, settings, current_state->current_color_space);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+		if (err != TPBRT_SUCCESS) { return err; }
 
 	err = tpbrt_materials_list_append(materials, &mat, &current_state->material_handle);
 		// the list takes ownership only on success
-		if (err != TPBRT_ERROR_NONE) { tpbrt_material_free(&mat); }
+		if (err != TPBRT_SUCCESS) { tpbrt_material_free(&mat); }
 	return err;
 }
 
@@ -1179,40 +1162,38 @@ static tpbrt_error_t tpbrt_scene_directive_material(tpbrt_state_t* const current
  * @param textures Textures list (TPBRT_NULL when textures are skipped).
  * @param settings Load settings.
  * @param materials Materials list.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
  * @ingroup scene-private
  */
-static tpbrt_error_t tpbrt_scene_directive_make_named_material(const tpbrt_state_t* const current_state,
-															   const tpbrt_bool_t is_world_block, tpbrt_element_t* const element,
-															   const tpbrt_textures_list_t* const textures,
-															   const tpbrt_load_settings_t* const settings,
-															   tpbrt_materials_list_t* const materials) {
+static tpbrt_result_t tpbrt_scene_directive_make_named_material(const tpbrt_state_t* const current_state,
+  const tpbrt_bool_t is_world_block, tpbrt_element_t* const element, const tpbrt_textures_list_t* const textures,
+  const tpbrt_load_settings_t* const settings, tpbrt_materials_list_t* const materials) {
 		if (current_state == TPBRT_NULL || element == TPBRT_NULL || settings == TPBRT_NULL || materials == TPBRT_NULL) {
 			return TPBRT_ERROR_INVALID_POINTER;
 		}
 
 		if (is_world_block == TPBRT_FALSE) { return TPBRT_ERROR_UNEXPECTED_TOKEN; }
 
-	tpbrt_error_t err = tpbrt_params_list_extend_missing(&element->as.named_with_params.params, &current_state->material_params);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+	tpbrt_result_t err = tpbrt_params_list_extend_missing(&element->as.named_with_params.params, &current_state->material_params);
+		if (err != TPBRT_SUCCESS) { return err; }
 
 	const tpbrt_material_t* existing = TPBRT_NULL;
-		if (tpbrt_materials_list_get(materials, element->as.named_with_params.name, &existing) == TPBRT_ERROR_NONE) {
+		if (tpbrt_materials_list_get(materials, element->as.named_with_params.name, &existing) == TPBRT_SUCCESS) {
 			return TPBRT_ERROR_DUPLICATE_MATERIAL_NAME;
 		}
 
 	tpbrt_material_t mat;
 	err = tpbrt_material_init_named(element->as.named_with_params.name, &element->as.named_with_params.params, textures,
-									materials, &mat);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+	  materials, &mat);
+		if (err != TPBRT_SUCCESS) { return err; }
 
 	err = tpbrt_scene_material_apply_settings(&mat, settings, current_state->current_color_space);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+		if (err != TPBRT_SUCCESS) { return err; }
 
 	tpbrt_material_handle_t mat_handle;
 	err = tpbrt_materials_list_append(materials, &mat, &mat_handle);
 		// the list takes ownership only on success
-		if (err != TPBRT_ERROR_NONE) { tpbrt_material_free(&mat); }
+		if (err != TPBRT_SUCCESS) { tpbrt_material_free(&mat); }
 	return err;
 }
 
@@ -1222,12 +1203,11 @@ static tpbrt_error_t tpbrt_scene_directive_make_named_material(const tpbrt_state
  * @param is_world_block TPBRT_TRUE if world begin directive was already processed else TPBRT_FALSE.
  * @param element Parsed element data.
  * @param materials Materials list.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
  * @ingroup scene-private
  */
-static tpbrt_error_t tpbrt_scene_directive_named_material(tpbrt_state_t* const current_state, const tpbrt_bool_t is_world_block,
-														  const tpbrt_element_t* const element,
-														  const tpbrt_materials_list_t* const materials) {
+static tpbrt_result_t tpbrt_scene_directive_named_material(tpbrt_state_t* const current_state, const tpbrt_bool_t is_world_block,
+  const tpbrt_element_t* const element, const tpbrt_materials_list_t* const materials) {
 		if (current_state == TPBRT_NULL || element == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 		if (is_world_block == TPBRT_FALSE) { return TPBRT_ERROR_UNEXPECTED_TOKEN; }
@@ -1243,14 +1223,12 @@ static tpbrt_error_t tpbrt_scene_directive_named_material(tpbrt_state_t* const c
  * @param element Parsed element data.
  * @param settings Load settings.
  * @param textures Textures list.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
  * @ingroup scene-private
  */
-static tpbrt_error_t tpbrt_scene_directive_texture(const tpbrt_state_t* const current_state,
-												   tpbrt_transforms_list_builder_t* const transforms_list_builder,
-												   const tpbrt_bool_t is_world_block, tpbrt_element_t* const element,
-												   const tpbrt_load_settings_t* const settings,
-												   tpbrt_textures_list_t* const textures) {
+static tpbrt_result_t tpbrt_scene_directive_texture(const tpbrt_state_t* const current_state,
+  tpbrt_transforms_list_builder_t* const transforms_list_builder, const tpbrt_bool_t is_world_block,
+  tpbrt_element_t* const element, const tpbrt_load_settings_t* const settings, tpbrt_textures_list_t* const textures) {
 		if (current_state == TPBRT_NULL || transforms_list_builder == TPBRT_NULL || element == TPBRT_NULL ||
 			settings == TPBRT_NULL || textures == TPBRT_NULL) {
 			return TPBRT_ERROR_INVALID_POINTER;
@@ -1258,17 +1236,17 @@ static tpbrt_error_t tpbrt_scene_directive_texture(const tpbrt_state_t* const cu
 
 		if (is_world_block == TPBRT_FALSE) { return TPBRT_ERROR_UNEXPECTED_TOKEN; }
 
-	tpbrt_error_t err = tpbrt_params_list_extend_missing(&element->as.texture.params, &current_state->texture_params);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+	tpbrt_result_t err = tpbrt_params_list_extend_missing(&element->as.texture.params, &current_state->texture_params);
+		if (err != TPBRT_SUCCESS) { return err; }
 
 	tpbrt_transform_handle_t transform;
 	err = tpbrt_transforms_list_builder_append(transforms_list_builder, &current_state->ctm.start, &transform);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+		if (err != TPBRT_SUCCESS) { return err; }
 
 	tpbrt_texture_t tex;
 	err = tpbrt_texture_init(element->as.texture.name, element->as.texture.type_name, element->as.texture.class_name,
-							 &element->as.texture.params, textures, transform, &tex);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+	  &element->as.texture.params, textures, transform, &tex);
+		if (err != TPBRT_SUCCESS) { return err; }
 
 		if (tpbrt_textures_list_contains(textures, tex.name, tex.type) == TPBRT_TRUE) {
 			tpbrt_texture_free(&tex);
@@ -1278,7 +1256,7 @@ static tpbrt_error_t tpbrt_scene_directive_texture(const tpbrt_state_t* const cu
 
 		if (tpbrt_load_settings_has_spectrum_flags(settings) == TPBRT_TRUE) {
 			err = tpbrt_texture_apply_spectrum_settings(&tex, settings, current_state->current_color_space);
-				if (err != TPBRT_ERROR_NONE) {
+				if (err != TPBRT_SUCCESS) {
 					tpbrt_texture_free(&tex);
 					return err;
 				}
@@ -1286,7 +1264,7 @@ static tpbrt_error_t tpbrt_scene_directive_texture(const tpbrt_state_t* const cu
 
 	err = tpbrt_textures_list_append(textures, &tex);
 		// the list takes ownership only on success
-		if (err != TPBRT_ERROR_NONE) { tpbrt_texture_free(&tex); }
+		if (err != TPBRT_SUCCESS) { tpbrt_texture_free(&tex); }
 	return err;
 }
 
@@ -1297,39 +1275,37 @@ static tpbrt_error_t tpbrt_scene_directive_texture(const tpbrt_state_t* const cu
  * @param element Parsed element data.
  * @param settings Load settings.
  * @param medias Medias list.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
  * @ingroup scene-private
  */
-static tpbrt_error_t tpbrt_scene_directive_make_named_medium(const tpbrt_state_t* const current_state,
-															 tpbrt_transforms_list_builder_t* const transforms_list_builder,
-															 tpbrt_element_t* const element,
-															 const tpbrt_load_settings_t* const settings,
-															 tpbrt_medias_list_t* const medias) {
+static tpbrt_result_t tpbrt_scene_directive_make_named_medium(const tpbrt_state_t* const current_state,
+  tpbrt_transforms_list_builder_t* const transforms_list_builder, tpbrt_element_t* const element,
+  const tpbrt_load_settings_t* const settings, tpbrt_medias_list_t* const medias) {
 		if (current_state == TPBRT_NULL || transforms_list_builder == TPBRT_NULL || element == TPBRT_NULL ||
 			settings == TPBRT_NULL || medias == TPBRT_NULL) {
 			return TPBRT_ERROR_INVALID_POINTER;
 		}
 
-	tpbrt_error_t err = tpbrt_params_list_extend_missing(&element->as.named_medium.params, &current_state->medium_params);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+	tpbrt_result_t err = tpbrt_params_list_extend_missing(&element->as.named_medium.params, &current_state->medium_params);
+		if (err != TPBRT_SUCCESS) { return err; }
 
 	tpbrt_transform_handle_t transform;
 	err = tpbrt_transforms_list_builder_append(transforms_list_builder, &current_state->ctm.start, &transform);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+		if (err != TPBRT_SUCCESS) { return err; }
 
 	const tpbrt_media_t* existing = TPBRT_NULL;
-		if (tpbrt_medias_list_get(medias, element->as.named_medium.name, &existing) == TPBRT_ERROR_NONE) {
+		if (tpbrt_medias_list_get(medias, element->as.named_medium.name, &existing) == TPBRT_SUCCESS) {
 			return TPBRT_ERROR_DUPLICATE_MEDIUM_NAME;
 		}
 
 	tpbrt_media_t media;
 	err = tpbrt_media_init(element->as.named_medium.name, element->as.named_medium.type, &element->as.named_medium.params,
-						   transform, &media);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+	  transform, &media);
+		if (err != TPBRT_SUCCESS) { return err; }
 
 		if (tpbrt_load_settings_has_spectrum_flags(settings) == TPBRT_TRUE) {
 			err = tpbrt_media_apply_spectrum_settings(&media, settings, current_state->current_color_space);
-				if (err != TPBRT_ERROR_NONE) {
+				if (err != TPBRT_SUCCESS) {
 					tpbrt_media_free(&media);
 					return err;
 				}
@@ -1337,42 +1313,43 @@ static tpbrt_error_t tpbrt_scene_directive_make_named_medium(const tpbrt_state_t
 
 	err = tpbrt_medias_list_append(medias, &media);
 		// the list takes ownership only on success
-		if (err != TPBRT_ERROR_NONE) { tpbrt_media_free(&media); }
+		if (err != TPBRT_SUCCESS) { tpbrt_media_free(&media); }
 	return err;
+}
+
+/**
+ * @brief Finds the handle of a named medium of MediumInterface.
+ * @param medias Medias list, TPBRT_NULL when media are skipped (TPBRT_LOAD_OPTION_FLAG_SKIP_MEDIAS).
+ * @param name Name of the medium, empty for no medium.
+ * @param out_handle Output handle (TPBRT_MEDIA_HANDLE_INVALID for no medium).
+ * @return Result code (possible errors TPBRT_ERROR_NOT_FOUND).
+ * @ingroup scene-private
+ */
+static tpbrt_result_t tpbrt_scene_medium_handle(const tpbrt_medias_list_t* const medias, const tpbrt_string_t name,
+  tpbrt_media_handle_t* const out_handle) {
+		if (medias == TPBRT_NULL || tpbrt_string_empty(name) == TPBRT_TRUE) {
+			*out_handle = TPBRT_MEDIA_HANDLE_INVALID;
+			return TPBRT_SUCCESS;
+		}
+	return tpbrt_medias_list_get_handle(medias, name, out_handle);
 }
 
 /**
  * @brief Process medium interface directive.
  * @param current_state Current state.
  * @param element Parsed element data.
- * @param medias Medias list.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
+ * @param medias Medias list, TPBRT_NULL when media are skipped (both media become invalid handles).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NOT_FOUND).
  * @ingroup scene-private
  */
-static tpbrt_error_t tpbrt_scene_directive_medium_interface(tpbrt_state_t* const current_state,
-															const tpbrt_element_t* const element,
-															const tpbrt_medias_list_t* const medias) {
+static tpbrt_result_t tpbrt_scene_directive_medium_interface(tpbrt_state_t* const current_state,
+  const tpbrt_element_t* const element, const tpbrt_medias_list_t* const medias) {
 		if (current_state == TPBRT_NULL || element == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-		if (tpbrt_string_empty(element->as.medium_interface.interior) == TPBRT_TRUE) {
-			current_state->current_inside_medium = TPBRT_MEDIA_HANDLE_INVALID;
-		}
-		else {
-			const tpbrt_error_t err =
-			  tpbrt_medias_list_get_handle(medias, element->as.medium_interface.interior, &current_state->current_inside_medium);
-				if (err != TPBRT_ERROR_NONE) { return err; }
-		}
-
-		if (tpbrt_string_empty(element->as.medium_interface.exterior) == TPBRT_TRUE) {
-			current_state->current_outside_medium = TPBRT_MEDIA_HANDLE_INVALID;
-		}
-		else {
-			const tpbrt_error_t err =
-			  tpbrt_medias_list_get_handle(medias, element->as.medium_interface.exterior, &current_state->current_outside_medium);
-				if (err != TPBRT_ERROR_NONE) { return err; }
-		}
-
-	return TPBRT_ERROR_NONE;
+	const tpbrt_result_t err =
+	  tpbrt_scene_medium_handle(medias, element->as.medium_interface.interior, &current_state->current_inside_medium);
+		if (err != TPBRT_SUCCESS) { return err; }
+	return tpbrt_scene_medium_handle(medias, element->as.medium_interface.exterior, &current_state->current_outside_medium);
 }
 
 #pragma region RESOLVE_FILE_PATHS
@@ -1411,10 +1388,9 @@ static tpbrt_params_list_t* tpbrt_scene_element_params(tpbrt_element_t* const el
  * @ingroup scene-private
  */
 static tpbrt_bool_t tpbrt_scene_is_file_param(const tpbrt_directive_t directive, const tpbrt_param_t* const param) {
-	static const tpbrt_string_t FileParams[] = { TPBRT_STRING_INIT("filename"), TPBRT_STRING_INIT("lensfile"),
-												 TPBRT_STRING_INIT("normalmap"), TPBRT_STRING_INIT("aperture"),
-												 TPBRT_STRING_INIT("msereferenceimage") };
-	static const tpbrt_string_t FileName	 = TPBRT_STRING_INIT("filename");
+	static const tpbrt_string_t FILE_PARAMS[] = { TPBRT_STRING_INIT("filename"), TPBRT_STRING_INIT("lensfile"),
+		TPBRT_STRING_INIT("normalmap"), TPBRT_STRING_INIT("aperture"), TPBRT_STRING_INIT("msereferenceimage") };
+	static const tpbrt_string_t FILE_NAME	  = TPBRT_STRING_INIT("filename");
 
 		if (param->type == TPBRT_PARAM_TYPE_SPECTRUM) {
 				// spectrum from a file is a single quoted string (a list of numbers are wavelengths)
@@ -1429,10 +1405,12 @@ static tpbrt_bool_t tpbrt_scene_is_file_param(const tpbrt_directive_t directive,
 
 		if (param->type != TPBRT_PARAM_TYPE_STRING) { return TPBRT_FALSE; }
 		// Film "filename" is the output image
-		if (directive == TPBRT_DIRECTIVE_FILM && tpbrt_string_equals(param->name, FileName) == TPBRT_TRUE) { return TPBRT_FALSE; }
+		if (directive == TPBRT_DIRECTIVE_FILM && tpbrt_string_equals(param->name, FILE_NAME) == TPBRT_TRUE) {
+			return TPBRT_FALSE;
+		}
 
-		for (tpbrt_size_t i = 0u; i < sizeof(FileParams) / sizeof(FileParams[0]); ++i) {
-				if (tpbrt_string_equals(param->name, FileParams[i]) == TPBRT_TRUE) { return TPBRT_TRUE; }
+		for (tpbrt_size_t i = 0u; i < sizeof(FILE_PARAMS) / sizeof(FILE_PARAMS[0]); ++i) {
+				if (tpbrt_string_equals(param->name, FILE_PARAMS[i]) == TPBRT_TRUE) { return TPBRT_TRUE; }
 		}
 	return TPBRT_FALSE;
 }
@@ -1441,10 +1419,10 @@ static tpbrt_bool_t tpbrt_scene_is_file_param(const tpbrt_directive_t directive,
  * @brief Escapes '\\' and '"' so the path can be stored as a raw parameter value (values are unescaped when read).
  * @param path Path to escape.
  * @param out_escaped Output escaped string (must be freed with tpbrt_string_free()).
- * @return Error code (possible errors TPBRT_ERROR_OUT_OF_MEMORY, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_OUT_OF_MEMORY).
  * @ingroup scene-private
  */
-static tpbrt_error_t tpbrt_scene_escape_path(const tpbrt_string_t path, tpbrt_string_t* const out_escaped) {
+static tpbrt_result_t tpbrt_scene_escape_path(const tpbrt_string_t path, tpbrt_string_t* const out_escaped) {
 	tpbrt_size_t size = path.size;
 		for (tpbrt_size_t i = 0u; i < path.size; ++i) {
 				if (path.data[i] == '\\' || path.data[i] == '"') { ++size; }
@@ -1460,7 +1438,7 @@ static tpbrt_error_t tpbrt_scene_escape_path(const tpbrt_string_t path, tpbrt_st
 		}
 	buffer[out]	 = '\0';
 	*out_escaped = (tpbrt_string_t) { .data = buffer, .size = size };
-	return TPBRT_ERROR_NONE;
+	return TPBRT_SUCCESS;
 }
 
 /**
@@ -1469,48 +1447,48 @@ static tpbrt_error_t tpbrt_scene_escape_path(const tpbrt_string_t path, tpbrt_st
  * @param base_directory Absolute directory relative paths are resolved against.
  * @param includes Buffers kept alive until the end of loading (the new value is stored there).
  * @param param Parameter to change.
- * @return Error code (possible errors TPBRT_ERROR_OUT_OF_MEMORY, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_OUT_OF_MEMORY).
  * @ingroup scene-private
  */
-static tpbrt_error_t tpbrt_scene_resolve_param_path(const tpbrt_directive_t directive, const tpbrt_string_t base_directory,
-													tpbrt_string_array_t* const includes, tpbrt_param_t* const param) {
-	static const tpbrt_string_t Aperture = TPBRT_STRING_INIT("aperture");
+static tpbrt_result_t tpbrt_scene_resolve_param_path(const tpbrt_directive_t directive, const tpbrt_string_t base_directory,
+  tpbrt_string_array_t* const includes, tpbrt_param_t* const param) {
+	static const tpbrt_string_t APERTURE = TPBRT_STRING_INIT("aperture");
 
-		if (tpbrt_scene_is_file_param(directive, param) == TPBRT_FALSE) { return TPBRT_ERROR_NONE; }
+		if (tpbrt_scene_is_file_param(directive, param) == TPBRT_FALSE) { return TPBRT_SUCCESS; }
 
 	tpbrt_string_t value;
 		// not a single string: left as it is, the directive reports the error
-		if (tpbrt_param_as_string(param, &value) != TPBRT_ERROR_NONE) { return TPBRT_ERROR_NONE; }
+		if (tpbrt_param_as_string(param, &value) != TPBRT_SUCCESS) { return TPBRT_SUCCESS; }
 
 	tpbrt_bool_t is_path = tpbrt_string_empty(value) == TPBRT_TRUE ? TPBRT_FALSE : TPBRT_TRUE;
 		// builtin names are not files
 		if (is_path == TPBRT_TRUE && param->type == TPBRT_PARAM_TYPE_SPECTRUM) {
 			tpbrt_spectrum_builtin_t builtin;
-				if (tpbrt_spectrum_builtin_from_string(value, &builtin) == TPBRT_ERROR_NONE) { is_path = TPBRT_FALSE; }
+				if (tpbrt_spectrum_builtin_from_string(value, &builtin) == TPBRT_SUCCESS) { is_path = TPBRT_FALSE; }
 		}
-		if (is_path == TPBRT_TRUE && tpbrt_string_equals(param->name, Aperture) == TPBRT_TRUE) {
+		if (is_path == TPBRT_TRUE && tpbrt_string_equals(param->name, APERTURE) == TPBRT_TRUE) {
 			tpbrt_camera_realistic_aperture_builtin_t builtin;
-				if (tpbrt_camera_realistic_aperture_builtin_from_string(value, &builtin) == TPBRT_ERROR_NONE) {
+				if (tpbrt_camera_realistic_aperture_builtin_from_string(value, &builtin) == TPBRT_SUCCESS) {
 					is_path = TPBRT_FALSE;
 				}
 		}
 		if (is_path == TPBRT_FALSE) {
 			tpbrt_string_free(&value);
-			return TPBRT_ERROR_NONE;
+			return TPBRT_SUCCESS;
 		}
 
 	tpbrt_string_t resolved;
-	tpbrt_error_t err = tpbrt_path_resolve(base_directory, value, &resolved);
+	tpbrt_result_t err = tpbrt_path_resolve(base_directory, value, &resolved);
 	tpbrt_string_free(&value);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+		if (err != TPBRT_SUCCESS) { return err; }
 
 	tpbrt_string_t escaped;
 	err = tpbrt_scene_escape_path(resolved, &escaped);
 	tpbrt_string_free(&resolved);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+		if (err != TPBRT_SUCCESS) { return err; }
 
 	err = tpbrt_scene_keep_buffer(includes, escaped);
-		if (err != TPBRT_ERROR_NONE) {
+		if (err != TPBRT_SUCCESS) {
 			tpbrt_string_free(&escaped);
 			return err;
 		}
@@ -1518,7 +1496,7 @@ static tpbrt_error_t tpbrt_scene_resolve_param_path(const tpbrt_directive_t dire
 	// parameter values are views into buffers kept until the end of loading, so the new value lives as long as the old one
 	param->value	  = escaped;
 	param->value_type = TPBRT_PARAM_VALUE_TYPE_STRING;
-	return TPBRT_ERROR_NONE;
+	return TPBRT_SUCCESS;
 }
 
 /**
@@ -1526,23 +1504,24 @@ static tpbrt_error_t tpbrt_scene_resolve_param_path(const tpbrt_directive_t dire
  * @param element Parsed element.
  * @param base_directory Absolute directory relative paths are resolved against.
  * @param includes Buffers kept alive until the end of loading.
- * @return Error code (possible errors TPBRT_ERROR_OUT_OF_MEMORY, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_OUT_OF_MEMORY).
  * @ingroup scene-private
  */
-static tpbrt_error_t tpbrt_scene_resolve_element_paths(tpbrt_element_t* const element, const tpbrt_string_t base_directory,
-													   tpbrt_string_array_t* const includes) {
+static tpbrt_result_t tpbrt_scene_resolve_element_paths(tpbrt_element_t* const element, const tpbrt_string_t base_directory,
+  tpbrt_string_array_t* const includes) {
 		if (element->type == TPBRT_DIRECTIVE_OPTION) {
 			return tpbrt_scene_resolve_param_path(element->type, base_directory, includes, &element->as.option.param);
 		}
 
 	tpbrt_params_list_t* const params = tpbrt_scene_element_params(element);
-		if (params == TPBRT_NULL) { return TPBRT_ERROR_NONE; }
+		if (params == TPBRT_NULL) { return TPBRT_SUCCESS; }
 
 		for (tpbrt_size_t i = 0u; i < params->count; ++i) {
-			const tpbrt_error_t err = tpbrt_scene_resolve_param_path(element->type, base_directory, includes, &params->params[i]);
-				if (err != TPBRT_ERROR_NONE) { return err; }
+			const tpbrt_result_t err =
+			  tpbrt_scene_resolve_param_path(element->type, base_directory, includes, &params->params[i]);
+				if (err != TPBRT_SUCCESS) { return err; }
 		}
-	return TPBRT_ERROR_NONE;
+	return TPBRT_SUCCESS;
 }
 
 #pragma endregion
@@ -1551,7 +1530,7 @@ static tpbrt_error_t tpbrt_scene_resolve_element_paths(tpbrt_element_t* const el
 
 /**
  * @brief Checks if the directive is skipped because of TPBRT_LOAD_OPTION_FLAG_SKIP_* (its syntax is still checked by the
- * parser). NamedMaterial, ObjectBegin and ObjectEnd are handled by their own directives.
+ * parser). NamedMaterial, MediumInterface, ObjectBegin and ObjectEnd are handled by their own directives.
  * @param settings Load settings.
  * @param directive Directive.
  * @return TPBRT_TRUE if the directive has to be skipped else TPBRT_FALSE.
@@ -1566,6 +1545,7 @@ static tpbrt_bool_t tpbrt_scene_is_skipped(const tpbrt_load_settings_t* const se
 		case TPBRT_DIRECTIVE_AREA_LIGHT_SOURCE:	  return tpbrt_load_settings_has(settings, TPBRT_LOAD_OPTION_FLAG_SKIP_LIGHTS);
 		case TPBRT_DIRECTIVE_SHAPE:
 		case TPBRT_DIRECTIVE_OBJECT_INSTANCE:	  return tpbrt_load_settings_has(settings, TPBRT_LOAD_OPTION_FLAG_SKIP_SHAPES);
+		case TPBRT_DIRECTIVE_MAKE_NAMED_MEDIUM:	  return tpbrt_load_settings_has(settings, TPBRT_LOAD_OPTION_FLAG_SKIP_MEDIAS);
 		default:								  return TPBRT_FALSE;
 		}
 }
@@ -1588,14 +1568,13 @@ static tpbrt_bool_t tpbrt_scene_is_skipped(const tpbrt_load_settings_t* const se
  * @param parsers_count Number of parsers.
  * @param settings Load settings.
  * @param out_scene Output scene data.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
  * @ingroup scene-private
  */
-static tpbrt_error_t tpbrt_scene_process_directive(
-  tpbrt_state_t* const current_state, tpbrt_element_t* const element, tpbrt_coord_system_map_t* const named_coord_systems,
-  tpbrt_transforms_list_builder_t* const transforms_list_builder, tpbrt_states_stack_t* const states,
-  tpbrt_camera_create_info_t* const camera_create_info, tpbrt_bool_t* const camera_created, tpbrt_bool_t* const is_world_block,
-  const tpbrt_char_t* const working_directory, tpbrt_string_array_t* const includes,
+static tpbrt_result_t tpbrt_scene_process_directive(tpbrt_state_t* const current_state, tpbrt_element_t* const element,
+  tpbrt_coord_system_map_t* const named_coord_systems, tpbrt_transforms_list_builder_t* const transforms_list_builder,
+  tpbrt_states_stack_t* const states, tpbrt_camera_create_info_t* const camera_create_info, tpbrt_bool_t* const camera_created,
+  tpbrt_bool_t* const is_world_block, const tpbrt_char_t* const working_directory, tpbrt_string_array_t* const includes,
   tpbrt_parser_t parsers[TPBRT_MAX_INCLUDE_DEPTH], tpbrt_size_t* const parsers_count, const tpbrt_load_settings_t* const settings,
   tpbrt_scene_t* out_scene) {
 		if (current_state == TPBRT_NULL || element == TPBRT_NULL || named_coord_systems == TPBRT_NULL ||
@@ -1607,11 +1586,11 @@ static tpbrt_error_t tpbrt_scene_process_directive(
 		}
 
 		if (tpbrt_load_settings_has(settings, TPBRT_LOAD_OPTION_FLAG_RESOLVE_FILE_PATHS) == TPBRT_TRUE) {
-			const tpbrt_error_t err = tpbrt_scene_resolve_element_paths(element, settings->base_directory, includes);
-				if (err != TPBRT_ERROR_NONE) { return err; }
+			const tpbrt_result_t err = tpbrt_scene_resolve_element_paths(element, settings->base_directory, includes);
+				if (err != TPBRT_SUCCESS) { return err; }
 		}
 
-		if (tpbrt_scene_is_skipped(settings, element->type) == TPBRT_TRUE) { return TPBRT_ERROR_NONE; }
+		if (tpbrt_scene_is_skipped(settings, element->type) == TPBRT_TRUE) { return TPBRT_SUCCESS; }
 
 	// skipped textures: references to named textures become invalid handles
 	tpbrt_textures_list_t* const textures =
@@ -1665,7 +1644,7 @@ static tpbrt_error_t tpbrt_scene_process_directive(
 
 			case TPBRT_DIRECTIVE_CAMERA: {
 				return tpbrt_scene_directive_camera(current_state, transforms_list_builder, camera_create_info, *is_world_block,
-													element, named_coord_systems);
+				  element, named_coord_systems);
 			}
 			case TPBRT_DIRECTIVE_SAMPLER: {
 				return tpbrt_scene_directive_sampler(*is_world_block, element, &out_scene->sampler);
@@ -1688,7 +1667,7 @@ static tpbrt_error_t tpbrt_scene_process_directive(
 
 			case TPBRT_DIRECTIVE_WORLD_BEGIN: {
 				return tpbrt_scene_directive_world_begin(current_state, camera_create_info, transforms_list_builder,
-														 is_world_block, camera_created, out_scene);
+				  is_world_block, camera_created, out_scene);
 			}
 			case TPBRT_DIRECTIVE_TRANSFORM_BEGIN: {
 				return tpbrt_scene_directive_transform_begin(current_state, states);
@@ -1712,60 +1691,61 @@ static tpbrt_error_t tpbrt_scene_process_directive(
 
 			case TPBRT_DIRECTIVE_SHAPE: {
 				return tpbrt_scene_directive_shape(current_state, *is_world_block, transforms_list_builder, element, textures,
-												   settings, out_scene);
+				  settings, out_scene);
 			}
 			case TPBRT_DIRECTIVE_OBJECT_BEGIN: {
 				return tpbrt_scene_directive_object_begin(current_state, *is_world_block, element, states);
 			}
 			case TPBRT_DIRECTIVE_OBJECT_END: {
 				// skipped shapes: the object is only a scope (ObjectBegin still behaves like AttributeBegin)
-				return tpbrt_scene_directive_object_end(
-				  current_state, *is_world_block, states,
+				return tpbrt_scene_directive_object_end(current_state, *is_world_block, states,
 				  tpbrt_load_settings_has(settings, TPBRT_LOAD_OPTION_FLAG_SKIP_SHAPES) == TPBRT_TRUE ? TPBRT_NULL :
 																										&out_scene->objects);
 			}
 			case TPBRT_DIRECTIVE_OBJECT_INSTANCE: {
 				return tpbrt_scene_directive_object_instance(current_state, transforms_list_builder, *is_world_block, element,
-															 out_scene);
+				  out_scene);
 			}
 
 			case TPBRT_DIRECTIVE_LIGHT_SOURCE: {
 				return tpbrt_scene_directive_light_source(current_state, transforms_list_builder, *is_world_block, element,
-														  settings, &out_scene->lights);
+				  settings, &out_scene->lights);
 			}
 			case TPBRT_DIRECTIVE_AREA_LIGHT_SOURCE: {
 				return tpbrt_scene_directive_area_light_source(current_state, *is_world_block, element, settings,
-															   &out_scene->lights);
+				  &out_scene->lights);
 			}
 
 			case TPBRT_DIRECTIVE_MATERIAL: {
 				return tpbrt_scene_directive_material(current_state, *is_world_block, element, textures, settings,
-													  &out_scene->materials);
+				  &out_scene->materials);
 			}
 			case TPBRT_DIRECTIVE_MAKE_NAMED_MATERIAL: {
 				return tpbrt_scene_directive_make_named_material(current_state, *is_world_block, element, textures, settings,
-																 &out_scene->materials);
+				  &out_scene->materials);
 			}
 			case TPBRT_DIRECTIVE_NAMED_MATERIAL: {
 					// skipped materials: shapes get an invalid material handle
 					if (tpbrt_load_settings_has(settings, TPBRT_LOAD_OPTION_FLAG_SKIP_MATERIALS) == TPBRT_TRUE) {
 						current_state->material_handle = TPBRT_MATERIAL_HANDLE_INVALID;
-						return *is_world_block == TPBRT_TRUE ? TPBRT_ERROR_NONE : TPBRT_ERROR_UNEXPECTED_TOKEN;
+						return *is_world_block == TPBRT_TRUE ? TPBRT_SUCCESS : TPBRT_ERROR_UNEXPECTED_TOKEN;
 					}
 				return tpbrt_scene_directive_named_material(current_state, *is_world_block, element, &out_scene->materials);
 			}
 
 			case TPBRT_DIRECTIVE_TEXTURE: {
 				return tpbrt_scene_directive_texture(current_state, transforms_list_builder, *is_world_block, element, settings,
-													 &out_scene->textures);
+				  &out_scene->textures);
 			}
 
 			case TPBRT_DIRECTIVE_MAKE_NAMED_MEDIUM: {
 				return tpbrt_scene_directive_make_named_medium(current_state, transforms_list_builder, element, settings,
-															   &out_scene->medias);
+				  &out_scene->medias);
 			}
 			case TPBRT_DIRECTIVE_MEDIUM_INTERFACE: {
-				return tpbrt_scene_directive_medium_interface(current_state, element, &out_scene->medias);
+				const tpbrt_bool_t skip = tpbrt_load_settings_has(settings, TPBRT_LOAD_OPTION_FLAG_SKIP_MEDIAS);
+				return tpbrt_scene_directive_medium_interface(current_state, element,
+				  skip == TPBRT_TRUE ? TPBRT_NULL : &out_scene->medias);
 			}
 			default: {
 				return TPBRT_ERROR_INVALID_DIRECTIVE;
@@ -1776,10 +1756,10 @@ static tpbrt_error_t tpbrt_scene_process_directive(
 /**
  * @brief Shrinks scene data to minimum.
  * @param scene Output scene data.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
  * @ingroup scene-private
  */
-static tpbrt_error_t tpbrt_scene_shrink_to_fit(tpbrt_scene_t* const scene) {
+static tpbrt_result_t tpbrt_scene_shrink_to_fit(tpbrt_scene_t* const scene) {
 	tpbrt_shapes_list_shrink_to_fit(&scene->shapes);
 	tpbrt_objects_instances_list_shrink_to_fit(&scene->instances);
 	tpbrt_lights_list_shrink_to_fit(&scene->lights);
@@ -1787,12 +1767,12 @@ static tpbrt_error_t tpbrt_scene_shrink_to_fit(tpbrt_scene_t* const scene) {
 			tpbrt_shapes_list_shrink_to_fit(&scene->objects.objects[i].children);
 		}
 
-	tpbrt_error_t err = tpbrt_materials_list_shrink_to_fit(&scene->materials);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+	tpbrt_result_t err = tpbrt_materials_list_shrink_to_fit(&scene->materials);
+		if (err != TPBRT_SUCCESS) { return err; }
 	err = tpbrt_textures_list_shrink_to_fit(&scene->textures);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+		if (err != TPBRT_SUCCESS) { return err; }
 	err = tpbrt_medias_list_shrink_to_fit(&scene->medias);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+		if (err != TPBRT_SUCCESS) { return err; }
 	return tpbrt_objects_list_shrink_to_fit(&scene->objects);
 }
 
@@ -1804,38 +1784,39 @@ static tpbrt_error_t tpbrt_scene_shrink_to_fit(tpbrt_scene_t* const scene) {
  * @param camera_created TPBRT_TRUE if the camera was already created at WorldBegin.
  * @param transforms_list_builder Transforms list builder.
  * @param scene Scene.
- * @return Error code.
+ * @return Result code.
  * @ingroup scene-private
  */
-static tpbrt_error_t tpbrt_scene_finish(const tpbrt_load_settings_t* const settings,
-										tpbrt_camera_create_info_t* const camera_create_info, const tpbrt_bool_t camera_created,
-										tpbrt_transforms_list_builder_t* const transforms_list_builder,
-										tpbrt_scene_t* const scene) {
-	tpbrt_error_t err = camera_created == TPBRT_FALSE ?
-						  tpbrt_scene_create_camera(camera_create_info, transforms_list_builder, scene) :
-						  TPBRT_ERROR_NONE;
-		if (err == TPBRT_ERROR_NONE) { err = tpbrt_load_settings_apply_to_scene(settings, transforms_list_builder, scene); }
-		if (err == TPBRT_ERROR_NONE) { err = tpbrt_scene_shrink_to_fit(scene); }
-		if (err == TPBRT_ERROR_NONE && tpbrt_load_settings_has(settings, TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES) == TPBRT_TRUE) {
+static tpbrt_result_t tpbrt_scene_finish(const tpbrt_load_settings_t* const settings,
+  tpbrt_camera_create_info_t* const camera_create_info, const tpbrt_bool_t camera_created,
+  tpbrt_transforms_list_builder_t* const transforms_list_builder, tpbrt_scene_t* const scene) {
+	tpbrt_result_t err = camera_created == TPBRT_FALSE ?
+						   tpbrt_scene_create_camera(camera_create_info, transforms_list_builder, scene) :
+						   TPBRT_SUCCESS;
+		if (err == TPBRT_SUCCESS) { err = tpbrt_load_settings_apply_to_scene(settings, transforms_list_builder, scene); }
+		if (err == TPBRT_SUCCESS) { err = tpbrt_scene_shrink_to_fit(scene); }
+#if defined(TPBRT_LOAD_IMAGES)
+		if (err == TPBRT_SUCCESS && tpbrt_load_settings_has(settings, TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES) == TPBRT_TRUE) {
 			err = tpbrt_scene_load_images(settings, scene);
 		}
+#endif
 		// after the images: image maps are sampled from them
-		if (err == TPBRT_ERROR_NONE && tpbrt_load_settings_wants_texture_images(settings) == TPBRT_TRUE) {
+		if (err == TPBRT_SUCCESS && tpbrt_load_settings_wants_texture_images(settings) == TPBRT_TRUE) {
 			err = tpbrt_scene_make_texture_images(settings, scene);
 		}
 	return err;
 }
 
-static tpbrt_error_t tpbrt_scene_load(const tpbrt_char_t* data, const tpbrt_char_t* working_directory,
-									  const tpbrt_load_settings_t* settings, tpbrt_scene_t* out_scene);
+static tpbrt_result_t tpbrt_scene_load(const tpbrt_char_t* data, const tpbrt_char_t* working_directory,
+  const tpbrt_load_settings_t* settings, tpbrt_scene_t* out_scene);
 
-tpbrt_error_t tpbrt_scene_load_from_memory(const tpbrt_char_t* const data, const tpbrt_char_t* const working_directory,
-										   tpbrt_scene_t* const out_scene) {
+tpbrt_result_t tpbrt_scene_load_from_memory(const tpbrt_char_t* const data, const tpbrt_char_t* const working_directory,
+  tpbrt_scene_t* const out_scene) {
 	return tpbrt_scene_load_from_memory_ex(data, working_directory, TPBRT_NULL, out_scene);
 }
 
-tpbrt_error_t tpbrt_scene_load_from_memory_ex(const tpbrt_char_t* const data, const tpbrt_char_t* const working_directory,
-											  const tpbrt_load_options_t* const options, tpbrt_scene_t* const out_scene) {
+tpbrt_result_t tpbrt_scene_load_from_memory_ex(const tpbrt_char_t* const data, const tpbrt_char_t* const working_directory,
+  const tpbrt_load_options_t* const options, tpbrt_scene_t* const out_scene) {
 		if (data == TPBRT_NULL || working_directory == TPBRT_NULL || out_scene == TPBRT_NULL) {
 			return TPBRT_ERROR_INVALID_POINTER;
 		}
@@ -1850,20 +1831,21 @@ tpbrt_error_t tpbrt_scene_load_from_memory_ex(const tpbrt_char_t* const data, co
  * @param source File or string.
  * @param options Load options or TPBRT_NULL.
  * @param out_scene Output scene.
- * @return Error code. If not TPBRT_ERROR_NONE then out_scene is not initialized.
+ * @return Result code. If not TPBRT_SUCCESS then out_scene is not initialized.
  * @ingroup scene-private
  */
-static tpbrt_error_t tpbrt_scene_load_source(const tpbrt_scene_source_t* const source, const tpbrt_load_options_t* const options,
-											 tpbrt_scene_t* const out_scene) {
+static tpbrt_result_t tpbrt_scene_load_source(const tpbrt_scene_source_t* const source, const tpbrt_load_options_t* const options,
+  tpbrt_scene_t* const out_scene) {
 	tpbrt_load_settings_t settings;
-	tpbrt_error_t err = tpbrt_load_settings_init(options, &settings);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+	tpbrt_result_t err = tpbrt_load_settings_init(options, &settings);
+		if (err != TPBRT_SUCCESS) { return err; }
 
 	// every block of the scene belongs to the copy of the allocator kept by the scene, so freeing works without the
 	// options and without the internal data (each block knows its allocator)
-	memset(out_scene, 0, sizeof(tpbrt_scene_t));
-	tpbrt_scene_internal_t* const internal = tpbrt_malloc_allocator_owner(
-	  settings.has_allocator == TPBRT_TRUE ? &settings.allocator : TPBRT_NULL, sizeof(tpbrt_scene_internal_t));
+	tpbrt_memory_zero(out_scene, sizeof(tpbrt_scene_t));
+	tpbrt_scene_internal_t* const internal =
+	  tpbrt_malloc_allocator_owner(settings.has_allocator == TPBRT_TRUE ? &settings.allocator : TPBRT_NULL,
+		sizeof(tpbrt_scene_internal_t));
 		if (internal == TPBRT_NULL) { return TPBRT_ERROR_OUT_OF_MEMORY; }
 	internal->has_allocator = settings.has_allocator;
 	out_scene->internal		= internal;
@@ -1875,7 +1857,7 @@ static tpbrt_error_t tpbrt_scene_load_source(const tpbrt_scene_source_t* const s
 	tpbrt_memory_scope_end(&scope);
 
 	// the temporary data is freed already, so the scene (and its allocator last) can go
-		if (err != TPBRT_ERROR_NONE) { tpbrt_scene_free(out_scene); }
+		if (err != TPBRT_SUCCESS) { tpbrt_scene_free(out_scene); }
 	return err;
 }
 
@@ -1885,13 +1867,13 @@ static tpbrt_error_t tpbrt_scene_load_source(const tpbrt_scene_source_t* const s
  * @param working_directory Directory used by Include and Import.
  * @param settings Load settings (the base directory is set here).
  * @param out_scene Output scene (zeroed, with its internal data).
- * @return Error code.
+ * @return Result code.
  * @ingroup scene-private
  */
-static tpbrt_error_t tpbrt_scene_load_memory(const tpbrt_char_t* const data, const tpbrt_char_t* const working_directory,
-											 tpbrt_load_settings_t* const settings, tpbrt_scene_t* const out_scene) {
+static tpbrt_result_t tpbrt_scene_load_memory(const tpbrt_char_t* const data, const tpbrt_char_t* const working_directory,
+  tpbrt_load_settings_t* const settings, tpbrt_scene_t* const out_scene) {
 	// file paths are resolved against the absolute working directory (the directory of the main file, like Include)
-	tpbrt_error_t err			  = TPBRT_ERROR_NONE;
+	tpbrt_result_t err			  = TPBRT_SUCCESS;
 	tpbrt_string_t base_directory = TPBRT_EMPTY_STRING;
 		if (tpbrt_load_settings_has(settings, TPBRT_LOAD_OPTION_FLAG_RESOLVE_FILE_PATHS) == TPBRT_TRUE ||
 			tpbrt_load_settings_has(settings, TPBRT_LOAD_OPTION_FLAG_LOAD_WAVELENGTHS_FILES) == TPBRT_TRUE ||
@@ -1901,7 +1883,7 @@ static tpbrt_error_t tpbrt_scene_load_memory(const tpbrt_char_t* const data, con
 			settings->base_directory = base_directory;
 		}
 
-		if (err == TPBRT_ERROR_NONE) { err = tpbrt_scene_load(data, working_directory, settings, out_scene); }
+		if (err == TPBRT_SUCCESS) { err = tpbrt_scene_load(data, working_directory, settings, out_scene); }
 	tpbrt_string_free(&base_directory);
 	settings->base_directory = TPBRT_EMPTY_STRING;
 	return err;
@@ -1913,48 +1895,48 @@ static tpbrt_error_t tpbrt_scene_load_memory(const tpbrt_char_t* const data, con
  * @param working_directory Directory used by Include and Import.
  * @param settings Load settings.
  * @param out_scene Output scene (zeroed, with its internal data), freed by the caller on error.
- * @return Error code.
+ * @return Result code.
  * @ingroup scene-private
  */
-static tpbrt_error_t tpbrt_scene_load(const tpbrt_char_t* const data, const tpbrt_char_t* const working_directory,
-									  const tpbrt_load_settings_t* const settings, tpbrt_scene_t* const out_scene) {
-	tpbrt_error_t err = tpbrt_scene_init_defaults(out_scene);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+static tpbrt_result_t tpbrt_scene_load(const tpbrt_char_t* const data, const tpbrt_char_t* const working_directory,
+  const tpbrt_load_settings_t* const settings, tpbrt_scene_t* const out_scene) {
+	tpbrt_result_t err = tpbrt_scene_init_defaults(out_scene);
+		if (err != TPBRT_SUCCESS) { return err; }
 
 	tpbrt_camera_create_info_t camera_create_info;
 	tpbrt_bool_t camera_created = TPBRT_FALSE;
 	err							= tpbrt_camera_create_info_init_default(&camera_create_info);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+		if (err != TPBRT_SUCCESS) { return err; }
 
 	tpbrt_string_t file_view;
 	err = tpbrt_string_from_cstr(data, &file_view);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+		if (err != TPBRT_SUCCESS) { return err; }
 
 	tpbrt_state_t current_state;
 	err = tpbrt_state_init(&current_state);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+		if (err != TPBRT_SUCCESS) { return err; }
 
 	tpbrt_states_stack_t states;
 	err = tpbrt_states_stack_init(&states);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+		if (err != TPBRT_SUCCESS) { return err; }
 
 	tpbrt_coord_system_map_t named_coord_systems;
 	err = tpbrt_coord_system_map_init(&named_coord_systems);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+		if (err != TPBRT_SUCCESS) { return err; }
 
 	tpbrt_transforms_list_builder_t transforms_list_builder;
 	err = tpbrt_transforms_list_builder_init(&transforms_list_builder, &out_scene->transforms);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+		if (err != TPBRT_SUCCESS) { return err; }
 
 	tpbrt_parser_t parsers[TPBRT_MAX_INCLUDE_DEPTH];
 	tpbrt_size_t parsers_count = 1u;
 	err						   = tpbrt_parser_init(&parsers[0], file_view);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+		if (err != TPBRT_SUCCESS) { return err; }
 
 	tpbrt_string_array_t includes = TPBRT_EMPTY_STRING_ARRAY;
 
 	tpbrt_bool_t is_world_block	  = TPBRT_FALSE;
-	tpbrt_error_t last_error	  = TPBRT_ERROR_NONE;
+	tpbrt_result_t last_error	  = TPBRT_SUCCESS;
 
 		while (parsers_count > 0u) {
 			tpbrt_element_t element;
@@ -1970,22 +1952,22 @@ static tpbrt_error_t tpbrt_scene_load(const tpbrt_char_t* const data, const tpbr
 					continue;
 				}
 
-				if (err != TPBRT_ERROR_NONE) {
+				if (err != TPBRT_SUCCESS) {
 					last_error = err;
 					break;
 				}
 
 			err = tpbrt_scene_process_directive(&current_state, &element, &named_coord_systems, &transforms_list_builder, &states,
-												&camera_create_info, &camera_created, &is_world_block, working_directory,
-												&includes, parsers, &parsers_count, settings, out_scene);
+			  &camera_create_info, &camera_created, &is_world_block, working_directory, &includes, parsers, &parsers_count,
+			  settings, out_scene);
 
-				if (err != TPBRT_ERROR_NONE) { last_error = err; }
+				if (err != TPBRT_SUCCESS) { last_error = err; }
 
 			tpbrt_element_free(&element);
-				if (last_error != TPBRT_ERROR_NONE) { break; }
+				if (last_error != TPBRT_SUCCESS) { break; }
 		}
 
-		if (last_error == TPBRT_ERROR_NONE) {
+		if (last_error == TPBRT_SUCCESS) {
 			last_error = tpbrt_scene_finish(settings, &camera_create_info, camera_created, &transforms_list_builder, out_scene);
 		}
 	tpbrt_camera_create_info_free(&camera_create_info);
@@ -2026,5 +2008,5 @@ void tpbrt_scene_free(tpbrt_scene_t* scene) {
 	tpbrt_scene_extensions_free(scene);
 	// last: the allocator of the other blocks lives in it
 	tpbrt_free(scene->internal);
-	memset(scene, 0, sizeof(tpbrt_scene_t));
+	tpbrt_memory_zero(scene, sizeof(tpbrt_scene_t));
 }

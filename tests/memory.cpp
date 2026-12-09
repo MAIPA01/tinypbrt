@@ -15,7 +15,7 @@ using namespace tpbrt_test;
 
 namespace {
 	/* clang-format off */
-	const char* const scene_source =
+	const char* const SceneSource =
 		"LookAt 0 0 -5  0 0 0  0 1 0\nCamera \"perspective\" \"float fov\" 45\n"
 		"WorldBegin\n"
 		"LightSource \"point\" \"blackbody I\" 3000\n"
@@ -54,8 +54,8 @@ namespace {
 				counter.fail_after				   = fail_after;
 				const tpbrt_load_options_t options = options_with_allocator(&counter.native, flags);
 				tpbrt_scene_t scene;
-				const tpbrt_error_t err = tpbrt_scene_load_from_memory_ex(source, ".", &options, &scene);
-					if (err == TPBRT_ERROR_NONE) {
+				const tpbrt_result_t err = tpbrt_scene_load_from_memory_ex(source, ".", &options, &scene);
+					if (err == TPBRT_SUCCESS) {
 						loaded = true;
 						tpbrt_scene_free(&scene);
 					}
@@ -78,7 +78,7 @@ TEST(memory, custom_allocator_gets_every_block_back_with_its_size) {
 					counting_allocator counter(with_reallocate);
 					const tpbrt_load_options_t options = options_with_allocator(&counter.native, flags);
 					tpbrt_scene_t scene;
-					ASSERT_EQ(tpbrt_scene_load_from_memory_ex(scene_source, ".", &options, &scene), TPBRT_ERROR_NONE);
+					ASSERT_EQ(tpbrt_scene_load_from_memory_ex(SceneSource, ".", &options, &scene), TPBRT_SUCCESS);
 					EXPECT_GT(counter.blocks.load(), 0) << "the scene lives in blocks of the allocator";
 					EXPECT_EQ(scene.shapes.count, (flags & TPBRT_LOAD_OPTION_FLAG_FLATTEN_INSTANCES) != 0u ? 2u : 1u);
 					tpbrt_scene_free(&scene);
@@ -90,17 +90,17 @@ TEST(memory, custom_allocator_gets_every_block_back_with_its_size) {
 
 TEST(memory, allocator_is_used_for_the_file_and_only_for_its_scene) {
 	const TempDir dir;
-	const std::string main = dir.write("main.pbrt", std::string(scene_source) + "Include \"more.pbrt\"\n");
+	const std::string main = dir.write("main.pbrt", std::string(SceneSource) + "Include \"more.pbrt\"\n");
 	dir.write("more.pbrt", "Shape \"disk\"\n");
 
 	counting_allocator counter;
 	const tpbrt_load_options_t options = options_with_allocator(&counter.native);
 	tpbrt_scene_t scene;
-	ASSERT_EQ(tpbrt_scene_load_from_file_ex(main.c_str(), &options, &scene), TPBRT_ERROR_NONE);
+	ASSERT_EQ(tpbrt_scene_load_from_file_ex(main.c_str(), &options, &scene), TPBRT_SUCCESS);
 	const long long calls = counter.calls.load();
 
 	// a scene without an allocator uses malloc, even on the thread that just used the custom one
-	const Scene plain(scene_source);
+	const Scene plain(SceneSource);
 	ASSERT_TRUE(plain.ok()) << plain.error();
 	EXPECT_EQ(counter.calls.load(), calls);
 
@@ -112,7 +112,7 @@ TEST(memory, allocator_is_used_for_the_file_and_only_for_its_scene) {
 TEST(memory, out_of_memory_at_any_point_leaks_nothing) {
 	const tpbrt_uint_t flags = TPBRT_LOAD_OPTION_FLAG_CONVERT_SPHERE_TO_TRIANGLE_MESH | TPBRT_LOAD_OPTION_FLAG_FLATTEN_INSTANCES |
 							   TPBRT_LOAD_OPTION_FLAG_CONVERT_SPECTRA_TO_RGB;
-	expect_no_leaks_when_memory_runs_out(scene_source, flags);
+	expect_no_leaks_when_memory_runs_out(SceneSource, flags);
 	expect_no_leaks_when_memory_runs_out(named_lists_source().c_str(), flags);
 	expect_no_leaks_when_memory_runs_out(named_lists_source().c_str(), TPBRT_LOAD_OPTION_FLAG_CONVERT_TO_RHS);
 }
@@ -120,21 +120,21 @@ TEST(memory, out_of_memory_at_any_point_leaks_nothing) {
 TEST(memory, threads_use_their_own_allocators) {
 	constexpr int Threads = 4;
 	std::vector<counting_allocator> counters(Threads);
-	std::vector<tpbrt_error_t> errors(Threads, TPBRT_ERROR_NONE);
+	std::vector<tpbrt_result_t> errors(Threads, TPBRT_SUCCESS);
 	std::vector<std::thread> threads;
 		for (int t = 0; t < Threads; ++t) {
 			threads.emplace_back([&counters, &errors, t] {
-				for (int i = 0; i < 20 && errors[t] == TPBRT_ERROR_NONE; ++i) {
+				for (int i = 0; i < 20 && errors[t] == TPBRT_SUCCESS; ++i) {
 					const tpbrt_load_options_t options = options_with_allocator(&counters[t].native);
 					tpbrt_scene_t scene;
-					errors[t] = tpbrt_scene_load_from_memory_ex(scene_source, ".", &options, &scene);
-						if (errors[t] == TPBRT_ERROR_NONE) { tpbrt_scene_free(&scene); }
+					errors[t] = tpbrt_scene_load_from_memory_ex(SceneSource, ".", &options, &scene);
+						if (errors[t] == TPBRT_SUCCESS) { tpbrt_scene_free(&scene); }
 				}
 			});
 		}
 		for (std::thread& thread : threads) { thread.join(); }
 		for (int t = 0; t < Threads; ++t) {
-			EXPECT_EQ(errors[t], TPBRT_ERROR_NONE);
+			EXPECT_EQ(errors[t], TPBRT_SUCCESS);
 			EXPECT_GT(counters[t].calls.load(), 0);
 			EXPECT_EQ(counters[t].blocks.load(), 0);
 			EXPECT_EQ(counters[t].bytes.load(), 0);
@@ -145,7 +145,7 @@ TEST(memory, every_block_goes_back_to_its_allocator) {
 	counting_allocator owner;
 	const tpbrt_load_options_t options = options_with_allocator(&owner.native);
 	tpbrt_scene_t scene;
-	ASSERT_EQ(tpbrt_scene_load_from_memory_ex(scene_source, ".", &options, &scene), TPBRT_ERROR_NONE);
+	ASSERT_EQ(tpbrt_scene_load_from_memory_ex(SceneSource, ".", &options, &scene), TPBRT_SUCCESS);
 
 	// a copy of the structure freed on another thread, which is loading with its own allocator meanwhile
 	tpbrt_scene_t moved = scene;
@@ -153,7 +153,7 @@ TEST(memory, every_block_goes_back_to_its_allocator) {
 	std::thread([&moved, &other] {
 		const tpbrt_load_options_t other_options = options_with_allocator(&other.native);
 		tpbrt_scene_t other_scene;
-		ASSERT_EQ(tpbrt_scene_load_from_memory_ex(scene_source, ".", &other_options, &other_scene), TPBRT_ERROR_NONE);
+		ASSERT_EQ(tpbrt_scene_load_from_memory_ex(SceneSource, ".", &other_options, &other_scene), TPBRT_SUCCESS);
 		tpbrt_scene_free(&moved);
 		tpbrt_scene_free(&other_scene);
 	}).join();
@@ -170,7 +170,7 @@ TEST(memory, scene_without_its_internal_data_is_still_freed) {
 	counting_allocator counter;
 	const tpbrt_load_options_t options = options_with_allocator(&counter.native);
 	tpbrt_scene_t scene;
-	ASSERT_EQ(tpbrt_scene_load_from_memory_ex(scene_source, ".", &options, &scene), TPBRT_ERROR_NONE);
+	ASSERT_EQ(tpbrt_scene_load_from_memory_ex(SceneSource, ".", &options, &scene), TPBRT_SUCCESS);
 
 	// every block knows its allocator: without the internal data only that one block stays
 	tpbrt_scene_internal_t* const internal = scene.internal;
@@ -196,7 +196,7 @@ TEST(memory, incomplete_allocator_is_rejected) {
 }
 
 TEST(memory, scene_without_extensions) {
-	const Scene s(scene_source);
+	const Scene s(SceneSource);
 	ASSERT_TRUE(s.ok()) << s.error();
 	EXPECT_EQ(s->extensions, nullptr);
 	EXPECT_NE(s->internal, nullptr);

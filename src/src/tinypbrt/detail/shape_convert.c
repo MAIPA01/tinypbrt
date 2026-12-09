@@ -2,21 +2,19 @@
 
 #include <tinypbrt/detail/shape_internal.h>
 
-#include <tinypbrt/detail/memory_internal.h>
-
 #include <tinypbrt/detail/common_internal.h>
 #include <tinypbrt/detail/load_options_internal.h>
 #include <tinypbrt/detail/math_internal.h>
+#include <tinypbrt/detail/memory_internal.h>
 
 // Conversions of shapes to triangle meshes requested by tpbrt_load_options_t. Every conversion builds the new mesh in a
 // local structure first and replaces the shape parameters only on success, so on error the shape keeps its data.
 
 #pragma region MESH
 
-tpbrt_error_t tpbrt_triangle_mesh_alloc(tpbrt_shape_triangle_mesh_params_t* const mesh, const tpbrt_size_t vertices_count,
-										const tpbrt_size_t triangles_count, const tpbrt_bool_t with_normals,
-										const tpbrt_bool_t with_uvs) {
-	memset(mesh, 0, sizeof(*mesh));
+tpbrt_result_t tpbrt_triangle_mesh_alloc(tpbrt_shape_triangle_mesh_params_t* const mesh, const tpbrt_size_t vertices_count,
+  const tpbrt_size_t triangles_count, const tpbrt_bool_t with_normals, const tpbrt_bool_t with_uvs) {
+	tpbrt_memory_zero(mesh, sizeof(*mesh));
 
 		// indices are tpbrt_uint_t, so every vertex has to be addressable by one
 		if (vertices_count == 0u || triangles_count == 0u || vertices_count > (tpbrt_size_t)TPBRT_UINT_MAX ||
@@ -36,7 +34,7 @@ tpbrt_error_t tpbrt_triangle_mesh_alloc(tpbrt_shape_triangle_mesh_params_t* cons
 			tpbrt_free(mesh->p.data);
 			tpbrt_free(mesh->n.data);
 			tpbrt_free(mesh->uv.data);
-			memset(mesh, 0, sizeof(*mesh));
+			tpbrt_memory_zero(mesh, sizeof(*mesh));
 			return TPBRT_ERROR_OUT_OF_MEMORY;
 		}
 
@@ -44,7 +42,7 @@ tpbrt_error_t tpbrt_triangle_mesh_alloc(tpbrt_shape_triangle_mesh_params_t* cons
 	mesh->p.count		= vertices_count;
 	mesh->n.count		= with_normals == TPBRT_TRUE ? vertices_count : 0u;
 	mesh->uv.count		= with_uvs == TPBRT_TRUE ? vertices_count : 0u;
-	return TPBRT_ERROR_NONE;
+	return TPBRT_SUCCESS;
 }
 
 /**
@@ -62,7 +60,7 @@ static void tpbrt_triangle_mesh_release(tpbrt_shape_triangle_mesh_params_t* cons
 
 void tpbrt_shape_replace_with_triangle_mesh(tpbrt_shape_t* const shape, const tpbrt_shape_triangle_mesh_params_t* const mesh) {
 	tpbrt_shape_free_params(shape);
-	memset(&shape->as, 0, sizeof(shape->as));
+	tpbrt_memory_zero(&shape->as, sizeof(shape->as));
 	shape->type				= TPBRT_SHAPE_TYPE_TRIANGLE_MESH;
 	shape->as.triangle_mesh = *mesh;
 }
@@ -95,7 +93,7 @@ typedef struct tpbrt_quadric_t {
  * @ingroup shape-private
  */
 static tpbrt_double_t tpbrt_clamp_double(const tpbrt_double_t value, const tpbrt_double_t min_value,
-										 const tpbrt_double_t max_value) {
+  const tpbrt_double_t max_value) {
 		if (value < min_value) { return min_value; }
 	return value > max_value ? max_value : value;
 }
@@ -105,10 +103,10 @@ static tpbrt_double_t tpbrt_clamp_double(const tpbrt_double_t value, const tpbrt
  * @ingroup shape-private
  */
 static tpbrt_double_t tpbrt_quadric_phi_max(const tpbrt_float_t phi_max_degrees) {
-	static const tpbrt_double_t FullTurnDegrees = 360.0;
-	static const tpbrt_double_t HalfTurnDegrees = 180.0;
-	return tpbrt_clamp_double((tpbrt_double_t)phi_max_degrees, 0.0, FullTurnDegrees) *
-		   ((tpbrt_double_t)TPBRT_PI / HalfTurnDegrees);
+	static const tpbrt_double_t FULL_TURN_DEGREES = 360.0;
+	static const tpbrt_double_t HALF_TURN_DEGREES = 180.0;
+	return tpbrt_clamp_double((tpbrt_double_t)phi_max_degrees, 0.0, FULL_TURN_DEGREES) *
+		   ((tpbrt_double_t)TPBRT_PI / HALF_TURN_DEGREES);
 }
 
 /**
@@ -116,7 +114,7 @@ static tpbrt_double_t tpbrt_quadric_phi_max(const tpbrt_float_t phi_max_degrees)
  * @ingroup shape-private
  */
 static void tpbrt_quadric_eval(const tpbrt_quadric_t* const q, const tpbrt_double_t u, const tpbrt_double_t v,
-							   tpbrt_vec3_t* const p, tpbrt_vec3_t* const n) {
+  tpbrt_vec3_t* const p, tpbrt_vec3_t* const n) {
 	const tpbrt_double_t phi	 = u * q->phi_max;
 	const tpbrt_double_t cos_phi = cos(phi);
 	const tpbrt_double_t sin_phi = sin(phi);
@@ -126,10 +124,10 @@ static void tpbrt_quadric_eval(const tpbrt_quadric_t* const q, const tpbrt_doubl
 			case TPBRT_SHAPE_TYPE_SPHERE: {
 				const tpbrt_double_t sin_theta = sin(t);
 				const tpbrt_double_t cos_theta = cos(t);
-				*p = TPBRT_VEC3((tpbrt_float_t)(q->radius * sin_theta * cos_phi),
-								(tpbrt_float_t)(q->radius * sin_theta * sin_phi), (tpbrt_float_t)(q->radius * cos_theta));
+				*p							   = TPBRT_VEC3((tpbrt_float_t)(q->radius * sin_theta * cos_phi),
+				  (tpbrt_float_t)(q->radius * sin_theta * sin_phi), (tpbrt_float_t)(q->radius * cos_theta));
 				*n = TPBRT_VEC3((tpbrt_float_t)(sin_theta * cos_phi), (tpbrt_float_t)(sin_theta * sin_phi),
-								(tpbrt_float_t)cos_theta);
+				  (tpbrt_float_t)cos_theta);
 				break;
 			}
 			case TPBRT_SHAPE_TYPE_CYLINDER: {
@@ -150,8 +148,8 @@ static void tpbrt_quadric_eval(const tpbrt_quadric_t* const q, const tpbrt_doubl
  * are duplicated so every vertex keeps its own uv, triangles with two vertices on a collapsed row are skipped.
  * @ingroup shape-private
  */
-static tpbrt_error_t tpbrt_quadric_tessellate(const tpbrt_quadric_t* const q, const tpbrt_uint_t nu, const tpbrt_uint_t nv,
-											  tpbrt_shape_triangle_mesh_params_t* const mesh) {
+static tpbrt_result_t tpbrt_quadric_tessellate(const tpbrt_quadric_t* const q, const tpbrt_uint_t nu, const tpbrt_uint_t nv,
+  tpbrt_shape_triangle_mesh_params_t* const mesh) {
 	const tpbrt_size_t row	= (tpbrt_size_t)nu + 1u;
 	const tpbrt_size_t rows = (tpbrt_size_t)nv + 1u;
 		if (rows > SIZE_MAX / row) { return TPBRT_ERROR_OUT_OF_MEMORY; }
@@ -162,8 +160,8 @@ static tpbrt_error_t tpbrt_quadric_tessellate(const tpbrt_quadric_t* const q, co
 		if (q->collapsed_v0 == TPBRT_TRUE) { triangles -= nu; }
 		if (q->collapsed_v1 == TPBRT_TRUE) { triangles -= nu; }
 
-	const tpbrt_error_t err = tpbrt_triangle_mesh_alloc(mesh, row * rows, triangles, TPBRT_TRUE, TPBRT_TRUE);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+	const tpbrt_result_t err = tpbrt_triangle_mesh_alloc(mesh, row * rows, triangles, TPBRT_TRUE, TPBRT_TRUE);
+		if (err != TPBRT_SUCCESS) { return err; }
 
 		for (tpbrt_size_t j = 0u; j < rows; ++j) {
 			const tpbrt_double_t v = (tpbrt_double_t)j / (tpbrt_double_t)nv;
@@ -197,14 +195,14 @@ static tpbrt_error_t tpbrt_quadric_tessellate(const tpbrt_quadric_t* const q, co
 				}
 		}
 
-	return TPBRT_ERROR_NONE;
+	return TPBRT_SUCCESS;
 }
 
 /**
  * @brief Converts sphere, cylinder or disk to a triangle mesh.
  * @ingroup shape-private
  */
-static tpbrt_error_t tpbrt_shape_convert_quadric(tpbrt_shape_t* const shape, const tpbrt_load_settings_t* const settings) {
+static tpbrt_result_t tpbrt_shape_convert_quadric(tpbrt_shape_t* const shape, const tpbrt_load_settings_t* const settings) {
 	tpbrt_quadric_t q = { 0 };
 	q.type			  = shape->type;
 	tpbrt_uint_t nu;
@@ -261,11 +259,11 @@ static tpbrt_error_t tpbrt_shape_convert_quadric(tpbrt_shape_t* const shape, con
 		}
 
 	tpbrt_shape_triangle_mesh_params_t mesh;
-	const tpbrt_error_t err = tpbrt_quadric_tessellate(&q, nu, nv, &mesh);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+	const tpbrt_result_t err = tpbrt_quadric_tessellate(&q, nu, nv, &mesh);
+		if (err != TPBRT_SUCCESS) { return err; }
 
 	tpbrt_shape_replace_with_triangle_mesh(shape, &mesh);
-	return TPBRT_ERROR_NONE;
+	return TPBRT_SUCCESS;
 }
 
 #pragma endregion
@@ -284,23 +282,24 @@ static tpbrt_error_t tpbrt_shape_convert_quadric(tpbrt_shape_t* const shape, con
  * @ingroup shape-private
  */
 static void tpbrt_bilinear_write_vertices(const tpbrt_shape_bilinear_mesh_params_t* const src,
-										  const tpbrt_shape_triangle_mesh_params_t* const mesh, const tpbrt_bool_t shared) {
-	static const tpbrt_vec2_t CornerUVs[TPBRT_BILINEAR_PATCH_CORNERS] = {
-		TPBRT_VEC2_INIT(0.0f, 0.0f), TPBRT_VEC2_INIT(1.0f, 0.0f), TPBRT_VEC2_INIT(0.0f, 1.0f), TPBRT_VEC2_INIT(1.0f, 1.0f)
-	};
-	const tpbrt_bool_t with_normals = mesh->n.count > 0u ? TPBRT_TRUE : TPBRT_FALSE;
+  const tpbrt_shape_triangle_mesh_params_t* const mesh, const tpbrt_bool_t shared) {
+	static const tpbrt_vec2_t CORNER_U_VS[TPBRT_BILINEAR_PATCH_CORNERS] = { TPBRT_VEC2_INIT(0.0f, 0.0f),
+		TPBRT_VEC2_INIT(1.0f, 0.0f), TPBRT_VEC2_INIT(0.0f, 1.0f), TPBRT_VEC2_INIT(1.0f, 1.0f) };
+	const tpbrt_bool_t with_normals										= mesh->n.count > 0u ? TPBRT_TRUE : TPBRT_FALSE;
 
 		if (shared == TPBRT_TRUE) {
-			memcpy(mesh->p.data, src->p.data, mesh->p.count * sizeof(tpbrt_vec3_t));
-			memcpy(mesh->uv.data, src->uv.data, mesh->p.count * sizeof(tpbrt_vec2_t));
-				if (with_normals == TPBRT_TRUE) { memcpy(mesh->n.data, src->n.data, mesh->p.count * sizeof(tpbrt_vec3_t)); }
+			tpbrt_memory_copy(mesh->p.data, src->p.data, mesh->p.count * sizeof(tpbrt_vec3_t));
+			tpbrt_memory_copy(mesh->uv.data, src->uv.data, mesh->p.count * sizeof(tpbrt_vec2_t));
+				if (with_normals == TPBRT_TRUE) {
+					tpbrt_memory_copy(mesh->n.data, src->n.data, mesh->p.count * sizeof(tpbrt_vec3_t));
+				}
 			return;
 		}
 
 		for (tpbrt_size_t i = 0u; i < mesh->p.count; ++i) {
 			const tpbrt_uint_t v = src->indices.data[i];
 			mesh->p.data[i]		 = src->p.data[v];
-			mesh->uv.data[i]	 = CornerUVs[i % TPBRT_BILINEAR_PATCH_CORNERS];
+			mesh->uv.data[i]	 = CORNER_U_VS[i % TPBRT_BILINEAR_PATCH_CORNERS];
 				if (with_normals == TPBRT_TRUE) { mesh->n.data[i] = src->n.data[v]; }
 		}
 }
@@ -310,17 +309,17 @@ static void tpbrt_bilinear_write_vertices(const tpbrt_shape_bilinear_mesh_params
  * @ingroup shape-private
  */
 static void tpbrt_bilinear_write_indices(const tpbrt_shape_bilinear_mesh_params_t* const src,
-										 const tpbrt_shape_triangle_mesh_params_t* const mesh, const tpbrt_bool_t shared) {
+  const tpbrt_shape_triangle_mesh_params_t* const mesh, const tpbrt_bool_t shared) {
 	// corners are p00, p10, p01, p11
-	static const tpbrt_uint_t TriangleCorners[] = { 0u, 1u, 3u, 0u, 3u, 2u };
-	static const tpbrt_size_t PatchIndices		= sizeof(TriangleCorners) / sizeof(TriangleCorners[0]);
-	const tpbrt_size_t patches					= src->indices.count / TPBRT_BILINEAR_PATCH_CORNERS;
+	static const tpbrt_uint_t TRIANGLE_CORNERS[] = { 0u, 1u, 3u, 0u, 3u, 2u };
+	static const tpbrt_size_t PATCH_INDICES		 = sizeof(TRIANGLE_CORNERS) / sizeof(TRIANGLE_CORNERS[0]);
+	const tpbrt_size_t patches					 = src->indices.count / TPBRT_BILINEAR_PATCH_CORNERS;
 
 		for (tpbrt_size_t q = 0u; q < patches; ++q) {
 			const tpbrt_size_t first = q * TPBRT_BILINEAR_PATCH_CORNERS;
-			tpbrt_uint_t* const out	 = &mesh->indices.data[q * PatchIndices];
-				for (tpbrt_size_t k = 0u; k < PatchIndices; ++k) {
-					const tpbrt_size_t corner = first + TriangleCorners[k];
+			tpbrt_uint_t* const out	 = &mesh->indices.data[q * PATCH_INDICES];
+				for (tpbrt_size_t k = 0u; k < PATCH_INDICES; ++k) {
+					const tpbrt_size_t corner = first + TRIANGLE_CORNERS[k];
 					out[k]					  = shared == TPBRT_TRUE ? src->indices.data[corner] : (tpbrt_uint_t)corner;
 				}
 		}
@@ -332,7 +331,7 @@ static void tpbrt_bilinear_write_indices(const tpbrt_shape_bilinear_mesh_params_
  * uv (0,0), (1,0), (0,1), (1,1), which is the default parameterization of a bilinear patch in pbrt-v4.
  * @ingroup shape-private
  */
-static tpbrt_error_t tpbrt_shape_convert_bilinear_mesh(tpbrt_shape_t* const shape) {
+static tpbrt_result_t tpbrt_shape_convert_bilinear_mesh(tpbrt_shape_t* const shape) {
 	const tpbrt_shape_bilinear_mesh_params_t* const src = &shape->as.bilinear_mesh;
 	const tpbrt_size_t patches							= src->indices.count / TPBRT_BILINEAR_PATCH_CORNERS;
 	const tpbrt_bool_t with_normals						= src->n.count > 0u ? TPBRT_TRUE : TPBRT_FALSE;
@@ -346,13 +345,13 @@ static tpbrt_error_t tpbrt_shape_convert_bilinear_mesh(tpbrt_shape_t* const shap
 
 	tpbrt_shape_triangle_mesh_params_t mesh;
 	const tpbrt_size_t vertices = shared == TPBRT_TRUE ? src->p.count : patches * TPBRT_BILINEAR_PATCH_CORNERS;
-	const tpbrt_error_t err		= tpbrt_triangle_mesh_alloc(&mesh, vertices, patches * 2u, with_normals, TPBRT_TRUE);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+	const tpbrt_result_t err	= tpbrt_triangle_mesh_alloc(&mesh, vertices, patches * 2u, with_normals, TPBRT_TRUE);
+		if (err != TPBRT_SUCCESS) { return err; }
 
 	tpbrt_bilinear_write_vertices(src, &mesh, shared);
 	tpbrt_bilinear_write_indices(src, &mesh, shared);
 	tpbrt_shape_replace_with_triangle_mesh(shape, &mesh);
-	return TPBRT_ERROR_NONE;
+	return TPBRT_SUCCESS;
 }
 
 #pragma endregion
@@ -431,7 +430,7 @@ typedef struct tpbrt_loop_vec_t {
  * @ingroup shape-private
  */
 static tpbrt_loop_vec_t tpbrt_loop_combine(const tpbrt_loop_vec_t a, const tpbrt_double_t wa, const tpbrt_loop_vec_t b,
-										   const tpbrt_double_t wb) {
+  const tpbrt_double_t wb) {
 	return (tpbrt_loop_vec_t) { .x = wa * a.x + wb * b.x, .y = wa * a.y + wb * b.y, .z = wa * a.z + wb * b.z };
 }
 
@@ -465,16 +464,16 @@ static void tpbrt_loop_topology_free(tpbrt_loop_topology_t* const topology) {
 	tpbrt_free(topology->valence);
 	tpbrt_free(topology->boundary_neighbors);
 	tpbrt_free(topology->boundary_count);
-	memset(topology, 0, sizeof(*topology));
+	tpbrt_memory_zero(topology, sizeof(*topology));
 }
 
 /**
  * @brief Allocates the arrays of the topology (zeroed counters).
  * @ingroup shape-private
  */
-static tpbrt_error_t tpbrt_loop_topology_alloc(const tpbrt_size_t slots, const tpbrt_size_t vertices,
-											   tpbrt_loop_topology_t* const topology) {
-	memset(topology, 0, sizeof(*topology));
+static tpbrt_result_t tpbrt_loop_topology_alloc(const tpbrt_size_t slots, const tpbrt_size_t vertices,
+  tpbrt_loop_topology_t* const topology) {
+	tpbrt_memory_zero(topology, sizeof(*topology));
 		if (slots > SIZE_MAX / sizeof(tpbrt_loop_half_edge_t) || vertices > SIZE_MAX / (2u * sizeof(tpbrt_uint_t))) {
 			return TPBRT_ERROR_OUT_OF_MEMORY;
 		}
@@ -488,7 +487,7 @@ static tpbrt_error_t tpbrt_loop_topology_alloc(const tpbrt_size_t slots, const t
 			tpbrt_loop_topology_free(topology);
 			return TPBRT_ERROR_OUT_OF_MEMORY;
 		}
-	return TPBRT_ERROR_NONE;
+	return TPBRT_SUCCESS;
 }
 
 /**
@@ -496,7 +495,7 @@ static tpbrt_error_t tpbrt_loop_topology_alloc(const tpbrt_size_t slots, const t
  * @ingroup shape-private
  */
 static void tpbrt_loop_collect_half_edges(const tpbrt_uint_t* const indices, const tpbrt_size_t slots,
-										  tpbrt_loop_half_edge_t* const halves) {
+  tpbrt_loop_half_edge_t* const halves) {
 		for (tpbrt_size_t slot = 0u; slot < slots; ++slot) {
 			const tpbrt_size_t first = slot - slot % TPBRT_LOOP_TRIANGLE_SIZE;
 			const tpbrt_size_t e	 = slot % TPBRT_LOOP_TRIANGLE_SIZE;
@@ -526,7 +525,7 @@ static void tpbrt_loop_add_boundary(tpbrt_loop_topology_t* const topology, const
  * @ingroup shape-private
  */
 static void tpbrt_loop_add_edge(tpbrt_loop_topology_t* const topology, const tpbrt_loop_half_edge_t* const halves,
-								const tpbrt_size_t first, const tpbrt_size_t end) {
+  const tpbrt_size_t first, const tpbrt_size_t end) {
 	tpbrt_loop_edge_t* const edge = &topology->edges[topology->edges_count];
 	edge->a						  = halves[first].a;
 	edge->b						  = halves[first].b;
@@ -546,19 +545,19 @@ static void tpbrt_loop_add_edge(tpbrt_loop_topology_t* const topology, const tpb
 
 /**
  * @brief Finds the unique edges, valences and boundary neighbors of a triangle mesh.
- * @return Error code (possible errors TPBRT_ERROR_OUT_OF_MEMORY, TPBRT_ERROR_INVALID_PARAM_VALUE for an edge shared by more
- * than two triangles, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_OUT_OF_MEMORY, TPBRT_ERROR_INVALID_PARAM_VALUE for an edge shared by more
+ * than two triangles).
  * @ingroup shape-private
  */
-static tpbrt_error_t tpbrt_loop_topology_build(const tpbrt_uint_t* const indices, const tpbrt_size_t triangles,
-											   const tpbrt_size_t vertices, tpbrt_loop_topology_t* const topology) {
+static tpbrt_result_t tpbrt_loop_topology_build(const tpbrt_uint_t* const indices, const tpbrt_size_t triangles,
+  const tpbrt_size_t vertices, tpbrt_loop_topology_t* const topology) {
 		if (triangles > SIZE_MAX / (TPBRT_LOOP_TRIANGLE_SIZE * sizeof(tpbrt_loop_half_edge_t))) {
-			memset(topology, 0, sizeof(*topology));
+			tpbrt_memory_zero(topology, sizeof(*topology));
 			return TPBRT_ERROR_OUT_OF_MEMORY;
 		}
 	const tpbrt_size_t slots = triangles * TPBRT_LOOP_TRIANGLE_SIZE;
-	tpbrt_error_t err		 = tpbrt_loop_topology_alloc(slots, vertices, topology);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+	tpbrt_result_t err		 = tpbrt_loop_topology_alloc(slots, vertices, topology);
+		if (err != TPBRT_SUCCESS) { return err; }
 
 	tpbrt_loop_half_edge_t* const halves = tpbrt_malloc(slots * sizeof(tpbrt_loop_half_edge_t));
 		if (halves == TPBRT_NULL) {
@@ -567,7 +566,7 @@ static tpbrt_error_t tpbrt_loop_topology_build(const tpbrt_uint_t* const indices
 		}
 	tpbrt_loop_collect_half_edges(indices, slots, halves);
 
-		for (tpbrt_size_t i = 0u; i < slots && err == TPBRT_ERROR_NONE;) {
+		for (tpbrt_size_t i = 0u; i < slots && err == TPBRT_SUCCESS;) {
 			tpbrt_size_t end = i + 1u;
 				while (end < slots && halves[end].a == halves[i].a && halves[end].b == halves[i].b) { ++end; }
 				// non-manifold edge: the Loop rules are not defined there
@@ -577,7 +576,7 @@ static tpbrt_error_t tpbrt_loop_topology_build(const tpbrt_uint_t* const indices
 		}
 
 	tpbrt_free(halves);
-		if (err != TPBRT_ERROR_NONE) { tpbrt_loop_topology_free(topology); }
+		if (err != TPBRT_SUCCESS) { tpbrt_loop_topology_free(topology); }
 	return err;
 }
 
@@ -587,10 +586,10 @@ static tpbrt_error_t tpbrt_loop_topology_build(const tpbrt_uint_t* const indices
  */
 static tpbrt_double_t tpbrt_loop_beta(const tpbrt_uint_t valence) {
 	// Loop's weights (as in pbrt-v4): 3/16 for valence 3, 3/(8n) otherwise
-	static const tpbrt_double_t Valence3Beta	= 3.0 / 16.0;
-	static const tpbrt_double_t BetaNumerator	= 3.0;
-	static const tpbrt_double_t BetaDenominator = 8.0;
-	return valence == 3u ? Valence3Beta : BetaNumerator / (BetaDenominator * (tpbrt_double_t)valence);
+	static const tpbrt_double_t VALENCE3_BETA	 = 3.0 / 16.0;
+	static const tpbrt_double_t BETA_NUMERATOR	 = 3.0;
+	static const tpbrt_double_t BETA_DENOMINATOR = 8.0;
+	return valence == 3u ? VALENCE3_BETA : BETA_NUMERATOR / (BETA_DENOMINATOR * (tpbrt_double_t)valence);
 }
 
 /**
@@ -603,31 +602,30 @@ static tpbrt_double_t tpbrt_loop_beta(const tpbrt_uint_t valence) {
  * @ingroup shape-private
  */
 static tpbrt_loop_vec_t tpbrt_loop_even_vertex(const tpbrt_loop_vec_t* const positions,
-											   const tpbrt_loop_topology_t* const topology, const tpbrt_size_t v,
-											   const tpbrt_loop_vec_t neighbors, const tpbrt_bool_t limit) {
+  const tpbrt_loop_topology_t* const topology, const tpbrt_size_t v, const tpbrt_loop_vec_t neighbors, const tpbrt_bool_t limit) {
 	// boundary curve as a cubic B-spline: (1 - 2w) p + w (b0 + b1)
-	static const tpbrt_double_t BoundaryRefine	  = 1.0 / 8.0;
-	static const tpbrt_double_t BoundaryLimit	  = 1.0 / 5.0;
+	static const tpbrt_double_t BOUNDARY_REFINE	   = 1.0 / 8.0;
+	static const tpbrt_double_t BOUNDARY_LIMIT	   = 1.0 / 5.0;
 	// interior limit: w = 1 / (n + 3 / (8 beta))
-	static const tpbrt_double_t LimitNumerator	  = 3.0;
-	static const tpbrt_double_t LimitDenominator  = 8.0;
+	static const tpbrt_double_t LIMIT_NUMERATOR	   = 3.0;
+	static const tpbrt_double_t LIMIT_DENOMINATOR  = 8.0;
 	// the two boundary neighbors
-	static const tpbrt_double_t BoundaryNeighbors = 2.0;
+	static const tpbrt_double_t BOUNDARY_NEIGHBORS = 2.0;
 
-	const tpbrt_loop_vec_t p					  = positions[v];
-	const tpbrt_uint_t valence					  = topology->valence[v];
-	const tpbrt_uint_t boundary					  = topology->boundary_count[v];
+	const tpbrt_loop_vec_t p					   = positions[v];
+	const tpbrt_uint_t valence					   = topology->valence[v];
+	const tpbrt_uint_t boundary					   = topology->boundary_count[v];
 
 		if (boundary == 2u) {
-			const tpbrt_double_t w	 = limit == TPBRT_TRUE ? BoundaryLimit : BoundaryRefine;
+			const tpbrt_double_t w	 = limit == TPBRT_TRUE ? BOUNDARY_LIMIT : BOUNDARY_REFINE;
 			const tpbrt_loop_vec_t b = tpbrt_loop_add(positions[topology->boundary_neighbors[v * 2u]],
-													  positions[topology->boundary_neighbors[v * 2u + 1u]]);
-			return tpbrt_loop_combine(p, 1.0 - BoundaryNeighbors * w, b, w);
+			  positions[topology->boundary_neighbors[v * 2u + 1u]]);
+			return tpbrt_loop_combine(p, 1.0 - BOUNDARY_NEIGHBORS * w, b, w);
 		}
 		if (boundary == 0u && valence > 0u) {
 			const tpbrt_double_t beta = tpbrt_loop_beta(valence);
 			const tpbrt_double_t w =
-			  limit == TPBRT_TRUE ? 1.0 / ((tpbrt_double_t)valence + LimitNumerator / (LimitDenominator * beta)) : beta;
+			  limit == TPBRT_TRUE ? 1.0 / ((tpbrt_double_t)valence + LIMIT_NUMERATOR / (LIMIT_DENOMINATOR * beta)) : beta;
 			return tpbrt_loop_combine(p, 1.0 - (tpbrt_double_t)valence * w, neighbors, w);
 		}
 	// unused vertex or a corner where more than two boundary edges meet: kept in place
@@ -644,8 +642,7 @@ static tpbrt_loop_vec_t tpbrt_loop_even_vertex(const tpbrt_loop_vec_t* const pos
  * @ingroup shape-private
  */
 static void tpbrt_loop_even_vertices(const tpbrt_loop_vec_t* const positions, const tpbrt_size_t vertices,
-									 const tpbrt_loop_topology_t* const topology, const tpbrt_bool_t limit,
-									 tpbrt_loop_vec_t* const out) {
+  const tpbrt_loop_topology_t* const topology, const tpbrt_bool_t limit, tpbrt_loop_vec_t* const out) {
 	// out is used as the sum of the neighbors first
 		for (tpbrt_size_t v = 0u; v < vertices; ++v) { out[v] = (tpbrt_loop_vec_t) { .x = 0.0, .y = 0.0, .z = 0.0 }; }
 		for (tpbrt_size_t e = 0u; e < topology->edges_count; ++e) {
@@ -661,18 +658,18 @@ static void tpbrt_loop_even_vertices(const tpbrt_loop_vec_t* const positions, co
  * @ingroup shape-private
  */
 static void tpbrt_loop_odd_vertices(const tpbrt_loop_vec_t* const p, const tpbrt_loop_topology_t* const topology,
-									tpbrt_loop_vec_t* const out) {
-	static const tpbrt_double_t EdgeWeight	   = 3.0 / 8.0;
-	static const tpbrt_double_t OppositeWeight = 1.0 / 8.0;
-	static const tpbrt_double_t BoundaryWeight = 0.5;
+  tpbrt_loop_vec_t* const out) {
+	static const tpbrt_double_t EDGE_WEIGHT		= 3.0 / 8.0;
+	static const tpbrt_double_t OPPOSITE_WEIGHT = 1.0 / 8.0;
+	static const tpbrt_double_t BOUNDARY_WEIGHT = 0.5;
 		for (tpbrt_size_t e = 0u; e < topology->edges_count; ++e) {
 			const tpbrt_loop_edge_t* const edge = &topology->edges[e];
 			const tpbrt_loop_vec_t ends			= tpbrt_loop_add(p[edge->a], p[edge->b]);
 				if (edge->faces == 2u) {
-					out[e] = tpbrt_loop_combine(ends, EdgeWeight, tpbrt_loop_add(p[edge->opposite[0]], p[edge->opposite[1]]),
-												OppositeWeight);
+					out[e] = tpbrt_loop_combine(ends, EDGE_WEIGHT, tpbrt_loop_add(p[edge->opposite[0]], p[edge->opposite[1]]),
+					  OPPOSITE_WEIGHT);
 				}
-				else { out[e] = tpbrt_loop_combine(ends, BoundaryWeight, ends, 0.0); }
+				else { out[e] = tpbrt_loop_combine(ends, BOUNDARY_WEIGHT, ends, 0.0); }
 		}
 }
 
@@ -682,18 +679,17 @@ static void tpbrt_loop_odd_vertices(const tpbrt_loop_vec_t* const p, const tpbrt
  * @ingroup shape-private
  */
 static void tpbrt_loop_split_triangles(const tpbrt_uint_t* const indices, const tpbrt_size_t triangles,
-									   const tpbrt_size_t vertices, const tpbrt_loop_topology_t* const topology,
-									   tpbrt_uint_t* const out) {
-	static const tpbrt_size_t SplitIndices = TPBRT_LOOP_SPLIT_TRIANGLES * TPBRT_LOOP_TRIANGLE_SIZE;
+  const tpbrt_size_t vertices, const tpbrt_loop_topology_t* const topology, tpbrt_uint_t* const out) {
+	static const tpbrt_size_t SPLIT_INDICES = TPBRT_LOOP_SPLIT_TRIANGLES * TPBRT_LOOP_TRIANGLE_SIZE;
 		for (tpbrt_size_t t = 0u; t < triangles; ++t) {
 			const tpbrt_uint_t* const v = &indices[t * TPBRT_LOOP_TRIANGLE_SIZE];
 			const tpbrt_size_t* const e = &topology->slot_edges[t * TPBRT_LOOP_TRIANGLE_SIZE];
 			const tpbrt_uint_t m0		= (tpbrt_uint_t)(vertices + e[0]);
 			const tpbrt_uint_t m1		= (tpbrt_uint_t)(vertices + e[1]);
 			const tpbrt_uint_t m2		= (tpbrt_uint_t)(vertices + e[2]);
-			const tpbrt_uint_t tris[TPBRT_LOOP_SPLIT_TRIANGLES * TPBRT_LOOP_TRIANGLE_SIZE] = { v[0], m0, m2, v[1], m1, m0,
-																							   v[2], m2, m1, m0,   m1, m2 };
-			memcpy(&out[t * SplitIndices], tris, sizeof(tris));
+			const tpbrt_uint_t tris[TPBRT_LOOP_SPLIT_TRIANGLES * TPBRT_LOOP_TRIANGLE_SIZE] = { v[0], m0, m2, v[1], m1, m0, v[2],
+				m2, m1, m0, m1, m2 };
+			tpbrt_memory_copy(&out[t * SPLIT_INDICES], tris, sizeof(tris));
 		}
 }
 
@@ -703,25 +699,25 @@ static void tpbrt_loop_split_triangles(const tpbrt_uint_t* const indices, const 
  * @param vertices Number of vertices, updated on success.
  * @param indices Input indices (triangles * 3 items), replaced with the new array on success.
  * @param triangles Number of triangles, updated on success.
- * @return Error code (possible errors TPBRT_ERROR_OUT_OF_MEMORY, TPBRT_ERROR_INVALID_PARAM_VALUE, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_OUT_OF_MEMORY, TPBRT_ERROR_INVALID_PARAM_VALUE).
  * @ingroup shape-private
  */
-static tpbrt_error_t tpbrt_loop_subdivide_once(tpbrt_loop_vec_t** const positions, tpbrt_size_t* const vertices,
-											   tpbrt_uint_t** const indices, tpbrt_size_t* const triangles) {
-	static const tpbrt_size_t SplitIndices = TPBRT_LOOP_SPLIT_TRIANGLES * TPBRT_LOOP_TRIANGLE_SIZE;
+static tpbrt_result_t tpbrt_loop_subdivide_once(tpbrt_loop_vec_t** const positions, tpbrt_size_t* const vertices,
+  tpbrt_uint_t** const indices, tpbrt_size_t* const triangles) {
+	static const tpbrt_size_t SPLIT_INDICES = TPBRT_LOOP_SPLIT_TRIANGLES * TPBRT_LOOP_TRIANGLE_SIZE;
 	tpbrt_loop_topology_t topology;
-	const tpbrt_error_t err = tpbrt_loop_topology_build(*indices, *triangles, *vertices, &topology);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+	const tpbrt_result_t err = tpbrt_loop_topology_build(*indices, *triangles, *vertices, &topology);
+		if (err != TPBRT_SUCCESS) { return err; }
 
 	const tpbrt_size_t new_vertices = *vertices + topology.edges_count;
-		if (new_vertices > (tpbrt_size_t)TPBRT_UINT_MAX || *triangles > SIZE_MAX / (SplitIndices * sizeof(tpbrt_uint_t)) ||
+		if (new_vertices > (tpbrt_size_t)TPBRT_UINT_MAX || *triangles > SIZE_MAX / (SPLIT_INDICES * sizeof(tpbrt_uint_t)) ||
 			new_vertices > SIZE_MAX / sizeof(tpbrt_loop_vec_t)) {
 			tpbrt_loop_topology_free(&topology);
 			return TPBRT_ERROR_OUT_OF_MEMORY;
 		}
 
 	tpbrt_loop_vec_t* const new_positions = tpbrt_malloc(new_vertices * sizeof(tpbrt_loop_vec_t));
-	tpbrt_uint_t* const new_indices		  = tpbrt_malloc(*triangles * SplitIndices * sizeof(tpbrt_uint_t));
+	tpbrt_uint_t* const new_indices		  = tpbrt_malloc(*triangles * SPLIT_INDICES * sizeof(tpbrt_uint_t));
 		if (new_positions == TPBRT_NULL || new_indices == TPBRT_NULL) {
 			tpbrt_free(new_positions);
 			tpbrt_free(new_indices);
@@ -740,14 +736,14 @@ static tpbrt_error_t tpbrt_loop_subdivide_once(tpbrt_loop_vec_t** const position
 	*indices   = new_indices;
 	*vertices  = new_vertices;
 	*triangles *= TPBRT_LOOP_SPLIT_TRIANGLES;
-	return TPBRT_ERROR_NONE;
+	return TPBRT_SUCCESS;
 }
 
 /**
  * @brief Checks the control cage: complete triangles, valid indices and no triangle with a repeated vertex.
  * @ingroup shape-private
  */
-static tpbrt_error_t tpbrt_loop_validate(const tpbrt_shape_loop_subdiv_params_t* const src) {
+static tpbrt_result_t tpbrt_loop_validate(const tpbrt_shape_loop_subdiv_params_t* const src) {
 		if (src->indices.count == 0u || src->indices.count % TPBRT_LOOP_TRIANGLE_SIZE != 0u || src->p.count == 0u) {
 			return TPBRT_ERROR_INVALID_PARAM_VALUE;
 		}
@@ -759,7 +755,7 @@ static tpbrt_error_t tpbrt_loop_validate(const tpbrt_shape_loop_subdiv_params_t*
 				// a triangle with a repeated vertex has no valid edges
 				if (v[0] == v[1] || v[1] == v[2] || v[0] == v[2]) { return TPBRT_ERROR_INVALID_PARAM_VALUE; }
 		}
-	return TPBRT_ERROR_NONE;
+	return TPBRT_SUCCESS;
 }
 
 /**
@@ -767,8 +763,7 @@ static tpbrt_error_t tpbrt_loop_validate(const tpbrt_shape_loop_subdiv_params_t*
  * @ingroup shape-private
  */
 static void tpbrt_loop_vertex_normals(const tpbrt_loop_vec_t* const limit, const tpbrt_uint_t* const indices,
-									  const tpbrt_size_t triangles, const tpbrt_size_t vertices, tpbrt_loop_vec_t* const sums,
-									  tpbrt_vec3_t* const out) {
+  const tpbrt_size_t triangles, const tpbrt_size_t vertices, tpbrt_loop_vec_t* const sums, tpbrt_vec3_t* const out) {
 		for (tpbrt_size_t v = 0u; v < vertices; ++v) { sums[v] = (tpbrt_loop_vec_t) { .x = 0.0, .y = 0.0, .z = 0.0 }; }
 		for (tpbrt_size_t t = 0u; t < triangles; ++t) {
 			const tpbrt_uint_t* const v = &indices[t * TPBRT_LOOP_TRIANGLE_SIZE];
@@ -797,22 +792,21 @@ static void tpbrt_loop_vertex_normals(const tpbrt_loop_vec_t* const limit, const
  * @param vertices Number of vertices.
  * @param triangles Number of triangles.
  * @param mesh Output mesh.
- * @return Error code (possible errors TPBRT_ERROR_OUT_OF_MEMORY, TPBRT_ERROR_INVALID_PARAM_VALUE, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_OUT_OF_MEMORY, TPBRT_ERROR_INVALID_PARAM_VALUE).
  * @ingroup shape-private
  */
-static tpbrt_error_t tpbrt_loop_build_limit_mesh(tpbrt_loop_vec_t* const positions, const tpbrt_uint_t* const indices,
-												 const tpbrt_size_t vertices, const tpbrt_size_t triangles,
-												 tpbrt_shape_triangle_mesh_params_t* const mesh) {
+static tpbrt_result_t tpbrt_loop_build_limit_mesh(tpbrt_loop_vec_t* const positions, const tpbrt_uint_t* const indices,
+  const tpbrt_size_t vertices, const tpbrt_size_t triangles, tpbrt_shape_triangle_mesh_params_t* const mesh) {
 	tpbrt_loop_topology_t topology;
-	tpbrt_error_t err = tpbrt_loop_topology_build(indices, triangles, vertices, &topology);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+	tpbrt_result_t err = tpbrt_loop_topology_build(indices, triangles, vertices, &topology);
+		if (err != TPBRT_SUCCESS) { return err; }
 
 	tpbrt_loop_vec_t* const limit = tpbrt_malloc(vertices * sizeof(tpbrt_loop_vec_t));
 	err = limit != TPBRT_NULL ? tpbrt_triangle_mesh_alloc(mesh, vertices, triangles, TPBRT_TRUE, TPBRT_FALSE) :
 								TPBRT_ERROR_OUT_OF_MEMORY;
-		if (err == TPBRT_ERROR_NONE) {
+		if (err == TPBRT_SUCCESS) {
 			tpbrt_loop_even_vertices(positions, vertices, &topology, TPBRT_TRUE, limit);
-			memcpy(mesh->indices.data, indices, triangles * TPBRT_LOOP_TRIANGLE_SIZE * sizeof(tpbrt_uint_t));
+			tpbrt_memory_copy(mesh->indices.data, indices, triangles * TPBRT_LOOP_TRIANGLE_SIZE * sizeof(tpbrt_uint_t));
 				for (tpbrt_size_t v = 0u; v < vertices; ++v) {
 					mesh->p.data[v] = TPBRT_VEC3((tpbrt_float_t)limit[v].x, (tpbrt_float_t)limit[v].y, (tpbrt_float_t)limit[v].z);
 				}
@@ -829,10 +823,10 @@ static tpbrt_error_t tpbrt_loop_build_limit_mesh(tpbrt_loop_vec_t* const positio
  * (area weighted normals of the triangles, oriented like their winding).
  * @ingroup shape-private
  */
-static tpbrt_error_t tpbrt_shape_apply_loop_subdivision(tpbrt_shape_t* const shape) {
+static tpbrt_result_t tpbrt_shape_apply_loop_subdivision(tpbrt_shape_t* const shape) {
 	const tpbrt_shape_loop_subdiv_params_t* const src = &shape->as.loop_subdiv;
-	tpbrt_error_t err								  = tpbrt_loop_validate(src);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+	tpbrt_result_t err								  = tpbrt_loop_validate(src);
+		if (err != TPBRT_SUCCESS) { return err; }
 
 	tpbrt_size_t vertices		= src->p.count;
 	tpbrt_size_t triangles		= src->indices.count / TPBRT_LOOP_TRIANGLE_SIZE;
@@ -846,24 +840,24 @@ static tpbrt_error_t tpbrt_shape_apply_loop_subdivision(tpbrt_shape_t* const sha
 		for (tpbrt_size_t v = 0u; v < vertices; ++v) {
 			positions[v] = (tpbrt_loop_vec_t) { .x = src->p.data[v].x, .y = src->p.data[v].y, .z = src->p.data[v].z };
 		}
-	memcpy(indices, src->indices.data, src->indices.count * sizeof(tpbrt_uint_t));
+	tpbrt_memory_copy(indices, src->indices.data, src->indices.count * sizeof(tpbrt_uint_t));
 
-		for (tpbrt_uint_t level = 0u; level < src->levels && err == TPBRT_ERROR_NONE; ++level) {
+		for (tpbrt_uint_t level = 0u; level < src->levels && err == TPBRT_SUCCESS; ++level) {
 			err = tpbrt_loop_subdivide_once(&positions, &vertices, &indices, &triangles);
 		}
 
 	tpbrt_shape_triangle_mesh_params_t mesh = { 0 };
-		if (err == TPBRT_ERROR_NONE) { err = tpbrt_loop_build_limit_mesh(positions, indices, vertices, triangles, &mesh); }
+		if (err == TPBRT_SUCCESS) { err = tpbrt_loop_build_limit_mesh(positions, indices, vertices, triangles, &mesh); }
 
 	tpbrt_free(positions);
 	tpbrt_free(indices);
-		if (err != TPBRT_ERROR_NONE) {
+		if (err != TPBRT_SUCCESS) {
 			tpbrt_triangle_mesh_release(&mesh);
 			return err;
 		}
 
 	tpbrt_shape_replace_with_triangle_mesh(shape, &mesh);
-	return TPBRT_ERROR_NONE;
+	return TPBRT_SUCCESS;
 }
 
 #pragma endregion
@@ -897,10 +891,10 @@ void tpbrt_shape_apply_reverse_orientation(tpbrt_shape_t* const shape) {
 
 #pragma endregion
 
-tpbrt_error_t tpbrt_shape_apply_load_settings(tpbrt_shape_t* const shape, const tpbrt_load_settings_t* const settings) {
+tpbrt_result_t tpbrt_shape_apply_load_settings(tpbrt_shape_t* const shape, const tpbrt_load_settings_t* const settings) {
 		if (shape == TPBRT_NULL || settings == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	tpbrt_error_t err = TPBRT_ERROR_NONE;
+	tpbrt_result_t err = TPBRT_SUCCESS;
 		switch (shape->type) {
 			case TPBRT_SHAPE_TYPE_BILINEAR_MESH: {
 					if (tpbrt_load_settings_has(settings, TPBRT_LOAD_OPTION_FLAG_CONVERT_BILINEAR_MESH_TO_TRIANGLE_MESH) ==

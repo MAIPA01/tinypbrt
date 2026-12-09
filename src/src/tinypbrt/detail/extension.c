@@ -7,7 +7,7 @@
 #include <tinypbrt/detail/texture_image_internal.h>
 
 const tpbrt_scene_extension_t* tpbrt_scene_find_extension(const tpbrt_scene_t* const scene,
-														  const tpbrt_scene_extension_type_t type) {
+  const tpbrt_scene_extension_type_t type) {
 		if (scene == TPBRT_NULL || type == TPBRT_SCENE_EXTENSION_TYPE_NONE) { return TPBRT_NULL; }
 		for (const tpbrt_scene_extension_t* extension = scene->extensions; extension != TPBRT_NULL; extension = extension->next) {
 				if (extension->type == type) { return extension; }

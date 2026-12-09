@@ -2,9 +2,8 @@
 
 #include <tinypbrt/detail/path_internal.h>
 
-#include <tinypbrt/detail/memory_internal.h>
-
 #include <tinypbrt/detail/common_internal.h>
+#include <tinypbrt/detail/memory_internal.h>
 
 #include <errno.h>
 
@@ -78,7 +77,7 @@ static tpbrt_size_t tpbrt_path_root_length(tpbrt_char_t* const path, const tpbrt
  * @ingroup path-private
  */
 static void tpbrt_path_append_segment(tpbrt_char_t* const path, const tpbrt_size_t root, tpbrt_size_t* const out,
-									  const tpbrt_size_t begin, const tpbrt_size_t length, const tpbrt_bool_t separator) {
+  const tpbrt_size_t begin, const tpbrt_size_t length, const tpbrt_bool_t separator) {
 		if (length == 0u || (length == 1u && path[begin] == '.')) { return; }
 
 		if (length == 2u && path[begin] == '.' && path[begin + 1u] == '.') {
@@ -89,7 +88,7 @@ static void tpbrt_path_append_segment(tpbrt_char_t* const path, const tpbrt_size
 			return;
 		}
 
-	memmove(path + *out, path + begin, length * sizeof(tpbrt_char_t));
+	tpbrt_memory_copy(path + *out, path + begin, length * sizeof(tpbrt_char_t));
 	*out += length;
 		if (separator == TPBRT_TRUE) { path[(*out)++] = TPBRT_PATH_SEPARATOR; }
 }
@@ -123,27 +122,27 @@ static tpbrt_size_t tpbrt_path_normalize(tpbrt_char_t* const path, const tpbrt_s
  * @brief Joins two paths with a separator and normalizes the result.
  * @ingroup path-private
  */
-static tpbrt_error_t tpbrt_path_join(const tpbrt_string_t a, const tpbrt_string_t b, tpbrt_string_t* const out_path) {
+static tpbrt_result_t tpbrt_path_join(const tpbrt_string_t a, const tpbrt_string_t b, tpbrt_string_t* const out_path) {
 	const tpbrt_size_t size	   = a.size + 1u + b.size;
 	tpbrt_char_t* const buffer = tpbrt_malloc((size + 1u) * sizeof(tpbrt_char_t));
 		if (buffer == TPBRT_NULL) { return TPBRT_ERROR_OUT_OF_MEMORY; }
 
-		if (a.size > 0u) { memcpy(buffer, a.data, a.size * sizeof(tpbrt_char_t)); }
+		if (a.size > 0u) { tpbrt_memory_copy(buffer, a.data, a.size * sizeof(tpbrt_char_t)); }
 	buffer[a.size] = TPBRT_PATH_SEPARATOR;
-		if (b.size > 0u) { memcpy(buffer + a.size + 1u, b.data, b.size * sizeof(tpbrt_char_t)); }
+		if (b.size > 0u) { tpbrt_memory_copy(buffer + a.size + 1u, b.data, b.size * sizeof(tpbrt_char_t)); }
 
 	out_path->data = buffer;
 	out_path->size = tpbrt_path_normalize(buffer, size);
-	return TPBRT_ERROR_NONE;
+	return TPBRT_SUCCESS;
 }
 
 /**
  * @brief Gets the current directory.
  * @param out_path Output path.
- * @return Error code (possible errors TPBRT_ERROR_OUT_OF_MEMORY, TPBRT_ERROR_FILE_NOT_FOUND, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_OUT_OF_MEMORY, TPBRT_ERROR_FILE_NOT_FOUND).
  * @ingroup path-private
  */
-static tpbrt_error_t tpbrt_path_current_directory(tpbrt_string_t* const out_path) {
+static tpbrt_result_t tpbrt_path_current_directory(tpbrt_string_t* const out_path) {
 	enum { INITIAL_SIZE = 256, MAX_SIZE = 1 << 16 };
 
 		for (tpbrt_size_t size = INITIAL_SIZE; size <= MAX_SIZE; size *= 2u) {
@@ -157,7 +156,7 @@ static tpbrt_error_t tpbrt_path_current_directory(tpbrt_string_t* const out_path
 				if (result != TPBRT_NULL) {
 					out_path->data = buffer;
 					out_path->size = strlen(buffer);
-					return TPBRT_ERROR_NONE;
+					return TPBRT_SUCCESS;
 				}
 			tpbrt_free(buffer);
 				// anything else than a too small buffer (ERANGE) will not get better with a bigger one
@@ -166,23 +165,23 @@ static tpbrt_error_t tpbrt_path_current_directory(tpbrt_string_t* const out_path
 	return TPBRT_ERROR_FILE_NOT_FOUND;
 }
 
-tpbrt_error_t tpbrt_path_absolute_directory(const tpbrt_char_t* const directory, tpbrt_string_t* const out_path) {
+tpbrt_result_t tpbrt_path_absolute_directory(const tpbrt_char_t* const directory, tpbrt_string_t* const out_path) {
 		if (directory == TPBRT_NULL || out_path == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	const tpbrt_string_t dir = { .data = directory, .size = strlen(directory) };
 		if (tpbrt_path_is_absolute(dir) == TPBRT_TRUE) { return tpbrt_path_join(dir, TPBRT_EMPTY_STRING, out_path); }
 
 	tpbrt_string_t cwd;
-	tpbrt_error_t err = tpbrt_path_current_directory(&cwd);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+	tpbrt_result_t err = tpbrt_path_current_directory(&cwd);
+		if (err != TPBRT_SUCCESS) { return err; }
 
 	err = tpbrt_path_join(cwd, dir, out_path);
 	tpbrt_string_free(&cwd);
 	return err;
 }
 
-tpbrt_error_t tpbrt_path_resolve(const tpbrt_string_t absolute_directory, const tpbrt_string_t path,
-								 tpbrt_string_t* const out_path) {
+tpbrt_result_t tpbrt_path_resolve(const tpbrt_string_t absolute_directory, const tpbrt_string_t path,
+  tpbrt_string_t* const out_path) {
 		if (out_path == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 		if (tpbrt_path_is_absolute(path) == TPBRT_TRUE) { return tpbrt_path_join(path, TPBRT_EMPTY_STRING, out_path); }
@@ -219,10 +218,10 @@ static FILE* tpbrt_fopen(const tpbrt_char_t* const path, const tpbrt_char_t* con
  * @brief Reads file.
  * @param path Path to file.
  * @param out_data Output file data.
- * @return Error code (possible errors TPBRT_ERROR_FILE_NOT_FOUND, TPBRT_ERROR_OUT_OF_MEMORY, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_FILE_NOT_FOUND, TPBRT_ERROR_OUT_OF_MEMORY).
  * @ingroup path-private
  */
-tpbrt_error_t tpbrt_file_read(const tpbrt_char_t* const path, tpbrt_string_t* const out_data) {
+tpbrt_result_t tpbrt_file_read(const tpbrt_char_t* const path, tpbrt_string_t* const out_data) {
 	FILE* f = tpbrt_fopen(path, "rb");
 		if (f == TPBRT_NULL) { return TPBRT_ERROR_FILE_NOT_FOUND; }
 
@@ -244,5 +243,5 @@ tpbrt_error_t tpbrt_file_read(const tpbrt_char_t* const path, tpbrt_string_t* co
 	fclose(f);
 
 	*out_data = (tpbrt_string_t) { .data = buffer, .size = read };
-	return TPBRT_ERROR_NONE;
+	return TPBRT_SUCCESS;
 }

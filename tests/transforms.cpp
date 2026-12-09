@@ -25,7 +25,7 @@ namespace {
 
 		builder_t() {
 			tpbrt_transforms_list_init(&list);
-			EXPECT_EQ(tpbrt_transforms_list_builder_init(&builder, &list), TPBRT_ERROR_NONE);
+			EXPECT_EQ(tpbrt_transforms_list_builder_init(&builder, &list), TPBRT_SUCCESS);
 		}
 
 		~builder_t() {
@@ -35,7 +35,7 @@ namespace {
 
 		tpbrt_transform_handle_t add(const tpbrt_mat4_t& m) {
 			tpbrt_transform_handle_t h;
-			EXPECT_EQ(tpbrt_transforms_list_builder_append(&builder, &m, &h), TPBRT_ERROR_NONE);
+			EXPECT_EQ(tpbrt_transforms_list_builder_append(&builder, &m, &h), TPBRT_SUCCESS);
 			return h;
 		}
 	};
@@ -43,7 +43,7 @@ namespace {
 
 TEST(transforms, list_init_empty_free) {
 	tpbrt_transforms_list_t list;
-	ASSERT_EQ(tpbrt_transforms_list_init(&list), TPBRT_ERROR_NONE);
+	ASSERT_EQ(tpbrt_transforms_list_init(&list), TPBRT_SUCCESS);
 	EXPECT_EQ(tpbrt_transforms_list_empty(&list), TPBRT_TRUE);
 	tpbrt_transforms_list_free(&list);
 	tpbrt_transforms_list_free(&list);
@@ -55,7 +55,7 @@ TEST(transforms, get_rejects_invalid_handles) {
 	const tpbrt_transform_handle_t h = b.add(translation(1, 2, 3));
 
 	const tpbrt_mat4_t* m			 = nullptr;
-	ASSERT_EQ(tpbrt_get_transform(&b.list, h, &m), TPBRT_ERROR_NONE);
+	ASSERT_EQ(tpbrt_get_transform(&b.list, h, &m), TPBRT_SUCCESS);
 	ASSERT_NE(m, nullptr);
 	EXPECT_FLOAT_EQ(m->m[3], 1.0f);
 
@@ -86,12 +86,12 @@ TEST(transforms, builder_animated_static_ctm_uses_one_entry) {
 	ctm.end	  = translation(1, 0, 0);
 
 	tpbrt_transform_animated_t h;
-	ASSERT_EQ(tpbrt_transforms_list_builder_append_animated(&b.builder, &ctm, &h), TPBRT_ERROR_NONE);
+	ASSERT_EQ(tpbrt_transforms_list_builder_append_animated(&b.builder, &ctm, &h), TPBRT_SUCCESS);
 	EXPECT_EQ(h.start_transform.transform_idx, h.end_transform.transform_idx);
 	EXPECT_EQ(b.list.count, 1u);
 
 	ctm.end = translation(2, 0, 0);
-	ASSERT_EQ(tpbrt_transforms_list_builder_append_animated(&b.builder, &ctm, &h), TPBRT_ERROR_NONE);
+	ASSERT_EQ(tpbrt_transforms_list_builder_append_animated(&b.builder, &ctm, &h), TPBRT_SUCCESS);
 	EXPECT_NE(h.start_transform.transform_idx, h.end_transform.transform_idx);
 	EXPECT_EQ(b.list.count, 2u);
 }
@@ -119,13 +119,13 @@ TEST(transforms, builder_finish_keeps_list) {
 	tpbrt_transforms_list_t list;
 	tpbrt_transforms_list_init(&list);
 	tpbrt_transforms_list_builder_t builder;
-	ASSERT_EQ(tpbrt_transforms_list_builder_init(&builder, &list), TPBRT_ERROR_NONE);
+	ASSERT_EQ(tpbrt_transforms_list_builder_init(&builder, &list), TPBRT_SUCCESS);
 
 	// NOLINTNEXTLINE(readability-magic-numbers)
 		for (int i = 0; i < 17; ++i) {
 			const tpbrt_mat4_t m = translation(static_cast<float>(i), 1, 1);
 			tpbrt_transform_handle_t h;
-			ASSERT_EQ(tpbrt_transforms_list_builder_append(&builder, &m, &h), TPBRT_ERROR_NONE);
+			ASSERT_EQ(tpbrt_transforms_list_builder_append(&builder, &m, &h), TPBRT_SUCCESS);
 		}
 	tpbrt_transforms_list_builder_finish(&builder);
 
@@ -138,7 +138,7 @@ TEST(transforms, builder_finish_on_empty_list) {
 	tpbrt_transforms_list_t list;
 	tpbrt_transforms_list_init(&list);
 	tpbrt_transforms_list_builder_t builder;
-	ASSERT_EQ(tpbrt_transforms_list_builder_init(&builder, &list), TPBRT_ERROR_NONE);
+	ASSERT_EQ(tpbrt_transforms_list_builder_init(&builder, &list), TPBRT_SUCCESS);
 	tpbrt_transforms_list_builder_finish(&builder);
 	EXPECT_EQ(tpbrt_transforms_list_empty(&list), TPBRT_TRUE);
 	tpbrt_transforms_list_free(&list);

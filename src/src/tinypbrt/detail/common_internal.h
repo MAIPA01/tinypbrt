@@ -6,7 +6,7 @@
 
 #include <tinypbrt/detail/common.h>
 
-#include <tinypbrt/detail/error.h>
+#include <tinypbrt/detail/result.h>
 
 #include <string.h>
 
@@ -115,19 +115,19 @@ extern "C" {
 	 * @param dst_size Destination buffer size.
 	 * @param src Source buffer.
 	 * @param n Number of characters to copy.
-	 * @return Error code (possible errors TPBRT_ERROR_INVALID_STRING, TPBRT_ERROR_NONE).
+	 * @return Result code (possible errors TPBRT_ERROR_INVALID_STRING).
 	 * @ingroup common-private
 	 */
-	tpbrt_error_t tpbrt_copy_chars(tpbrt_char_t* dst, tpbrt_size_t dst_size, const tpbrt_char_t* src, tpbrt_size_t n);
+	tpbrt_result_t tpbrt_copy_chars(tpbrt_char_t* dst, tpbrt_size_t dst_size, const tpbrt_char_t* src, tpbrt_size_t n);
 
 	/**
 	 * @brief Initializes string from characters buffer.
 	 * @param cstr Characters buffer.
 	 * @param out_val Output string data structure.
-	 * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
+	 * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
 	 * @ingroup common-private
 	 */
-	tpbrt_error_t tpbrt_string_from_cstr(const tpbrt_char_t* cstr, tpbrt_string_t* out_val);
+	tpbrt_result_t tpbrt_string_from_cstr(const tpbrt_char_t* cstr, tpbrt_string_t* out_val);
 
 	/**
 	 * @brief Checks if string is empty.
@@ -135,36 +135,34 @@ extern "C" {
 	 * @return TPBRT_TRUE if string is empty else TPBRT_FALSE.
 	 * @ingroup common-private
 	 */
-	static inline tpbrt_bool_t tpbrt_string_empty(const tpbrt_string_t str) {
-		return str.data == TPBRT_NULL || str.size == 0u ? TPBRT_TRUE : TPBRT_FALSE;
-	}
+	tpbrt_bool_t tpbrt_string_empty(tpbrt_string_t str);
 
 	/**
 	 * @brief Copies string and converts "\\\\" to "\\" and "\\n" to "\n" etc.
 	 * @param dst Destination string.
 	 * @param src Source string.
-	 * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_OUT_OF_MEMORY, TPBRT_ERROR_INVALID_STRING, TPBRT_ERROR_NONE).
+	 * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_OUT_OF_MEMORY, TPBRT_ERROR_INVALID_STRING).
 	 * @ingroup common-private
 	 */
-	tpbrt_error_t tpbrt_string_copy_unescaped(tpbrt_string_t* dst, tpbrt_string_t src);
+	tpbrt_result_t tpbrt_string_copy_unescaped(tpbrt_string_t* dst, tpbrt_string_t src);
 	/**
 	 * @brief Copies string to another string.
 	 * @param dst Destination string.
 	 * @param src Source string.
-	 * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_OUT_OF_MEMORY, TPBRT_ERROR_NONE).
+	 * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_OUT_OF_MEMORY).
 	 * @ingroup common-private
 	 */
-	tpbrt_error_t tpbrt_string_copy(tpbrt_string_t* dst, tpbrt_string_t src);
+	tpbrt_result_t tpbrt_string_copy(tpbrt_string_t* dst, tpbrt_string_t src);
 	/**
 	 * @brief Copies string to char buffer.
 	 * @param src Source string.
 	 * @param dst Destination char buffer.
 	 * @param dst_size Max size of destination buffer.
 	 * @param out_size Output result size.
-	 * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_INVALID_STRING, TPBRT_ERROR_NONE).
+	 * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_INVALID_STRING).
 	 * @ingroup common-private
 	 */
-	tpbrt_error_t tpbrt_string_copy_to(tpbrt_string_t src, tpbrt_char_t* dst, tpbrt_size_t dst_size, tpbrt_size_t* out_size);
+	tpbrt_result_t tpbrt_string_copy_to(tpbrt_string_t src, tpbrt_char_t* dst, tpbrt_size_t dst_size, tpbrt_size_t* out_size);
 
 	/**
 	 * @brief Checks if string is equal to char buffer.
@@ -182,13 +180,7 @@ extern "C" {
 	 * @return TPBRT_TRUE if is equal else TPBRT_FALSE.
 	 * @ingroup common-private
 	 */
-	static inline tpbrt_bool_t tpbrt_string_equals(const tpbrt_string_t a, const tpbrt_string_t b) {
-			if (a.size != b.size) { return TPBRT_FALSE; }
-			if (a.size == 0u) { return TPBRT_TRUE; }
-			if (a.data == TPBRT_NULL || b.data == TPBRT_NULL) { return a.data == b.data ? TPBRT_TRUE : TPBRT_FALSE; }
-			if (a.data[0] != b.data[0]) { return TPBRT_FALSE; }
-		return memcmp(a.data, b.data, a.size) == 0 ? TPBRT_TRUE : TPBRT_FALSE;
-	}
+	tpbrt_bool_t tpbrt_string_equals(tpbrt_string_t a, tpbrt_string_t b);
 
 	/**
 	 * @brief Frees string data.

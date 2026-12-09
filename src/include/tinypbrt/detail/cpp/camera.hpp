@@ -24,15 +24,15 @@ namespace tpbrt {
 	 */
 	enum class camera_type : uchar_t {
 		/// @copybrief TPBRT_CAMERA_TYPE_ORTHOGRAPHIC
-		ORTHOGRAPHIC = TPBRT_CAMERA_TYPE_ORTHOGRAPHIC,
+		Orthographic = TPBRT_CAMERA_TYPE_ORTHOGRAPHIC,
 		/// @copybrief TPBRT_CAMERA_TYPE_PERSPECTIVE
-		PERSPECTIVE	 = TPBRT_CAMERA_TYPE_PERSPECTIVE,
+		Perspective	 = TPBRT_CAMERA_TYPE_PERSPECTIVE,
 		/// @copybrief TPBRT_CAMERA_TYPE_REALISTIC
-		REALISTIC	 = TPBRT_CAMERA_TYPE_REALISTIC,
+		Realistic	 = TPBRT_CAMERA_TYPE_REALISTIC,
 		/// @copybrief TPBRT_CAMERA_TYPE_SPHERICAL
-		SPHERICAL	 = TPBRT_CAMERA_TYPE_SPHERICAL,
+		Spherical	 = TPBRT_CAMERA_TYPE_SPHERICAL,
 		/// @copybrief TPBRT_CAMERA_TYPE_MAX_NUM
-		MAX_NUM		 = TPBRT_CAMERA_TYPE_MAX_NUM,
+		MaxNum		 = TPBRT_CAMERA_TYPE_MAX_NUM,
 	};
 
 	/**
@@ -44,11 +44,11 @@ namespace tpbrt {
 	[[nodiscard]] constexpr std::string_view to_string(const camera_type type) noexcept {
 		using enum camera_type;
 			switch (type) {
-			case ORTHOGRAPHIC: return "orthographic";
-			case PERSPECTIVE:  return "perspective";
-			case REALISTIC:	   return "realistic";
-			case SPHERICAL:	   return "spherical";
-			case MAX_NUM:	   return "maxnum";
+			case Orthographic: return "orthographic";
+			case Perspective:  return "perspective";
+			case Realistic:	   return "realistic";
+			case Spherical:	   return "spherical";
+			case MaxNum:	   return "maxnum";
 			default:		   return "UNKNOWN";
 			}
 	}
@@ -120,11 +120,11 @@ namespace tpbrt {
 	 */
 	enum class camera_spherical_mapping : uchar_t {
 		/// @copybrief TPBRT_CAMERA_SPHERICAL_MAPPING_EQUAL_AREA
-		EQUAL_AREA		 = TPBRT_CAMERA_SPHERICAL_MAPPING_EQUAL_AREA,
+		EqualArea		= TPBRT_CAMERA_SPHERICAL_MAPPING_EQUAL_AREA,
 		/// @copybrief TPBRT_CAMERA_SPHERICAL_MAPPING_EQUI_RECTANGULAR
-		EQUI_RECTANGULAR = TPBRT_CAMERA_SPHERICAL_MAPPING_EQUI_RECTANGULAR,
+		EquiRectangular = TPBRT_CAMERA_SPHERICAL_MAPPING_EQUI_RECTANGULAR,
 		/// @copybrief TPBRT_CAMERA_SPHERICAL_MAPPING_MAX_NUM
-		MAX_NUM			 = TPBRT_CAMERA_SPHERICAL_MAPPING_MAX_NUM,
+		MaxNum			= TPBRT_CAMERA_SPHERICAL_MAPPING_MAX_NUM,
 	};
 
 	/**
@@ -136,10 +136,10 @@ namespace tpbrt {
 	[[nodiscard]] constexpr std::string_view to_string(const camera_spherical_mapping mapping) noexcept {
 		using enum camera_spherical_mapping;
 			switch (mapping) {
-			case EQUAL_AREA:	   return "equalarea";
-			case EQUI_RECTANGULAR: return "equirectangular";
-			case MAX_NUM:		   return "maxnum";
-			default:			   return "UNKNOWN";
+			case EqualArea:		  return "equalarea";
+			case EquiRectangular: return "equirectangular";
+			case MaxNum:		  return "maxnum";
+			default:			  return "UNKNOWN";
 			}
 	}
 
@@ -166,11 +166,11 @@ namespace tpbrt {
 	 */
 	enum class camera_realistic_aperture_type : uchar_t {
 		/// @copybrief TPBRT_CAMERA_REALISTIC_APERTURE_TYPE_FILE_NAME
-		FILE_NAME = TPBRT_CAMERA_REALISTIC_APERTURE_TYPE_FILE_NAME,
+		FileName = TPBRT_CAMERA_REALISTIC_APERTURE_TYPE_FILE_NAME,
 		/// @copybrief TPBRT_CAMERA_REALISTIC_APERTURE_TYPE_BUILTIN
-		BUILTIN	  = TPBRT_CAMERA_REALISTIC_APERTURE_TYPE_BUILTIN,
+		Builtin	 = TPBRT_CAMERA_REALISTIC_APERTURE_TYPE_BUILTIN,
 		/// @copybrief TPBRT_CAMERA_REALISTIC_APERTURE_TYPE_MAX_NUM
-		MAX_NUM	  = TPBRT_CAMERA_REALISTIC_APERTURE_TYPE_MAX_NUM,
+		MaxNum	 = TPBRT_CAMERA_REALISTIC_APERTURE_TYPE_MAX_NUM,
 	};
 
 	/**
@@ -182,10 +182,10 @@ namespace tpbrt {
 	[[nodiscard]] constexpr std::string_view to_string(const camera_realistic_aperture_type type) noexcept {
 		using enum camera_realistic_aperture_type;
 			switch (type) {
-			case FILE_NAME: return "filename";
-			case BUILTIN:	return "builtin";
-			case MAX_NUM:	return "maxnum";
-			default:		return "UNKNOWN";
+			case FileName: return "filename";
+			case Builtin:  return "builtin";
+			case MaxNum:   return "maxnum";
+			default:	   return "UNKNOWN";
 			}
 	}
 
@@ -195,17 +195,17 @@ namespace tpbrt {
 	 */
 	enum class camera_realistic_aperture_builtin : uchar_t {
 		/// @copybrief TPBRT_CAMERA_REALISTIC_APERTURE_BUILTIN_CIRCULAR
-		CIRCULAR = TPBRT_CAMERA_REALISTIC_APERTURE_BUILTIN_CIRCULAR,
+		Circular = TPBRT_CAMERA_REALISTIC_APERTURE_BUILTIN_CIRCULAR,
 		/// @copybrief TPBRT_CAMERA_REALISTIC_APERTURE_BUILTIN_GAUSSIAN
-		GAUSSIAN = TPBRT_CAMERA_REALISTIC_APERTURE_BUILTIN_GAUSSIAN,
+		Gaussian = TPBRT_CAMERA_REALISTIC_APERTURE_BUILTIN_GAUSSIAN,
 		/// @copybrief TPBRT_CAMERA_REALISTIC_APERTURE_BUILTIN_SQUARE
-		SQUARE	 = TPBRT_CAMERA_REALISTIC_APERTURE_BUILTIN_SQUARE,
+		Square	 = TPBRT_CAMERA_REALISTIC_APERTURE_BUILTIN_SQUARE,
 		/// @copybrief TPBRT_CAMERA_REALISTIC_APERTURE_BUILTIN_PENTAGON
-		PENTAGON = TPBRT_CAMERA_REALISTIC_APERTURE_BUILTIN_PENTAGON,
+		Pentagon = TPBRT_CAMERA_REALISTIC_APERTURE_BUILTIN_PENTAGON,
 		/// @copybrief TPBRT_CAMERA_REALISTIC_APERTURE_BUILTIN_STAR
-		STAR	 = TPBRT_CAMERA_REALISTIC_APERTURE_BUILTIN_STAR,
+		Star	 = TPBRT_CAMERA_REALISTIC_APERTURE_BUILTIN_STAR,
 		/// @copybrief TPBRT_CAMERA_REALISTIC_APERTURE_BUILTIN_MAX_NUM
-		MAX_NUM	 = TPBRT_CAMERA_REALISTIC_APERTURE_BUILTIN_MAX_NUM,
+		MaxNum	 = TPBRT_CAMERA_REALISTIC_APERTURE_BUILTIN_MAX_NUM,
 	};
 
 	/**
@@ -217,12 +217,12 @@ namespace tpbrt {
 	[[nodiscard]] constexpr std::string_view to_string(const camera_realistic_aperture_builtin builtin) noexcept {
 		using enum camera_realistic_aperture_builtin;
 			switch (builtin) {
-			case CIRCULAR: return "circular";
-			case GAUSSIAN: return "gaussian";
-			case SQUARE:   return "square";
-			case PENTAGON: return "pentagon";
-			case STAR:	   return "star";
-			case MAX_NUM:  return "maxnum";
+			case Circular: return "circular";
+			case Gaussian: return "gaussian";
+			case Square:   return "square";
+			case Pentagon: return "pentagon";
+			case Star:	   return "star";
+			case MaxNum:   return "maxnum";
 			default:	   return "UNKNOWN";
 			}
 	}
@@ -244,11 +244,11 @@ namespace tpbrt {
 
 		/// @brief Returns true if type is file name.
 		[[nodiscard]] constexpr bool_t is_file_name() const noexcept {
-			return type() == camera_realistic_aperture_type::FILE_NAME;
+			return type() == camera_realistic_aperture_type::FileName;
 		}
 
 		/// @brief Returns true if type is builtin.
-		[[nodiscard]] constexpr bool_t is_builtin() const noexcept { return type() == camera_realistic_aperture_type::BUILTIN; }
+		[[nodiscard]] constexpr bool_t is_builtin() const noexcept { return type() == camera_realistic_aperture_type::Builtin; }
 
 		/// @brief Returns camera realistic aperture as file name.
 		[[nodiscard]] constexpr std::optional<string> as_file_name() const noexcept {
@@ -266,10 +266,10 @@ namespace tpbrt {
 		[[nodiscard]] constexpr variant_type to_variant() const noexcept {
 			using enum camera_realistic_aperture_type;
 				switch (type()) {
-				case FILE_NAME: return _native->as.file_name;
-				case BUILTIN:	return static_cast<camera_realistic_aperture_builtin>(_native->as.builtin);
-				case MAX_NUM:	[[fallthrough]];
-				default:		break;
+				case FileName: return _native->as.file_name;
+				case Builtin:  return static_cast<camera_realistic_aperture_builtin>(_native->as.builtin);
+				case MaxNum:   [[fallthrough]];
+				default:	   break;
 				}
 			return std::nullopt;
 		}
@@ -333,16 +333,16 @@ namespace tpbrt {
 		[[nodiscard]] constexpr camera_type type() const noexcept { return static_cast<camera_type>(_native->type); }
 
 		/// @brief Returns true if type is orthographic.
-		[[nodiscard]] constexpr bool_t is_orthographic() const noexcept { return type() == camera_type::ORTHOGRAPHIC; }
+		[[nodiscard]] constexpr bool_t is_orthographic() const noexcept { return type() == camera_type::Orthographic; }
 
 		/// @brief Returns true if type is perspective.
-		[[nodiscard]] constexpr bool_t is_perspective() const noexcept { return type() == camera_type::PERSPECTIVE; }
+		[[nodiscard]] constexpr bool_t is_perspective() const noexcept { return type() == camera_type::Perspective; }
 
 		/// @brief Returns true if type is spherical.
-		[[nodiscard]] constexpr bool_t is_spherical() const noexcept { return type() == camera_type::SPHERICAL; }
+		[[nodiscard]] constexpr bool_t is_spherical() const noexcept { return type() == camera_type::Spherical; }
 
 		/// @brief Returns true if type is realistic.
-		[[nodiscard]] constexpr bool_t is_realistic() const noexcept { return type() == camera_type::REALISTIC; }
+		[[nodiscard]] constexpr bool_t is_realistic() const noexcept { return type() == camera_type::Realistic; }
 
 		/// @brief Returns camera parameters as orthographic.
 		[[nodiscard]] constexpr std::optional<camera_orthographic_params> as_orthographic() const noexcept {
@@ -372,11 +372,11 @@ namespace tpbrt {
 		[[nodiscard]] constexpr variant_type to_variant() const noexcept {
 			using enum camera_type;
 				switch (type()) {
-				case ORTHOGRAPHIC: return _native->as.orthographic;
-				case PERSPECTIVE:  return _native->as.perspective;
-				case SPHERICAL:	   return _native->as.spherical;
-				case REALISTIC:	   return _native->as.realistic;
-				case MAX_NUM:	   [[fallthrough]];
+				case Orthographic: return _native->as.orthographic;
+				case Perspective:  return _native->as.perspective;
+				case Spherical:	   return _native->as.spherical;
+				case Realistic:	   return _native->as.realistic;
+				case MaxNum:	   [[fallthrough]];
 				default:		   break;
 				}
 			return std::nullopt;

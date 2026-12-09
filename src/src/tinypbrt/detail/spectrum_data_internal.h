@@ -34,13 +34,13 @@ extern "C" {
 
 	/// @brief CIE 1931 X color matching function sampled every nanometer from 360 nm.
 	/// @ingroup spectrum-data-private
-	extern const tpbrt_float_t tpbrt_cie_x[TPBRT_CIE_SAMPLES];
+	extern const tpbrt_float_t TPBRT_CIE_X[TPBRT_CIE_SAMPLES];
 	/// @brief CIE 1931 Y color matching function sampled every nanometer from 360 nm.
 	/// @ingroup spectrum-data-private
-	extern const tpbrt_float_t tpbrt_cie_y[TPBRT_CIE_SAMPLES];
+	extern const tpbrt_float_t TPBRT_CIE_Y[TPBRT_CIE_SAMPLES];
 	/// @brief CIE 1931 Z color matching function sampled every nanometer from 360 nm.
 	/// @ingroup spectrum-data-private
-	extern const tpbrt_float_t tpbrt_cie_z[TPBRT_CIE_SAMPLES];
+	extern const tpbrt_float_t TPBRT_CIE_Z[TPBRT_CIE_SAMPLES];
 
 	/**
 	 * @brief Samples of a builtin spectrum (piecewise linear, zero outside of the samples).
@@ -55,7 +55,7 @@ extern "C" {
 
 	/// @brief Samples of every tpbrt_spectrum_builtin_t.
 	/// @ingroup spectrum-data-private
-	extern const tpbrt_builtin_spectrum_data_t tpbrt_builtin_spectra[TPBRT_SPECTRUM_BUILTIN_MAX_NUM];
+	extern const tpbrt_builtin_spectrum_data_t TPBRT_BUILTIN_SPECTRA[TPBRT_SPECTRUM_BUILTIN_MAX_NUM];
 
 	/**
 	 * @brief RGB color space data.
@@ -70,7 +70,7 @@ extern "C" {
 
 	/// @brief Data of every tpbrt_color_space_t.
 	/// @ingroup spectrum-data-private
-	extern const tpbrt_color_space_data_t tpbrt_color_spaces[TPBRT_COLOR_SPACE_MAX_NUM];
+	extern const tpbrt_color_space_data_t TPBRT_COLOR_SPACES[TPBRT_COLOR_SPACE_MAX_NUM];
 
 #ifdef __cplusplus
 }

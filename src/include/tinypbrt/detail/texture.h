@@ -6,8 +6,8 @@
 
 #include <tinypbrt/detail/color.h>
 #include <tinypbrt/detail/common.h>
-#include <tinypbrt/detail/error.h>
 #include <tinypbrt/detail/math.h>
+#include <tinypbrt/detail/result.h>
 #include <tinypbrt/detail/transform.h>
 
 #ifdef __cplusplus
@@ -478,21 +478,21 @@ extern "C" {
 	 * @param textures List of textures in which searched texture should be.
 	 * @param name Name of the searched texture.
 	 * @param texture Pointer in which pointer to texture will be stored (if not found this will be TPBRT_NULL).
-	 * @return Returns error code (most possible TPBRT_ERROR_NOT_FOUND, TPBRT_ERROR_NONE).
+	 * @return Returns error code (most possible TPBRT_ERROR_NOT_FOUND).
 	 * @ingroup texture-public
 	 */
-	TPBRT_API tpbrt_error_t tpbrt_get_texture_by_name(const tpbrt_textures_list_t* textures, tpbrt_string_t name,
-													  const tpbrt_texture_t** texture);
+	TPBRT_API tpbrt_result_t tpbrt_get_texture_by_name(const tpbrt_textures_list_t* textures, tpbrt_string_t name,
+	  const tpbrt_texture_t** texture);
 	/**
 	 * @brief Returns pointer to texture to which handle is provided.
 	 * @param textures List of textures in which texture given by handle should be.
 	 * @param handle Handle to texture.
 	 * @param texture Pointer in which pointer to texture will be stored (if not found this will be TPBRT_NULL).
-	 * @return Returns error code (most possible TPBRT_ERROR_NOT_FOUND, TPBRT_ERROR_NONE).
+	 * @return Returns error code (most possible TPBRT_ERROR_NOT_FOUND).
 	 * @ingroup texture-public
 	 */
-	TPBRT_API tpbrt_error_t tpbrt_get_texture_by_handle(const tpbrt_textures_list_t* textures,
-														const tpbrt_texture_handle_t* handle, const tpbrt_texture_t** texture);
+	TPBRT_API tpbrt_result_t tpbrt_get_texture_by_handle(const tpbrt_textures_list_t* textures,
+	  const tpbrt_texture_handle_t* handle, const tpbrt_texture_t** texture);
 
 #ifdef __cplusplus
 }

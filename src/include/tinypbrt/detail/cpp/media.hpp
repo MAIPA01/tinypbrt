@@ -25,17 +25,17 @@ namespace tpbrt {
 	 */
 	enum class media_type : uchar_t {
 		/// @copybrief TPBRT_MEDIA_TYPE_CLOUD
-		CLOUD		 = TPBRT_MEDIA_TYPE_CLOUD,
+		Cloud		= TPBRT_MEDIA_TYPE_CLOUD,
 		/// @copybrief TPBRT_MEDIA_TYPE_HOMOGENEOUS
-		HOMOGENEOUS	 = TPBRT_MEDIA_TYPE_HOMOGENEOUS,
+		Homogeneous = TPBRT_MEDIA_TYPE_HOMOGENEOUS,
 		/// @copybrief TPBRT_MEDIA_TYPE_NANO_VDB
-		NANO_VDB	 = TPBRT_MEDIA_TYPE_NANO_VDB,
+		NanoVdb		= TPBRT_MEDIA_TYPE_NANO_VDB,
 		/// @copybrief TPBRT_MEDIA_TYPE_RGB_GRID
-		RGB_GRID	 = TPBRT_MEDIA_TYPE_RGB_GRID,
+		RgbGrid		= TPBRT_MEDIA_TYPE_RGB_GRID,
 		/// @copybrief TPBRT_MEDIA_TYPE_UNIFORM_GRID
-		UNIFORM_GRID = TPBRT_MEDIA_TYPE_UNIFORM_GRID,
+		UniformGrid = TPBRT_MEDIA_TYPE_UNIFORM_GRID,
 		/// @copybrief TPBRT_MEDIA_TYPE_MAX_NUM
-		MAX_NUM		 = TPBRT_MEDIA_TYPE_MAX_NUM,
+		MaxNum		= TPBRT_MEDIA_TYPE_MAX_NUM,
 	};
 
 	/**
@@ -47,13 +47,13 @@ namespace tpbrt {
 	[[nodiscard]] constexpr std::string_view to_string(const media_type type) noexcept {
 		using enum media_type;
 			switch (type) {
-			case CLOUD:		   return "cloud";
-			case HOMOGENEOUS:  return "homogeneous";
-			case NANO_VDB:	   return "nanovdb";
-			case RGB_GRID:	   return "rgbgrid";
-			case UNIFORM_GRID: return "uniformgrid";
-			case MAX_NUM:	   return "maxnum";
-			default:		   return "UNKNOWN";
+			case Cloud:		  return "cloud";
+			case Homogeneous: return "homogeneous";
+			case NanoVdb:	  return "nanovdb";
+			case RgbGrid:	  return "rgbgrid";
+			case UniformGrid: return "uniformgrid";
+			case MaxNum:	  return "maxnum";
+			default:		  return "UNKNOWN";
 			}
 	}
 
@@ -101,11 +101,11 @@ namespace tpbrt {
 	 */
 	enum class media_scattering_value : uchar_t {
 		/// @copybrief TPBRT_MEDIA_SCATTERING_VALUE_SIGMA
-		SIGMA	= TPBRT_MEDIA_SCATTERING_VALUE_SIGMA,
+		Sigma  = TPBRT_MEDIA_SCATTERING_VALUE_SIGMA,
 		/// @copybrief TPBRT_MEDIA_SCATTERING_VALUE_PRESET
-		PRESET	= TPBRT_MEDIA_SCATTERING_VALUE_PRESET,
+		Preset = TPBRT_MEDIA_SCATTERING_VALUE_PRESET,
 		/// @copybrief TPBRT_MEDIA_SCATTERING_VALUE_MAX_NUM
-		MAX_NUM = TPBRT_MEDIA_SCATTERING_VALUE_MAX_NUM,
+		MaxNum = TPBRT_MEDIA_SCATTERING_VALUE_MAX_NUM,
 	};
 
 	/**
@@ -117,10 +117,10 @@ namespace tpbrt {
 	[[nodiscard]] constexpr std::string_view to_string(const media_scattering_value scattering_value) noexcept {
 		using enum media_scattering_value;
 			switch (scattering_value) {
-			case SIGMA:	  return "sigma";
-			case PRESET:  return "preset";
-			case MAX_NUM: return "maxnum";
-			default:	  return "UNKNOWN";
+			case Sigma:	 return "sigma";
+			case Preset: return "preset";
+			case MaxNum: return "maxnum";
+			default:	 return "UNKNOWN";
 			}
 	}
 
@@ -158,10 +158,10 @@ namespace tpbrt {
 		}
 
 		/// @brief Returns true if type is sigma.
-		[[nodiscard]] constexpr bool_t is_sigma() const noexcept { return type() == media_scattering_value::SIGMA; }
+		[[nodiscard]] constexpr bool_t is_sigma() const noexcept { return type() == media_scattering_value::Sigma; }
 
 		/// @brief Returns true if type is preset.
-		[[nodiscard]] constexpr bool_t is_preset() const noexcept { return type() == media_scattering_value::PRESET; }
+		[[nodiscard]] constexpr bool_t is_preset() const noexcept { return type() == media_scattering_value::Preset; }
 
 		/// @brief Returns media scattering value as sigma.
 		[[nodiscard]] constexpr std::optional<media_sigma> as_sigma() const noexcept {
@@ -179,10 +179,10 @@ namespace tpbrt {
 		[[nodiscard]] constexpr variant_type to_variant() const noexcept {
 			using enum media_scattering_value;
 				switch (type()) {
-				case SIGMA:	  return _native->as.sigma;
-				case PRESET:  return static_cast<scattering_builtin>(_native->as.preset);
-				case MAX_NUM: [[fallthrough]];
-				default:	  break;
+				case Sigma:	 return _native->as.sigma;
+				case Preset: return static_cast<scattering_builtin>(_native->as.preset);
+				case MaxNum: [[fallthrough]];
+				default:	 break;
 				}
 			return std::nullopt;
 		}
@@ -386,19 +386,19 @@ namespace tpbrt {
 		[[nodiscard]] constexpr media_type type() const noexcept { return static_cast<media_type>(_native->type); }
 
 		/// @brief Returns true if type is cloud.
-		[[nodiscard]] constexpr bool_t is_cloud() const noexcept { return type() == media_type::CLOUD; }
+		[[nodiscard]] constexpr bool_t is_cloud() const noexcept { return type() == media_type::Cloud; }
 
 		/// @brief Returns true if type is homogeneous.
-		[[nodiscard]] constexpr bool_t is_homogeneous() const noexcept { return type() == media_type::HOMOGENEOUS; }
+		[[nodiscard]] constexpr bool_t is_homogeneous() const noexcept { return type() == media_type::Homogeneous; }
 
 		/// @brief Returns true if type is uniform_grid.
-		[[nodiscard]] constexpr bool_t is_uniform_grid() const noexcept { return type() == media_type::UNIFORM_GRID; }
+		[[nodiscard]] constexpr bool_t is_uniform_grid() const noexcept { return type() == media_type::UniformGrid; }
 
 		/// @brief Returns true if type is rgb_grid.
-		[[nodiscard]] constexpr bool_t is_rgb_grid() const noexcept { return type() == media_type::RGB_GRID; }
+		[[nodiscard]] constexpr bool_t is_rgb_grid() const noexcept { return type() == media_type::RgbGrid; }
 
 		/// @brief Returns true if type is nano_vdb.
-		[[nodiscard]] constexpr bool_t is_nano_vdb() const noexcept { return type() == media_type::NANO_VDB; }
+		[[nodiscard]] constexpr bool_t is_nano_vdb() const noexcept { return type() == media_type::NanoVdb; }
 
 		/// @brief Returns cloud parameters (std::nullopt if the type is different).
 		[[nodiscard]] constexpr std::optional<media_cloud_params> as_cloud() const noexcept {
@@ -434,13 +434,13 @@ namespace tpbrt {
 		[[nodiscard]] constexpr variant_type to_variant() const noexcept {
 			using enum media_type;
 				switch (type()) {
-				case CLOUD:		   return _native->as.cloud;
-				case HOMOGENEOUS:  return _native->as.homogeneous;
-				case UNIFORM_GRID: return _native->as.uniform_grid;
-				case RGB_GRID:	   return _native->as.rgb_grid;
-				case NANO_VDB:	   return _native->as.nano_vdb;
-				case MAX_NUM:	   [[fallthrough]];
-				default:		   break;
+				case Cloud:		  return _native->as.cloud;
+				case Homogeneous: return _native->as.homogeneous;
+				case UniformGrid: return _native->as.uniform_grid;
+				case RgbGrid:	  return _native->as.rgb_grid;
+				case NanoVdb:	  return _native->as.nano_vdb;
+				case MaxNum:	  [[fallthrough]];
+				default:		  break;
 				}
 			return std::nullopt;
 		}
@@ -469,7 +469,7 @@ namespace tpbrt {
 	/**
 	 * @brief C++ wrapper for tpbrt_medias_list_t.
 	 * @details Index access (operator[], at(size_t), iteration) works as in tpbrt::array, at(handle) and at(name) use
-	 * the C lookups and return error::NOT_FOUND (or the C error code) when there is no such media.
+	 * the C lookups and return result::NotFound (or the C error code) when there is no such media.
 	 * @ingroup media-cpp-public
 	 */
 	struct medias_list : array<tpbrt_medias_list_t, media, &tpbrt_medias_list_t::medias> {
@@ -483,30 +483,30 @@ namespace tpbrt {
 		using array::operator[];
 
 		/// @brief Returns media pointed by given handle.
-		[[nodiscard]] result<element_type> at(const media_handle handle) const noexcept {
+		[[nodiscard]] expected<element_type> at(const media_handle handle) const noexcept {
 			return detail::find_in<element_type, tpbrt_media_t>(tpbrt_get_media_by_handle, _native, handle.native());
 		}
 
 		/// @brief Returns media with given name.
-		[[nodiscard]] result<element_type> at(const std::string_view name) const noexcept {
+		[[nodiscard]] expected<element_type> at(const std::string_view name) const noexcept {
 			return detail::find_in<element_type, tpbrt_media_t>(tpbrt_get_media_by_name, _native, detail::to_native_string(name));
 		}
 
 		/// @brief Returns media pointed by given handle.
-		[[nodiscard]] result<element_type> operator[](const media_handle handle) const noexcept { return at(handle); }
+		[[nodiscard]] expected<element_type> operator[](const media_handle handle) const noexcept { return at(handle); }
 
 		/// @brief Returns media with given name.
-		[[nodiscard]] result<element_type> operator[](const std::string_view name) const noexcept { return at(name); }
+		[[nodiscard]] expected<element_type> operator[](const std::string_view name) const noexcept { return at(name); }
 	};
 
 	/**
 	 * @brief Returns media to which handle is provided.
 	 * @param list List of medias in which media given by handle should be.
 	 * @param handle Handle to media.
-	 * @return Result with the media or with error code (most likely error::NOT_FOUND).
+	 * @return Result with the media or with error code (most likely result::NotFound).
 	 * @ingroup media-cpp-public
 	 */
-	[[nodiscard]] inline result<media> get_media(const medias_list list, const media_handle handle) noexcept {
+	[[nodiscard]] inline expected<media> get_media(const medias_list list, const media_handle handle) noexcept {
 		return list.at(handle);
 	}
 
@@ -514,10 +514,10 @@ namespace tpbrt {
 	 * @brief Returns media with given name.
 	 * @param list List of medias in which searched media should be.
 	 * @param name Name of the searched media.
-	 * @return Result with the media or with error code (most likely error::NOT_FOUND).
+	 * @return Result with the media or with error code (most likely result::NotFound).
 	 * @ingroup media-cpp-public
 	 */
-	[[nodiscard]] inline result<media> get_media(const medias_list list, const std::string_view name) noexcept {
+	[[nodiscard]] inline expected<media> get_media(const medias_list list, const std::string_view name) noexcept {
 		return list.at(name);
 	}
 } // namespace tpbrt

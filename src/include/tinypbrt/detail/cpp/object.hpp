@@ -59,7 +59,7 @@ namespace tpbrt {
 	/**
 	 * @brief C++ wrapper for tpbrt_objects_list_t.
 	 * @details Index access (operator[], at(size_t), iteration) works as in tpbrt::array, at(handle) and at(name) use
-	 * the C lookups and return error::NOT_FOUND (or the C error code) when there is no such object.
+	 * the C lookups and return result::NotFound (or the C error code) when there is no such object.
 	 * @ingroup object-cpp-public
 	 */
 	struct objects_list : array<tpbrt_objects_list_t, object, &tpbrt_objects_list_t::objects> {
@@ -73,31 +73,31 @@ namespace tpbrt {
 		using array::operator[];
 
 		/// @brief Returns object pointed by given handle.
-		[[nodiscard]] result<element_type> at(const object_handle handle) const noexcept {
+		[[nodiscard]] expected<element_type> at(const object_handle handle) const noexcept {
 			return detail::find_in<element_type, tpbrt_object_t>(tpbrt_get_object_by_handle, _native, handle.native());
 		}
 
 		/// @brief Returns object with given name.
-		[[nodiscard]] result<element_type> at(const std::string_view name) const noexcept {
+		[[nodiscard]] expected<element_type> at(const std::string_view name) const noexcept {
 			return detail::find_in<element_type, tpbrt_object_t>(tpbrt_get_object_by_name, _native,
 			  detail::to_native_string(name));
 		}
 
 		/// @brief Returns object pointed by given handle.
-		[[nodiscard]] result<element_type> operator[](const object_handle handle) const noexcept { return at(handle); }
+		[[nodiscard]] expected<element_type> operator[](const object_handle handle) const noexcept { return at(handle); }
 
 		/// @brief Returns object with given name.
-		[[nodiscard]] result<element_type> operator[](const std::string_view name) const noexcept { return at(name); }
+		[[nodiscard]] expected<element_type> operator[](const std::string_view name) const noexcept { return at(name); }
 	};
 
 	/**
 	 * @brief Returns object to which handle is provided.
 	 * @param list List of objects in which object given by handle should be.
 	 * @param handle Handle to object.
-	 * @return Result with the object or with error code (most likely error::NOT_FOUND).
+	 * @return Result with the object or with error code (most likely result::NotFound).
 	 * @ingroup object-cpp-public
 	 */
-	[[nodiscard]] inline result<object> get_object(const objects_list list, const object_handle handle) noexcept {
+	[[nodiscard]] inline expected<object> get_object(const objects_list list, const object_handle handle) noexcept {
 		return list.at(handle);
 	}
 
@@ -105,10 +105,10 @@ namespace tpbrt {
 	 * @brief Returns object with given name.
 	 * @param list List of objects in which searched object should be.
 	 * @param name Name of the searched object.
-	 * @return Result with the object or with error code (most likely error::NOT_FOUND).
+	 * @return Result with the object or with error code (most likely result::NotFound).
 	 * @ingroup object-cpp-public
 	 */
-	[[nodiscard]] inline result<object> get_object(const objects_list list, const std::string_view name) noexcept {
+	[[nodiscard]] inline expected<object> get_object(const objects_list list, const std::string_view name) noexcept {
 		return list.at(name);
 	}
 } // namespace tpbrt

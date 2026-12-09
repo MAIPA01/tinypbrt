@@ -1,7 +1,20 @@
+# hash of the config and of the configs of the parent directories (InheritParentConfig), a change of any of them runs
+# clang-tidy again
+set(CLANG_TIDY_HASH "")
 if(EXISTS ${CLANG_TIDY_CONFIG})
+	get_filename_component(CONFIG_DIR "${CLANG_TIDY_CONFIG}" DIRECTORY)
 	file(SHA1 "${CLANG_TIDY_CONFIG}" CLANG_TIDY_HASH)
-else()
-	set(CLANG_TIDY_HASH "")
+	while(NOT CONFIG_DIR STREQUAL "" AND IS_DIRECTORY "${CONFIG_DIR}")
+		get_filename_component(PARENT_DIR "${CONFIG_DIR}" DIRECTORY)
+		if(PARENT_DIR STREQUAL CONFIG_DIR)
+			break()
+		endif()
+		set(CONFIG_DIR "${PARENT_DIR}")
+		if(EXISTS "${CONFIG_DIR}/.clang-tidy")
+			file(SHA1 "${CONFIG_DIR}/.clang-tidy" PARENT_HASH)
+			string(SHA1 CLANG_TIDY_HASH "${CLANG_TIDY_HASH}${PARENT_HASH}")
+		endif()
+	endwhile()
 endif()
 
 function(compute_tidy_hash SRC OUT_HASH)

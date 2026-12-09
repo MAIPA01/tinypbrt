@@ -2,9 +2,8 @@
 
 #include <tinypbrt/detail/name_index_internal.h>
 
-#include <tinypbrt/detail/memory_internal.h>
-
 #include <tinypbrt/detail/math_internal.h>
+#include <tinypbrt/detail/memory_internal.h>
 
 #pragma region NAME_INDEX
 
@@ -36,14 +35,14 @@ static const tpbrt_string_t* tpbrt_name_index_name_at(const tpbrt_name_index_vie
  */
 static tpbrt_uint_t tpbrt_name_index_hash(const tpbrt_string_t name) {
 	// clang-format off
-		static const tpbrt_uint_t FNV1A32OffsetBasis = 2166136261u;
-		static const tpbrt_uint_t FNV1A32Prime		  = 16777619u;
+		static const tpbrt_uint_t FN_V1_A32_OFFSET_BASIS = 2166136261u;
+		static const tpbrt_uint_t FN_V1_A32_PRIME		  = 16777619u;
 	// clang-format on
 
-	tpbrt_uint_t hash = FNV1A32OffsetBasis;
+	tpbrt_uint_t hash = FN_V1_A32_OFFSET_BASIS;
 		for (tpbrt_size_t i = 0u; i < name.size; ++i) {
 			hash ^= (tpbrt_uint_t)(tpbrt_uchar_t)name.data[i];
-			hash *= FNV1A32Prime;
+			hash *= FN_V1_A32_PRIME;
 		}
 	return hash;
 }
@@ -81,7 +80,7 @@ static tpbrt_bool_t tpbrt_name_index_names_equal(const tpbrt_string_t* const a, 
  * @ingroup name-index-private
  */
 static void tpbrt_name_index_place(tpbrt_idx_t* const slots, const tpbrt_uint_t capacity, const uint32_t hash,
-								   const tpbrt_idx_t element_idx) {
+  const tpbrt_idx_t element_idx) {
 	tpbrt_uint_t slot = tpbrt_name_index_slot(hash, capacity);
 		while (slots[slot] != TPBRT_IDX_INVALID) { slot = slot + 1u == capacity ? 0u : slot + 1u; }
 	slots[slot] = element_idx;
@@ -92,11 +91,11 @@ static void tpbrt_name_index_place(tpbrt_idx_t* const slots, const tpbrt_uint_t 
  * @param index Names indexes data.
  * @param view View to current name.
  * @param capacity Capacity of names.
- * @return Error code (possible errors TPBRT_ERROR_OUT_OF_MEMORY, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_OUT_OF_MEMORY).
  * @ingroup name-index-private
  */
-static tpbrt_error_t tpbrt_name_index_rebuild(tpbrt_name_index_t* const index, const tpbrt_name_index_view_t* const view,
-											  const tpbrt_uint_t capacity) {
+static tpbrt_result_t tpbrt_name_index_rebuild(tpbrt_name_index_t* const index, const tpbrt_name_index_view_t* const view,
+  const tpbrt_uint_t capacity) {
 	tpbrt_idx_t* const slots = tpbrt_malloc(sizeof(tpbrt_idx_t) * capacity);
 		if (slots == TPBRT_NULL) { return TPBRT_ERROR_OUT_OF_MEMORY; }
 
@@ -111,7 +110,7 @@ static tpbrt_error_t tpbrt_name_index_rebuild(tpbrt_name_index_t* const index, c
 	tpbrt_free(index->slots);
 	index->slots	= slots;
 	index->capacity = capacity;
-	return TPBRT_ERROR_NONE;
+	return TPBRT_SUCCESS;
 }
 
 /**
@@ -122,32 +121,32 @@ static tpbrt_error_t tpbrt_name_index_rebuild(tpbrt_name_index_t* const index, c
  */
 static tpbrt_uint_t tpbrt_name_index_min_capacity(const tpbrt_uint_t count) { return count + (count / 3u) + 1u; }
 
-tpbrt_error_t tpbrt_name_index_insert(tpbrt_name_index_t* const index, const tpbrt_name_index_view_t* const view,
-									  const tpbrt_idx_t element_idx) {
+tpbrt_result_t tpbrt_name_index_insert(tpbrt_name_index_t* const index, const tpbrt_name_index_view_t* const view,
+  const tpbrt_idx_t element_idx) {
 		if (index == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	const tpbrt_string_t* const name = tpbrt_name_index_name_at(view, element_idx);
-		if (name->size == 0u) { return TPBRT_ERROR_NONE; }
+		if (name->size == 0u) { return TPBRT_SUCCESS; }
 
 		if (index->count == TPBRT_UINT_MAX) { return TPBRT_ERROR_OUT_OF_MEMORY; }
 	++index->count;
 
-		if (index->count <= TPBRT_NAME_INDEX_LINEAR_MAX) { return TPBRT_ERROR_NONE; }
+		if (index->count <= TPBRT_NAME_INDEX_LINEAR_MAX) { return TPBRT_SUCCESS; }
 
 		if (index->capacity == 0u || (uint64_t)index->count * 4u > (uint64_t)index->capacity * 3u) {
 			const tpbrt_uint_t capacity = index->capacity == 0u ? 4u * TPBRT_NAME_INDEX_LINEAR_MAX : index->capacity * 2u;
-			const tpbrt_error_t err		= tpbrt_name_index_rebuild(index, view, capacity);
+			const tpbrt_result_t err	= tpbrt_name_index_rebuild(index, view, capacity);
 				// the old slots stay valid, so only the count has to be restored
-				if (err != TPBRT_ERROR_NONE) { --index->count; }
+				if (err != TPBRT_SUCCESS) { --index->count; }
 			return err;
 		}
 
 	tpbrt_name_index_place(index->slots, index->capacity, tpbrt_name_index_hash(*name), element_idx);
-	return TPBRT_ERROR_NONE;
+	return TPBRT_SUCCESS;
 }
 
 tpbrt_idx_t tpbrt_name_index_find(const tpbrt_name_index_t* const index, const tpbrt_name_index_view_t* const view,
-								  const tpbrt_string_t name, const tpbrt_name_index_filter_t filter, const void* const context) {
+  const tpbrt_string_t name, const tpbrt_name_index_filter_t filter, const void* const context) {
 		if (index == TPBRT_NULL || name.size == 0u) { return TPBRT_IDX_INVALID; }
 
 		if (index->capacity == 0u) {
@@ -169,7 +168,7 @@ tpbrt_idx_t tpbrt_name_index_find(const tpbrt_name_index_t* const index, const t
 
 				if (tpbrt_name_index_names_equal(tpbrt_name_index_name_at(view, element_idx), name) == TPBRT_TRUE &&
 					(filter == TPBRT_NULL ||
-					 filter((const tpbrt_uchar_t*)view->elements + (element_idx * view->stride), context) == TPBRT_TRUE)) {
+					  filter((const tpbrt_uchar_t*)view->elements + (element_idx * view->stride), context) == TPBRT_TRUE)) {
 					return element_idx;
 				}
 
@@ -177,18 +176,18 @@ tpbrt_idx_t tpbrt_name_index_find(const tpbrt_name_index_t* const index, const t
 		}
 }
 
-tpbrt_error_t tpbrt_name_index_shrink(tpbrt_name_index_t* const index, const tpbrt_name_index_view_t* const view) {
+tpbrt_result_t tpbrt_name_index_shrink(tpbrt_name_index_t* const index, const tpbrt_name_index_view_t* const view) {
 		if (index == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 		if (index->count <= TPBRT_NAME_INDEX_LINEAR_MAX) {
 			tpbrt_free(index->slots);
 			index->slots	= TPBRT_NULL;
 			index->capacity = 0u;
-			return TPBRT_ERROR_NONE;
+			return TPBRT_SUCCESS;
 		}
 
 	const tpbrt_uint_t capacity = tpbrt_name_index_min_capacity(index->count);
-		if (capacity >= index->capacity) { return TPBRT_ERROR_NONE; }
+		if (capacity >= index->capacity) { return TPBRT_SUCCESS; }
 	return tpbrt_name_index_rebuild(index, view, capacity);
 }
 

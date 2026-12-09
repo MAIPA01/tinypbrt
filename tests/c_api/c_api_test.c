@@ -6,16 +6,16 @@
 
 static int failures = 0;
 
-#define CHECK(cond)                                                                          \
-		do {                                                                                 \
-				if (!(cond)) {                                                               \
-					fprintf(stderr, "%s:%d: CHECK failed: %s\n", __FILE__, __LINE__, #cond); \
-					++failures;                                                              \
-				}                                                                            \
+#define CHECK(cond)                                                                            \
+		do {                                                                                   \
+				if (!(cond)) {                                                                 \
+					fprintf_s(stderr, "%s:%d: CHECK failed: %s\n", __FILE__, __LINE__, #cond); \
+					++failures;                                                                \
+				}                                                                              \
 	} while (0)
 
 /* clang-format off */
-static const char* const scene_str = "LookAt 0 0 -5  0 0 0  0 1 0\n"
+static const char* const SCENE_STR = "LookAt 0 0 -5  0 0 0  0 1 0\n"
 								 "Camera \"perspective\" \"float fov\" 45\n"
 								 "Film \"rgb\" \"integer xresolution\" 400 \"integer yresolution\" 400\n"
 								 "WorldBegin\n"
@@ -27,17 +27,17 @@ static const char* const scene_str = "LookAt 0 0 -5  0 0 0  0 1 0\n"
 								 "AttributeEnd\n";
 /* clang-format on */
 
-static void print_error(const tpbrt_error_t err) {
+static void print_error(const tpbrt_result_t err) {
 	// NOLINTNEXTLINE(readability-magic-numbers)
 	char message[128];
-	tpbrt_get_error_message(err, message, sizeof(message));
-	fprintf(stderr, "tinypbrt error %d: %s\n", (int)err, message);
+	tpbrt_get_result_message(err, message, sizeof(message));
+	fprintf_s(stderr, "tinypbrt error %d: %s\n", (int)err, message);
 }
 
 int main(void) {
 	tpbrt_scene_t scene;
-	const tpbrt_error_t err = tpbrt_scene_load_from_memory(scene_str, ".", &scene);
-		if (err != TPBRT_ERROR_NONE) {
+	const tpbrt_result_t err = tpbrt_scene_load_from_memory(SCENE_STR, ".", &scene);
+		if (err != TPBRT_SUCCESS) {
 			print_error(err);
 			return 1;
 		}
@@ -56,7 +56,7 @@ int main(void) {
 			CHECK(shape->as.sphere.radius == 0.5f);
 
 			const tpbrt_mat4_t* object_to_world = NULL;
-			CHECK(tpbrt_get_transform(&scene.transforms, shape->transform.start_transform, &object_to_world) == TPBRT_ERROR_NONE);
+			CHECK(tpbrt_get_transform(&scene.transforms, shape->transform.start_transform, &object_to_world) == TPBRT_SUCCESS);
 				if (object_to_world != NULL) {
 					CHECK(object_to_world->m[3] == 1.0f);
 					// NOLINTNEXTLINE(readability-magic-numbers)
@@ -66,7 +66,7 @@ int main(void) {
 				}
 
 			const tpbrt_material_t* material = NULL;
-			CHECK(tpbrt_get_material_by_handle(&scene.materials, shape->material, &material) == TPBRT_ERROR_NONE);
+			CHECK(tpbrt_get_material_by_handle(&scene.materials, shape->material, &material) == TPBRT_SUCCESS);
 				if (material != NULL) { CHECK(material->type == TPBRT_MATERIAL_TYPE_DIFFUSE); }
 		}
 
@@ -75,7 +75,6 @@ int main(void) {
 	CHECK(tpbrt_scene_find_extension(&scene, TPBRT_SCENE_EXTENSION_TYPE_IMAGES) == NULL);
 	{
 		tpbrt_scene_images_t images;
-		memset(&images, 0, sizeof(images));
 		images.header.size = (tpbrt_uint_t)offsetof(tpbrt_scene_images_t, textures);
 		CHECK(TPBRT_SCENE_EXTENSION_HAS(&images, tpbrt_scene_images_t, images_count));
 		CHECK(!TPBRT_SCENE_EXTENSION_HAS(&images, tpbrt_scene_images_t, textures));
@@ -90,26 +89,30 @@ int main(void) {
 	// load options: initializer macro and flags must work in strict C11
 	tpbrt_load_options_t options = TPBRT_LOAD_OPTIONS_INIT;
 	options.flags = TPBRT_LOAD_OPTION_FLAG_CONVERT_SPHERE_TO_TRIANGLE_MESH | TPBRT_LOAD_OPTION_FLAG_APPLY_REVERSE_ORIENTATION;
-	options.sphere_u_segments = 8u;
-	options.sphere_v_segments = 4u;
+
+	enum { SPHERE_U_SEGMENTS = 8, SPHERE_V_SEGMENTS = 4, UNKNOWN_FLAG_BIT = 30 };
+
+	options.sphere_u_segments = SPHERE_U_SEGMENTS;
+	options.sphere_v_segments = SPHERE_V_SEGMENTS;
 	tpbrt_scene_t converted;
-	CHECK(tpbrt_scene_load_from_memory_ex("WorldBegin\nShape \"sphere\"\n", ".", &options, &converted) == TPBRT_ERROR_NONE);
+	CHECK(tpbrt_scene_load_from_memory_ex("WorldBegin\nShape \"sphere\"\n", ".", &options, &converted) == TPBRT_SUCCESS);
 	CHECK(converted.shapes.count == 1u);
 		if (converted.shapes.count == 1u) {
 			CHECK(converted.shapes.shapes[0].type == TPBRT_SHAPE_TYPE_TRIANGLE_MESH);
-			CHECK(converted.shapes.shapes[0].as.triangle_mesh.p.count == 9u * 5u);
+			// one more vertex than segments around and along (the seam and the poles are duplicated)
+			CHECK(converted.shapes.shapes[0].as.triangle_mesh.p.count == (SPHERE_U_SEGMENTS + 1u) * (SPHERE_V_SEGMENTS + 1u));
 		}
 	tpbrt_scene_free(&converted);
-	options.flags = 1u << 30;
+	options.flags = 1u << UNKNOWN_FLAG_BIT;
 	CHECK(tpbrt_scene_load_from_memory_ex("WorldBegin\n", ".", &options, &broken) == TPBRT_ERROR_INVALID_LOAD_OPTIONS);
 
 	// NOLINTNEXTLINE(readability-magic-numbers)
 	char message[64];
-	CHECK(tpbrt_get_error_message(TPBRT_ERROR_FILE_NOT_FOUND, message, sizeof(message)) > 0u);
+	CHECK(tpbrt_get_result_message(TPBRT_ERROR_FILE_NOT_FOUND, message, sizeof(message)) > 0u);
 	CHECK(strcmp(message, "File could not be opened or found") == 0);
 
 		if (failures != 0) {
-			fprintf(stderr, "%d check(s) failed\n", failures);
+			fprintf_s(stderr, "%d check(s) failed\n", failures);
 			return 1;
 		}
 	printf("c_api_test: OK\n");

@@ -69,7 +69,7 @@ TEST(cpp_variants, every_spectrum_kind) {
 	ASSERT_EQ(wavelengths.size(), 3u);
 	EXPECT_FLOAT_EQ(wavelengths[1].lambda(), 400.0f);
 	EXPECT_FLOAT_EQ(wavelengths[1].value(), 0.6f);
-	EXPECT_EQ(*diffuse_reflectance(s, 2).as_builtin(), tpbrt::spectrum_builtin::STD_ILLUM_D65);
+	EXPECT_EQ(*diffuse_reflectance(s, 2).as_builtin(), tpbrt::spectrum_builtin::StdIllumD65);
 }
 
 TEST(cpp_variants, noise_textures_are_distinguishable) {
@@ -93,7 +93,7 @@ TEST(cpp_variants, noise_textures_are_distinguishable) {
 	EXPECT_EQ(kind(s.textures()[2]), "windy5");
 	EXPECT_TRUE(s.textures()[1].holds<tpbrt::texture_wrinkled_params>());
 	EXPECT_FALSE(s.textures()[1].holds<tpbrt::texture_fbm_params>());
-	static_assert(tpbrt::texture_windy_params::TextureClass == tpbrt::texture_class::WINDY);
+	static_assert(tpbrt::texture_windy_params::TextureClass == tpbrt::texture_class::Windy);
 }
 
 TEST(cpp_variants, texture_mappings_are_distinguishable) {
@@ -101,7 +101,7 @@ TEST(cpp_variants, texture_mappings_are_distinguishable) {
 								"Texture \"s\" \"float\" \"checkerboard\" \"string mapping\" \"spherical\"\n"
 								"Texture \"c\" \"float\" \"checkerboard\" \"string mapping\" \"cylindrical\"\n"
 								"Texture \"u\" \"float\" \"checkerboard\" \"float uscale\" 4\n");
-	const auto mapping = [](const tpbrt::texture texture) {
+	const auto mapping	 = [](const tpbrt::texture texture) {
 		return texture
 		  .visit_mapping(overloaded {
 			  [](const tpbrt::texture_mapping_spherical_params&) { return std::string("spherical"); },
@@ -114,7 +114,7 @@ TEST(cpp_variants, texture_mappings_are_distinguishable) {
 	EXPECT_EQ(mapping(s.textures()[0]), "spherical");
 	EXPECT_EQ(mapping(s.textures()[1]), "cylindrical");
 	EXPECT_EQ(mapping(s.textures()[2]), "uv4");
-	EXPECT_EQ(s.textures()[2].as_checkerboard()->tex1().value_type(), tpbrt::texture_handle_value_type::SPECTRUM);
+	EXPECT_EQ(s.textures()[2].as_checkerboard()->tex1().value_type(), tpbrt::texture_handle_value_type::Spectrum);
 }
 
 TEST(cpp_variants, conductor_eta_k_and_reflectance) {
@@ -126,8 +126,8 @@ TEST(cpp_variants, conductor_eta_k_and_reflectance) {
 
 	ASSERT_TRUE(eta_k.holds<tpbrt::material_conductor_eta_k>());
 	const tpbrt::material_conductor_eta_k values = *eta_k.as_eta_k();
-	EXPECT_EQ(*values.eta().as_spectrum()->as_builtin(), tpbrt::spectrum_builtin::METAL_AU_ETA);
-	EXPECT_EQ(*values.k().as_spectrum()->as_builtin(), tpbrt::spectrum_builtin::METAL_AU_K);
+	EXPECT_EQ(*values.eta().as_spectrum()->as_builtin(), tpbrt::spectrum_builtin::MetalAuEta);
+	EXPECT_EQ(*values.k().as_spectrum()->as_builtin(), tpbrt::spectrum_builtin::MetalAuK);
 
 	ASSERT_TRUE(reflectance.holds<tpbrt::texture_handle>());
 	EXPECT_FLOAT_EQ(reflectance.as_reflectance()->as_spectrum()->as_rgb()->r(), 0.9f);
@@ -152,10 +152,10 @@ TEST(cpp_variants, subsurface_and_media_scattering) {
 	const tpbrt::media_scattering fog = s.medias()[0].as_homogeneous()->scattering();
 	ASSERT_TRUE(fog.holds<tpbrt::media_sigma>());
 	EXPECT_FLOAT_EQ(fog.as_sigma()->sigma_a().as_rgb()->b(), 3.0f);
-	EXPECT_EQ(*s.medias()[1].as_homogeneous()->scattering().as_preset(), tpbrt::scattering_builtin::PACIFIC_OCEAN_SURFACE_WATER);
+	EXPECT_EQ(*s.medias()[1].as_homogeneous()->scattering().as_preset(), tpbrt::scattering_builtin::PacificOceanSurfaceWater);
 
 	const tpbrt::material_subsurface_scattering skin = s.materials()[0].as_subsurface()->scattering();
-	EXPECT_EQ(*skin.as_builtin(), tpbrt::scattering_builtin::SKIN_1);
+	EXPECT_EQ(*skin.as_builtin(), tpbrt::scattering_builtin::Skin1);
 	const tpbrt::material_subsurface_scattering sigma = s.materials()[1].as_subsurface()->scattering();
 	ASSERT_TRUE(sigma.holds<tpbrt::material_subsurface_sigma>());
 	EXPECT_FLOAT_EQ(sigma.as_sigma()->sigma_s().as_spectrum()->as_rgb()->g(), 3.21f);
@@ -202,7 +202,7 @@ TEST(cpp_variants, every_shape_type) {
 	const auto bezier = curve.bezier_segment(0);
 	ASSERT_TRUE(bezier.has_value());
 	EXPECT_EQ((*bezier)[3].x, 3.0f);
-	EXPECT_EQ(curve.bezier_segment(1).get_error(), tpbrt::error::INDEX_OUT_OF_RANGE);
+	EXPECT_EQ(curve.bezier_segment(1).get_error(), tpbrt::result::IndexOutOfRange);
 }
 
 TEST(cpp_variants, unknown_type_gives_empty_optional) {
@@ -230,18 +230,18 @@ TEST(cpp_variants, lights_and_scene_settings) {
 								"AreaLightSource \"diffuse\" \"float scale\" 2 \"float power\" 100\n"
 								"Shape \"sphere\"\n"
 								"AttributeEnd\n");
-	EXPECT_EQ(s.camera().type(), tpbrt::camera_type::ORTHOGRAPHIC);
+	EXPECT_EQ(s.camera().type(), tpbrt::camera_type::Orthographic);
 	EXPECT_TRUE(s.camera().holds<tpbrt::camera_orthographic_params>());
-	EXPECT_EQ(s.film().type(), tpbrt::film_type::GBUFFER);
+	EXPECT_EQ(s.film().type(), tpbrt::film_type::Gbuffer);
 	EXPECT_TRUE(s.film().as_gbuffer().has_value());
 	EXPECT_FLOAT_EQ(s.filter().as_gaussian()->sigma(), 0.25f);
 	EXPECT_EQ(s.sampler().as_halton()->pixel_samples(), 32u);
 	EXPECT_EQ(s.integrator().as_bdpt()->max_depth(), 7u);
-	EXPECT_EQ(s.accelerator().type(), tpbrt::accelerator_type::KD_TREE);
+	EXPECT_EQ(s.accelerator().type(), tpbrt::accelerator_type::KdTree);
 
 	const tpbrt::light_source point = s.lights().lights_sources()[0];
 	EXPECT_FLOAT_EQ(point.as_point()->from().z(), 3.0f);
-	EXPECT_EQ(*point.as_point()->i().as_builtin(), tpbrt::spectrum_builtin::STD_ILLUM_D65);
+	EXPECT_EQ(*point.as_point()->i().as_builtin(), tpbrt::spectrum_builtin::StdIllumD65);
 
 	ASSERT_EQ(s.lights().area_lights().size(), 1u);
 	const tpbrt::area_light area = s.lights().area_lights()[0];

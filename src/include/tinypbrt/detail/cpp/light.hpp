@@ -28,19 +28,19 @@ namespace tpbrt {
 	 */
 	enum class light_source_type : uchar_t {
 		/// @copybrief TPBRT_LIGHT_SOURCE_TYPE_DISTANT
-		DISTANT		= TPBRT_LIGHT_SOURCE_TYPE_DISTANT,
+		Distant		= TPBRT_LIGHT_SOURCE_TYPE_DISTANT,
 		/// @copybrief TPBRT_LIGHT_SOURCE_TYPE_GONIOMETRIC
-		GONIOMETRIC = TPBRT_LIGHT_SOURCE_TYPE_GONIOMETRIC,
+		Goniometric = TPBRT_LIGHT_SOURCE_TYPE_GONIOMETRIC,
 		/// @copybrief TPBRT_LIGHT_SOURCE_TYPE_INFINITE
-		INFINITE	= TPBRT_LIGHT_SOURCE_TYPE_INFINITE,
+		Infinite	= TPBRT_LIGHT_SOURCE_TYPE_INFINITE,
 		/// @copybrief TPBRT_LIGHT_SOURCE_TYPE_POINT
-		POINT		= TPBRT_LIGHT_SOURCE_TYPE_POINT,
+		Point		= TPBRT_LIGHT_SOURCE_TYPE_POINT,
 		/// @copybrief TPBRT_LIGHT_SOURCE_TYPE_PROJECTION
-		PROJECTION	= TPBRT_LIGHT_SOURCE_TYPE_PROJECTION,
+		Projection	= TPBRT_LIGHT_SOURCE_TYPE_PROJECTION,
 		/// @copybrief TPBRT_LIGHT_SOURCE_TYPE_SPOT
-		SPOT		= TPBRT_LIGHT_SOURCE_TYPE_SPOT,
+		Spot		= TPBRT_LIGHT_SOURCE_TYPE_SPOT,
 		/// @copybrief TPBRT_LIGHT_SOURCE_TYPE_MAX_NUM
-		MAX_NUM		= TPBRT_LIGHT_SOURCE_TYPE_MAX_NUM,
+		MaxNum		= TPBRT_LIGHT_SOURCE_TYPE_MAX_NUM,
 	};
 
 	/**
@@ -52,13 +52,13 @@ namespace tpbrt {
 	[[nodiscard]] constexpr std::string_view to_string(const light_source_type type) noexcept {
 		using enum light_source_type;
 			switch (type) {
-			case DISTANT:	  return "distant";
-			case GONIOMETRIC: return "goniometric";
-			case INFINITE:	  return "infinite";
-			case POINT:		  return "point";
-			case PROJECTION:  return "projection";
-			case SPOT:		  return "spot";
-			case MAX_NUM:	  return "maxnum";
+			case Distant:	  return "distant";
+			case Goniometric: return "goniometric";
+			case Infinite:	  return "infinite";
+			case Point:		  return "point";
+			case Projection:  return "projection";
+			case Spot:		  return "spot";
+			case MaxNum:	  return "maxnum";
 			default:		  return "UNKNOWN";
 			}
 	}
@@ -226,22 +226,22 @@ namespace tpbrt {
 		[[nodiscard]] constexpr light_source_type type() const noexcept { return static_cast<light_source_type>(_native->type); }
 
 		/// @brief Returns true if type is distant.
-		[[nodiscard]] constexpr bool_t is_distant() const noexcept { return type() == light_source_type::DISTANT; }
+		[[nodiscard]] constexpr bool_t is_distant() const noexcept { return type() == light_source_type::Distant; }
 
 		/// @brief Returns true if type is goniometric.
-		[[nodiscard]] constexpr bool_t is_goniometric() const noexcept { return type() == light_source_type::GONIOMETRIC; }
+		[[nodiscard]] constexpr bool_t is_goniometric() const noexcept { return type() == light_source_type::Goniometric; }
 
 		/// @brief Returns true if type is infinite.
-		[[nodiscard]] constexpr bool_t is_infinite() const noexcept { return type() == light_source_type::INFINITE; }
+		[[nodiscard]] constexpr bool_t is_infinite() const noexcept { return type() == light_source_type::Infinite; }
 
 		/// @brief Returns true if type is point.
-		[[nodiscard]] constexpr bool_t is_point() const noexcept { return type() == light_source_type::POINT; }
+		[[nodiscard]] constexpr bool_t is_point() const noexcept { return type() == light_source_type::Point; }
 
 		/// @brief Returns true if type is projection.
-		[[nodiscard]] constexpr bool_t is_projection() const noexcept { return type() == light_source_type::PROJECTION; }
+		[[nodiscard]] constexpr bool_t is_projection() const noexcept { return type() == light_source_type::Projection; }
 
 		/// @brief Returns true if type is spot.
-		[[nodiscard]] constexpr bool_t is_spot() const noexcept { return type() == light_source_type::SPOT; }
+		[[nodiscard]] constexpr bool_t is_spot() const noexcept { return type() == light_source_type::Spot; }
 
 		/// @brief Returns light parameters as distant.
 		[[nodiscard]] constexpr std::optional<light_source_distant_params> as_distant() const noexcept {
@@ -283,13 +283,13 @@ namespace tpbrt {
 		[[nodiscard]] constexpr variant_type to_variant() const noexcept {
 			using enum light_source_type;
 				switch (type()) {
-				case DISTANT:	  return _native->as.distant;
-				case GONIOMETRIC: return _native->as.goniometric;
-				case INFINITE:	  return _native->as.infinite;
-				case POINT:		  return _native->as.point;
-				case PROJECTION:  return _native->as.projection;
-				case SPOT:		  return _native->as.spot;
-				case MAX_NUM:	  [[fallthrough]];
+				case Distant:	  return _native->as.distant;
+				case Goniometric: return _native->as.goniometric;
+				case Infinite:	  return _native->as.infinite;
+				case Point:		  return _native->as.point;
+				case Projection:  return _native->as.projection;
+				case Spot:		  return _native->as.spot;
+				case MaxNum:	  [[fallthrough]];
 				default:		  break;
 				}
 			return std::nullopt;
@@ -308,9 +308,9 @@ namespace tpbrt {
 	 */
 	enum class area_light_type : uchar_t {
 		/// @copybrief TPBRT_AREA_LIGHT_TYPE_DIFFUSE
-		DIFFUSE = TPBRT_AREA_LIGHT_TYPE_DIFFUSE,
+		Diffuse = TPBRT_AREA_LIGHT_TYPE_DIFFUSE,
 		/// @copybrief TPBRT_AREA_LIGHT_TYPE_MAX_NUM
-		MAX_NUM = TPBRT_AREA_LIGHT_TYPE_MAX_NUM,
+		MaxNum	= TPBRT_AREA_LIGHT_TYPE_MAX_NUM,
 	};
 
 	/**
@@ -322,8 +322,8 @@ namespace tpbrt {
 	[[nodiscard]] constexpr std::string_view to_string(const area_light_type type) noexcept {
 		using enum area_light_type;
 			switch (type) {
-			case DIFFUSE: return "diffuse";
-			case MAX_NUM: return "maxnum";
+			case Diffuse: return "diffuse";
+			case MaxNum:  return "maxnum";
 			default:	  return "UNKNOWN";
 			}
 	}
@@ -371,7 +371,7 @@ namespace tpbrt {
 		[[nodiscard]] constexpr area_light_type type() const noexcept { return static_cast<area_light_type>(_native->type); }
 
 		/// @brief Returns true if type is diffuse.
-		[[nodiscard]] constexpr bool_t is_diffuse() const noexcept { return type() == area_light_type::DIFFUSE; }
+		[[nodiscard]] constexpr bool_t is_diffuse() const noexcept { return type() == area_light_type::Diffuse; }
 
 		/// @brief Returns diffuse parameters (std::nullopt if the type is different).
 		[[nodiscard]] constexpr std::optional<area_light_diffuse_params> as_diffuse() const noexcept {
@@ -383,8 +383,8 @@ namespace tpbrt {
 		[[nodiscard]] constexpr variant_type to_variant() const noexcept {
 			using enum area_light_type;
 				switch (type()) {
-				case DIFFUSE: return _native->as.diffuse;
-				case MAX_NUM: [[fallthrough]];
+				case Diffuse: return _native->as.diffuse;
+				case MaxNum:  [[fallthrough]];
 				default:	  break;
 				}
 			return std::nullopt;
@@ -420,7 +420,7 @@ namespace tpbrt {
 	/**
 	 * @brief C++ wrapper for tpbrt_area_lights_list_t.
 	 * @details Index access (operator[], at(size_t), iteration) works as in tpbrt::array, at(handle) use
-	 * the C lookups and return error::NOT_FOUND (or the C error code) when there is no such area light.
+	 * the C lookups and return result::NotFound (or the C error code) when there is no such area light.
 	 * @ingroup light-cpp-public
 	 */
 	struct area_lights_list : array<tpbrt_area_lights_list_t, area_light, &tpbrt_area_lights_list_t::lights> {
@@ -434,22 +434,23 @@ namespace tpbrt {
 		using array::operator[];
 
 		/// @brief Returns area light pointed by given handle.
-		[[nodiscard]] result<element_type> at(const area_light_handle handle) const noexcept {
+		[[nodiscard]] expected<element_type> at(const area_light_handle handle) const noexcept {
 			return detail::find_in<element_type, tpbrt_area_light_t>(tpbrt_get_area_light_by_handle, _native, handle.native());
 		}
 
 		/// @brief Returns element pointed by given handle.
-		[[nodiscard]] result<element_type> operator[](const area_light_handle handle) const noexcept { return at(handle); }
+		[[nodiscard]] expected<element_type> operator[](const area_light_handle handle) const noexcept { return at(handle); }
 	};
 
 	/**
 	 * @brief Returns area light to which handle is provided.
 	 * @param list List of area lights in which area light given by handle should be.
 	 * @param handle Handle to area light.
-	 * @return Result with the area light or with error code (most likely error::NOT_FOUND).
+	 * @return Result with the area light or with error code (most likely result::NotFound).
 	 * @ingroup light-cpp-public
 	 */
-	[[nodiscard]] inline result<area_light> get_area_light(const area_lights_list list, const area_light_handle handle) noexcept {
+	[[nodiscard]] inline expected<area_light> get_area_light(const area_lights_list list,
+	  const area_light_handle handle) noexcept {
 		return list.at(handle);
 	}
 

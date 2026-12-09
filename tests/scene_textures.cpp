@@ -16,7 +16,7 @@ TEST(scene_textures, checkerboard) {
 	const tpbrt_texture_t& t = s->textures.textures[0];
 	EXPECT_EQ(to_std(t.name), "checks");
 	EXPECT_EQ(t.type, TPBRT_TEXTURE_TYPE_SPECTRUM);
-	EXPECT_EQ(t.tex_class, TPBRT_TEXTURE_CLASS_CHECKER_BOARD);
+	EXPECT_EQ(t.tex_class, TPBRT_TEXTURE_CLASS_CHECKERBOARD);
 	EXPECT_EQ(t.as.checkerboard.tex1.as.spectrum.type, TPBRT_SPECTRUM_TYPE_RGB);
 }
 
@@ -30,11 +30,11 @@ TEST(scene_textures, defaults) {
 }
 
 TEST(scene_textures, value_must_match_texture_type) {
-	EXPECT_NE(Scene("WorldBegin\nTexture \"t\" \"float\" \"constant\" \"rgb value\" [ 1 1 1 ]\n").error(), TPBRT_ERROR_NONE);
+	EXPECT_NE(Scene("WorldBegin\nTexture \"t\" \"float\" \"constant\" \"rgb value\" [ 1 1 1 ]\n").error(), TPBRT_SUCCESS);
 	EXPECT_NE(Scene("WorldBegin\nTexture \"t\" \"float\" \"checkerboard\" \"spectrum tex1\" [ 400 1 700 1 ]\n").error(),
-	  TPBRT_ERROR_NONE);
+	  TPBRT_SUCCESS);
 	EXPECT_NE(Scene("WorldBegin\nTexture \"t\" \"spectrum\" \"mix\" \"spectrum amount\" [ 400 1 700 1 ]\n").error(),
-	  TPBRT_ERROR_NONE);
+	  TPBRT_SUCCESS);
 	EXPECT_TRUE(Scene("WorldBegin\nTexture \"t\" \"spectrum\" \"constant\" \"spectrum value\" [ 400 .5 700 .5 ]\n").ok());
 }
 
@@ -102,7 +102,7 @@ TEST(scene_textures, invalid_type_and_class) {
 TEST(scene_textures, error_after_spectrum_does_not_leak) {
 	/* clang-format off */
 	EXPECT_NE(Scene("WorldBegin\nTexture \"t\" \"spectrum\" \"checkerboard\" \"spectrum tex1\" [ 400 1 700 1 ] \"integer dimension\" [ 1 2 ]\n").error(),
-	  TPBRT_ERROR_NONE);
+	  TPBRT_SUCCESS);
 	/* clang-format on */
 }
 

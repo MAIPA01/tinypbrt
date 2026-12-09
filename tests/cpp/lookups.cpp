@@ -7,7 +7,7 @@
 using namespace tpbrt_cpp_test;
 
 namespace {
-	const char* const NAMED_SCENE =
+	constexpr auto NamedScene =
 	  "MakeNamedMedium \"fog\" \"string type\" \"homogeneous\"\n"
 	  "WorldBegin\n"
 	  "Texture \"checks\" \"spectrum\" \"checkerboard\" \"rgb tex1\" [ .1 .1 .1 ] \"rgb tex2\" [ .8 .8 .8 ]\n"
@@ -27,7 +27,7 @@ namespace {
 } // namespace
 
 TEST(cpp_lookups, by_handle) {
-	const tpbrt::scene s = load(NAMED_SCENE);
+	const tpbrt::scene s = load(NamedScene);
 	ASSERT_EQ(s.shapes().size(), 1u);
 	const tpbrt::shape shape = s.shapes()[0];
 
@@ -39,16 +39,16 @@ TEST(cpp_lookups, by_handle) {
 	const auto reflectance = s.textures().at(material->as_diffuse()->reflectance());
 	ASSERT_TRUE(reflectance);
 	EXPECT_EQ(reflectance->name(), "checks");
-	EXPECT_EQ(reflectance->tex_class(), tpbrt::texture_class::CHECKER_BOARD);
+	EXPECT_EQ(reflectance->tex_class(), tpbrt::texture_class::Checkerboard);
 
 	const auto interior = s.medias().at(shape.interior_media_handle());
 	ASSERT_TRUE(interior);
 	EXPECT_EQ(interior->name(), "fog");
-	EXPECT_EQ(s.medias().at(shape.exterior_media_handle()).get_error(), tpbrt::error::INVALID_HANDLE); // no exterior medium
+	EXPECT_EQ(s.medias().at(shape.exterior_media_handle()).get_error(), tpbrt::result::InvalidHandle); // no exterior medium
 
 	const auto light = s.lights().area_lights().at(shape.area_light());
 	ASSERT_TRUE(light);
-	EXPECT_EQ(light->type(), tpbrt::area_light_type::DIFFUSE);
+	EXPECT_EQ(light->type(), tpbrt::area_light_type::Diffuse);
 
 	const auto transform = s.transforms().at(shape.transform().start_transform());
 	ASSERT_TRUE(transform);
@@ -65,15 +65,15 @@ TEST(cpp_lookups, by_handle) {
 }
 
 TEST(cpp_lookups, by_name) {
-	const tpbrt::scene s = load(NAMED_SCENE);
-	EXPECT_EQ(s.materials().at("gold")->type(), tpbrt::material_type::CONDUCTOR);
-	EXPECT_EQ(s.materials().at(std::string("wall"))->type(), tpbrt::material_type::DIFFUSE);
-	EXPECT_EQ(s.materials().at(std::string_view("glass")).get_error(), tpbrt::error::NOT_FOUND);
+	const tpbrt::scene s = load(NamedScene);
+	EXPECT_EQ(s.materials().at("gold")->type(), tpbrt::material_type::Conductor);
+	EXPECT_EQ(s.materials().at(std::string("wall"))->type(), tpbrt::material_type::Diffuse);
+	EXPECT_EQ(s.materials().at(std::string_view("glass")).get_error(), tpbrt::result::NotFound);
 	EXPECT_EQ(tpbrt::get_material(s.materials(), "gold")->name(), "gold");
-	EXPECT_EQ(s.textures().at("checks")->type(), tpbrt::texture_type::SPECTRUM);
-	EXPECT_EQ(s.medias().at("fog")->type(), tpbrt::media_type::HOMOGENEOUS);
+	EXPECT_EQ(s.textures().at("checks")->type(), tpbrt::texture_type::Spectrum);
+	EXPECT_EQ(s.medias().at("fog")->type(), tpbrt::media_type::Homogeneous);
 	EXPECT_EQ(s.objects().at("tree")->children().size(), 1u);
-	EXPECT_EQ(s.objects().at("forest").get_error(), tpbrt::error::NOT_FOUND);
+	EXPECT_EQ(s.objects().at("forest").get_error(), tpbrt::result::NotFound);
 
 	// a name taken from the scene (tpbrt::string converts to std::string_view)
 	const tpbrt::string name = s.materials()[0].name();
@@ -81,9 +81,9 @@ TEST(cpp_lookups, by_name) {
 }
 
 TEST(cpp_lookups, index_access_is_still_available) {
-	const tpbrt::scene s = load(NAMED_SCENE);
+	const tpbrt::scene s = load(NamedScene);
 	ASSERT_GE(s.materials().size(), 2u);
 	EXPECT_EQ(s.materials().at(0)->name(), s.materials()[0].name());
-	EXPECT_EQ(s.materials().at(1000).get_error(), tpbrt::error::INDEX_OUT_OF_RANGE);
+	EXPECT_EQ(s.materials().at(1000).get_error(), tpbrt::result::IndexOutOfRange);
 	EXPECT_EQ(s.transforms().at(0)->size(), 4u);
 }

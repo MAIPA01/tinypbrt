@@ -16,7 +16,7 @@ external assets (PLY meshes, images, spectra files) - it gives you their file na
 
 ```c
 tpbrt_scene_t scene;
-if (tpbrt_scene_load_from_file("scene.pbrt", &scene) == TPBRT_ERROR_NONE) {
+if (tpbrt_scene_load_from_file("scene.pbrt", &scene) == TPBRT_SUCCESS) {
     printf("%zu shapes\n", scene.shapes.count);
     tpbrt_scene_free(&scene);
 }
@@ -87,7 +87,7 @@ if (const auto scene = tpbrt::load_scene_from_file("scene.pbrt")) {
   (`checkerboard`, `dots`, `bilerp`, `mix`, ...) rendered with the formulas of pbrt-v4, ready to upload to a GPU
 - **Custom allocator** per scene, thread safe: every byte of the scene and of the loading goes through it
 - **C++20 wrapper** (`tinypbrt::tinypbrt_cpp`, header-only): RAII scene, zero-copy views, `std::variant` for every
-  tagged union, ranges-compatible lists and `tpbrt::result<T>` instead of output parameters - with the same performance
+  tagged union, ranges-compatible lists and `tpbrt::expected<T>` instead of output parameters - with the same performance
   as the C API
 
 | Category     | Supported types                                                                                                                                                         |
@@ -207,7 +207,7 @@ target_link_libraries(my_cpp_renderer PRIVATE tinypbrt::tinypbrt_cpp)
 
 tinypbrt is a static library by default. Set `TINYPBRT_BUILD_SHARED=ON` (or the global
 `BUILD_SHARED_LIBS=ON`) to build `tinypbrt.dll` / `libtinypbrt.so` / `libtinypbrt.dylib` instead. Nothing changes in
-your code: linking `tinypbrt::tinypbrt` adds the `TINYPBRT_SHARED_LIBS` definition for you, and the public functions are
+your code: linking `tinypbrt::tinypbrt` adds the `TPBRT_SHARED_LIBS` definition for you, and the public functions are
 declared with `TPBRT_API`:
 
 |                                        | building tinypbrt                        | using tinypbrt          |
@@ -227,7 +227,7 @@ if (WIN32)
 endif ()
 ```
 
-If you build tinypbrt without CMake, define `TINYPBRT_SHARED_LIBS` everywhere and `TINYPBRT_EXPORTS`
+If you build tinypbrt without CMake, define `TPBRT_SHARED_LIBS` everywhere and `TPBRT_EXPORTS`
 only while compiling the library.
 
 ## Quick start
@@ -244,11 +244,11 @@ int main(int argc, char** argv) {
 	}
 
 	tpbrt_scene_t scene;
-	const tpbrt_error_t err = tpbrt_scene_load_from_file(argv[1], &scene);
-	if (err != TPBRT_ERROR_NONE) {
+	const tpbrt_result_t res = tpbrt_scene_load_from_file(argv[1], &scene);
+	if (res != TPBRT_SUCCESS) {
 		char message[128];
-		tpbrt_get_error_message(err, message, sizeof(message));
-		fprintf(stderr, "failed to load %s: %s (%d)\n", argv[1], message, (int)err);
+		tpbrt_get_result_message(res, message, sizeof(message));
+		fprintf(stderr, "failed to load %s: %s (%d)\n", argv[1], message, (int)res);
 		return 1; // on error the scene is already freed
 	}
 
@@ -293,7 +293,7 @@ const char* source =
     "Include \"geometry.pbrt\"\n";
 
 tpbrt_scene_t scene;
-tpbrt_error_t err = tpbrt_scene_load_from_memory(source, "assets/scenes", &scene);
+tpbrt_result_t res = tpbrt_scene_load_from_memory(source, "assets/scenes", &scene);
 ```
 
 ## Using the scene
@@ -346,7 +346,7 @@ options.flags = TPBRT_LOAD_OPTION_FLAG_CONVERT_SPHERE_TO_TRIANGLE_MESH | TPBRT_L
 options.sphere_u_segments = 64;                           // 0 = default (32 x 16 for a sphere)
 
 tpbrt_scene_t scene;
-tpbrt_error_t err = tpbrt_scene_load_from_file_ex("scene.pbrt", &options, &scene);
+tpbrt_result_t res = tpbrt_scene_load_from_file_ex("scene.pbrt", &options, &scene);
 ```
 
 | Flag                                                | Effect                                                                                                                                                                                                                                                    |
@@ -359,17 +359,22 @@ tpbrt_error_t err = tpbrt_scene_load_from_file_ex("scene.pbrt", &options, &scene
 | `..._RESOLVE_FILE_PATHS`                            | relative input file paths (textures, PLY, spectra, lens, normal maps, ...) become absolute, resolved like `Include` against the main file's directory; the output image is kept                                                                           |
 | `..._IGNORE_UNKNOWN_DIRECTIVES`                     | unknown directives are skipped with their arguments instead of an error                                                                                                                                                                                   |
 | `..._IGNORE_UNKNOWN_PARAMETERS`                     | parameters of unknown type (e.g. `"color Kd"` from pbrt-v3) are skipped instead of an error                                                                                                                                                               |
-| `..._SKIP_MATERIALS/TEXTURES/LIGHTS/SHAPES`         | the directives are only parsed; handles pointing to skipped elements are invalid, `SKIP_LIGHTS` includes area lights, `SKIP_SHAPES` includes objects and instances                                                                                        |
+| `..._SKIP_MATERIALS/TEXTURES/LIGHTS/SHAPES/MEDIAS`  | the directives are only parsed; handles pointing to skipped elements are invalid, `SKIP_LIGHTS` includes area lights, `SKIP_SHAPES` includes objects and instances, `SKIP_MEDIAS` makes `MediumInterface` set no media                                    |
 | `..._FLATTEN_INSTANCES`                             | every `ObjectInstance` becomes copies of the object shapes (transform = instance * shape), objects and instances are removed                                                                                                                              |
 | `..._BAKE_TRANSFORMS`                               | static transforms of meshes are applied to vertices, normals and tangents (transform becomes identity); a handedness flip moves to `reverse_orientation` like in pbrt-v4                                                                                  |
 | `..._RESOLVE_BUILTIN_SPECTRA`                       | named spectra (`"metal-Cu-eta"`, `"stdillum-D65"`, default light spectra, ...) become `(wavelength, value)` samples - the pbrt-v4 data, see [below](#spectral-data)                                                                                       |
+| `..._RESOLVE_BUILTIN_SCATTERING`                    | named measured media (`"preset"` of media, `"name"` of `subsurface`, e.g. `"Apple"`) become rgb `sigma_a`/`sigma_s` (pbrt-v4 values in mm^-1, sRGB converted to the active color space); `subsurface` gets `g` = 0 like in pbrt-v4                        |
 | `..._LOAD_WAVELENGTHS_FILES`                        | spectrum files are read into `(wavelength, value)` samples (`#` comments, paths resolved like `RESOLVE_FILE_PATHS`)                                                                                                                                       |
-| `..._CONVERT_SPECTRA_TO_RGB`                        | implies the two flags above, then every spectrum (samples, blackbody) becomes rgb in the color space active where it was defined                                                                                                                          |
+| `..._CONVERT_SPECTRA_TO_RGB`                        | contains `RESOLVE_BUILTIN_SPECTRA` and `LOAD_WAVELENGTHS_FILES`, then every spectrum (samples, blackbody) becomes rgb in the color space active where it was defined                                                                                      |
 | `..._CONVERT_TO_RHS`                                | the world is mirrored over x and the camera looks along -z (OpenGL/glTF), so a right-handed renderer gives the pbrt-v4 image; meshes and curves are mirrored in their data and keep the handedness of their transforms, see [below](#right-handed-scenes) |
 | `..._LOAD_IMAGES`                                   | images of image map textures, normal maps, lights and area lights are read into the images [extension](#scene-extensions), every file once, pixels as stored in the file; needs `TINYPBRT_ENABLE_LOAD_IMAGES`, see [below](#images)                       |
-| `..._CONVERT_IMAGES_TO_LINEAR`                      | implies `LOAD_IMAGES`, the images become linear floats decoded with the encoding of their use (texture `encoding`, sRGB for lights, linear for normal maps), see [below](#images)                                                                         |
-| `..._APPLY_IMAGE_TEXTURE_PARAMS`                    | implies `LOAD_IMAGES`, every image map texture gets an image in the texture images extension with `encoding`, `scale`, `invert`, mapping, `wrap` and `filter` applied, see [below](#texture-images)                                                       |
+| `..._CONVERT_IMAGES_TO_LINEAR`                      | contains `LOAD_IMAGES`, the images become linear floats decoded with the encoding of their use (texture `encoding`, sRGB for lights, linear for normal maps), see [below](#images)                                                                        |
+| `..._APPLY_IMAGE_TEXTURE_PARAMS`                    | contains `LOAD_IMAGES`, every image map texture gets an image in the texture images extension with `encoding`, `scale`, `invert`, mapping, `wrap` and `filter` applied, see [below](#texture-images)                                                      |
 | `..._GENERATE_TEXTURE_IMAGES`                       | procedural textures (`constant`, `bilerp`, 2D `checkerboard`, `dots`, `mix`, `scale`) are rendered into the texture images extension (`texture_image_width` x `texture_image_height`), works in every build, see [below](#texture-images)                 |
+
+A flag that "contains" other flags has their bits in its value (`CONVERT_SPECTRA_TO_RGB` = its own bit |
+`RESOLVE_BUILTIN_SPECTRA` | `LOAD_WAVELENGTHS_FILES`), so setting it sets them too and it is set only when all its bits
+are set.
 
 Converted shapes keep everything else (transform, material, area light, media, alpha) and the geometric normal of the
 original shape. Shapes inside `ObjectBegin` and included files are converted too. Invalid options (unknown flag, too few
@@ -389,11 +394,14 @@ With `-DTINYPBRT_ENABLE_LOAD_IMAGES=ON` (off by default) `LOAD_IMAGES` reads eve
 | OpenEXR (gray, RGB(A), Y/RY/BY)         | tinyexr   | `F32` (half and uint become floats)   |
 | PFM                                     | tinypbrt  | `F32`                                 |
 
+Without the option no code that reads image files is compiled (the decoders, PFM included, are left out of the
+library and the code sees no `TPBRT_LOAD_IMAGES` definition); `GENERATE_TEXTURE_IMAGES` still works.
+
 ```c
 tpbrt_load_options_t options = TPBRT_LOAD_OPTIONS_INIT;
 options.flags = TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES;
 tpbrt_scene_t scene;
-if (tpbrt_scene_load_from_file_ex("scene.pbrt", &options, &scene) == TPBRT_ERROR_NONE) {
+if (tpbrt_scene_load_from_file_ex("scene.pbrt", &options, &scene) == TPBRT_SUCCESS) {
 	const tpbrt_scene_images_t* images =
 	  (const tpbrt_scene_images_t*)tpbrt_scene_find_extension(&scene, TPBRT_SCENE_EXTENSION_TYPE_IMAGES);
 	for (tpbrt_size_t i = 0; i < scene.textures.count; ++i) {
@@ -455,7 +463,7 @@ The resolution comes from rules: `texture_image_width` x `texture_image_height` 
 static tpbrt_bool_t resolution(void* user, const tpbrt_textures_list_t* textures, tpbrt_size_t i,
                                tpbrt_uint_t* width, tpbrt_uint_t* height) {
 	const tpbrt_texture_t* t = &textures->textures[i];
-	if (t->tex_class == TPBRT_TEXTURE_CLASS_CHECKER_BOARD) {   // 16 pixels per check
+	if (t->tex_class == TPBRT_TEXTURE_CLASS_CHECKERBOARD) {   // 16 pixels per check
 		*width  = (tpbrt_uint_t)(16.0f * fabsf(t->mapping_as.uv.u_scale));
 		*height = (tpbrt_uint_t)(16.0f * fabsf(t->mapping_as.uv.v_scale));
 	}
@@ -538,13 +546,13 @@ tells if the library that wrote one knows a field. They are owned by the scene a
 
 ## Error handling
 
-All functions return `tpbrt_error_t` (`TPBRT_ERROR_NONE` on success). Loading stops at the first error and frees
-everything that was allocated, so a failed `tpbrt_scene_load_*` needs no cleanup.
-`tpbrt_get_error_message` turns a code into a readable message:
+All functions return `tpbrt_result_t`: `TPBRT_SUCCESS` (0) or one of the `TPBRT_ERROR_*` codes, like `VkResult` of
+Vulkan. Loading stops at the first error and frees everything that was allocated, so a failed `tpbrt_scene_load_*`
+needs no cleanup. `tpbrt_get_result_message` turns a code into a readable message:
 
 ```c
 char message[128];
-tpbrt_get_error_message(err, message, sizeof(message));
+tpbrt_get_result_message(res, message, sizeof(message));
 ```
 
 Parameters are matched by name **and** declared type, as in pbrt-v4: `Shape "sphere" "string radius" "big"`
@@ -570,7 +578,7 @@ template<class... Fs> struct overloaded : Fs... { using Fs::operator()...; };
 
 int main(int argc, char** argv) {
 	if (argc < 2) { return 1; }
-	auto loaded = tpbrt::load_scene_from_file(argv[1]);   // tpbrt::result<tpbrt::scene>
+	auto loaded = tpbrt::load_scene_from_file(argv[1]);   // tpbrt::expected<tpbrt::scene>
 	if (!loaded) {
 		std::fprintf(stderr, "%s\n", tpbrt::to_string(loaded.get_error()).c_str());
 		return 1;
@@ -584,7 +592,7 @@ int main(int argc, char** argv) {
 		  [](const auto&) {},
 		});
 
-		if (const auto material = scene.materials().at(shape.material())) {   // handle -> tpbrt::result<material>
+		if (const auto material = scene.materials().at(shape.material())) {   // handle -> tpbrt::expected<material>
 			std::printf("  material %s\n", tpbrt::to_string(material->type()).data());
 		}
 	}
@@ -592,16 +600,17 @@ int main(int argc, char** argv) {
 }
 ```
 
-| C                                           | C++                                                                                    |
-|---------------------------------------------|----------------------------------------------------------------------------------------|
-| `tpbrt_scene_t` + `tpbrt_scene_free`        | `tpbrt::scene` (RAII, move-only) or `tpbrt::scene_view` over a scene you own           |
-| `tpbrt_scene_find_extension`                | `scene.find_extension(type)`, `scene.images()`, `scene.texture_images()`               |
-| `tpbrt_error_t` + output parameter          | `tpbrt::result<T>` (`if (r)`, `*r`, `r->`, `get_error()`, `value_or()`, `visit()`)     |
-| `tpbrt_string_t`                            | `tpbrt::string` (`std::string_view`-like, comparable with strings)                     |
-| `{ data, count }` arrays and lists          | `tpbrt::array<...>`: `size()`, `[]`, `at()`, iterators, `std::ranges` algorithms/views |
-| `type` + `as` union                         | `type()`, `is_xxx()`, `as_xxx()` → `std::optional`, `visit()`, `as<T>()`, `holds<T>()` |
-| `tpbrt_get_material_by_handle` / `_by_name` | `scene.materials().at(handle)` / `.at("name")` (also textures, media, objects, ...)    |
-| `TPBRT_SHAPE_TYPE_SPHERE`, ...              | `enum class` (`tpbrt::shape_type::SPHERE`) and `tpbrt::to_string(...)`                 |
+| C                                             | C++                                                                                       |
+|-----------------------------------------------|-------------------------------------------------------------------------------------------|
+| `tpbrt_scene_t` + `tpbrt_scene_free`          | `tpbrt::scene` (RAII, move-only) or `tpbrt::scene_view` over a scene you own              |
+| `tpbrt_scene_find_extension`                  | `scene.find_extension(type)`, `scene.images()`, `scene.texture_images()`                  |
+| `tpbrt_result_t` + output parameter           | `tpbrt::expected<T>` (`if (r)`, `*r`, `r->`, `get_error()`, `value_or()`, `visit()`)      |
+| `tpbrt_string_t`                              | `tpbrt::string` (`std::string_view`-like, comparable with strings)                        |
+| `{ data, count }` arrays and lists            | `tpbrt::array<...>`: `size()`, `[]`, `at()`, iterators, `std::ranges` algorithms/views    |
+| `type` + `as` union                           | `type()`, `is_xxx()`, `as_xxx()` → `std::optional`, `visit()`, `as<T>()`, `holds<T>()`    |
+| `tpbrt_get_material_by_handle` / `_by_name`   | `scene.materials().at(handle)` / `.at("name")` (also textures, media, objects, ...)       |
+| `tpbrt_result_t`, `TPBRT_ERROR_OUT_OF_MEMORY` | `tpbrt::result`, `tpbrt::result::OutOfMemory` (the error type of `tpbrt::expected<T>`)    |
+| `TPBRT_SHAPE_TYPE_SPHERE`, ...                | `enum class` with CamelCase values (`tpbrt::shape_type::Sphere`), `tpbrt::to_string(...)` |
 
 Things worth knowing:
 
@@ -612,7 +621,8 @@ Things worth knowing:
   temperature is `tpbrt::blackbody`, not a `float` like a constant spectrum, and `fbm`/`wrinkled`/`windy` textures have
   their own parameter types. `visit` returns `std::optional` with the visitor's result (empty for an unknown type), or
   nothing for a `void` visitor.
-- **No exceptions, no allocations.** Errors are values (`tpbrt::result`); `operator[]` and `*result` are unchecked like in
+- **No exceptions, no allocations.** Errors are values (`tpbrt::expected<T>` holds a value or a `tpbrt::result`
+  error code); `operator[]` and `*expected` are unchecked like in
   the standard library, `at()` and `get_value()` check. Only `get_value()` on an error throws
   (`std::bad_variant_access`).
 - **Comparison.** Views compare by value (`==` and `<=>` compare the contents, not the addresses).
@@ -671,7 +681,7 @@ The C++20 versions in [`examples/cpp`](examples/cpp) use the wrapper (built when
 
 | Example                           | Shows                                                                                    |
 |-----------------------------------|------------------------------------------------------------------------------------------|
-| `tinypbrt-cpp-example-quickstart` | RAII scene, `visit` with overloaded lambdas, handle lookups returning `tpbrt::result`    |
+| `tinypbrt-cpp-example-quickstart` | RAII scene, `visit` with overloaded lambdas, handle lookups returning `tpbrt::expected`  |
 | `tinypbrt-cpp-example-scene_info` | settings via `tpbrt::to_string`, a generic visitor with `if constexpr`, lights, textures |
 | `tinypbrt-cpp-example-materials`  | `std::views::filter` / `std::ranges::count_if` on lists, lookup by name, texture handles |
 
@@ -720,7 +730,7 @@ ctest --test-dir build --output-on-failure
 The test suite (`tinypbrt-tests`, GoogleTest, C++17) covers the parser, parameter handling, every directive and object
 type, error paths and memory safety under the sanitizers; `tinypbrt-c-api-tests`
 checks that the public headers compile and work as strict C11. `tinypbrt-cpp-tests` (GoogleTest, C++20) tests the
-wrapper: every variant alternative, `to_string` of every enum value against the C parser, lookups, `tpbrt::result`,
+wrapper: every variant alternative, `to_string` of every enum value against the C parser, lookups, `tpbrt::expected`,
 moves of `tpbrt::scene`, and that whole example scenes read through the wrapper give the same values as the C API. The
 `tinypbrt_cpp_header_check` target compiles every C++ header on its own.
 
@@ -791,6 +801,14 @@ enable_clang_tidy(TARGET tinypbrt-example-quickstart GROUP examples)   # setting
 cmake --build build --target clang_tidy_tinypbrt     # library
 cmake --build build --target clang_tidy_examples     # all examples in one run
 ```
+
+The C and the C++ code have their own naming rules: the [`.clang-tidy`](.clang-tidy) of the repository is for C (static
+and global variables and constants, enum values and macros in `UPPER_CASE`), the C++ directories
+(`src/include/tinypbrt/detail/cpp`, `tests`, `examples/cpp`, `benchmark`) have a `.clang-tidy` with
+`InheritParentConfig: true` that switches them to `CamelCase`; pass the config of the directory as `CONFIG`. The
+clang static analyzer (`clang-analyzer-*`) is on: the library does not call `memcpy`/`memset`/`memmove` (its
+`insecureAPI` check asks for the optional C11 Annex K functions, which most C libraries do not have), copies and zeroing
+go through `tpbrt_memory_copy`/`tpbrt_memory_zero`, loops that compilers turn into the same `memcpy`/`memset`.
 
 The first target of a group sets `CONFIG`, `CXX_STANDARD` and the header filters; later targets may omit them or must
 pass the same values (a different value is a configuration error). clang-tidy reads the compile flags from

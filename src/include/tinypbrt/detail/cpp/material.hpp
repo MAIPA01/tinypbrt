@@ -21,31 +21,31 @@ namespace tpbrt {
 	 */
 	enum class material_type : uchar_t {
 		/// @copybrief TPBRT_MATERIAL_TYPE_COATED_DIFFUSE
-		COATED_DIFFUSE		 = TPBRT_MATERIAL_TYPE_COATED_DIFFUSE,
+		CoatedDiffuse		= TPBRT_MATERIAL_TYPE_COATED_DIFFUSE,
 		/// @copybrief TPBRT_MATERIAL_TYPE_COATED_CONDUCTOR
-		COATED_CONDUCTOR	 = TPBRT_MATERIAL_TYPE_COATED_CONDUCTOR,
+		CoatedConductor		= TPBRT_MATERIAL_TYPE_COATED_CONDUCTOR,
 		/// @copybrief TPBRT_MATERIAL_TYPE_CONDUCTOR
-		CONDUCTOR			 = TPBRT_MATERIAL_TYPE_CONDUCTOR,
+		Conductor			= TPBRT_MATERIAL_TYPE_CONDUCTOR,
 		/// @copybrief TPBRT_MATERIAL_TYPE_DIELECTRIC
-		DIELECTRIC			 = TPBRT_MATERIAL_TYPE_DIELECTRIC,
+		Dielectric			= TPBRT_MATERIAL_TYPE_DIELECTRIC,
 		/// @copybrief TPBRT_MATERIAL_TYPE_DIFFUSE
-		DIFFUSE				 = TPBRT_MATERIAL_TYPE_DIFFUSE,
+		Diffuse				= TPBRT_MATERIAL_TYPE_DIFFUSE,
 		/// @copybrief TPBRT_MATERIAL_TYPE_DIFFUSE_TRANSMISSION
-		DIFFUSE_TRANSMISSION = TPBRT_MATERIAL_TYPE_DIFFUSE_TRANSMISSION,
+		DiffuseTransmission = TPBRT_MATERIAL_TYPE_DIFFUSE_TRANSMISSION,
 		/// @copybrief TPBRT_MATERIAL_TYPE_HAIR
-		HAIR				 = TPBRT_MATERIAL_TYPE_HAIR,
+		Hair				= TPBRT_MATERIAL_TYPE_HAIR,
 		/// @copybrief TPBRT_MATERIAL_TYPE_INTERFACE
-		INTERFACE			 = TPBRT_MATERIAL_TYPE_INTERFACE,
+		Interface			= TPBRT_MATERIAL_TYPE_INTERFACE,
 		/// @copybrief TPBRT_MATERIAL_TYPE_MEASURED
-		MEASURED			 = TPBRT_MATERIAL_TYPE_MEASURED,
+		Measured			= TPBRT_MATERIAL_TYPE_MEASURED,
 		/// @copybrief TPBRT_MATERIAL_TYPE_MIX
-		MIX					 = TPBRT_MATERIAL_TYPE_MIX,
+		Mix					= TPBRT_MATERIAL_TYPE_MIX,
 		/// @copybrief TPBRT_MATERIAL_TYPE_SUBSURFACE
-		SUBSURFACE			 = TPBRT_MATERIAL_TYPE_SUBSURFACE,
+		Subsurface			= TPBRT_MATERIAL_TYPE_SUBSURFACE,
 		/// @copybrief TPBRT_MATERIAL_TYPE_THIN_DIELECTRIC
-		THIN_DIELECTRIC		 = TPBRT_MATERIAL_TYPE_THIN_DIELECTRIC,
+		ThinDielectric		= TPBRT_MATERIAL_TYPE_THIN_DIELECTRIC,
 		/// @copybrief TPBRT_MATERIAL_TYPE_MAX_NUM
-		MAX_NUM				 = TPBRT_MATERIAL_TYPE_MAX_NUM,
+		MaxNum				= TPBRT_MATERIAL_TYPE_MAX_NUM,
 	};
 
 	/**
@@ -57,20 +57,20 @@ namespace tpbrt {
 	[[nodiscard]] constexpr std::string_view to_string(const material_type type) noexcept {
 		using enum material_type;
 			switch (type) {
-			case COATED_DIFFUSE:	   return "coateddiffuse";
-			case COATED_CONDUCTOR:	   return "coatedconductor";
-			case CONDUCTOR:			   return "conductor";
-			case DIELECTRIC:		   return "dielectric";
-			case DIFFUSE:			   return "diffuse";
-			case DIFFUSE_TRANSMISSION: return "diffusetransmission";
-			case HAIR:				   return "hair";
-			case INTERFACE:			   return "interface";
-			case MEASURED:			   return "measured";
-			case MIX:				   return "mix";
-			case SUBSURFACE:		   return "subsurface";
-			case THIN_DIELECTRIC:	   return "thindielectric";
-			case MAX_NUM:			   return "maxnum";
-			default:				   return "UNKNOWN";
+			case CoatedDiffuse:		  return "coateddiffuse";
+			case CoatedConductor:	  return "coatedconductor";
+			case Conductor:			  return "conductor";
+			case Dielectric:		  return "dielectric";
+			case Diffuse:			  return "diffuse";
+			case DiffuseTransmission: return "diffusetransmission";
+			case Hair:				  return "hair";
+			case Interface:			  return "interface";
+			case Measured:			  return "measured";
+			case Mix:				  return "mix";
+			case Subsurface:		  return "subsurface";
+			case ThinDielectric:	  return "thindielectric";
+			case MaxNum:			  return "maxnum";
+			default:				  return "UNKNOWN";
 			}
 	}
 
@@ -95,13 +95,13 @@ namespace tpbrt {
 	 */
 	enum class material_bump_map_type : uchar_t {
 		/// @copybrief TPBRT_MATERIAL_BUMP_MAP_TYPE_NONE
-		NONE		 = TPBRT_MATERIAL_BUMP_MAP_TYPE_NONE,
+		None		 = TPBRT_MATERIAL_BUMP_MAP_TYPE_NONE,
 		/// @copybrief TPBRT_MATERIAL_BUMP_MAP_TYPE_DISPLACEMENT
-		DISPLACEMENT = TPBRT_MATERIAL_BUMP_MAP_TYPE_DISPLACEMENT,
+		Displacement = TPBRT_MATERIAL_BUMP_MAP_TYPE_DISPLACEMENT,
 		/// @copybrief TPBRT_MATERIAL_BUMP_MAP_TYPE_NORMAL_MAP
-		NORMAL_MAP	 = TPBRT_MATERIAL_BUMP_MAP_TYPE_NORMAL_MAP,
+		NormalMap	 = TPBRT_MATERIAL_BUMP_MAP_TYPE_NORMAL_MAP,
 		/// @copybrief TPBRT_MATERIAL_BUMP_MAP_TYPE_MAX_NUM
-		MAX_NUM		 = TPBRT_MATERIAL_BUMP_MAP_TYPE_MAX_NUM,
+		MaxNum		 = TPBRT_MATERIAL_BUMP_MAP_TYPE_MAX_NUM,
 	};
 
 	/**
@@ -113,10 +113,10 @@ namespace tpbrt {
 	[[nodiscard]] constexpr std::string_view to_string(const material_bump_map_type type) noexcept {
 		using enum material_bump_map_type;
 			switch (type) {
-			case NONE:		   return "none";
-			case DISPLACEMENT: return "displacement";
-			case NORMAL_MAP:   return "normalmap";
-			case MAX_NUM:	   return "maxnum";
+			case None:		   return "none";
+			case Displacement: return "displacement";
+			case NormalMap:	   return "normalmap";
+			case MaxNum:	   return "maxnum";
 			default:		   return "UNKNOWN";
 			}
 	}
@@ -136,10 +136,10 @@ namespace tpbrt {
 		}
 
 		/// @brief Returns true if type is displacement.
-		[[nodiscard]] constexpr bool_t is_displacement() const noexcept { return type() == material_bump_map_type::DISPLACEMENT; }
+		[[nodiscard]] constexpr bool_t is_displacement() const noexcept { return type() == material_bump_map_type::Displacement; }
 
 		/// @brief Returns true if type is normal_map.
-		[[nodiscard]] constexpr bool_t is_normal_map() const noexcept { return type() == material_bump_map_type::NORMAL_MAP; }
+		[[nodiscard]] constexpr bool_t is_normal_map() const noexcept { return type() == material_bump_map_type::NormalMap; }
 
 		/// @brief Returns material bump map parameters as displacement.
 		[[nodiscard]] constexpr std::optional<texture_handle> as_displacement() const noexcept {
@@ -157,9 +157,9 @@ namespace tpbrt {
 		[[nodiscard]] constexpr variant_type to_variant() const noexcept {
 			using enum material_bump_map_type;
 				switch (type()) {
-				case DISPLACEMENT: return _native->as.displacement;
-				case NORMAL_MAP:   return _native->as.normal_map;
-				case MAX_NUM:	   [[fallthrough]];
+				case Displacement: return _native->as.displacement;
+				case NormalMap:	   return _native->as.normal_map;
+				case MaxNum:	   [[fallthrough]];
 				default:		   break;
 				}
 			return std::nullopt;
@@ -244,11 +244,11 @@ namespace tpbrt {
 	 */
 	enum class material_conductor_value_type : uchar_t {
 		/// @copybrief TPBRT_MATERIAL_CONDUCTOR_VALUE_TYPE_ETA_K
-		ETA_K		= TPBRT_MATERIAL_CONDUCTOR_VALUE_TYPE_ETA_K,
+		EtaK		= TPBRT_MATERIAL_CONDUCTOR_VALUE_TYPE_ETA_K,
 		/// @copybrief TPBRT_MATERIAL_CONDUCTOR_VALUE_TYPE_REFLECTANCE
-		REFLECTANCE = TPBRT_MATERIAL_CONDUCTOR_VALUE_TYPE_REFLECTANCE,
+		Reflectance = TPBRT_MATERIAL_CONDUCTOR_VALUE_TYPE_REFLECTANCE,
 		/// @copybrief TPBRT_MATERIAL_CONDUCTOR_VALUE_TYPE_MAX_NUM
-		MAX_NUM		= TPBRT_MATERIAL_CONDUCTOR_VALUE_TYPE_MAX_NUM,
+		MaxNum		= TPBRT_MATERIAL_CONDUCTOR_VALUE_TYPE_MAX_NUM,
 	};
 
 	/**
@@ -260,9 +260,9 @@ namespace tpbrt {
 	[[nodiscard]] constexpr std::string_view to_string(const material_conductor_value_type type) noexcept {
 		using enum material_conductor_value_type;
 			switch (type) {
-			case ETA_K:		  return "etak";
-			case REFLECTANCE: return "reflectance";
-			case MAX_NUM:	  return "maxnum";
+			case EtaK:		  return "etak";
+			case Reflectance: return "reflectance";
+			case MaxNum:	  return "maxnum";
 			default:		  return "UNKNOWN";
 			}
 	}
@@ -331,11 +331,11 @@ namespace tpbrt {
 		}
 
 		/// @brief Returns true if type is eta_k.
-		[[nodiscard]] constexpr bool_t is_eta_k() const noexcept { return value_type() == material_conductor_value_type::ETA_K; }
+		[[nodiscard]] constexpr bool_t is_eta_k() const noexcept { return value_type() == material_conductor_value_type::EtaK; }
 
 		/// @brief Returns true if type is reflectance.
 		[[nodiscard]] constexpr bool_t is_reflectance() const noexcept {
-			return value_type() == material_conductor_value_type::REFLECTANCE;
+			return value_type() == material_conductor_value_type::Reflectance;
 		}
 
 		/// @brief Returns eta_k parameters (std::nullopt if the type is different).
@@ -354,9 +354,9 @@ namespace tpbrt {
 		[[nodiscard]] constexpr variant_type to_variant() const noexcept {
 			using enum material_conductor_value_type;
 				switch (value_type()) {
-				case ETA_K:		  return _native->as.conductor;
-				case REFLECTANCE: return _native->as.reflectance;
-				case MAX_NUM:	  [[fallthrough]];
+				case EtaK:		  return _native->as.conductor;
+				case Reflectance: return _native->as.reflectance;
+				case MaxNum:	  [[fallthrough]];
 				default:		  break;
 				}
 			return std::nullopt;
@@ -410,11 +410,11 @@ namespace tpbrt {
 		}
 
 		/// @brief Returns true if type is eta_k.
-		[[nodiscard]] constexpr bool_t is_eta_k() const noexcept { return value_type() == material_conductor_value_type::ETA_K; }
+		[[nodiscard]] constexpr bool_t is_eta_k() const noexcept { return value_type() == material_conductor_value_type::EtaK; }
 
 		/// @brief Returns true if type is reflectance.
 		[[nodiscard]] constexpr bool_t is_reflectance() const noexcept {
-			return value_type() == material_conductor_value_type::REFLECTANCE;
+			return value_type() == material_conductor_value_type::Reflectance;
 		}
 
 		/// @brief Returns eta_k parameters (std::nullopt if the type is different).
@@ -433,9 +433,9 @@ namespace tpbrt {
 		[[nodiscard]] constexpr variant_type to_variant() const noexcept {
 			using enum material_conductor_value_type;
 				switch (value_type()) {
-				case ETA_K:		  return _native->as.conductor;
-				case REFLECTANCE: return _native->as.reflectance;
-				case MAX_NUM:	  [[fallthrough]];
+				case EtaK:		  return _native->as.conductor;
+				case Reflectance: return _native->as.reflectance;
+				case MaxNum:	  [[fallthrough]];
 				default:		  break;
 				}
 			return std::nullopt;
@@ -600,11 +600,11 @@ namespace tpbrt {
 	 */
 	enum class material_subsurface_scattering_value : uchar_t {
 		/// @copybrief TPBRT_MATERIAL_SUBSURFACE_SCATTERING_VALUE_SIGMA
-		SIGMA	= TPBRT_MATERIAL_SUBSURFACE_SCATTERING_VALUE_SIGMA,
+		Sigma	= TPBRT_MATERIAL_SUBSURFACE_SCATTERING_VALUE_SIGMA,
 		/// @copybrief TPBRT_MATERIAL_SUBSURFACE_SCATTERING_VALUE_BUILTIN
-		BUILTIN = TPBRT_MATERIAL_SUBSURFACE_SCATTERING_VALUE_BUILTIN,
+		Builtin = TPBRT_MATERIAL_SUBSURFACE_SCATTERING_VALUE_BUILTIN,
 		/// @copybrief TPBRT_MATERIAL_SUBSURFACE_SCATTERING_VALUE_MAX_NUM
-		MAX_NUM = TPBRT_MATERIAL_SUBSURFACE_SCATTERING_VALUE_MAX_NUM,
+		MaxNum	= TPBRT_MATERIAL_SUBSURFACE_SCATTERING_VALUE_MAX_NUM,
 	};
 
 	/**
@@ -616,9 +616,9 @@ namespace tpbrt {
 	[[nodiscard]] constexpr std::string_view to_string(const material_subsurface_scattering_value scattering_value) noexcept {
 		using enum material_subsurface_scattering_value;
 			switch (scattering_value) {
-			case SIGMA:	  return "sigma";
-			case BUILTIN: return "builtin";
-			case MAX_NUM: return "maxnum";
+			case Sigma:	  return "sigma";
+			case Builtin: return "builtin";
+			case MaxNum:  return "maxnum";
 			default:	  return "UNKNOWN";
 			}
 	}
@@ -659,11 +659,11 @@ namespace tpbrt {
 		}
 
 		/// @brief Returns true if type is sigma.
-		[[nodiscard]] constexpr bool_t is_sigma() const noexcept { return type() == material_subsurface_scattering_value::SIGMA; }
+		[[nodiscard]] constexpr bool_t is_sigma() const noexcept { return type() == material_subsurface_scattering_value::Sigma; }
 
 		/// @brief Returns true if type is builtin.
 		[[nodiscard]] constexpr bool_t is_builtin() const noexcept {
-			return type() == material_subsurface_scattering_value::BUILTIN;
+			return type() == material_subsurface_scattering_value::Builtin;
 		}
 
 		/// @brief Returns material scattering value as sigma.
@@ -682,9 +682,9 @@ namespace tpbrt {
 		[[nodiscard]] constexpr variant_type to_variant() const noexcept {
 			using enum material_subsurface_scattering_value;
 				switch (type()) {
-				case SIGMA:	  return _native->as.sigma;
-				case BUILTIN: return static_cast<scattering_builtin>(_native->as.builtin);
-				case MAX_NUM: [[fallthrough]];
+				case Sigma:	  return _native->as.sigma;
+				case Builtin: return static_cast<scattering_builtin>(_native->as.builtin);
+				case MaxNum:  [[fallthrough]];
 				default:	  break;
 				}
 			return std::nullopt;
@@ -773,39 +773,39 @@ namespace tpbrt {
 		[[nodiscard]] constexpr material_type type() const noexcept { return static_cast<material_type>(_native->type); }
 
 		/// @brief Returns true if type is coated_diffuse.
-		[[nodiscard]] constexpr bool_t is_coated_diffuse() const noexcept { return type() == material_type::COATED_DIFFUSE; }
+		[[nodiscard]] constexpr bool_t is_coated_diffuse() const noexcept { return type() == material_type::CoatedDiffuse; }
 
 		/// @brief Returns true if type is coated_conductor.
-		[[nodiscard]] constexpr bool_t is_coated_conductor() const noexcept { return type() == material_type::COATED_CONDUCTOR; }
+		[[nodiscard]] constexpr bool_t is_coated_conductor() const noexcept { return type() == material_type::CoatedConductor; }
 
 		/// @brief Returns true if type is conductor.
-		[[nodiscard]] constexpr bool_t is_conductor() const noexcept { return type() == material_type::CONDUCTOR; }
+		[[nodiscard]] constexpr bool_t is_conductor() const noexcept { return type() == material_type::Conductor; }
 
 		/// @brief Returns true if type is dielectric.
-		[[nodiscard]] constexpr bool_t is_dielectric() const noexcept { return type() == material_type::DIELECTRIC; }
+		[[nodiscard]] constexpr bool_t is_dielectric() const noexcept { return type() == material_type::Dielectric; }
 
 		/// @brief Returns true if type is diffuse.
-		[[nodiscard]] constexpr bool_t is_diffuse() const noexcept { return type() == material_type::DIFFUSE; }
+		[[nodiscard]] constexpr bool_t is_diffuse() const noexcept { return type() == material_type::Diffuse; }
 
 		/// @brief Returns true if type is diffuse_transmission.
 		[[nodiscard]] constexpr bool_t is_diffuse_transmission() const noexcept {
-			return type() == material_type::DIFFUSE_TRANSMISSION;
+			return type() == material_type::DiffuseTransmission;
 		}
 
 		/// @brief Returns true if type is hair.
-		[[nodiscard]] constexpr bool_t is_hair() const noexcept { return type() == material_type::HAIR; }
+		[[nodiscard]] constexpr bool_t is_hair() const noexcept { return type() == material_type::Hair; }
 
 		/// @brief Returns true if type is measured.
-		[[nodiscard]] constexpr bool_t is_measured() const noexcept { return type() == material_type::MEASURED; }
+		[[nodiscard]] constexpr bool_t is_measured() const noexcept { return type() == material_type::Measured; }
 
 		/// @brief Returns true if type is mix.
-		[[nodiscard]] constexpr bool_t is_mix() const noexcept { return type() == material_type::MIX; }
+		[[nodiscard]] constexpr bool_t is_mix() const noexcept { return type() == material_type::Mix; }
 
 		/// @brief Returns true if type is subsurface.
-		[[nodiscard]] constexpr bool_t is_subsurface() const noexcept { return type() == material_type::SUBSURFACE; }
+		[[nodiscard]] constexpr bool_t is_subsurface() const noexcept { return type() == material_type::Subsurface; }
 
 		/// @brief Returns true if type is thin_dielectric.
-		[[nodiscard]] constexpr bool_t is_thin_dielectric() const noexcept { return type() == material_type::THIN_DIELECTRIC; }
+		[[nodiscard]] constexpr bool_t is_thin_dielectric() const noexcept { return type() == material_type::ThinDielectric; }
 
 		/// @brief Returns material parameters as coated_diffuse.
 		[[nodiscard]] constexpr std::optional<material_coated_diffuse_params> as_coated_diffuse() const noexcept {
@@ -877,19 +877,19 @@ namespace tpbrt {
 		[[nodiscard]] constexpr variant_type to_variant() const noexcept {
 			using enum material_type;
 				switch (type()) {
-				case COATED_DIFFUSE:	   return _native->as.coated_diffuse;
-				case COATED_CONDUCTOR:	   return _native->as.coated_conductor;
-				case CONDUCTOR:			   return _native->as.conductor;
-				case DIELECTRIC:		   return _native->as.dielectric;
-				case DIFFUSE:			   return _native->as.diffuse;
-				case DIFFUSE_TRANSMISSION: return _native->as.diffuse_transmission;
-				case HAIR:				   return _native->as.hair;
-				case MEASURED:			   return _native->as.measured;
-				case MIX:				   return _native->as.mix;
-				case SUBSURFACE:		   return _native->as.subsurface;
-				case THIN_DIELECTRIC:	   return _native->as.thin_dielectric;
-				case MAX_NUM:			   [[fallthrough]];
-				default:				   break;
+				case CoatedDiffuse:		  return _native->as.coated_diffuse;
+				case CoatedConductor:	  return _native->as.coated_conductor;
+				case Conductor:			  return _native->as.conductor;
+				case Dielectric:		  return _native->as.dielectric;
+				case Diffuse:			  return _native->as.diffuse;
+				case DiffuseTransmission: return _native->as.diffuse_transmission;
+				case Hair:				  return _native->as.hair;
+				case Measured:			  return _native->as.measured;
+				case Mix:				  return _native->as.mix;
+				case Subsurface:		  return _native->as.subsurface;
+				case ThinDielectric:	  return _native->as.thin_dielectric;
+				case MaxNum:			  [[fallthrough]];
+				default:				  break;
 				}
 			return std::nullopt;
 		}
@@ -901,7 +901,7 @@ namespace tpbrt {
 	/**
 	 * @brief C++ wrapper for tpbrt_materials_list_t.
 	 * @details Index access (operator[], at(size_t), iteration) works as in tpbrt::array, at(handle) and at(name) use
-	 * the C lookups and return error::NOT_FOUND (or the C error code) when there is no such material.
+	 * the C lookups and return result::NotFound (or the C error code) when there is no such material.
 	 * @ingroup material-cpp-public
 	 */
 	struct materials_list : array<tpbrt_materials_list_t, material, &tpbrt_materials_list_t::materials> {
@@ -915,31 +915,31 @@ namespace tpbrt {
 		using array::operator[];
 
 		/// @brief Returns material pointed by given handle.
-		[[nodiscard]] result<element_type> at(const material_handle handle) const noexcept {
+		[[nodiscard]] expected<element_type> at(const material_handle handle) const noexcept {
 			return detail::find_in<element_type, tpbrt_material_t>(tpbrt_get_material_by_handle, _native, handle.native());
 		}
 
 		/// @brief Returns material with given name.
-		[[nodiscard]] result<element_type> at(const std::string_view name) const noexcept {
+		[[nodiscard]] expected<element_type> at(const std::string_view name) const noexcept {
 			return detail::find_in<element_type, tpbrt_material_t>(tpbrt_get_material_by_name, _native,
 			  detail::to_native_string(name));
 		}
 
 		/// @brief Returns material pointed by given handle.
-		[[nodiscard]] result<element_type> operator[](const material_handle handle) const noexcept { return at(handle); }
+		[[nodiscard]] expected<element_type> operator[](const material_handle handle) const noexcept { return at(handle); }
 
 		/// @brief Returns material with given name.
-		[[nodiscard]] result<element_type> operator[](const std::string_view name) const noexcept { return at(name); }
+		[[nodiscard]] expected<element_type> operator[](const std::string_view name) const noexcept { return at(name); }
 	};
 
 	/**
 	 * @brief Returns material to which handle is provided.
 	 * @param list List of materials in which material given by handle should be.
 	 * @param handle Handle to material.
-	 * @return Result with the material or with error code (most likely error::NOT_FOUND).
+	 * @return Result with the material or with error code (most likely result::NotFound).
 	 * @ingroup material-cpp-public
 	 */
-	[[nodiscard]] inline result<material> get_material(const materials_list list, const material_handle handle) noexcept {
+	[[nodiscard]] inline expected<material> get_material(const materials_list list, const material_handle handle) noexcept {
 		return list.at(handle);
 	}
 
@@ -947,10 +947,10 @@ namespace tpbrt {
 	 * @brief Returns material with given name.
 	 * @param list List of materials in which searched material should be.
 	 * @param name Name of the searched material.
-	 * @return Result with the material or with error code (most likely error::NOT_FOUND).
+	 * @return Result with the material or with error code (most likely result::NotFound).
 	 * @ingroup material-cpp-public
 	 */
-	[[nodiscard]] inline result<material> get_material(const materials_list list, const std::string_view name) noexcept {
+	[[nodiscard]] inline expected<material> get_material(const materials_list list, const std::string_view name) noexcept {
 		return list.at(name);
 	}
 } // namespace tpbrt

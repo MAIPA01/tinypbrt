@@ -1,0 +1,9 @@
+---
+# C test: the naming of the C code (UPPER_CASE static and global variables, constants and enum values).
+InheritParentConfig: true
+CheckOptions:
+    readability-identifier-naming.EnumConstantCase:   UPPER_CASE
+    readability-identifier-naming.StaticConstantCase: UPPER_CASE
+    readability-identifier-naming.StaticVariableCase: UPPER_CASE
+    readability-identifier-naming.GlobalConstantCase: UPPER_CASE
+    readability-identifier-naming.GlobalVariableCase: UPPER_CASE

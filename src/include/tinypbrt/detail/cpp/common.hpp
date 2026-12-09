@@ -19,7 +19,7 @@
 #include <utility>
 #include <variant>
 
-#include <tinypbrt/detail/cpp/error.hpp>
+#include <tinypbrt/detail/cpp/result.hpp>
 
 namespace tpbrt {
 	/**
@@ -363,15 +363,15 @@ namespace tpbrt {
 		}
 
 		/**
-		 * @brief Calls a C lookup function `tpbrt_error_t fn(args..., const NativeElement** out)` and wraps the result.
+		 * @brief Calls a C lookup function `tpbrt_result_t fn(args..., const NativeElement** out)` and wraps the result.
 		 * @tparam Element C++ wrapper of found element.
 		 * @tparam NativeElement C element type.
 		 */
 		template<class Element, class NativeElement, class Fn, class... Args>
-		[[nodiscard]] result<Element> find_in(Fn fn, const Args&... args) noexcept {
+		[[nodiscard]] expected<Element> find_in(Fn fn, const Args&... args) noexcept {
 			const NativeElement* found = nullptr;
-				if (const auto err = static_cast<error>(fn(args..., &found)); err != error::NONE) { return err; }
-				if (found == nullptr) { return error::NOT_FOUND; }
+				if (const auto res = static_cast<result>(fn(args..., &found)); res != result::Success) { return res; }
+				if (found == nullptr) { return result::NotFound; }
 			return Element(*found);
 		}
 
@@ -515,9 +515,9 @@ namespace tpbrt {
 				else { return static_cast<element_type>(_raw_span()[index]); }
 		}
 
-		/// @brief Returns element on given index or error::INDEX_OUT_OF_RANGE.
-		[[nodiscard]] constexpr result<element_type> at(const size_t index) const noexcept {
-				if (index >= size()) { return error::INDEX_OUT_OF_RANGE; }
+		/// @brief Returns element on given index or result::IndexOutOfRange.
+		[[nodiscard]] constexpr expected<element_type> at(const size_t index) const noexcept {
+				if (index >= size()) { return result::IndexOutOfRange; }
 			return element_type((*this)[index]);
 		}
 

@@ -20,13 +20,13 @@ namespace tpbrt {
 	 */
 	enum class coord_system_type : uchar_t {
 		/// @copybrief TPBRT_COORD_SYSTEM_TYPE_CAMERA_WORLD
-		CAMERA_WORLD = TPBRT_COORD_SYSTEM_TYPE_CAMERA_WORLD,
+		CameraWorld = TPBRT_COORD_SYSTEM_TYPE_CAMERA_WORLD,
 		/// @copybrief TPBRT_COORD_SYSTEM_TYPE_CAMERA
-		CAMERA		 = TPBRT_COORD_SYSTEM_TYPE_CAMERA,
+		Camera		= TPBRT_COORD_SYSTEM_TYPE_CAMERA,
 		/// @copybrief TPBRT_COORD_SYSTEM_TYPE_WORLD
-		WORLD		 = TPBRT_COORD_SYSTEM_TYPE_WORLD,
+		World		= TPBRT_COORD_SYSTEM_TYPE_WORLD,
 		/// @copybrief TPBRT_COORD_SYSTEM_TYPE_MAX_NUM
-		MAX_NUM		 = TPBRT_COORD_SYSTEM_TYPE_MAX_NUM,
+		MaxNum		= TPBRT_COORD_SYSTEM_TYPE_MAX_NUM,
 	};
 
 	/**
@@ -38,11 +38,11 @@ namespace tpbrt {
 	[[nodiscard]] constexpr std::string_view to_string(const coord_system_type type) noexcept {
 		using enum coord_system_type;
 			switch (type) {
-			case CAMERA_WORLD: return "cameraworld";
-			case CAMERA:	   return "camera";
-			case WORLD:		   return "world";
-			case MAX_NUM:	   return "maxnum";
-			default:		   return "UNKNOWN";
+			case CameraWorld: return "cameraworld";
+			case Camera:	  return "camera";
+			case World:		  return "world";
+			case MaxNum:	  return "maxnum";
+			default:		  return "UNKNOWN";
 			}
 	}
 } // namespace tpbrt

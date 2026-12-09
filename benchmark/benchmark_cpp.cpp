@@ -21,11 +21,11 @@ namespace {
 	loaded_scene load_or_skip(benchmark::State& state, std::string source) {
 		auto loaded = tpbrt::load_scene_from_memory(source);
 			if (!loaded) {
-				state.SkipWithError(tpbrt::to_string(loaded.get_error()).c_str());
+				state.SkipWithError(tpbrt::to_string(loaded.get_error()));
 				auto empty = tpbrt::load_scene_from_memory("WorldBegin\n");
-				return { std::move(*empty), std::move(source) };
+				return { .scene = std::move(*empty), .source = std::move(source) };
 			}
-		return { std::move(*loaded), std::move(source) };
+		return { .scene = std::move(*loaded), .source = std::move(source) };
 	}
 
 	// region LOAD
@@ -33,7 +33,7 @@ namespace {
 		const std::string source = tpbrt_bench::spheres(static_cast<std::size_t>(state.range(0)));
 			for (auto _ : state) {
 				tpbrt_scene_t scene;
-					if (tpbrt_scene_load_from_memory(source.c_str(), ".", &scene) != TPBRT_ERROR_NONE) {
+					if (tpbrt_scene_load_from_memory(source.c_str(), ".", &scene) != TPBRT_SUCCESS) {
 						state.SkipWithError("load failed");
 						return;
 					}
@@ -50,7 +50,7 @@ namespace {
 			for (auto _ : state) {
 				const auto scene = tpbrt::load_scene_from_memory(source);
 					if (!scene) {
-						state.SkipWithError(tpbrt::to_string(scene.get_error()).c_str());
+						state.SkipWithError(tpbrt::to_string(scene.get_error()));
 						return;
 					}
 				benchmark::DoNotOptimize(scene->shapes().size());

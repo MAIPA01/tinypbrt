@@ -4,9 +4,8 @@
 
 #include <tinypbrt/detail/fwd_internal.h>
 
-#include <tinypbrt/detail/error.h>
-
 #include <tinypbrt/detail/common_internal.h>
+#include <tinypbrt/detail/result.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -150,10 +149,10 @@ extern "C" {
 	 * @brief Returns directive based on string value.
 	 * @param directive_str String which is convertible to directive.
 	 * @param directive_out Output directive value.
-	 * @return Error code (most possible TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_INVALID_DIRECTIVE, TPBRT_ERROR_NONE).
+	 * @return Result code (most possible TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_INVALID_DIRECTIVE).
 	 * @ingroup token-private
 	 */
-	tpbrt_error_t tpbrt_directive_from_string(tpbrt_string_t directive_str, tpbrt_directive_t* directive_out);
+	tpbrt_result_t tpbrt_directive_from_string(tpbrt_string_t directive_str, tpbrt_directive_t* directive_out);
 
 	/**
 	 * @brief Returns directive string size.
@@ -167,10 +166,10 @@ extern "C" {
 	 * @brief Initializes token.
 	 * @param value Token value.
 	 * @param token Output token data.
-	 * @return Error code (most possible TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_INVALID_DIRECTIVE, TPBRT_ERROR_NONE).
+	 * @return Result code (most possible TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_INVALID_DIRECTIVE).
 	 * @ingroup token-private
 	 */
-	tpbrt_error_t tpbrt_token_init(tpbrt_string_t value, tpbrt_token_t* token);
+	tpbrt_result_t tpbrt_token_init(tpbrt_string_t value, tpbrt_token_t* token);
 
 	/**
 	 * @brief Returns token size.

@@ -9,10 +9,10 @@ int main(const int argc, char** argv) {
 		}
 
 	tpbrt_scene_t scene;
-	const tpbrt_error_t err = tpbrt_scene_load_from_file(argv[1], &scene);
-		if (err != TPBRT_ERROR_NONE) {
+	const tpbrt_result_t err = tpbrt_scene_load_from_file(argv[1], &scene);
+		if (err != TPBRT_SUCCESS) {
 			char message[128]; // NOLINT(readability-magic-numbers)
-			tpbrt_get_error_message(err, message, sizeof(message));
+			tpbrt_get_result_message(err, message, sizeof(message));
 			fprintf(stderr, "failed to load %s: %s (%d)\n", argv[1], message, (int)err);
 			return 1; // on error the scene is already freed
 		}

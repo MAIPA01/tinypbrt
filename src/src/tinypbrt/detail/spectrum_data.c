@@ -18,7 +18,7 @@
 
 // clang-format off
 
-const tpbrt_float_t tpbrt_cie_x[TPBRT_CIE_SAMPLES] = {
+const tpbrt_float_t TPBRT_CIE_X[TPBRT_CIE_SAMPLES] = {
 	0.0001299f, 0.000145847f, 0.0001638021f, 0.0001840037f, 0.0002066902f, 0.0002321f, 0.000260728f, 0.000293075f,
 	0.000329388f, 0.000369914f, 0.0004149f, 0.0004641587f, 0.000518986f, 0.000581854f, 0.0006552347f, 0.0007416f,
 	0.0008450296f, 0.0009645268f, 0.001094949f, 0.001231154f, 0.001368f, 0.00150205f, 0.001642328f, 0.001802382f,
@@ -80,7 +80,7 @@ const tpbrt_float_t tpbrt_cie_x[TPBRT_CIE_SAMPLES] = {
 	1.905497e-06f, 1.776509e-06f, 1.656215e-06f, 1.544022e-06f, 1.43944e-06f, 1.341977e-06f, 1.251141e-06f,
 };
 
-const tpbrt_float_t tpbrt_cie_y[TPBRT_CIE_SAMPLES] = {
+const tpbrt_float_t TPBRT_CIE_Y[TPBRT_CIE_SAMPLES] = {
 	3.917e-06f, 4.393581e-06f, 4.929604e-06f, 5.532136e-06f, 6.208245e-06f, 6.965e-06f, 7.813219e-06f, 8.767336e-06f,
 	9.839844e-06f, 1.104323e-05f, 1.239e-05f, 1.388641e-05f, 1.555728e-05f, 1.744296e-05f, 1.958375e-05f, 2.202e-05f,
 	2.483965e-05f, 2.804126e-05f, 3.153104e-05f, 3.521521e-05f, 3.9e-05f, 4.28264e-05f, 4.69146e-05f, 5.15896e-05f,
@@ -142,7 +142,7 @@ const tpbrt_float_t tpbrt_cie_y[TPBRT_CIE_SAMPLES] = {
 	6.881098e-07f, 6.4153e-07f, 5.980895e-07f, 5.575746e-07f, 5.19808e-07f, 4.846123e-07f, 4.5181e-07f,
 };
 
-const tpbrt_float_t tpbrt_cie_z[TPBRT_CIE_SAMPLES] = {
+const tpbrt_float_t TPBRT_CIE_Z[TPBRT_CIE_SAMPLES] = {
 	0.0006061f, 0.0006808792f, 0.0007651456f, 0.0008600124f, 0.0009665928f, 0.001086f, 0.001220586f, 0.001372729f,
 	0.001543579f, 0.001734286f, 0.001946f, 0.002177777f, 0.002435809f, 0.002731953f, 0.003078064f, 0.003486f,
 	0.003975227f, 0.00454088f, 0.00515832f, 0.005802907f, 0.006450001f, 0.007083216f, 0.007745488f, 0.008501152f,
@@ -205,7 +205,7 @@ const tpbrt_float_t tpbrt_cie_z[TPBRT_CIE_SAMPLES] = {
 };
 
 /// @brief glass-BK7 (pbrt-v4 GlassBK7_eta).
-static const tpbrt_wavelength_t spectrum_glassbk7_eta[] = {
+static const tpbrt_wavelength_t SPECTRUM_GLASSBK7_ETA[] = {
 	{ 300.0f, 1.55277026f }, { 322.0f, 1.54586993f }, { 344.0f, 1.54044669f }, { 366.0f, 1.53609053f },
 	{ 388.0f, 1.53252773f }, { 410.0f, 1.52956877f }, { 432.0f, 1.52707843f }, { 454.0f, 1.52495785f },
 	{ 476.0f, 1.52313317f }, { 498.0f, 1.52154825f }, { 520.0f, 1.52015969f }, { 542.0f, 1.51893348f },
@@ -217,7 +217,7 @@ static const tpbrt_wavelength_t spectrum_glassbk7_eta[] = {
 };
 
 /// @brief glass-BAF10 (pbrt-v4 GlassBAF10_eta).
-static const tpbrt_wavelength_t spectrum_glassbaf10_eta[] = {
+static const tpbrt_wavelength_t SPECTRUM_GLASSBAF10_ETA[] = {
 	{ 350.0f, 1.71268808f }, { 371.0f, 1.704451f }, { 393.0f, 1.69785396f }, { 414.0f, 1.69245976f },
 	{ 436.0f, 1.68797475f }, { 457.0f, 1.68419351f }, { 479.0f, 1.68096763f }, { 500.0f, 1.67818706f },
 	{ 522.0f, 1.67576845f }, { 543.0f, 1.67364748f }, { 565.0f, 1.67177379f }, { 586.0f, 1.67010735f },
@@ -228,7 +228,7 @@ static const tpbrt_wavelength_t spectrum_glassbaf10_eta[] = {
 };
 
 /// @brief glass-FK51A (pbrt-v4 GlassFK51A_eta).
-static const tpbrt_wavelength_t spectrum_glassfk51a_eta[] = {
+static const tpbrt_wavelength_t SPECTRUM_GLASSFK51A_ETA[] = {
 	{ 290.0f, 1.51457772f }, { 312.0f, 1.50921129f }, { 334.0f, 1.5049962f }, { 356.0f, 1.5016154f },
 	{ 378.0f, 1.49885589f }, { 400.0f, 1.49656961f }, { 422.0f, 1.49465069f }, { 444.0f, 1.4930216f },
 	{ 466.0f, 1.49162441f }, { 488.0f, 1.49041505f }, { 511.0f, 1.48935948f }, { 533.0f, 1.48843105f },
@@ -240,7 +240,7 @@ static const tpbrt_wavelength_t spectrum_glassfk51a_eta[] = {
 };
 
 /// @brief glass-LASF9 (pbrt-v4 GlassLASF9_eta).
-static const tpbrt_wavelength_t spectrum_glasslasf9_eta[] = {
+static const tpbrt_wavelength_t SPECTRUM_GLASSLASF9_ETA[] = {
 	{ 359.0f, 1.91997255f }, { 370.0f, 1.91997255f }, { 391.0f, 1.90578582f }, { 412.0f, 1.89454016f },
 	{ 433.0f, 1.88541219f }, { 455.0f, 1.87786364f }, { 476.0f, 1.8715257f }, { 497.0f, 1.86613626f },
 	{ 519.0f, 1.86150348f }, { 540.0f, 1.85748348f }, { 561.0f, 1.85396617f }, { 583.0f, 1.85086586f },
@@ -251,7 +251,7 @@ static const tpbrt_wavelength_t spectrum_glasslasf9_eta[] = {
 };
 
 /// @brief glass-F5 (pbrt-v4 GlassSF5_eta).
-static const tpbrt_wavelength_t spectrum_glasssf5_eta[] = {
+static const tpbrt_wavelength_t SPECTRUM_GLASSSF5_ETA[] = {
 	{ 359.0f, 1.72865498f }, { 370.0f, 1.72865498f }, { 391.0f, 1.71701519f }, { 412.0f, 1.70790372f },
 	{ 433.0f, 1.70057243f }, { 455.0f, 1.69454728f }, { 476.0f, 1.68951105f }, { 497.0f, 1.68524227f },
 	{ 519.0f, 1.6815811f }, { 540.0f, 1.67840901f }, { 561.0f, 1.6756361f }, { 583.0f, 1.67319289f },
@@ -262,7 +262,7 @@ static const tpbrt_wavelength_t spectrum_glasssf5_eta[] = {
 };
 
 /// @brief glass-F10 (pbrt-v4 GlassSF10_eta).
-static const tpbrt_wavelength_t spectrum_glasssf10_eta[] = {
+static const tpbrt_wavelength_t SPECTRUM_GLASSSF10_ETA[] = {
 	{ 359.0f, 1.79057889f }, { 380.0f, 1.79057889f }, { 401.0f, 1.77760746f }, { 422.0f, 1.76736206f },
 	{ 443.0f, 1.75906491f }, { 464.0f, 1.75221275f }, { 486.0f, 1.74646357f }, { 507.0f, 1.74157588f },
 	{ 528.0f, 1.73737382f }, { 549.0f, 1.73372607f }, { 570.0f, 1.73053246f }, { 592.0f, 1.72771518f },
@@ -273,7 +273,7 @@ static const tpbrt_wavelength_t spectrum_glasssf10_eta[] = {
 };
 
 /// @brief glass-F11 (pbrt-v4 GlassSF11_eta).
-static const tpbrt_wavelength_t spectrum_glasssf11_eta[] = {
+static const tpbrt_wavelength_t SPECTRUM_GLASSSF11_ETA[] = {
 	{ 359.0f, 1.87002162f }, { 370.0f, 1.87002162f }, { 391.0f, 1.85162559f }, { 412.0f, 1.83747077f },
 	{ 433.0f, 1.82623238f }, { 455.0f, 1.81709469f }, { 476.0f, 1.80952423f }, { 497.0f, 1.80315558f },
 	{ 519.0f, 1.79772912f }, { 540.0f, 1.79305486f }, { 561.0f, 1.78899037f }, { 583.0f, 1.7854266f },
@@ -284,7 +284,7 @@ static const tpbrt_wavelength_t spectrum_glasssf11_eta[] = {
 };
 
 /// @brief metal-Ag-eta (pbrt-v4 Ag_eta).
-static const tpbrt_wavelength_t spectrum_ag_eta[] = {
+static const tpbrt_wavelength_t SPECTRUM_AG_ETA[] = {
 	{ 298.75705f, 1.519f }, { 302.400421f, 1.496f }, { 306.133759f, 1.4325f }, { 309.960449f, 1.323f },
 	{ 313.884003f, 1.142062f }, { 317.908142f, 0.932f }, { 322.036835f, 0.719062f }, { 326.274139f, 0.526f },
 	{ 330.624481f, 0.388125f }, { 335.092377f, 0.294f }, { 339.682678f, 0.253313f }, { 344.400482f, 0.238f },
@@ -302,7 +302,7 @@ static const tpbrt_wavelength_t spectrum_ag_eta[] = {
 };
 
 /// @brief metal-Ag-k (pbrt-v4 Ag_k).
-static const tpbrt_wavelength_t spectrum_ag_k[] = {
+static const tpbrt_wavelength_t SPECTRUM_AG_K[] = {
 	{ 298.75705f, 1.08f }, { 302.400421f, 0.882f }, { 306.133759f, 0.761063f }, { 309.960449f, 0.647f },
 	{ 313.884003f, 0.550875f }, { 317.908142f, 0.504f }, { 322.036835f, 0.554375f }, { 326.274139f, 0.663f },
 	{ 330.624481f, 0.818563f }, { 335.092377f, 0.986f }, { 339.682678f, 1.120687f }, { 344.400482f, 1.24f },
@@ -320,7 +320,7 @@ static const tpbrt_wavelength_t spectrum_ag_k[] = {
 };
 
 /// @brief metal-Al-eta (pbrt-v4 Al_eta).
-static const tpbrt_wavelength_t spectrum_al_eta[] = {
+static const tpbrt_wavelength_t SPECTRUM_AL_ETA[] = {
 	{ 298.75705f, 0.273375f }, { 302.400421f, 0.28f }, { 306.133759f, 0.286813f }, { 309.960449f, 0.294f },
 	{ 313.884003f, 0.301875f }, { 317.908142f, 0.31f }, { 322.036835f, 0.317875f }, { 326.274139f, 0.326f },
 	{ 330.624481f, 0.33475f }, { 335.092377f, 0.344f }, { 339.682678f, 0.353813f }, { 344.400482f, 0.364f },
@@ -338,7 +338,7 @@ static const tpbrt_wavelength_t spectrum_al_eta[] = {
 };
 
 /// @brief metal-Al-k (pbrt-v4 Al_k).
-static const tpbrt_wavelength_t spectrum_al_k[] = {
+static const tpbrt_wavelength_t SPECTRUM_AL_K[] = {
 	{ 298.75705f, 3.59375f }, { 302.400421f, 3.64f }, { 306.133759f, 3.689375f }, { 309.960449f, 3.74f },
 	{ 313.884003f, 3.789375f }, { 317.908142f, 3.84f }, { 322.036835f, 3.894375f }, { 326.274139f, 3.95f },
 	{ 330.624481f, 4.005f }, { 335.092377f, 4.06f }, { 339.682678f, 4.11375f }, { 344.400482f, 4.17f },
@@ -356,7 +356,7 @@ static const tpbrt_wavelength_t spectrum_al_k[] = {
 };
 
 /// @brief metal-Au-eta (pbrt-v4 Au_eta).
-static const tpbrt_wavelength_t spectrum_au_eta[] = {
+static const tpbrt_wavelength_t SPECTRUM_AU_ETA[] = {
 	{ 298.75705f, 1.795f }, { 302.400421f, 1.812f }, { 306.133759f, 1.822625f }, { 309.960449f, 1.83f },
 	{ 313.884003f, 1.837125f }, { 317.908142f, 1.84f }, { 322.036835f, 1.83425f }, { 326.274139f, 1.824f },
 	{ 330.624481f, 1.812f }, { 335.092377f, 1.798f }, { 339.682678f, 1.782f }, { 344.400482f, 1.766f },
@@ -374,7 +374,7 @@ static const tpbrt_wavelength_t spectrum_au_eta[] = {
 };
 
 /// @brief metal-Au-k (pbrt-v4 Au_k).
-static const tpbrt_wavelength_t spectrum_au_k[] = {
+static const tpbrt_wavelength_t SPECTRUM_AU_K[] = {
 	{ 298.75705f, 1.920375f }, { 302.400421f, 1.92f }, { 306.133759f, 1.918875f }, { 309.960449f, 1.916f },
 	{ 313.884003f, 1.911375f }, { 317.908142f, 1.904f }, { 322.036835f, 1.891375f }, { 326.274139f, 1.878f },
 	{ 330.624481f, 1.86825f }, { 335.092377f, 1.86f }, { 339.682678f, 1.85175f }, { 344.400482f, 1.846f },
@@ -392,7 +392,7 @@ static const tpbrt_wavelength_t spectrum_au_k[] = {
 };
 
 /// @brief metal-Cu-eta (pbrt-v4 Cu_eta).
-static const tpbrt_wavelength_t spectrum_cu_eta[] = {
+static const tpbrt_wavelength_t SPECTRUM_CU_ETA[] = {
 	{ 298.75705f, 1.400313f }, { 302.400421f, 1.38f }, { 306.133759f, 1.358438f }, { 309.960449f, 1.34f },
 	{ 313.884003f, 1.329063f }, { 317.908142f, 1.325f }, { 322.036835f, 1.3325f }, { 326.274139f, 1.34f },
 	{ 330.624481f, 1.334375f }, { 335.092377f, 1.325f }, { 339.682678f, 1.317812f }, { 344.400482f, 1.31f },
@@ -410,7 +410,7 @@ static const tpbrt_wavelength_t spectrum_cu_eta[] = {
 };
 
 /// @brief metal-Cu-k (pbrt-v4 Cu_k).
-static const tpbrt_wavelength_t spectrum_cu_k[] = {
+static const tpbrt_wavelength_t SPECTRUM_CU_K[] = {
 	{ 298.75705f, 1.662125f }, { 302.400421f, 1.687f }, { 306.133759f, 1.703313f }, { 309.960449f, 1.72f },
 	{ 313.884003f, 1.744563f }, { 317.908142f, 1.77f }, { 322.036835f, 1.791625f }, { 326.274139f, 1.81f },
 	{ 330.624481f, 1.822125f }, { 335.092377f, 1.834f }, { 339.682678f, 1.85175f }, { 344.400482f, 1.872f },
@@ -428,7 +428,7 @@ static const tpbrt_wavelength_t spectrum_cu_k[] = {
 };
 
 /// @brief metal-CuZn-eta (pbrt-v4 CuZn_eta).
-static const tpbrt_wavelength_t spectrum_cuzn_eta[] = {
+static const tpbrt_wavelength_t SPECTRUM_CUZN_ETA[] = {
 	{ 290.0f, 1.358f }, { 300.0f, 1.388f }, { 310.0f, 1.419f }, { 320.0f, 1.446f },
 	{ 330.0f, 1.473f }, { 340.0f, 1.494f }, { 350.0f, 1.504f }, { 360.0f, 1.503f },
 	{ 370.0f, 1.497f }, { 380.0f, 1.487f }, { 390.0f, 1.471f }, { 400.0f, 1.445f },
@@ -448,7 +448,7 @@ static const tpbrt_wavelength_t spectrum_cuzn_eta[] = {
 };
 
 /// @brief metal-CuZn-k (pbrt-v4 CuZn_k).
-static const tpbrt_wavelength_t spectrum_cuzn_k[] = {
+static const tpbrt_wavelength_t SPECTRUM_CUZN_K[] = {
 	{ 290.0f, 1.688f }, { 300.0f, 1.731f }, { 310.0f, 1.764f }, { 320.0f, 1.789f },
 	{ 330.0f, 1.807f }, { 340.0f, 1.815f }, { 350.0f, 1.815f }, { 360.0f, 1.815f },
 	{ 370.0f, 1.818f }, { 380.0f, 1.818f }, { 390.0f, 1.813f }, { 400.0f, 1.805f },
@@ -468,7 +468,7 @@ static const tpbrt_wavelength_t spectrum_cuzn_k[] = {
 };
 
 /// @brief metal-MgO-eta (pbrt-v4 MgO_eta).
-static const tpbrt_wavelength_t spectrum_mgo_eta[] = {
+static const tpbrt_wavelength_t SPECTRUM_MGO_ETA[] = {
 	{ 309.950012f, 1.798f }, { 330.613007f, 1.785f }, { 351.118988f, 1.7768f }, { 355.549011f, 1.7755f },
 	{ 360.932007f, 1.7732f }, { 361.141998f, 1.77318f }, { 364.968994f, 1.77186f }, { 382.065002f, 1.7668f },
 	{ 386.712006f, 1.7655f }, { 393.337982f, 1.7638f }, { 404.634003f, 1.76104f }, { 430.935028f, 1.7557f },
@@ -480,7 +480,7 @@ static const tpbrt_wavelength_t spectrum_mgo_eta[] = {
 };
 
 /// @brief metal-MgO-k (pbrt-v4 MgO_k).
-static const tpbrt_wavelength_t spectrum_mgo_k[] = {
+static const tpbrt_wavelength_t SPECTRUM_MGO_K[] = {
 	{ 309.950012f, 0.0f }, { 330.613007f, 0.0f }, { 351.118988f, 0.0f }, { 355.549011f, 1e-06f },
 	{ 360.932007f, 1e-06f }, { 361.141998f, 1e-06f }, { 364.968994f, 0.0f }, { 382.065002f, 0.0f },
 	{ 386.712006f, 0.0f }, { 393.337982f, 0.0f }, { 404.634003f, 0.0f }, { 430.935028f, 0.0f },
@@ -492,7 +492,7 @@ static const tpbrt_wavelength_t spectrum_mgo_k[] = {
 };
 
 /// @brief metal-TiO2-eta (pbrt-v4 TiO2_eta).
-static const tpbrt_wavelength_t spectrum_tio2_eta[] = {
+static const tpbrt_wavelength_t SPECTRUM_TIO2_ETA[] = {
 	{ 305.972015f, 3.84f }, { 317.979004f, 5.38f }, { 334.990997f, 4.22f }, { 344.007019f, 4.36f },
 	{ 359.988007f, 3.87f }, { 388.044006f, 3.49f }, { 399.935028f, 3.4f }, { 412.031006f, 3.24f },
 	{ 419.985992f, 3.29f }, { 439.957001f, 3.2f }, { 460.037018f, 3.13f }, { 479.985016f, 3.08f },
@@ -505,7 +505,7 @@ static const tpbrt_wavelength_t spectrum_tio2_eta[] = {
 };
 
 /// @brief metal-TiO2-k (pbrt-v4 TiO2_k).
-static const tpbrt_wavelength_t spectrum_tio2_k[] = {
+static const tpbrt_wavelength_t SPECTRUM_TIO2_K[] = {
 	{ 305.972015f, 1.95f }, { 317.979004f, 2.18f }, { 334.990997f, 0.788f }, { 344.007019f, 0.0f },
 	{ 359.988007f, 0.251f }, { 388.044006f, 0.0f }, { 399.935028f, 0.0f }, { 412.031006f, 0.022f },
 	{ 419.985992f, 0.0f }, { 439.957001f, 0.0f }, { 460.037018f, 0.0f }, { 479.985016f, 0.0f },
@@ -518,7 +518,7 @@ static const tpbrt_wavelength_t spectrum_tio2_k[] = {
 };
 
 /// @brief stdillum-A (pbrt-v4 CIE_Illum_A, normalized).
-static const tpbrt_wavelength_t spectrum_cie_illum_a[] = {
+static const tpbrt_wavelength_t SPECTRUM_CIE_ILLUM_A[] = {
 	{ 300.0f, 0.0092150795f }, { 305.0f, 0.0111732776f }, { 310.0f, 0.0134459429f }, { 315.0f, 0.0160654303f },
 	{ 320.0f, 0.0190651148f }, { 325.0f, 0.0224790646f }, { 330.0f, 0.0263415458f }, { 335.0f, 0.030687221f },
 	{ 340.0f, 0.0355505545f }, { 345.0f, 0.0409658124f }, { 350.0f, 0.0469663698f }, { 355.0f, 0.0535851065f },
@@ -549,7 +549,7 @@ static const tpbrt_wavelength_t spectrum_cie_illum_a[] = {
 };
 
 /// @brief stdillum-D50 (pbrt-v4 CIE_Illum_D5000, normalized).
-static const tpbrt_wavelength_t spectrum_cie_illum_d5000[] = {
+static const tpbrt_wavelength_t SPECTRUM_CIE_ILLUM_D5000[] = {
 	{ 300.0f, 0.000199934163f }, { 305.0f, 0.0107943621f }, { 310.0f, 0.0213887901f }, { 315.0f, 0.0511602365f },
 	{ 320.0f, 0.0809316829f }, { 325.0f, 0.117208279f }, { 330.0f, 0.153485916f }, { 335.0f, 0.1701419f },
 	{ 340.0f, 0.186798915f }, { 345.0f, 0.202711373f }, { 350.0f, 0.218624883f }, { 355.0f, 0.233881307f },
@@ -580,7 +580,7 @@ static const tpbrt_wavelength_t spectrum_cie_illum_d5000[] = {
 };
 
 /// @brief stdillum-D65 (pbrt-v4 CIE_Illum_D6500, normalized).
-static const tpbrt_wavelength_t spectrum_cie_illum_d6500[] = {
+static const tpbrt_wavelength_t SPECTRUM_CIE_ILLUM_D6500[] = {
 	{ 300.0f, 0.00034482762f }, { 305.0f, 0.0168298126f }, { 310.0f, 0.0333147975f }, { 315.0f, 0.118972608f },
 	{ 320.0f, 0.204631429f }, { 325.0f, 0.28966227f }, { 330.0f, 0.374694152f }, { 335.0f, 0.38933262f },
 	{ 340.0f, 0.40397212f }, { 345.0f, 0.42906465f }, { 350.0f, 0.454158211f }, { 355.0f, 0.462888123f },
@@ -611,7 +611,7 @@ static const tpbrt_wavelength_t spectrum_cie_illum_d6500[] = {
 };
 
 /// @brief stdillum-F1 (pbrt-v4 CIE_Illum_F1, normalized).
-static const tpbrt_wavelength_t spectrum_cie_illum_f1[] = {
+static const tpbrt_wavelength_t SPECTRUM_CIE_ILLUM_F1[] = {
 	{ 359.0f, 0.136509879f }, { 380.0f, 0.136509879f }, { 385.0f, 0.172279848f }, { 390.0f, 0.214619811f },
 	{ 395.0f, 0.253309776f }, { 400.0f, 0.377409667f }, { 405.0f, 1.42276874f }, { 410.0f, 0.447489605f },
 	{ 415.0f, 0.455519598f }, { 420.0f, 0.511729548f }, { 425.0f, 0.568669498f }, { 430.0f, 0.624879448f },
@@ -636,7 +636,7 @@ static const tpbrt_wavelength_t spectrum_cie_illum_f1[] = {
 };
 
 /// @brief stdillum-F2 (pbrt-v4 CIE_Illum_F2, normalized).
-static const tpbrt_wavelength_t spectrum_cie_illum_f2[] = {
+static const tpbrt_wavelength_t SPECTRUM_CIE_ILLUM_F2[] = {
 	{ 359.0f, 0.0861459159f }, { 380.0f, 0.0861459159f }, { 385.0f, 0.10804742f }, { 390.0f, 0.134329225f },
 	{ 395.0f, 0.156960779f }, { 400.0f, 0.251137246f }, { 405.0f, 1.14544866f }, { 410.0f, 0.281069302f },
 	{ 415.0f, 0.27303875f }, { 420.0f, 0.305891006f }, { 425.0f, 0.337283162f }, { 430.0f, 0.369405368f },
@@ -661,7 +661,7 @@ static const tpbrt_wavelength_t spectrum_cie_illum_f2[] = {
 };
 
 /// @brief stdillum-F3 (pbrt-v4 CIE_Illum_F3, normalized).
-static const tpbrt_wavelength_t spectrum_cie_illum_f3[] = {
+static const tpbrt_wavelength_t SPECTRUM_CIE_ILLUM_F3[] = {
 	{ 359.0f, 0.0598692473f }, { 380.0f, 0.0598692473f }, { 385.0f, 0.0744715027f }, { 390.0f, 0.0919942092f },
 	{ 395.0f, 0.105136239f }, { 400.0f, 0.187638982f }, { 405.0f, 1.04844194f }, { 410.0f, 0.197130448f },
 	{ 415.0f, 0.178877629f }, { 420.0f, 0.199320787f }, { 425.0f, 0.219033831f }, { 430.0f, 0.239476989f },
@@ -686,7 +686,7 @@ static const tpbrt_wavelength_t spectrum_cie_illum_f3[] = {
 };
 
 /// @brief stdillum-F4 (pbrt-v4 CIE_Illum_F4, normalized).
-static const tpbrt_wavelength_t spectrum_cie_illum_f4[] = {
+static const tpbrt_wavelength_t SPECTRUM_CIE_ILLUM_F4[] = {
 	{ 359.0f, 0.0416147254f }, { 380.0f, 0.0416147254f }, { 385.0f, 0.0511058032f }, { 390.0f, 0.0635172125f },
 	{ 395.0f, 0.0715481245f }, { 400.0f, 0.146746663f }, { 405.0f, 1.00386399f }, { 410.0f, 0.142366166f },
 	{ 415.0f, 0.116083182f }, { 420.0f, 0.128494591f }, { 425.0f, 0.140906f }, { 430.0f, 0.15331741f },
@@ -711,7 +711,7 @@ static const tpbrt_wavelength_t spectrum_cie_illum_f4[] = {
 };
 
 /// @brief stdillum-F5 (pbrt-v4 CIE_Illum_F5, normalized).
-static const tpbrt_wavelength_t spectrum_cie_illum_f5[] = {
+static const tpbrt_wavelength_t SPECTRUM_CIE_ILLUM_F5[] = {
 	{ 359.0f, 0.136500811f }, { 380.0f, 0.136500811f }, { 385.0f, 0.171538452f }, { 390.0f, 0.213145651f },
 	{ 395.0f, 0.251833047f }, { 400.0f, 0.372274939f }, { 405.0f, 1.38033708f }, { 410.0f, 0.437970516f },
 	{ 415.0f, 0.445999975f }, { 420.0f, 0.500016339f }, { 425.0f, 0.553302752f }, { 430.0f, 0.606589165f },
@@ -736,7 +736,7 @@ static const tpbrt_wavelength_t spectrum_cie_illum_f5[] = {
 };
 
 /// @brief stdillum-F6 (pbrt-v4 CIE_Illum_F6, normalized).
-static const tpbrt_wavelength_t spectrum_cie_illum_f6[] = {
+static const tpbrt_wavelength_t SPECTRUM_CIE_ILLUM_F6[] = {
 	{ 359.0f, 0.076664448f }, { 380.0f, 0.076664448f }, { 385.0f, 0.0956480256f }, { 390.0f, 0.119012429f },
 	{ 395.0f, 0.138726144f }, { 400.0f, 0.227072794f }, { 405.0f, 1.08060365f }, { 410.0f, 0.250437197f },
 	{ 415.0f, 0.240945408f }, { 420.0f, 0.268690637f }, { 425.0f, 0.297166003f }, { 430.0f, 0.324911232f },
@@ -761,7 +761,7 @@ static const tpbrt_wavelength_t spectrum_cie_illum_f6[] = {
 };
 
 /// @brief stdillum-F7 (pbrt-v4 CIE_Illum_F7, normalized).
-static const tpbrt_wavelength_t spectrum_cie_illum_f7[] = {
+static const tpbrt_wavelength_t SPECTRUM_CIE_ILLUM_F7[] = {
 	{ 359.0f, 0.18686175f }, { 380.0f, 0.18686175f }, { 385.0f, 0.23211733f }, { 390.0f, 0.280292624f },
 	{ 395.0f, 0.330657705f }, { 400.0f, 0.448906156f }, { 405.0f, 1.41387198f }, { 410.0f, 0.537957459f },
 	{ 415.0f, 0.51459974f }, { 420.0f, 0.562775035f }, { 425.0f, 0.613870044f }, { 430.0f, 0.667884769f },
@@ -786,7 +786,7 @@ static const tpbrt_wavelength_t spectrum_cie_illum_f7[] = {
 };
 
 /// @brief stdillum-F8 (pbrt-v4 CIE_Illum_F8, normalized).
-static const tpbrt_wavelength_t spectrum_cie_illum_f8[] = {
+static const tpbrt_wavelength_t SPECTRUM_CIE_ILLUM_F8[] = {
 	{ 359.0f, 0.0883210469f }, { 380.0f, 0.0883210469f }, { 385.0f, 0.109488901f }, { 390.0f, 0.132116607f },
 	{ 395.0f, 0.15547424f }, { 400.0f, 0.231386544f }, { 405.0f, 0.954743217f }, { 410.0f, 0.279561661f },
 	{ 415.0f, 0.251824472f }, { 420.0f, 0.281751439f }, { 425.0f, 0.322627295f }, { 430.0f, 0.371532338f },
@@ -811,7 +811,7 @@ static const tpbrt_wavelength_t spectrum_cie_illum_f8[] = {
 };
 
 /// @brief stdillum-F9 (pbrt-v4 CIE_Illum_F9, normalized).
-static const tpbrt_wavelength_t spectrum_cie_illum_f9[] = {
+static const tpbrt_wavelength_t SPECTRUM_CIE_ILLUM_F9[] = {
 	{ 359.0f, 0.0657016995f }, { 380.0f, 0.0657016995f }, { 385.0f, 0.0817621149f }, { 390.0f, 0.0992825681f },
 	{ 395.0f, 0.116803021f }, { 400.0f, 0.189074891f }, { 405.0f, 0.93442417f }, { 410.0f, 0.222655759f },
 	{ 415.0f, 0.186884834f }, { 420.0f, 0.2087854f }, { 425.0f, 0.240906231f }, { 430.0f, 0.278867213f },
@@ -836,7 +836,7 @@ static const tpbrt_wavelength_t spectrum_cie_illum_f9[] = {
 };
 
 /// @brief stdillum-F10 (pbrt-v4 CIE_Illum_F10, normalized).
-static const tpbrt_wavelength_t spectrum_cie_illum_f10[] = {
+static const tpbrt_wavelength_t SPECTRUM_CIE_ILLUM_F10[] = {
 	{ 359.0f, 0.0809558485f }, { 380.0f, 0.0809558485f }, { 385.0f, 0.045947914f }, { 390.0f, 0.0452185821f },
 	{ 395.0f, 0.0415719222f }, { 400.0f, 0.107941131f }, { 405.0f, 0.886867674f }, { 410.0f, 0.154618377f },
 	{ 415.0f, 0.196919632f }, { 420.0f, 0.272770156f }, { 425.0f, 0.374876632f }, { 430.0f, 0.492299079f },
@@ -861,7 +861,7 @@ static const tpbrt_wavelength_t spectrum_cie_illum_f10[] = {
 };
 
 /// @brief stdillum-F11 (pbrt-v4 CIE_Illum_F11, normalized).
-static const tpbrt_wavelength_t spectrum_cie_illum_f11[] = {
+static const tpbrt_wavelength_t SPECTRUM_CIE_ILLUM_F11[] = {
 	{ 359.0f, 0.0664307629f }, { 380.0f, 0.0664307629f }, { 385.0f, 0.0459905282f }, { 390.0f, 0.0335803856f },
 	{ 395.0f, 0.0270103102f }, { 400.0f, 0.0941710815f }, { 405.0f, 0.92565063f }, { 410.0f, 0.116071333f },
 	{ 415.0f, 0.130671501f }, { 420.0f, 0.179582062f }, { 425.0f, 0.243092792f }, { 430.0f, 0.327773764f },
@@ -886,7 +886,7 @@ static const tpbrt_wavelength_t spectrum_cie_illum_f11[] = {
 };
 
 /// @brief stdillum-F12 (pbrt-v4 CIE_Illum_F12, normalized).
-static const tpbrt_wavelength_t spectrum_cie_illum_f12[] = {
+static const tpbrt_wavelength_t SPECTRUM_CIE_ILLUM_F12[] = {
 	{ 359.0f, 0.0700803828f }, { 380.0f, 0.0700803828f }, { 385.0f, 0.0467202552f }, { 390.0f, 0.0328501794f },
 	{ 395.0f, 0.0240901316f }, { 400.0f, 0.0868704745f }, { 405.0f, 0.911044977f }, { 410.0f, 0.0817604466f },
 	{ 415.0f, 0.0686203748f }, { 420.0f, 0.0788404307f }, { 425.0f, 0.100010546f }, { 430.0f, 0.12994071f },
@@ -911,7 +911,7 @@ static const tpbrt_wavelength_t spectrum_cie_illum_f12[] = {
 };
 
 /// @brief illum-acesD60 (pbrt-v4 ACES_Illum_D60, normalized).
-static const tpbrt_wavelength_t spectrum_aces_illum_d60[] = {
+static const tpbrt_wavelength_t SPECTRUM_ACES_ILLUM_D60[] = {
 	{ 300.0f, 0.000297028619f }, { 305.0f, 0.0130826499f }, { 310.0f, 0.0258682711f }, { 315.0f, 0.0916426618f },
 	{ 320.0f, 0.157417052f }, { 325.0f, 0.222640094f }, { 330.0f, 0.287863135f }, { 335.0f, 0.303656476f },
 	{ 340.0f, 0.319449816f }, { 345.0f, 0.342451781f }, { 350.0f, 0.365453747f }, { 355.0f, 0.377404888f },
@@ -941,47 +941,47 @@ static const tpbrt_wavelength_t spectrum_aces_illum_d60[] = {
 	{ 820.0f, 0.615958026f }, { 825.0f, 0.631481018f }, { 830.0f, 0.647004009f },
 };
 
-const tpbrt_builtin_spectrum_data_t tpbrt_builtin_spectra[TPBRT_SPECTRUM_BUILTIN_MAX_NUM] = {
-	{ spectrum_glassbk7_eta, sizeof(spectrum_glassbk7_eta) / sizeof(spectrum_glassbk7_eta[0]) }, // glass-BK7
-	{ spectrum_glassbaf10_eta, sizeof(spectrum_glassbaf10_eta) / sizeof(spectrum_glassbaf10_eta[0]) }, // glass-BAF10
-	{ spectrum_glassfk51a_eta, sizeof(spectrum_glassfk51a_eta) / sizeof(spectrum_glassfk51a_eta[0]) }, // glass-FK51A
-	{ spectrum_glasslasf9_eta, sizeof(spectrum_glasslasf9_eta) / sizeof(spectrum_glasslasf9_eta[0]) }, // glass-LASF9
-	{ spectrum_glasssf5_eta, sizeof(spectrum_glasssf5_eta) / sizeof(spectrum_glasssf5_eta[0]) }, // glass-F5
-	{ spectrum_glasssf10_eta, sizeof(spectrum_glasssf10_eta) / sizeof(spectrum_glasssf10_eta[0]) }, // glass-F10
-	{ spectrum_glasssf11_eta, sizeof(spectrum_glasssf11_eta) / sizeof(spectrum_glasssf11_eta[0]) }, // glass-F11
-	{ spectrum_ag_eta, sizeof(spectrum_ag_eta) / sizeof(spectrum_ag_eta[0]) }, // metal-Ag-eta
-	{ spectrum_ag_k, sizeof(spectrum_ag_k) / sizeof(spectrum_ag_k[0]) }, // metal-Ag-k
-	{ spectrum_al_eta, sizeof(spectrum_al_eta) / sizeof(spectrum_al_eta[0]) }, // metal-Al-eta
-	{ spectrum_al_k, sizeof(spectrum_al_k) / sizeof(spectrum_al_k[0]) }, // metal-Al-k
-	{ spectrum_au_eta, sizeof(spectrum_au_eta) / sizeof(spectrum_au_eta[0]) }, // metal-Au-eta
-	{ spectrum_au_k, sizeof(spectrum_au_k) / sizeof(spectrum_au_k[0]) }, // metal-Au-k
-	{ spectrum_cu_eta, sizeof(spectrum_cu_eta) / sizeof(spectrum_cu_eta[0]) }, // metal-Cu-eta
-	{ spectrum_cu_k, sizeof(spectrum_cu_k) / sizeof(spectrum_cu_k[0]) }, // metal-Cu-k
-	{ spectrum_cuzn_eta, sizeof(spectrum_cuzn_eta) / sizeof(spectrum_cuzn_eta[0]) }, // metal-CuZn-eta
-	{ spectrum_cuzn_k, sizeof(spectrum_cuzn_k) / sizeof(spectrum_cuzn_k[0]) }, // metal-CuZn-k
-	{ spectrum_mgo_eta, sizeof(spectrum_mgo_eta) / sizeof(spectrum_mgo_eta[0]) }, // metal-MgO-eta
-	{ spectrum_mgo_k, sizeof(spectrum_mgo_k) / sizeof(spectrum_mgo_k[0]) }, // metal-MgO-k
-	{ spectrum_tio2_eta, sizeof(spectrum_tio2_eta) / sizeof(spectrum_tio2_eta[0]) }, // metal-TiO2-eta
-	{ spectrum_tio2_k, sizeof(spectrum_tio2_k) / sizeof(spectrum_tio2_k[0]) }, // metal-TiO2-k
-	{ spectrum_cie_illum_a, sizeof(spectrum_cie_illum_a) / sizeof(spectrum_cie_illum_a[0]) }, // stdillum-A
-	{ spectrum_cie_illum_d5000, sizeof(spectrum_cie_illum_d5000) / sizeof(spectrum_cie_illum_d5000[0]) }, // stdillum-D50
-	{ spectrum_cie_illum_d6500, sizeof(spectrum_cie_illum_d6500) / sizeof(spectrum_cie_illum_d6500[0]) }, // stdillum-D65
-	{ spectrum_cie_illum_f1, sizeof(spectrum_cie_illum_f1) / sizeof(spectrum_cie_illum_f1[0]) }, // stdillum-F1
-	{ spectrum_cie_illum_f2, sizeof(spectrum_cie_illum_f2) / sizeof(spectrum_cie_illum_f2[0]) }, // stdillum-F2
-	{ spectrum_cie_illum_f3, sizeof(spectrum_cie_illum_f3) / sizeof(spectrum_cie_illum_f3[0]) }, // stdillum-F3
-	{ spectrum_cie_illum_f4, sizeof(spectrum_cie_illum_f4) / sizeof(spectrum_cie_illum_f4[0]) }, // stdillum-F4
-	{ spectrum_cie_illum_f5, sizeof(spectrum_cie_illum_f5) / sizeof(spectrum_cie_illum_f5[0]) }, // stdillum-F5
-	{ spectrum_cie_illum_f6, sizeof(spectrum_cie_illum_f6) / sizeof(spectrum_cie_illum_f6[0]) }, // stdillum-F6
-	{ spectrum_cie_illum_f7, sizeof(spectrum_cie_illum_f7) / sizeof(spectrum_cie_illum_f7[0]) }, // stdillum-F7
-	{ spectrum_cie_illum_f8, sizeof(spectrum_cie_illum_f8) / sizeof(spectrum_cie_illum_f8[0]) }, // stdillum-F8
-	{ spectrum_cie_illum_f9, sizeof(spectrum_cie_illum_f9) / sizeof(spectrum_cie_illum_f9[0]) }, // stdillum-F9
-	{ spectrum_cie_illum_f10, sizeof(spectrum_cie_illum_f10) / sizeof(spectrum_cie_illum_f10[0]) }, // stdillum-F10
-	{ spectrum_cie_illum_f11, sizeof(spectrum_cie_illum_f11) / sizeof(spectrum_cie_illum_f11[0]) }, // stdillum-F11
-	{ spectrum_cie_illum_f12, sizeof(spectrum_cie_illum_f12) / sizeof(spectrum_cie_illum_f12[0]) }, // stdillum-F12
-	{ spectrum_aces_illum_d60, sizeof(spectrum_aces_illum_d60) / sizeof(spectrum_aces_illum_d60[0]) }, // illum-acesD60
+const tpbrt_builtin_spectrum_data_t TPBRT_BUILTIN_SPECTRA[TPBRT_SPECTRUM_BUILTIN_MAX_NUM] = {
+	{ SPECTRUM_GLASSBK7_ETA, sizeof(SPECTRUM_GLASSBK7_ETA) / sizeof(SPECTRUM_GLASSBK7_ETA[0]) }, // glass-BK7
+	{ SPECTRUM_GLASSBAF10_ETA, sizeof(SPECTRUM_GLASSBAF10_ETA) / sizeof(SPECTRUM_GLASSBAF10_ETA[0]) }, // glass-BAF10
+	{ SPECTRUM_GLASSFK51A_ETA, sizeof(SPECTRUM_GLASSFK51A_ETA) / sizeof(SPECTRUM_GLASSFK51A_ETA[0]) }, // glass-FK51A
+	{ SPECTRUM_GLASSLASF9_ETA, sizeof(SPECTRUM_GLASSLASF9_ETA) / sizeof(SPECTRUM_GLASSLASF9_ETA[0]) }, // glass-LASF9
+	{ SPECTRUM_GLASSSF5_ETA, sizeof(SPECTRUM_GLASSSF5_ETA) / sizeof(SPECTRUM_GLASSSF5_ETA[0]) }, // glass-F5
+	{ SPECTRUM_GLASSSF10_ETA, sizeof(SPECTRUM_GLASSSF10_ETA) / sizeof(SPECTRUM_GLASSSF10_ETA[0]) }, // glass-F10
+	{ SPECTRUM_GLASSSF11_ETA, sizeof(SPECTRUM_GLASSSF11_ETA) / sizeof(SPECTRUM_GLASSSF11_ETA[0]) }, // glass-F11
+	{ SPECTRUM_AG_ETA, sizeof(SPECTRUM_AG_ETA) / sizeof(SPECTRUM_AG_ETA[0]) }, // metal-Ag-eta
+	{ SPECTRUM_AG_K, sizeof(SPECTRUM_AG_K) / sizeof(SPECTRUM_AG_K[0]) }, // metal-Ag-k
+	{ SPECTRUM_AL_ETA, sizeof(SPECTRUM_AL_ETA) / sizeof(SPECTRUM_AL_ETA[0]) }, // metal-Al-eta
+	{ SPECTRUM_AL_K, sizeof(SPECTRUM_AL_K) / sizeof(SPECTRUM_AL_K[0]) }, // metal-Al-k
+	{ SPECTRUM_AU_ETA, sizeof(SPECTRUM_AU_ETA) / sizeof(SPECTRUM_AU_ETA[0]) }, // metal-Au-eta
+	{ SPECTRUM_AU_K, sizeof(SPECTRUM_AU_K) / sizeof(SPECTRUM_AU_K[0]) }, // metal-Au-k
+	{ SPECTRUM_CU_ETA, sizeof(SPECTRUM_CU_ETA) / sizeof(SPECTRUM_CU_ETA[0]) }, // metal-Cu-eta
+	{ SPECTRUM_CU_K, sizeof(SPECTRUM_CU_K) / sizeof(SPECTRUM_CU_K[0]) }, // metal-Cu-k
+	{ SPECTRUM_CUZN_ETA, sizeof(SPECTRUM_CUZN_ETA) / sizeof(SPECTRUM_CUZN_ETA[0]) }, // metal-CuZn-eta
+	{ SPECTRUM_CUZN_K, sizeof(SPECTRUM_CUZN_K) / sizeof(SPECTRUM_CUZN_K[0]) }, // metal-CuZn-k
+	{ SPECTRUM_MGO_ETA, sizeof(SPECTRUM_MGO_ETA) / sizeof(SPECTRUM_MGO_ETA[0]) }, // metal-MgO-eta
+	{ SPECTRUM_MGO_K, sizeof(SPECTRUM_MGO_K) / sizeof(SPECTRUM_MGO_K[0]) }, // metal-MgO-k
+	{ SPECTRUM_TIO2_ETA, sizeof(SPECTRUM_TIO2_ETA) / sizeof(SPECTRUM_TIO2_ETA[0]) }, // metal-TiO2-eta
+	{ SPECTRUM_TIO2_K, sizeof(SPECTRUM_TIO2_K) / sizeof(SPECTRUM_TIO2_K[0]) }, // metal-TiO2-k
+	{ SPECTRUM_CIE_ILLUM_A, sizeof(SPECTRUM_CIE_ILLUM_A) / sizeof(SPECTRUM_CIE_ILLUM_A[0]) }, // stdillum-A
+	{ SPECTRUM_CIE_ILLUM_D5000, sizeof(SPECTRUM_CIE_ILLUM_D5000) / sizeof(SPECTRUM_CIE_ILLUM_D5000[0]) }, // stdillum-D50
+	{ SPECTRUM_CIE_ILLUM_D6500, sizeof(SPECTRUM_CIE_ILLUM_D6500) / sizeof(SPECTRUM_CIE_ILLUM_D6500[0]) }, // stdillum-D65
+	{ SPECTRUM_CIE_ILLUM_F1, sizeof(SPECTRUM_CIE_ILLUM_F1) / sizeof(SPECTRUM_CIE_ILLUM_F1[0]) }, // stdillum-F1
+	{ SPECTRUM_CIE_ILLUM_F2, sizeof(SPECTRUM_CIE_ILLUM_F2) / sizeof(SPECTRUM_CIE_ILLUM_F2[0]) }, // stdillum-F2
+	{ SPECTRUM_CIE_ILLUM_F3, sizeof(SPECTRUM_CIE_ILLUM_F3) / sizeof(SPECTRUM_CIE_ILLUM_F3[0]) }, // stdillum-F3
+	{ SPECTRUM_CIE_ILLUM_F4, sizeof(SPECTRUM_CIE_ILLUM_F4) / sizeof(SPECTRUM_CIE_ILLUM_F4[0]) }, // stdillum-F4
+	{ SPECTRUM_CIE_ILLUM_F5, sizeof(SPECTRUM_CIE_ILLUM_F5) / sizeof(SPECTRUM_CIE_ILLUM_F5[0]) }, // stdillum-F5
+	{ SPECTRUM_CIE_ILLUM_F6, sizeof(SPECTRUM_CIE_ILLUM_F6) / sizeof(SPECTRUM_CIE_ILLUM_F6[0]) }, // stdillum-F6
+	{ SPECTRUM_CIE_ILLUM_F7, sizeof(SPECTRUM_CIE_ILLUM_F7) / sizeof(SPECTRUM_CIE_ILLUM_F7[0]) }, // stdillum-F7
+	{ SPECTRUM_CIE_ILLUM_F8, sizeof(SPECTRUM_CIE_ILLUM_F8) / sizeof(SPECTRUM_CIE_ILLUM_F8[0]) }, // stdillum-F8
+	{ SPECTRUM_CIE_ILLUM_F9, sizeof(SPECTRUM_CIE_ILLUM_F9) / sizeof(SPECTRUM_CIE_ILLUM_F9[0]) }, // stdillum-F9
+	{ SPECTRUM_CIE_ILLUM_F10, sizeof(SPECTRUM_CIE_ILLUM_F10) / sizeof(SPECTRUM_CIE_ILLUM_F10[0]) }, // stdillum-F10
+	{ SPECTRUM_CIE_ILLUM_F11, sizeof(SPECTRUM_CIE_ILLUM_F11) / sizeof(SPECTRUM_CIE_ILLUM_F11[0]) }, // stdillum-F11
+	{ SPECTRUM_CIE_ILLUM_F12, sizeof(SPECTRUM_CIE_ILLUM_F12) / sizeof(SPECTRUM_CIE_ILLUM_F12[0]) }, // stdillum-F12
+	{ SPECTRUM_ACES_ILLUM_D60, sizeof(SPECTRUM_ACES_ILLUM_D60) / sizeof(SPECTRUM_ACES_ILLUM_D60[0]) }, // illum-acesD60
 };
 
-const tpbrt_color_space_data_t tpbrt_color_spaces[TPBRT_COLOR_SPACE_MAX_NUM] = {
+const tpbrt_color_space_data_t TPBRT_COLOR_SPACES[TPBRT_COLOR_SPACE_MAX_NUM] = {
 	{ { { 1.0498199600377474, 0, -9.74853709757403e-05 }, { -0.4959015309587313, 1.3733089136652092, 0.098239740463661407 }, { 0, 0, 0.99126217348108381 } }, TPBRT_SPECTRUM_BUILTIN_ILLUM_ACES_D60 }, // ACES2065-1
 	{ { { 1.7165079285454643, -0.35564110203754185, -0.25334513723660862 }, { -0.66669332959695971, 1.6165030046392035, 0.01576875815771369 }, { 0.017643664235202063, -0.0427798434195997, 0.94230643289202076 } }, TPBRT_SPECTRUM_BUILTIN_STD_ILLUM_D65 }, // Rec2020
 	{ { { 2.4931748386763957, -0.93126331547905206, -0.4026587681933117 }, { -0.82950362935543775, 1.762695212380305, 0.023625103367718153 }, { 0.035853677893635395, -0.076189065523975044, 0.95709401266065219 } }, TPBRT_SPECTRUM_BUILTIN_STD_ILLUM_D65 }, // DCI-P3

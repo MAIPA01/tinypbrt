@@ -20,27 +20,27 @@ namespace tpbrt {
 	 */
 	enum class integrator_type : uchar_t {
 		/// @copybrief TPBRT_INTEGRATOR_TYPE_AMBIENT_OCCLUSION
-		AMBIENT_OCCLUSION = TPBRT_INTEGRATOR_TYPE_AMBIENT_OCCLUSION,
+		AmbientOcclusion = TPBRT_INTEGRATOR_TYPE_AMBIENT_OCCLUSION,
 		/// @copybrief TPBRT_INTEGRATOR_TYPE_BDPT
-		BDPT			  = TPBRT_INTEGRATOR_TYPE_BDPT,
+		Bdpt			 = TPBRT_INTEGRATOR_TYPE_BDPT,
 		/// @copybrief TPBRT_INTEGRATOR_TYPE_LIGHT_PATH
-		LIGHT_PATH		  = TPBRT_INTEGRATOR_TYPE_LIGHT_PATH,
+		LightPath		 = TPBRT_INTEGRATOR_TYPE_LIGHT_PATH,
 		/// @copybrief TPBRT_INTEGRATOR_TYPE_MLT
-		MLT				  = TPBRT_INTEGRATOR_TYPE_MLT,
+		Mlt				 = TPBRT_INTEGRATOR_TYPE_MLT,
 		/// @copybrief TPBRT_INTEGRATOR_TYPE_PATH
-		PATH			  = TPBRT_INTEGRATOR_TYPE_PATH,
+		Path			 = TPBRT_INTEGRATOR_TYPE_PATH,
 		/// @copybrief TPBRT_INTEGRATOR_TYPE_RANDOM_WALK
-		RANDOM_WALK		  = TPBRT_INTEGRATOR_TYPE_RANDOM_WALK,
+		RandomWalk		 = TPBRT_INTEGRATOR_TYPE_RANDOM_WALK,
 		/// @copybrief TPBRT_INTEGRATOR_TYPE_SIMPLE_PATH
-		SIMPLE_PATH		  = TPBRT_INTEGRATOR_TYPE_SIMPLE_PATH,
+		SimplePath		 = TPBRT_INTEGRATOR_TYPE_SIMPLE_PATH,
 		/// @copybrief TPBRT_INTEGRATOR_TYPE_SIMPLE_VOL_PATH
-		SIMPLE_VOL_PATH	  = TPBRT_INTEGRATOR_TYPE_SIMPLE_VOL_PATH,
+		SimpleVolPath	 = TPBRT_INTEGRATOR_TYPE_SIMPLE_VOL_PATH,
 		/// @copybrief TPBRT_INTEGRATOR_TYPE_SPPM
-		SPPM			  = TPBRT_INTEGRATOR_TYPE_SPPM,
+		Sppm			 = TPBRT_INTEGRATOR_TYPE_SPPM,
 		/// @copybrief TPBRT_INTEGRATOR_TYPE_VOL_PATH
-		VOL_PATH		  = TPBRT_INTEGRATOR_TYPE_VOL_PATH,
+		VolPath			 = TPBRT_INTEGRATOR_TYPE_VOL_PATH,
 		/// @copybrief TPBRT_INTEGRATOR_TYPE_MAX_NUM
-		MAX_NUM			  = TPBRT_INTEGRATOR_TYPE_MAX_NUM,
+		MaxNum			 = TPBRT_INTEGRATOR_TYPE_MAX_NUM,
 	};
 
 	/**
@@ -52,18 +52,18 @@ namespace tpbrt {
 	[[nodiscard]] constexpr std::string_view to_string(const integrator_type type) noexcept {
 		using enum integrator_type;
 			switch (type) {
-			case AMBIENT_OCCLUSION: return "ambientocclusion";
-			case BDPT:				return "bdpt";
-			case LIGHT_PATH:		return "lightpath";
-			case MLT:				return "mlt";
-			case PATH:				return "path";
-			case RANDOM_WALK:		return "randomwalk";
-			case SIMPLE_PATH:		return "simplepath";
-			case SIMPLE_VOL_PATH:	return "simplevolpath";
-			case SPPM:				return "sppm";
-			case VOL_PATH:			return "volpath";
-			case MAX_NUM:			return "maxnum";
-			default:				return "UNKNOWN";
+			case AmbientOcclusion: return "ambientocclusion";
+			case Bdpt:			   return "bdpt";
+			case LightPath:		   return "lightpath";
+			case Mlt:			   return "mlt";
+			case Path:			   return "path";
+			case RandomWalk:	   return "randomwalk";
+			case SimplePath:	   return "simplepath";
+			case SimpleVolPath:	   return "simplevolpath";
+			case Sppm:			   return "sppm";
+			case VolPath:		   return "volpath";
+			case MaxNum:		   return "maxnum";
+			default:			   return "UNKNOWN";
 			}
 	}
 
@@ -73,13 +73,13 @@ namespace tpbrt {
 	 */
 	enum class integrator_light_sampler : uchar_t {
 		/// @copybrief TPBRT_INTEGRATOR_LIGHT_SAMPLER_BVH
-		BVH		= TPBRT_INTEGRATOR_LIGHT_SAMPLER_BVH,
+		Bvh		= TPBRT_INTEGRATOR_LIGHT_SAMPLER_BVH,
 		/// @copybrief TPBRT_INTEGRATOR_LIGHT_SAMPLER_UNIFORM
-		UNIFORM = TPBRT_INTEGRATOR_LIGHT_SAMPLER_UNIFORM,
+		Uniform = TPBRT_INTEGRATOR_LIGHT_SAMPLER_UNIFORM,
 		/// @copybrief TPBRT_INTEGRATOR_LIGHT_SAMPLER_POWER
-		POWER	= TPBRT_INTEGRATOR_LIGHT_SAMPLER_POWER,
+		Power	= TPBRT_INTEGRATOR_LIGHT_SAMPLER_POWER,
 		/// @copybrief TPBRT_INTEGRATOR_LIGHT_SAMPLER_MAX_NUM
-		MAX_NUM = TPBRT_INTEGRATOR_LIGHT_SAMPLER_MAX_NUM,
+		MaxNum	= TPBRT_INTEGRATOR_LIGHT_SAMPLER_MAX_NUM,
 	};
 
 	/**
@@ -91,10 +91,10 @@ namespace tpbrt {
 	[[nodiscard]] constexpr std::string_view to_string(const integrator_light_sampler sampler) noexcept {
 		using enum integrator_light_sampler;
 			switch (sampler) {
-			case BVH:	  return "bvh";
-			case UNIFORM: return "uniform";
-			case POWER:	  return "power";
-			case MAX_NUM: return "maxnum";
+			case Bvh:	  return "bvh";
+			case Uniform: return "uniform";
+			case Power:	  return "power";
+			case MaxNum:  return "maxnum";
 			default:	  return "UNKNOWN";
 			}
 	}
@@ -342,35 +342,35 @@ namespace tpbrt {
 
 		/// @brief Returns true if type is ambient_occlusion.
 		[[nodiscard]] constexpr bool_t is_ambient_occlusion() const noexcept {
-			return type() == integrator_type::AMBIENT_OCCLUSION;
+			return type() == integrator_type::AmbientOcclusion;
 		}
 
 		/// @brief Returns true if type is bdpt.
-		[[nodiscard]] constexpr bool_t is_bdpt() const noexcept { return type() == integrator_type::BDPT; }
+		[[nodiscard]] constexpr bool_t is_bdpt() const noexcept { return type() == integrator_type::Bdpt; }
 
 		/// @brief Returns true if type is light_path.
-		[[nodiscard]] constexpr bool_t is_light_path() const noexcept { return type() == integrator_type::LIGHT_PATH; }
+		[[nodiscard]] constexpr bool_t is_light_path() const noexcept { return type() == integrator_type::LightPath; }
 
 		/// @brief Returns true if type is mlt.
-		[[nodiscard]] constexpr bool_t is_mlt() const noexcept { return type() == integrator_type::MLT; }
+		[[nodiscard]] constexpr bool_t is_mlt() const noexcept { return type() == integrator_type::Mlt; }
 
 		/// @brief Returns true if type is path.
-		[[nodiscard]] constexpr bool_t is_path() const noexcept { return type() == integrator_type::PATH; }
+		[[nodiscard]] constexpr bool_t is_path() const noexcept { return type() == integrator_type::Path; }
 
 		/// @brief Returns true if type is random_walk.
-		[[nodiscard]] constexpr bool_t is_random_walk() const noexcept { return type() == integrator_type::RANDOM_WALK; }
+		[[nodiscard]] constexpr bool_t is_random_walk() const noexcept { return type() == integrator_type::RandomWalk; }
 
 		/// @brief Returns true if type is simple_path.
-		[[nodiscard]] constexpr bool_t is_simple_path() const noexcept { return type() == integrator_type::SIMPLE_PATH; }
+		[[nodiscard]] constexpr bool_t is_simple_path() const noexcept { return type() == integrator_type::SimplePath; }
 
 		/// @brief Returns true if type is simple_vol_path.
-		[[nodiscard]] constexpr bool_t is_simple_vol_path() const noexcept { return type() == integrator_type::SIMPLE_VOL_PATH; }
+		[[nodiscard]] constexpr bool_t is_simple_vol_path() const noexcept { return type() == integrator_type::SimpleVolPath; }
 
 		/// @brief Returns true if type is sppm.
-		[[nodiscard]] constexpr bool_t is_sppm() const noexcept { return type() == integrator_type::SPPM; }
+		[[nodiscard]] constexpr bool_t is_sppm() const noexcept { return type() == integrator_type::Sppm; }
 
 		/// @brief Returns true if type is vol_path.
-		[[nodiscard]] constexpr bool_t is_vol_path() const noexcept { return type() == integrator_type::VOL_PATH; }
+		[[nodiscard]] constexpr bool_t is_vol_path() const noexcept { return type() == integrator_type::VolPath; }
 
 		/// @brief Returns integrator parameters as ambient_occlusion.
 		[[nodiscard]] constexpr std::optional<integrator_ambient_occlusion_params> as_ambient_occlusion() const noexcept {
@@ -436,18 +436,18 @@ namespace tpbrt {
 		[[nodiscard]] constexpr variant_type to_variant() const noexcept {
 			using enum integrator_type;
 				switch (type()) {
-				case AMBIENT_OCCLUSION: return _native->as.ambient_occlusion;
-				case BDPT:				return _native->as.bdpt;
-				case LIGHT_PATH:		return _native->as.light_path;
-				case MLT:				return _native->as.mlt;
-				case PATH:				return _native->as.path;
-				case RANDOM_WALK:		return _native->as.random_walk;
-				case SIMPLE_PATH:		return _native->as.simple_path;
-				case SIMPLE_VOL_PATH:	return _native->as.simple_vol_path;
-				case SPPM:				return _native->as.sppm;
-				case VOL_PATH:			return _native->as.vol_path;
-				case MAX_NUM:			[[fallthrough]];
-				default:				break;
+				case AmbientOcclusion: return _native->as.ambient_occlusion;
+				case Bdpt:			   return _native->as.bdpt;
+				case LightPath:		   return _native->as.light_path;
+				case Mlt:			   return _native->as.mlt;
+				case Path:			   return _native->as.path;
+				case RandomWalk:	   return _native->as.random_walk;
+				case SimplePath:	   return _native->as.simple_path;
+				case SimpleVolPath:	   return _native->as.simple_vol_path;
+				case Sppm:			   return _native->as.sppm;
+				case VolPath:		   return _native->as.vol_path;
+				case MaxNum:		   [[fallthrough]];
+				default:			   break;
 				}
 			return std::nullopt;
 		}

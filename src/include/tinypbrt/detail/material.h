@@ -6,7 +6,7 @@
 
 #include <tinypbrt/detail/color.h>
 #include <tinypbrt/detail/common.h>
-#include <tinypbrt/detail/error.h>
+#include <tinypbrt/detail/result.h>
 #include <tinypbrt/detail/scattering.h>
 #include <tinypbrt/detail/texture.h>
 
@@ -104,7 +104,7 @@ extern "C" {
 		tpbrt_texture_handle_t u_roughness;
 		/// @brief For surfaces with anisotropic roughness distributions, microfacet roughness in the v direction.
 		tpbrt_texture_handle_t v_roughness;
-		/// @brief If true, roughness values are expected to be between 0 and 1, and are remapped to microfacet distribution function parameter values that range from near-perfect-specular at 0 to very rough at 1. Otherwise the roughness parameters are used directly for the alpha parameter of the Trowbridge-Reitz microfacet distribution function. Using this remapping gives a more intuitive control of roughness than specifying alpha.
+		/// @brief If true, roughness values are expected to be between 0 and 1, and are remapped to microfacet distribution function parameter values that range from near-perfect-specular at 0 to very rough at 1. Otherwise, the roughness parameters are used directly for the alpha parameter of the Trowbridge-Reitz microfacet distribution function. Using this remapping gives a more intuitive control of roughness than specifying alpha.
 		tpbrt_bool_t remap_roughness : 1;
 	} tpbrt_material_roughness_params_t;
 
@@ -221,7 +221,7 @@ extern "C" {
 	typedef struct tpbrt_material_dielectric_params_t {
 		/// @brief Bump map parameters.
 		tpbrt_material_bump_map_params_t bump_map;
-		/// @brief Index of refraction of the medium inside the surface or Wavelength-dependent index of refraction of the medium inside the surface. (Corresponding data for a variety of media are built in to pbrt; see also the refractiveindex.info website.
+		/// @brief Index of refraction of the medium inside the surface or Wavelength-dependent index of refraction of the medium inside the surface. (Corresponding data for a variety of media are built in to pbrt; see also the refractiveindex.info website).
 		tpbrt_texture_handle_t eta;
 		/// @brief Roughness parameters.
 		tpbrt_material_roughness_params_t roughness_params;
@@ -365,7 +365,7 @@ extern "C" {
 	typedef struct tpbrt_material_thin_dielectric_params_t {
 		/// @brief Bump map parameters.
 		tpbrt_material_bump_map_params_t bump_map;
-		/// @brief Index of refraction of the medium inside the surface or Wavelength-dependent index of refraction of the medium inside the surface. (Corresponding data for a variety of media are built in to pbrt; see also the refractiveindex.info website.
+		/// @brief Index of refraction of the medium inside the surface or Wavelength-dependent index of refraction of the medium inside the surface. (Corresponding data for a variety of media are built in to pbrt; see also the refractiveindex.info website).
 		tpbrt_texture_handle_t eta;
 	} tpbrt_material_thin_dielectric_params_t;
 
@@ -427,21 +427,21 @@ extern "C" {
 	 * @param materials List of materials in which searched material should be.
 	 * @param name Name of the searched material.
 	 * @param material Pointer in which pointer to material will be stored (if not found this will be TPBRT_NULL).
-	 * @return Returns error code (most possible TPBRT_ERROR_NOT_FOUND, TPBRT_ERROR_NONE).
+	 * @return Returns error code (most possible TPBRT_ERROR_NOT_FOUND).
 	 * @ingroup material-public
 	 */
-	TPBRT_API tpbrt_error_t tpbrt_get_material_by_name(const tpbrt_materials_list_t* materials, tpbrt_string_t name,
-													   const tpbrt_material_t** material);
+	TPBRT_API tpbrt_result_t tpbrt_get_material_by_name(const tpbrt_materials_list_t* materials, tpbrt_string_t name,
+	  const tpbrt_material_t** material);
 	/**
 	 * @brief Returns pointer to material to which handle is provided.
 	 * @param materials List of materials in which material given by handle should be.
 	 * @param handle Handle to material.
 	 * @param material Pointer in which pointer to material will be stored (if not found this will be TPBRT_NULL).
-	 * @return Returns error code (most possible TPBRT_ERROR_NOT_FOUND, TPBRT_ERROR_NONE).
+	 * @return Returns error code (most possible TPBRT_ERROR_NOT_FOUND).
 	 * @ingroup material-public
 	 */
-	TPBRT_API tpbrt_error_t tpbrt_get_material_by_handle(const tpbrt_materials_list_t* materials, tpbrt_material_handle_t handle,
-														 const tpbrt_material_t** material);
+	TPBRT_API tpbrt_result_t tpbrt_get_material_by_handle(const tpbrt_materials_list_t* materials, tpbrt_material_handle_t handle,
+	  const tpbrt_material_t** material);
 
 #ifdef __cplusplus
 }

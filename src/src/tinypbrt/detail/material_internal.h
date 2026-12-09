@@ -4,9 +4,9 @@
 
 #include <tinypbrt/detail/fwd_internal.h>
 
-#include <tinypbrt/detail/name_index_internal.h>
-
 #include <tinypbrt/detail/material.h>
+
+#include <tinypbrt/detail/name_index_internal.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -33,10 +33,10 @@ extern "C" {
 	 * @brief Returns material type based on string value.
 	 * @param type_str String which is convertible to material type.
 	 * @param type Output material type value.
-	 * @return Error code (most possible TPBRT_ERROR_INVALID_MATERIAL_TYPE, TPBRT_ERROR_NONE).
+	 * @return Result code (most possible TPBRT_ERROR_INVALID_MATERIAL_TYPE).
 	 * @ingroup material-private
 	 */
-	tpbrt_error_t tpbrt_material_type_from_string(tpbrt_string_t type_str, tpbrt_material_type_t* type);
+	tpbrt_result_t tpbrt_material_type_from_string(tpbrt_string_t type_str, tpbrt_material_type_t* type);
 
 	/**
 	 * @brief Initializes material.
@@ -45,12 +45,11 @@ extern "C" {
 	 * @param textures Textures list.
 	 * @param materials Materials list.
 	 * @param material Output material data.
-	 * @return Error code (most possible TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_INVALID_MATERIAL_TYPE, TPBRT_ERROR_NONE).
+	 * @return Result code (most possible TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_INVALID_MATERIAL_TYPE).
 	 * @ingroup material-private
 	 */
-	tpbrt_error_t tpbrt_material_init(tpbrt_string_t type_str, const tpbrt_params_list_t* params,
-									  const tpbrt_textures_list_t* textures, const tpbrt_materials_list_t* materials,
-									  tpbrt_material_t* material);
+	tpbrt_result_t tpbrt_material_init(tpbrt_string_t type_str, const tpbrt_params_list_t* params,
+	  const tpbrt_textures_list_t* textures, const tpbrt_materials_list_t* materials, tpbrt_material_t* material);
 	/**
 	 * @brief Initializes named material.
 	 * @param name Material name string.
@@ -58,12 +57,11 @@ extern "C" {
 	 * @param textures Textures list.
 	 * @param materials Materials list.
 	 * @param material Output material data.
-	 * @return Error code (most possible TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_INVALID_MATERIAL_TYPE, TPBRT_ERROR_NONE).
+	 * @return Result code (most possible TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_INVALID_MATERIAL_TYPE).
 	 * @ingroup material-private
 	 */
-	tpbrt_error_t tpbrt_material_init_named(tpbrt_string_t name, const tpbrt_params_list_t* params,
-											const tpbrt_textures_list_t* textures, const tpbrt_materials_list_t* materials,
-											tpbrt_material_t* material);
+	tpbrt_result_t tpbrt_material_init_named(tpbrt_string_t name, const tpbrt_params_list_t* params,
+	  const tpbrt_textures_list_t* textures, const tpbrt_materials_list_t* materials, tpbrt_material_t* material);
 	/**
 	 * @brief Frees all material resources.
 	 * @param material Material data containing resources to free.
@@ -76,47 +74,47 @@ extern "C" {
 	/**
 	 * @brief Initializes materials list.
 	 * @param materials_list Materials list data.
-	 * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
+	 * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
 	 * @ingroup material-private
 	 */
-	tpbrt_error_t tpbrt_materials_list_init(tpbrt_materials_list_t* materials_list);
+	tpbrt_result_t tpbrt_materials_list_init(tpbrt_materials_list_t* materials_list);
 	/**
 	 * @brief Adds material and returns handle to added material.
 	 * @param materials_list Materials list data.
 	 * @param material Material to add.
 	 * @param handle Output handle.
-	 * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_OUT_OF_MEMORY, TPBRT_ERROR_NONE).
+	 * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_OUT_OF_MEMORY).
 	 * @ingroup material-private
 	 */
-	tpbrt_error_t tpbrt_materials_list_append(tpbrt_materials_list_t* materials_list, const tpbrt_material_t* material,
-											  tpbrt_material_handle_t* handle);
+	tpbrt_result_t tpbrt_materials_list_append(tpbrt_materials_list_t* materials_list, const tpbrt_material_t* material,
+	  tpbrt_material_handle_t* handle);
 	/**
 	 * @brief Returns material from list with given name.
 	 * @param materials_list Materials list data.
 	 * @param material_name Material name.
 	 * @param material Output material.
-	 * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NOT_FOUND, TPBRT_ERROR_NONE).
+	 * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NOT_FOUND).
 	 * @ingroup material-private
 	 */
-	tpbrt_error_t tpbrt_materials_list_get(const tpbrt_materials_list_t* materials_list, tpbrt_string_t material_name,
-										   const tpbrt_material_t** material);
+	tpbrt_result_t tpbrt_materials_list_get(const tpbrt_materials_list_t* materials_list, tpbrt_string_t material_name,
+	  const tpbrt_material_t** material);
 	/**
 	 * @brief Returns material handle from list with given name.
 	 * @param materials_list Materials list data.
 	 * @param material_name Material name.
 	 * @param material_handle Material handle.
-	 * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NOT_FOUND, TPBRT_ERROR_NONE).
+	 * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NOT_FOUND).
 	 * @ingroup material-private
 	 */
-	tpbrt_error_t tpbrt_materials_list_get_handle(const tpbrt_materials_list_t* materials_list, tpbrt_string_t material_name,
-												  tpbrt_material_handle_t* material_handle);
+	tpbrt_result_t tpbrt_materials_list_get_handle(const tpbrt_materials_list_t* materials_list, tpbrt_string_t material_name,
+	  tpbrt_material_handle_t* material_handle);
 	/**
 	 * @brief Shrinks materials list to fit final size.
 	 * @param materials_list Materials list data.
-	 * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_OUT_OF_MEMORY, TPBRT_ERROR_NONE).
+	 * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_OUT_OF_MEMORY).
 	 * @ingroup material-private
 	 */
-	tpbrt_error_t tpbrt_materials_list_shrink_to_fit(tpbrt_materials_list_t* materials_list);
+	tpbrt_result_t tpbrt_materials_list_shrink_to_fit(tpbrt_materials_list_t* materials_list);
 	/**
 	 * @brief Frees materials list and all materials.
 	 * @param materials_list Materials list data to free.

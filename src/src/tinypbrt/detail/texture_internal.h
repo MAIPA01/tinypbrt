@@ -4,11 +4,10 @@
 
 #include <tinypbrt/detail/fwd_internal.h>
 
-#include <tinypbrt/detail/name_index_internal.h>
-
 #include <tinypbrt/detail/texture.h>
 
 #include <tinypbrt/detail/color_internal.h>
+#include <tinypbrt/detail/name_index_internal.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -156,57 +155,57 @@ extern "C" {
 	 * @brief Returns texture type based on string value.
 	 * @param type_str String which is convertible to texture type.
 	 * @param type_out Output texture type value.
-	 * @return Error code (most possible TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_INVALID_TEXTURE_TYPE, TPBRT_ERROR_NONE).
+	 * @return Result code (most possible TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_INVALID_TEXTURE_TYPE).
 	 * @ingroup texture-private
 	 */
-	tpbrt_error_t tpbrt_texture_type_from_string(tpbrt_string_t type_str, tpbrt_texture_type_t* type_out);
+	tpbrt_result_t tpbrt_texture_type_from_string(tpbrt_string_t type_str, tpbrt_texture_type_t* type_out);
 
 	/**
 	 * @brief Returns texture class based on string value.
 	 * @param class_str String which is convertible to texture class.
 	 * @param class_out Output texture class value.
-	 * @return Error code (most possible TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_INVALID_TEXTURE_CLASS, TPBRT_ERROR_NONE).
+	 * @return Result code (most possible TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_INVALID_TEXTURE_CLASS).
 	 * @ingroup texture-private
 	 */
-	tpbrt_error_t tpbrt_texture_class_from_string(tpbrt_string_t class_str, tpbrt_texture_class_t* class_out);
+	tpbrt_result_t tpbrt_texture_class_from_string(tpbrt_string_t class_str, tpbrt_texture_class_t* class_out);
 
 	/**
 	 * @brief Returns texture wrap based on string value.
 	 * @param wrap_str String which is convertible to texture wrap.
 	 * @param wrap_out Output texture wrap value.
-	 * @return Error code (most possible TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_INVALID_TEXTURE_WRAP, TPBRT_ERROR_NONE).
+	 * @return Result code (most possible TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_INVALID_TEXTURE_WRAP).
 	 * @ingroup texture-private
 	 */
-	tpbrt_error_t tpbrt_texture_wrap_from_string(tpbrt_string_t wrap_str, tpbrt_texture_wrap_t* wrap_out);
+	tpbrt_result_t tpbrt_texture_wrap_from_string(tpbrt_string_t wrap_str, tpbrt_texture_wrap_t* wrap_out);
 
 	/**
 	 * @brief Returns texture filter based on string value.
 	 * @param filter_str String which is convertible to texture filter.
 	 * @param filter_out Output texture filter value.
-	 * @return Error code (most possible TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_INVALID_TEXTURE_FILTER, TPBRT_ERROR_NONE).
+	 * @return Result code (most possible TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_INVALID_TEXTURE_FILTER).
 	 * @ingroup texture-private
 	 */
-	tpbrt_error_t tpbrt_texture_filter_from_string(tpbrt_string_t filter_str, tpbrt_texture_filter_t* filter_out);
+	tpbrt_result_t tpbrt_texture_filter_from_string(tpbrt_string_t filter_str, tpbrt_texture_filter_t* filter_out);
 
 	/**
 	 * @brief Returns texture encoding based on string value.
 	 * @param encoding_str String which is convertible to texture encoding.
 	 * @param encoding_out Output texture encoding value.
 	 * @param gamma_val_out Possible gamma value if encoding is (gamma val).
-	 * @return Error code (most possible TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_INVALID_TEXTURE_ENCODING, TPBRT_ERROR_NONE).
+	 * @return Result code (most possible TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_INVALID_TEXTURE_ENCODING).
 	 * @ingroup texture-private
 	 */
-	tpbrt_error_t tpbrt_texture_encoding_from_string(tpbrt_string_t encoding_str, tpbrt_texture_encoding_t* encoding_out,
-													 tpbrt_opt_float_t* gamma_val_out);
+	tpbrt_result_t tpbrt_texture_encoding_from_string(tpbrt_string_t encoding_str, tpbrt_texture_encoding_t* encoding_out,
+	  tpbrt_opt_float_t* gamma_val_out);
 
 	/**
 	 * @brief Returns texture mapping based on string value.
 	 * @param mapping_str String which is convertible to texture mapping.
 	 * @param mapping_out Output texture mapping value.
-	 * @return Error code (most possible TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_INVALID_TEXTURE_MAPPING, TPBRT_ERROR_NONE).
+	 * @return Result code (most possible TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_INVALID_TEXTURE_MAPPING).
 	 * @ingroup texture-private
 	 */
-	tpbrt_error_t tpbrt_texture_mapping_from_string(tpbrt_string_t mapping_str, tpbrt_texture_mapping_t* mapping_out);
+	tpbrt_result_t tpbrt_texture_mapping_from_string(tpbrt_string_t mapping_str, tpbrt_texture_mapping_t* mapping_out);
 
 	/**
 	 * @brief Initializes texture.
@@ -217,12 +216,12 @@ extern "C" {
 	 * @param textures Textures list.
 	 * @param transform Transform.
 	 * @param texture Output texture data.
-	 * @return Error code (most possible TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_INVALID_TEXTURE_TYPE, TPBRT_ERROR_INVALID_TEXTURE_CLASS, TPBRT_ERROR_INVALID_TEXTURE_WRAP, TPBRT_ERROR_INVALID_TEXTURE_FILTER, TPBRT_ERROR_INVALID_TEXTURE_ENCODING, TPBRT_ERROR_INVALID_TEXTURE_MAPPING, TPBRT_ERROR_NONE).
+	 * @return Result code (most possible TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_INVALID_TEXTURE_TYPE, TPBRT_ERROR_INVALID_TEXTURE_CLASS, TPBRT_ERROR_INVALID_TEXTURE_WRAP, TPBRT_ERROR_INVALID_TEXTURE_FILTER, TPBRT_ERROR_INVALID_TEXTURE_ENCODING, TPBRT_ERROR_INVALID_TEXTURE_MAPPING).
 	 * @ingroup texture-private
 	 */
-	tpbrt_error_t tpbrt_texture_init(tpbrt_string_t name, tpbrt_string_t type_str, tpbrt_string_t class_str,
-									 const tpbrt_params_list_t* params, const tpbrt_textures_list_t* textures,
-									 tpbrt_transform_handle_t transform, tpbrt_texture_t* texture);
+	tpbrt_result_t tpbrt_texture_init(tpbrt_string_t name, tpbrt_string_t type_str, tpbrt_string_t class_str,
+	  const tpbrt_params_list_t* params, const tpbrt_textures_list_t* textures, tpbrt_transform_handle_t transform,
+	  tpbrt_texture_t* texture);
 	/**
 	 * @brief Frees all texture resources.
 	 * @param texture Texture data containing resources to free.
@@ -236,50 +235,49 @@ extern "C" {
 	/**
 	 * @brief Initialize textures list.
 	 * @param textures_list Textures list data.
-	 * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
+	 * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
 	 * @ingroup texture-private
 	 */
-	tpbrt_error_t tpbrt_textures_list_init(tpbrt_textures_list_t* textures_list);
+	tpbrt_result_t tpbrt_textures_list_init(tpbrt_textures_list_t* textures_list);
 	/**
 	 * @brief Add texture to list.
 	 * @param textures_list Textures list data.
 	 * @param texture Texture to add.
-	 * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_OUT_OF_MEMORY, TPBRT_ERROR_NONE).
+	 * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_OUT_OF_MEMORY).
 	 * @ingroup texture-private
 	 */
-	tpbrt_error_t tpbrt_textures_list_append(tpbrt_textures_list_t* textures_list, const tpbrt_texture_t* texture);
+	tpbrt_result_t tpbrt_textures_list_append(tpbrt_textures_list_t* textures_list, const tpbrt_texture_t* texture);
 	/**
 	 * @brief Returns texture with given name.
 	 * @param textures_list Textures list data.
 	 * @param texture_name Texture name.
 	 * @param texture Returned texture if found.
-	 * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NOT_FOUND, TPBRT_ERROR_NONE).
+	 * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NOT_FOUND).
 	 * @ingroup texture-private
 	 */
-	tpbrt_error_t tpbrt_textures_list_get(const tpbrt_textures_list_t* textures_list, tpbrt_string_t texture_name,
-										  const tpbrt_texture_t** texture);
+	tpbrt_result_t tpbrt_textures_list_get(const tpbrt_textures_list_t* textures_list, tpbrt_string_t texture_name,
+	  const tpbrt_texture_t** texture);
 	/**
 	 * @brief Returns texture handle to texture with given name.
 	 * @param textures_list Textures list data.
 	 * @param texture_name Texture name.
 	 * @param texture_handle Returned texture handle.
-	 * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NOT_FOUND, TPBRT_ERROR_NONE).
+	 * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NOT_FOUND).
 	 * @ingroup texture-private
 	 */
-	tpbrt_error_t tpbrt_textures_list_get_handle(const tpbrt_textures_list_t* textures_list, tpbrt_string_t texture_name,
-												 tpbrt_texture_handle_t* texture_handle);
+	tpbrt_result_t tpbrt_textures_list_get_handle(const tpbrt_textures_list_t* textures_list, tpbrt_string_t texture_name,
+	  tpbrt_texture_handle_t* texture_handle);
 	/**
 	 * @brief Returns texture handle to texture of given type with given name.
 	 * @param textures_list Textures list data.
 	 * @param texture_name Texture name.
 	 * @param type Desired texture type.
 	 * @param texture_handle Returned texture handle.
-	 * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NOT_FOUND, TPBRT_ERROR_NONE).
+	 * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NOT_FOUND).
 	 * @ingroup texture-private
 	 */
-	tpbrt_error_t tpbrt_textures_list_get_handle_with_type(const tpbrt_textures_list_t* textures_list,
-														   tpbrt_string_t texture_name, tpbrt_texture_type_t type,
-														   tpbrt_texture_handle_t* texture_handle);
+	tpbrt_result_t tpbrt_textures_list_get_handle_with_type(const tpbrt_textures_list_t* textures_list,
+	  tpbrt_string_t texture_name, tpbrt_texture_type_t type, tpbrt_texture_handle_t* texture_handle);
 	/**
 	 * @brief Checks if texture of given type with given name is in list.
 	 * @param textures_list Textures list data.
@@ -289,14 +287,14 @@ extern "C" {
 	 * @ingroup texture-private
 	 */
 	tpbrt_bool_t tpbrt_textures_list_contains(const tpbrt_textures_list_t* textures_list, tpbrt_string_t texture_name,
-											  tpbrt_texture_type_t type);
+	  tpbrt_texture_type_t type);
 	/**
 	 * @brief Shrinks textures list data size to minimal required.
 	 * @param textures_list Textures list data.
-	 * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_OUT_OF_MEMORY, TPBRT_ERROR_NONE).
+	 * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_OUT_OF_MEMORY).
 	 * @ingroup texture-private
 	 */
-	tpbrt_error_t tpbrt_textures_list_shrink_to_fit(tpbrt_textures_list_t* textures_list);
+	tpbrt_result_t tpbrt_textures_list_shrink_to_fit(tpbrt_textures_list_t* textures_list);
 	/**
 	 * @brief Frees textures list data.
 	 * @param textures_list Textures list to free.

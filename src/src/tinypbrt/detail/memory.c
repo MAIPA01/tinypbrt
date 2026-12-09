@@ -63,7 +63,7 @@ static tpbrt_size_t tpbrt_memory_block_size(const tpbrt_size_t size) { return si
 /**
  * @brief Allocates a block with its header (TPBRT_NULL allocator: malloc).
  * @param allocator Allocator of the block.
- * @param size Size of the block without the header (at most SIZE_MAX - sizeof(tpbrt_memory_header_t)).
+ * @param size Size of the block without the header (at most TPBRT_SIZE_MAX - sizeof(tpbrt_memory_header_t)).
  * @return Header or TPBRT_NULL.
  * @ingroup memory-private
  */
@@ -73,7 +73,7 @@ static tpbrt_memory_header_t* tpbrt_memory_allocate(const tpbrt_allocator_t* con
 }
 
 /**
- * @brief Fills the header with a new block.
+ * @brief Fills the header of a new block.
  * @param header Header or TPBRT_NULL (out of memory).
  * @param size Size of the block without the header.
  * @param allocator Allocator of the block.
@@ -81,7 +81,7 @@ static tpbrt_memory_header_t* tpbrt_memory_allocate(const tpbrt_allocator_t* con
  * @ingroup memory-private
  */
 static void* tpbrt_memory_block_init(tpbrt_memory_header_t* const header, const tpbrt_size_t size,
-									 const tpbrt_allocator_t* const allocator) {
+  const tpbrt_allocator_t* const allocator) {
 		if (header == TPBRT_NULL) { return TPBRT_NULL; }
 	header->block.size		= size;
 	header->block.allocator = allocator;
@@ -93,7 +93,7 @@ static void* tpbrt_memory_block_init(tpbrt_memory_header_t* const header, const 
  * @ingroup memory-private
  */
 static tpbrt_bool_t tpbrt_memory_size_fits(const tpbrt_size_t size) {
-	return size <= SIZE_MAX - sizeof(tpbrt_memory_header_t) ? TPBRT_TRUE : TPBRT_FALSE;
+	return size <= TPBRT_SIZE_MAX - sizeof(tpbrt_memory_header_t) ? TPBRT_TRUE : TPBRT_FALSE;
 }
 
 void* tpbrt_malloc_allocator_owner(const tpbrt_allocator_t* const allocator, const tpbrt_size_t size) {
@@ -103,7 +103,7 @@ void* tpbrt_malloc_allocator_owner(const tpbrt_allocator_t* const allocator, con
 		if (header == TPBRT_NULL) { return TPBRT_NULL; }
 
 	void* const block = header + 1;
-	memset(block, 0, size);
+	tpbrt_memory_zero(block, size);
 		if (allocator == TPBRT_NULL) { return tpbrt_memory_block_init(header, size, TPBRT_NULL); }
 
 	// the block belongs to the copy it holds
@@ -125,7 +125,7 @@ void* tpbrt_calloc(const tpbrt_size_t count, const tpbrt_size_t size) {
 
 	const tpbrt_size_t bytes = tpbrt_memory_block_size(count * size);
 	void* const ptr			 = tpbrt_malloc(bytes);
-		if (ptr != TPBRT_NULL) { memset(ptr, 0, bytes); }
+		if (ptr != TPBRT_NULL) { tpbrt_memory_zero(ptr, bytes); }
 	return ptr;
 }
 
@@ -152,7 +152,7 @@ void* tpbrt_realloc(void* const ptr, const tpbrt_size_t size) {
 	// no reallocate: a new block, the data copied, the old block freed
 	void* const new_ptr = tpbrt_memory_block_init(tpbrt_memory_allocate(allocator, bytes), bytes, allocator);
 		if (new_ptr == TPBRT_NULL) { return TPBRT_NULL; }
-	memcpy(new_ptr, ptr, old_size < bytes ? old_size : bytes);
+	tpbrt_memory_copy(new_ptr, ptr, old_size < bytes ? old_size : bytes);
 	tpbrt_free(ptr);
 	return new_ptr;
 }
@@ -169,4 +169,15 @@ void tpbrt_free(void* const ptr) {
 	// a copy: the allocator may live inside the block (tpbrt_malloc_allocator_owner())
 	const tpbrt_allocator_t allocator = *header->block.allocator;
 	allocator.deallocate(allocator.user_data, header, sizeof(tpbrt_memory_header_t) + header->block.size);
+}
+
+void tpbrt_memory_copy(void* const dst, const void* const src, const tpbrt_size_t size) {
+	tpbrt_byte_t* const to		   = dst;
+	const tpbrt_byte_t* const from = src;
+		for (tpbrt_size_t i = 0u; i < size; ++i) { to[i] = from[i]; }
+}
+
+void tpbrt_memory_zero(void* const dst, const tpbrt_size_t size) {
+	tpbrt_byte_t* const to = dst;
+		for (tpbrt_size_t i = 0u; i < size; ++i) { to[i] = 0u; }
 }

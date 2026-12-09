@@ -17,7 +17,6 @@
 #include <tinypbrt/detail/cpp/color.hpp>
 #include <tinypbrt/detail/cpp/common.hpp>
 #include <tinypbrt/detail/cpp/coord.hpp>
-#include <tinypbrt/detail/cpp/error.hpp>
 #include <tinypbrt/detail/cpp/film.hpp>
 #include <tinypbrt/detail/cpp/filter.hpp>
 #include <tinypbrt/detail/cpp/integrator.hpp>
@@ -28,6 +27,7 @@
 #include <tinypbrt/detail/cpp/object.hpp>
 #include <tinypbrt/detail/cpp/object_instance.hpp>
 #include <tinypbrt/detail/cpp/options.hpp>
+#include <tinypbrt/detail/cpp/result.hpp>
 #include <tinypbrt/detail/cpp/sampler.hpp>
 #include <tinypbrt/detail/cpp/scene.hpp>
 #include <tinypbrt/detail/cpp/shape.hpp>

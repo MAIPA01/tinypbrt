@@ -4,8 +4,8 @@
 
 #include <tinypbrt/detail/fwd_internal.h>
 
-#include <tinypbrt/detail/error.h>
 #include <tinypbrt/detail/load_options.h>
+#include <tinypbrt/detail/result.h>
 #include <tinypbrt/detail/transform_internal.h>
 
 #ifdef __cplusplus
@@ -23,7 +23,7 @@ extern "C" {
 	 */
 	typedef struct tpbrt_load_settings_t {
 		/// @brief Combination of tpbrt_load_option_flag_t values.
-		tpbrt_uint_t flags;
+		tpbrt_load_option_flags_t flags;
 		/// @brief Segments along every Bezier segment of a converted curve (>= 1, 0 = 2^splitdepth of the curve).
 		tpbrt_uint_t curve_segments;
 		/// @brief Segments across a ribbon or around a tube (>= 1, 0 = 1 for a ribbon and 6 for a tube).
@@ -62,10 +62,10 @@ extern "C" {
 	 * @brief Resolves public load options to load settings.
 	 * @param options Load options, TPBRT_NULL for the default options. Only fields within options->size are read.
 	 * @param settings Output load settings.
-	 * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_INVALID_LOAD_OPTIONS, TPBRT_ERROR_NONE).
+	 * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_INVALID_LOAD_OPTIONS).
 	 * @ingroup load-options-private
 	 */
-	tpbrt_error_t tpbrt_load_settings_init(const tpbrt_load_options_t* options, tpbrt_load_settings_t* settings);
+	tpbrt_result_t tpbrt_load_settings_init(const tpbrt_load_options_t* options, tpbrt_load_settings_t* settings);
 
 	/**
 	 * @brief Applies the options that work on the whole loaded scene, in this order: TPBRT_LOAD_OPTION_FLAG_CONVERT_TO_RHS,
@@ -74,24 +74,37 @@ extern "C" {
 	 * @param settings Load settings.
 	 * @param transforms_list_builder Builder of the scene transforms (new matrices are deduplicated like the others).
 	 * @param scene Loaded scene.
-	 * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_OUT_OF_MEMORY, TPBRT_ERROR_NONE).
+	 * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_OUT_OF_MEMORY).
 	 * @ingroup load-options-private
 	 */
-	tpbrt_error_t tpbrt_load_settings_apply_to_scene(const tpbrt_load_settings_t* settings,
-													 tpbrt_transforms_list_builder_t* transforms_list_builder,
-													 tpbrt_scene_t* scene);
+	tpbrt_result_t tpbrt_load_settings_apply_to_scene(const tpbrt_load_settings_t* settings,
+	  tpbrt_transforms_list_builder_t* transforms_list_builder, tpbrt_scene_t* scene);
 
 	/**
-	 * @brief Checks if the given flag is set.
+	 * @brief Checks if the given flag is set. A flag which implies other flags (e.g.
+	 * TPBRT_LOAD_OPTION_FLAG_CONVERT_SPECTRA_TO_RGB) is set only together with all of them.
 	 * @param settings Load settings.
 	 * @param flag Flag to check.
-	 * @return TPBRT_TRUE if the flag is set else TPBRT_FALSE.
+	 * @return TPBRT_TRUE if every bit of the flag is set else TPBRT_FALSE.
 	 * @ingroup load-options-private
 	 */
-	static inline tpbrt_bool_t tpbrt_load_settings_has(const tpbrt_load_settings_t* const settings,
-													   const tpbrt_load_option_flag_t flag) {
-		return (settings->flags & (tpbrt_uint_t)flag) != 0u ? TPBRT_TRUE : TPBRT_FALSE;
-	}
+	tpbrt_bool_t tpbrt_load_settings_has(const tpbrt_load_settings_t* settings, tpbrt_load_option_flag_t flag);
+
+	/**
+	 * @brief Checks if any option changing spectra is set (builtin spectra and scattering, spectrum files, rgb).
+	 * @param settings Load settings.
+	 * @return TPBRT_TRUE when spectra of the objects have to be processed.
+	 * @ingroup load-options-private
+	 */
+	tpbrt_bool_t tpbrt_load_settings_has_spectrum_flags(const tpbrt_load_settings_t* settings);
+
+	/**
+	 * @brief Checks if the scene gets a TPBRT_SCENE_EXTENSION_TYPE_TEXTURE_IMAGES extension.
+	 * @param settings Load settings.
+	 * @return TPBRT_TRUE when image map textures or procedural textures become images.
+	 * @ingroup load-options-private
+	 */
+	tpbrt_bool_t tpbrt_load_settings_wants_texture_images(const tpbrt_load_settings_t* settings);
 
 #ifdef __cplusplus
 }

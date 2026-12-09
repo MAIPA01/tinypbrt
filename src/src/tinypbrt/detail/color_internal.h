@@ -6,7 +6,7 @@
 
 #include <tinypbrt/detail/color.h>
 
-#include <tinypbrt/detail/error.h>
+#include <tinypbrt/detail/result.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -144,18 +144,18 @@ extern "C" {
 	 * @brief Returns color space based on string value.
 	 * @param color_space_str String which is convertible to color space.
 	 * @param color_space_out Output color space value.
-	 * @return Error code (most possible TPBRT_ERROR_INVALID_COLOR_SPACE, TPBRT_ERROR_NONE).
+	 * @return Result code (most possible TPBRT_ERROR_INVALID_COLOR_SPACE).
 	 * @ingroup color-private
 	 */
-	tpbrt_error_t tpbrt_color_space_from_string(tpbrt_string_t color_space_str, tpbrt_color_space_t* color_space_out);
+	tpbrt_result_t tpbrt_color_space_from_string(tpbrt_string_t color_space_str, tpbrt_color_space_t* color_space_out);
 	/**
 	 * @brief Returns spectrum builtin based on string value.
 	 * @param builtin_str String which is convertible to spectrum builtin.
 	 * @param builtin_out Output spectrum builtin value.
-	 * @return Error code (most possible TPBRT_ERROR_INVALID_SPECTRUM_BUILTIN, TPBRT_ERROR_NONE).
+	 * @return Result code (most possible TPBRT_ERROR_INVALID_SPECTRUM_BUILTIN).
 	 * @ingroup color-private
 	 */
-	tpbrt_error_t tpbrt_spectrum_builtin_from_string(tpbrt_string_t builtin_str, tpbrt_spectrum_builtin_t* builtin_out);
+	tpbrt_result_t tpbrt_spectrum_builtin_from_string(tpbrt_string_t builtin_str, tpbrt_spectrum_builtin_t* builtin_out);
 
 	/**
 	 * @brief Frees rgb arrays.
@@ -168,10 +168,10 @@ extern "C" {
 	 * @brief Copies wavelengths array.
 	 * @param dst Destination array.
 	 * @param src Source array.
-	 * @return Error code (most possible TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_OUT_OF_MEMORY, TPBRT_ERROR_NONE).
+	 * @return Result code (most possible TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_OUT_OF_MEMORY).
 	 * @ingroup color-private
 	 */
-	tpbrt_error_t tpbrt_wavelengths_array_copy(tpbrt_wavelength_array_t* dst, tpbrt_wavelength_array_t src);
+	tpbrt_result_t tpbrt_wavelengths_array_copy(tpbrt_wavelength_array_t* dst, tpbrt_wavelength_array_t src);
 	/**
 	 * @brief Frees wavelengths arrays.
 	 * @param wavelength_array Array to free.
@@ -183,10 +183,10 @@ extern "C" {
 	 * @brief Copies spectrum.
 	 * @param dst Destination array.
 	 * @param src Source array.
-	 * @return Error code (most possible TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_OUT_OF_MEMORY, TPBRT_ERROR_NONE).
+	 * @return Result code (most possible TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_OUT_OF_MEMORY).
 	 * @ingroup color-private
 	 */
-	tpbrt_error_t tpbrt_spectrum_copy(tpbrt_spectrum_t* dst, const tpbrt_spectrum_t* src);
+	tpbrt_result_t tpbrt_spectrum_copy(tpbrt_spectrum_t* dst, const tpbrt_spectrum_t* src);
 	/**
 	 * @brief Frees spectrum.
 	 * @param spectrum Spectrum to free.

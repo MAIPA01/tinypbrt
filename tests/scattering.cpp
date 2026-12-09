@@ -124,7 +124,7 @@ TEST(scattering, every_builtin_name_parses) {
 }
 
 TEST(scattering, coord_sys_transform_uses_the_stored_system) {
-	// regression: tpbrt_coord_system_map_get returns tpbrt_error_t (TPBRT_ERROR_NONE == 0 == TPBRT_FALSE)
+	// regression: tpbrt_coord_system_map_get returns tpbrt_result_t (TPBRT_SUCCESS == 0 == TPBRT_FALSE)
 	const Scene s("WorldBegin\n"
 				  "Translate 1 2 3\n"
 				  "CoordinateSystem \"a\"\n"
@@ -134,3 +134,73 @@ TEST(scattering, coord_sys_transform_uses_the_stored_system) {
 	ASSERT_TRUE(s.ok()) << s.error();
 	ASSERT_EQ(s->shapes.count, 1u);
 }
+
+// region RESOLVE_BUILTIN_SCATTERING
+namespace {
+	tpbrt_load_options_t resolve_scattering() {
+		tpbrt_load_options_t options = TPBRT_LOAD_OPTIONS_INIT;
+		options.flags				 = TPBRT_LOAD_OPTION_FLAG_RESOLVE_BUILTIN_SCATTERING;
+		return options;
+	}
+
+	void expect_rgb_near(const tpbrt_spectrum_t& sp, const float r, const float g, const float b) {
+		constexpr float Eps = 1e-3f;
+		ASSERT_EQ(sp.type, TPBRT_SPECTRUM_TYPE_RGB);
+		EXPECT_NEAR(sp.as.rgb.r, r, Eps);
+		EXPECT_NEAR(sp.as.rgb.g, g, Eps);
+		EXPECT_NEAR(sp.as.rgb.b, b, Eps);
+	}
+} // namespace
+
+/// NOLINTBEGIN(readability-magic-numbers)
+TEST(scattering, resolve_media_preset) {
+	const tpbrt_load_options_t options = resolve_scattering();
+	const Scene s("MakeNamedMedium \"m\" \"string type\" \"homogeneous\" \"string preset\" \"Apple\" \"float g\" 0.5\n"
+				  "WorldBegin\n",
+	  &options);
+	ASSERT_TRUE(s.ok()) << s.error();
+	const tpbrt_media_homogeneous_params_t& m = s->medias.medias[0].as.homogeneous;
+	ASSERT_EQ(m.scattering.type, TPBRT_MEDIA_SCATTERING_VALUE_SIGMA);
+	// pbrt-v4 media.cpp: sigma_prime_s RGB(2.29, 2.39, 1.97), sigma_a RGB(0.0030, 0.0034, 0.046)
+	expect_rgb(m.scattering.as.sigma.a, 0.0030f, 0.0034f, 0.046f);
+	expect_rgb(m.scattering.as.sigma.s, 2.29f, 2.39f, 1.97f);
+	EXPECT_FLOAT_EQ(m.g, 0.5f) << "media keep g, like pbrt-v4";
+}
+
+TEST(scattering, resolve_subsurface_name_sets_g_to_zero) {
+	const tpbrt_load_options_t options = resolve_scattering();
+	const Scene s("WorldBegin\nMaterial \"subsurface\" \"string name\" \"Skin1\" \"float g\" 0.7\n", &options);
+	ASSERT_TRUE(s.ok()) << s.error();
+	const tpbrt_material_subsurface_params_t& m = last_material(s).as.subsurface;
+	ASSERT_EQ(m.scattering.type, TPBRT_MATERIAL_SUBSURFACE_SCATTERING_VALUE_SIGMA);
+	expect_rgb(spectrum(m.scattering.as.sigma.a), 0.032f, 0.17f, 0.48f);
+	expect_rgb(spectrum(m.scattering.as.sigma.s), 0.74f, 0.88f, 1.01f);
+	ASSERT_EQ(spectrum(m.g).type, TPBRT_SPECTRUM_TYPE_CONSTANT);
+	EXPECT_EQ(spectrum(m.g).as.constant, 0.0f) << "the values are reduced scattering coefficients";
+}
+
+TEST(scattering, resolve_converts_srgb_to_the_color_space) {
+	const tpbrt_load_options_t options = resolve_scattering();
+	const Scene s("ColorSpace \"rec2020\"\n"
+				  "MakeNamedMedium \"m\" \"string type\" \"homogeneous\" \"string preset\" \"Apple\"\nWorldBegin\n",
+	  &options);
+	ASSERT_TRUE(s.ok()) << s.error();
+	// BT.709 to BT.2020 (both D65): [0.6274 0.3293 0.0433; 0.0691 0.9195 0.0114; 0.0164 0.0880 0.8956]
+	expect_rgb_near(s->medias.medias[0].as.homogeneous.scattering.as.sigma.s, 2.3091f, 2.3783f, 2.0122f);
+}
+
+TEST(scattering, resolve_with_rgb_conversion) {
+	tpbrt_load_options_t options = resolve_scattering();
+	options.flags |= TPBRT_LOAD_OPTION_FLAG_CONVERT_SPECTRA_TO_RGB;
+	const Scene s("MakeNamedMedium \"m\" \"string type\" \"uniformgrid\" \"string preset\" \"Ketchup\"\n"
+				  "  \"integer nx\" 1 \"integer ny\" 1 \"integer nz\" 1 \"float density\" [ 1 ]\nWorldBegin\n",
+	  &options);
+	ASSERT_TRUE(s.ok()) << s.error();
+	const tpbrt_media_scattering_t& sc = s->medias.medias[0].as.uniform_grid.scattering;
+	ASSERT_EQ(sc.type, TPBRT_MEDIA_SCATTERING_VALUE_SIGMA);
+	expect_rgb(sc.as.sigma.a, 0.061f, 0.97f, 1.45f);
+}
+
+/// NOLINTEND(readability-magic-numbers)
+
+// endregion

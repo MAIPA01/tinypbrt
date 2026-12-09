@@ -4,12 +4,12 @@
 
 #include <tinypbrt/detail/fwd.h>
 
-#include <tinypbrt/detail/error.h>
 #include <tinypbrt/detail/export.h>
 #include <tinypbrt/detail/light.h>
 #include <tinypbrt/detail/material.h>
 #include <tinypbrt/detail/math.h>
 #include <tinypbrt/detail/media.h>
+#include <tinypbrt/detail/result.h>
 #include <tinypbrt/detail/texture.h>
 
 #ifdef __cplusplus
@@ -286,10 +286,10 @@ extern "C" {
 	 * @param curve Curve parameters.
 	 * @param segment Index of the segment (less than tpbrt_shape_curve_segments_count()).
 	 * @param out_points Output control points of the cubic Bezier.
-	 * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_INDEX_OUT_OF_RANGE, TPBRT_ERROR_NONE).
+	 * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_INDEX_OUT_OF_RANGE).
 	 * @ingroup shape-public
 	 */
-	TPBRT_API tpbrt_error_t tpbrt_shape_curve_get_bezier_segment(const tpbrt_shape_curve_params_t* curve, tpbrt_size_t segment,
+	TPBRT_API tpbrt_result_t tpbrt_shape_curve_get_bezier_segment(const tpbrt_shape_curve_params_t* curve, tpbrt_size_t segment,
 	  tpbrt_point3_t out_points[4]);
 
 #ifdef __cplusplus

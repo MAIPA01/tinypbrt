@@ -143,7 +143,7 @@ def main():
 // clang-format off
 """)
     for c in ("X", "Y", "Z"):
-        o.append("const tpbrt_float_t tpbrt_cie_%s[TPBRT_CIE_SAMPLES] = {" % c.lower())
+        o.append("const tpbrt_float_t TPBRT_CIE_%s[TPBRT_CIE_SAMPLES] = {" % c)
         vals = [fmt(v) for v in cie[c]]
         for i in range(0, len(vals), 8):
             o.append("\t" + ", ".join(vals[i:i + 8]) + ",")
@@ -151,17 +151,17 @@ def main():
     for name, array, norm in BUILTINS:
         lam, val = spectra[name]
         o.append("/// @brief %s (pbrt-v4 %s%s)." % (name, array, ", normalized" if norm else ""))
-        o.append("static const tpbrt_wavelength_t spectrum_%s[] = {" % array.lower())
+        o.append("static const tpbrt_wavelength_t SPECTRUM_%s[] = {" % array.upper())
         pairs = ["{ %s, %s }" % (fmt(l), fmt(v)) for l, v in zip(lam, val)]
         for i in range(0, len(pairs), 4):
             o.append("\t" + ", ".join(pairs[i:i + 4]) + ",")
         o.append("};\n")
-    o.append("const tpbrt_builtin_spectrum_data_t tpbrt_builtin_spectra[TPBRT_SPECTRUM_BUILTIN_MAX_NUM] = {")
+    o.append("const tpbrt_builtin_spectrum_data_t TPBRT_BUILTIN_SPECTRA[TPBRT_SPECTRUM_BUILTIN_MAX_NUM] = {")
     for name, array, norm in BUILTINS:
-        o.append("\t{ spectrum_%s, sizeof(spectrum_%s) / sizeof(spectrum_%s[0]) }, // %s" % ((array.lower(),) * 3 + (name,)))
+        o.append("\t{ SPECTRUM_%s, sizeof(SPECTRUM_%s) / sizeof(SPECTRUM_%s[0]) }, // %s" % ((array.upper(),) * 3 + (name,)))
     o.append("};\n")
     builtin_enum = {"illum-acesD60": "TPBRT_SPECTRUM_BUILTIN_ILLUM_ACES_D60", "stdillum-D65": "TPBRT_SPECTRUM_BUILTIN_STD_ILLUM_D65"}
-    o.append("const tpbrt_color_space_data_t tpbrt_color_spaces[TPBRT_COLOR_SPACE_MAX_NUM] = {")
+    o.append("const tpbrt_color_space_data_t TPBRT_COLOR_SPACES[TPBRT_COLOR_SPACE_MAX_NUM] = {")
     for name, m, illum in spaces:
         rows = ", ".join("{ %s }" % ", ".join("%.17g" % v for v in row) for row in m)
         o.append("\t{ { %s }, %s }, // %s" % (rows, builtin_enum[illum], name))

@@ -3,7 +3,6 @@
 #include <tinypbrt/detail/image_internal.h>
 
 #include <tinypbrt/detail/common_internal.h>
-
 #include <tinypbrt/detail/memory_internal.h>
 
 #pragma region PFM
@@ -39,14 +38,14 @@ static tpbrt_string_t tpbrt_pfm_read_word(tpbrt_pfm_reader_t* const reader) {
  * Numbers are read independently of the C locale.
  * @ingroup image-private
  */
-static tpbrt_error_t tpbrt_pfm_read_header(tpbrt_pfm_reader_t* const reader, tpbrt_image_t* const out_image,
-										   tpbrt_bool_t* const out_little_endian) {
-	static const tpbrt_string_t RgbMagic  = TPBRT_STRING_INIT("PF");
-	static const tpbrt_string_t GrayMagic = TPBRT_STRING_INIT("Pf");
+static tpbrt_result_t tpbrt_pfm_read_header(tpbrt_pfm_reader_t* const reader, tpbrt_image_t* const out_image,
+  tpbrt_bool_t* const out_little_endian) {
+	static const tpbrt_string_t RGB_MAGIC  = TPBRT_STRING_INIT("PF");
+	static const tpbrt_string_t GRAY_MAGIC = TPBRT_STRING_INIT("Pf");
 
-	const tpbrt_string_t magic			  = tpbrt_pfm_read_word(reader);
-		if (tpbrt_string_equals(magic, RgbMagic) == TPBRT_TRUE) { out_image->channels = 3u; }
-		else if (tpbrt_string_equals(magic, GrayMagic) == TPBRT_TRUE) { out_image->channels = 1u; }
+	const tpbrt_string_t magic			   = tpbrt_pfm_read_word(reader);
+		if (tpbrt_string_equals(magic, RGB_MAGIC) == TPBRT_TRUE) { out_image->channels = TPBRT_IMAGE_CHANNELS_RGB; }
+		else if (tpbrt_string_equals(magic, GRAY_MAGIC) == TPBRT_TRUE) { out_image->channels = TPBRT_IMAGE_CHANNELS_GRAY; }
 		else { return TPBRT_ERROR_INVALID_IMAGE; }
 
 	tpbrt_int_t dimensions[2];
@@ -68,7 +67,7 @@ static tpbrt_error_t tpbrt_pfm_read_header(tpbrt_pfm_reader_t* const reader, tpb
 	out_image->width   = (tpbrt_uint_t)dimensions[0];
 	out_image->height  = (tpbrt_uint_t)dimensions[1];
 	*out_little_endian = scale < 0.0f ? TPBRT_TRUE : TPBRT_FALSE;
-	return TPBRT_ERROR_NONE;
+	return TPBRT_SUCCESS;
 }
 
 /**
@@ -76,18 +75,22 @@ static tpbrt_error_t tpbrt_pfm_read_header(tpbrt_pfm_reader_t* const reader, tpb
  * @ingroup image-private
  */
 static tpbrt_float_t tpbrt_pfm_read_float(const tpbrt_byte_t* const bytes, const tpbrt_bool_t little_endian) {
-	static const tpbrt_uint_t BitsPerByte = 8u;
-	uint32_t bits						  = 0u;
-		for (tpbrt_size_t i = 0u; i < sizeof(bits); ++i) {
-			const tpbrt_size_t byte = little_endian == TPBRT_TRUE ? sizeof(bits) - 1u - i : i;
-			bits					= (bits << BitsPerByte) | bytes[byte];
+	static const tpbrt_uint_t BITS_PER_BYTE = 8u;
+
+	// reading another member of a union reinterprets the bits in C
+	union {
+		uint32_t bits;
+		tpbrt_float_t value;
+	} pun = { .bits = 0u };
+
+		for (tpbrt_size_t i = 0u; i < sizeof(pun.bits); ++i) {
+			const tpbrt_size_t byte = little_endian == TPBRT_TRUE ? sizeof(pun.bits) - 1u - i : i;
+			pun.bits				= (pun.bits << BITS_PER_BYTE) | bytes[byte];
 		}
-	tpbrt_float_t value;
-	memcpy(&value, &bits, sizeof(value));
-	return value;
+	return pun.value;
 }
 
-tpbrt_error_t tpbrt_image_decode_pfm(const tpbrt_byte_t* const data, const tpbrt_size_t size, tpbrt_image_t* const out_image) {
+tpbrt_result_t tpbrt_image_decode_pfm(const tpbrt_byte_t* const data, const tpbrt_size_t size, tpbrt_image_t* const out_image) {
 		if (data == TPBRT_NULL || out_image == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	tpbrt_pfm_reader_t reader = {
@@ -96,8 +99,8 @@ tpbrt_error_t tpbrt_image_decode_pfm(const tpbrt_byte_t* const data, const tpbrt
 		.pos  = 0u,
 	};
 	tpbrt_bool_t little_endian = TPBRT_TRUE;
-	const tpbrt_error_t err	   = tpbrt_pfm_read_header(&reader, out_image, &little_endian);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+	const tpbrt_result_t err   = tpbrt_pfm_read_header(&reader, out_image, &little_endian);
+		if (err != TPBRT_SUCCESS) { return err; }
 
 	const tpbrt_size_t row_values = (tpbrt_size_t)out_image->width * out_image->channels;
 		if (row_values > SIZE_MAX / out_image->height / sizeof(tpbrt_float_t)) { return TPBRT_ERROR_INVALID_IMAGE; }
@@ -119,40 +122,33 @@ tpbrt_error_t tpbrt_image_decode_pfm(const tpbrt_byte_t* const data, const tpbrt
 	out_image->f32_pixels = pixels;
 	out_image->format	  = TPBRT_IMAGE_FORMAT_F32;
 	out_image->linear	  = TPBRT_TRUE;
-	return TPBRT_ERROR_NONE;
+	return TPBRT_SUCCESS;
 }
 
 #pragma endregion
 
-#if defined(TINYPBRT_LOAD_IMAGES)
 /**
  * @brief Checks the magic number of OpenEXR (0x76, 0x2f, 0x31, 0x01).
  * @ingroup image-private
  */
 static tpbrt_bool_t tpbrt_image_is_exr(const tpbrt_byte_t* const data, const tpbrt_size_t size) {
-	static const tpbrt_byte_t Magic[] = { 0x76u, 0x2Fu, 0x31u, 0x01u };
-	return size >= sizeof(Magic) && memcmp(data, Magic, sizeof(Magic)) == 0 ? TPBRT_TRUE : TPBRT_FALSE;
+	static const tpbrt_byte_t MAGIC[] = { 0x76u, 0x2Fu, 0x31u, 0x01u };
+	return size >= sizeof(MAGIC) && memcmp(data, MAGIC, sizeof(MAGIC)) == 0 ? TPBRT_TRUE : TPBRT_FALSE;
 }
-#endif
 
 /**
  * @brief Checks the magic number of PFM ("PF" or "Pf" followed by whitespace).
  * @ingroup image-private
  */
 static tpbrt_bool_t tpbrt_image_is_pfm(const tpbrt_byte_t* const data, const tpbrt_size_t size) {
-	static const tpbrt_size_t MagicSize = 3u;
-	return size >= MagicSize && data[0] == 'P' && (data[1] == 'F' || data[1] == 'f') && isspace(data[2]) != 0 ? TPBRT_TRUE :
-																												TPBRT_FALSE;
+	static const tpbrt_size_t MAGIC_SIZE = 3u;
+	return size >= MAGIC_SIZE && data[0] == 'P' && (data[1] == 'F' || data[1] == 'f') && isspace(data[2]) != 0 ? TPBRT_TRUE :
+																												 TPBRT_FALSE;
 }
 
-tpbrt_error_t tpbrt_image_decode(const tpbrt_byte_t* const data, const tpbrt_size_t size, tpbrt_image_t* const out_image) {
+tpbrt_result_t tpbrt_image_decode(const tpbrt_byte_t* const data, const tpbrt_size_t size, tpbrt_image_t* const out_image) {
 		if (data == TPBRT_NULL || out_image == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 		if (tpbrt_image_is_pfm(data, size) == TPBRT_TRUE) { return tpbrt_image_decode_pfm(data, size, out_image); }
-#if defined(TINYPBRT_LOAD_IMAGES)
 		if (tpbrt_image_is_exr(data, size) == TPBRT_TRUE) { return tpbrt_image_decode_exr(data, size, out_image); }
 	return tpbrt_image_decode_stb(data, size, out_image);
-#else
-	// only PFM is built in, EXR and the stb_image formats need TINYPBRT_ENABLE_LOAD_IMAGES
-	return TPBRT_ERROR_FEATURE_DISABLED;
-#endif
 }

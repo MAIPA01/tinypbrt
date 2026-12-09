@@ -14,7 +14,6 @@
 #include <tinypbrt/detail/cpp/accelerator.hpp>
 #include <tinypbrt/detail/cpp/camera.hpp>
 #include <tinypbrt/detail/cpp/common.hpp>
-#include <tinypbrt/detail/cpp/error.hpp>
 #include <tinypbrt/detail/cpp/film.hpp>
 #include <tinypbrt/detail/cpp/filter.hpp>
 #include <tinypbrt/detail/cpp/integrator.hpp>
@@ -24,6 +23,7 @@
 #include <tinypbrt/detail/cpp/object.hpp>
 #include <tinypbrt/detail/cpp/object_instance.hpp>
 #include <tinypbrt/detail/cpp/options.hpp>
+#include <tinypbrt/detail/cpp/result.hpp>
 #include <tinypbrt/detail/cpp/sampler.hpp>
 #include <tinypbrt/detail/cpp/shape.hpp>
 #include <tinypbrt/detail/cpp/texture.hpp>
@@ -158,10 +158,10 @@ namespace tpbrt {
 
 		/// @brief Loads scene with given C loader.
 		template<class Loader>
-		[[nodiscard]] static result<scene> _load(const Loader& loader) {
+		[[nodiscard]] static expected<scene> _load(const Loader& loader) {
 			auto owned = std::unique_ptr<tpbrt_scene_t, deleter>(new tpbrt_scene_t {}); // NOLINT
 				// on error the C loader already freed everything it allocated, only the struct itself is left
-				if (const auto err = static_cast<error>(loader(owned.get())); err != error::NONE) {
+				if (const auto err = static_cast<result>(loader(owned.get())); err != result::Success) {
 					delete owned.release(); // NOLINT(cppcoreguidelines-owning-memory)
 					return err;
 				}
@@ -189,7 +189,7 @@ namespace tpbrt {
 		 * @param filepath Path to scene file.
 		 * @return Result with error code or with scene.
 		 */
-		[[nodiscard]] static result<scene> load_from_file(const std::string& filepath) {
+		[[nodiscard]] static expected<scene> load_from_file(const std::string& filepath) {
 			return _load([&](tpbrt_scene_t* const out) { return tpbrt_scene_load_from_file(filepath.c_str(), out); });
 		}
 
@@ -199,7 +199,8 @@ namespace tpbrt {
 		 * @param working_directory Directory used to resolve Include / Import and other relative paths.
 		 * @return Result with error code or with scene.
 		 */
-		[[nodiscard]] static result<scene> load_from_memory(const std::string& data, const std::string& working_directory = ".") {
+		[[nodiscard]] static expected<scene> load_from_memory(const std::string& data,
+		  const std::string& working_directory = ".") {
 			return _load([&](tpbrt_scene_t* const out) {
 				return tpbrt_scene_load_from_memory(data.c_str(), working_directory.c_str(), out);
 			});
@@ -211,9 +212,9 @@ namespace tpbrt {
 		 * @param working_directory Directory used to resolve Include / Import and other relative paths.
 		 * @return Result with error code or with scene.
 		 */
-		[[nodiscard]] static result<scene> load_from_memory(const char_t* const data,
+		[[nodiscard]] static expected<scene> load_from_memory(const char_t* const data,
 		  const std::string& working_directory = ".") {
-				if (data == nullptr) { return error::INVALID_POINTER; }
+				if (data == nullptr) { return result::InvalidPointer; }
 			return _load([&](tpbrt_scene_t* const out) {
 				return tpbrt_scene_load_from_memory(data, working_directory.c_str(), out);
 			});
@@ -226,7 +227,7 @@ namespace tpbrt {
 	 * @return Result with error code or with scene.
 	 * @ingroup scene-cpp-public
 	 */
-	[[nodiscard]] inline result<scene> load_scene_from_file(const std::string& filepath) {
+	[[nodiscard]] inline expected<scene> load_scene_from_file(const std::string& filepath) {
 		return scene::load_from_file(filepath);
 	}
 
@@ -237,7 +238,7 @@ namespace tpbrt {
 	 * @return Result with error code or with scene.
 	 * @ingroup scene-cpp-public
 	 */
-	[[nodiscard]] inline result<scene> load_scene_from_memory(const std::string& data,
+	[[nodiscard]] inline expected<scene> load_scene_from_memory(const std::string& data,
 	  const std::string& working_directory = ".") {
 		return scene::load_from_memory(data, working_directory);
 	}
@@ -249,7 +250,7 @@ namespace tpbrt {
 	 * @return Result with error code or with scene.
 	 * @ingroup scene-cpp-public
 	 */
-	[[nodiscard]] inline result<scene> load_scene_from_memory(const char_t* const data,
+	[[nodiscard]] inline expected<scene> load_scene_from_memory(const char_t* const data,
 	  const std::string& working_directory = ".") {
 		return scene::load_from_memory(data, working_directory);
 	}

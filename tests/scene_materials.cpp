@@ -144,6 +144,8 @@ TEST(scene_materials, interface_and_invalid) {
 }
 
 TEST(scene_materials, error_after_spectrum_does_not_leak) {
-	EXPECT_NE(Scene("WorldBegin\nMaterial \"coateddiffuse\" \"spectrum albedo\" [ 400 1 700 1 ] \"integer maxdepth\" [ 1 2 ]\n").error(),
-	  TPBRT_ERROR_NONE);
+	EXPECT_NE(
+	  Scene("WorldBegin\nMaterial \"coateddiffuse\" \"spectrum albedo\" [ 400 1 700 1 ] \"integer maxdepth\" [ 1 2 ]\n").error(),
+	  TPBRT_SUCCESS
+	);
 }

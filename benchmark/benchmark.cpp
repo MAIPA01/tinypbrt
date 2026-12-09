@@ -13,19 +13,19 @@
 
 namespace {
 
-	void fail(benchmark::State& state, const tpbrt_error_t err) {
+	void fail(benchmark::State& state, const tpbrt_result_t err) {
 		static constexpr uint8_t MessageSize = 128u;
 
 		char message[MessageSize]			  = {};
-		tpbrt_get_error_message(err, message, sizeof(message));
+		tpbrt_get_result_message(err, message, sizeof(message));
 		state.SkipWithError(message);
 	}
 
 	void run_load(benchmark::State& state, const std::string& source, const std::int64_t items) {
 			for (auto _ : state) {
 				tpbrt_scene_t scene;
-				const tpbrt_error_t err = tpbrt_scene_load_from_memory(source.c_str(), ".", &scene);
-					if (err != TPBRT_ERROR_NONE) {
+				const tpbrt_result_t err = tpbrt_scene_load_from_memory(source.c_str(), ".", &scene);
+					if (err != TPBRT_SUCCESS) {
 						fail(state, err);
 						return;
 					}
@@ -98,9 +98,8 @@ namespace {
 		}
 			for (auto _ : state) {
 				tpbrt_scene_t scene;
-				const tpbrt_error_t err = tpbrt_scene_load_from_file(path.c_str(), &scene);
-					if (err != TPBRT_ERROR_NONE) {
-						fail(state, err);
+					if (const tpbrt_result_t res = tpbrt_scene_load_from_file(path.c_str(), &scene); res != TPBRT_SUCCESS) {
+						fail(state, res);
 						break;
 					}
 				tpbrt_scene_free(&scene);
@@ -119,17 +118,17 @@ namespace {
 		}
 
 		void TearDown(benchmark::State&) override {
-				if (_err == TPBRT_ERROR_NONE) { tpbrt_scene_free(&_scene); }
+				if (_err == TPBRT_SUCCESS) { tpbrt_scene_free(&_scene); }
 		}
 
 	protected:
 		std::string _source;
 		tpbrt_scene_t _scene {};
-		tpbrt_error_t _err = TPBRT_ERROR_NONE;
+		tpbrt_result_t _err = TPBRT_SUCCESS;
 	};
 
 	BENCHMARK_DEFINE_F(loaded_scene, resolve_shape_handles)(benchmark::State& state) {
-			if (_err != TPBRT_ERROR_NONE) {
+			if (_err != TPBRT_SUCCESS) {
 				fail(state, _err);
 				return;
 			}
@@ -150,7 +149,7 @@ namespace {
 	BENCHMARK_REGISTER_F(loaded_scene, resolve_shape_handles)->Arg(1000)->Arg(10000);
 
 	BENCHMARK_DEFINE_F(loaded_scene, material_by_name)(benchmark::State& state) {
-			if (_err != TPBRT_ERROR_NONE) {
+			if (_err != TPBRT_SUCCESS) {
 				fail(state, _err);
 				return;
 			}
@@ -180,8 +179,8 @@ namespace {
 			const std::int64_t size = static_cast<std::int64_t>(ss.str().size());
 				for (auto _ : state) {
 					tpbrt_scene_t scene;
-					const tpbrt_error_t err = tpbrt_scene_load_from_file(path.c_str(), &scene);
-						if (err != TPBRT_ERROR_NONE) {
+					const tpbrt_result_t err = tpbrt_scene_load_from_file(path.c_str(), &scene);
+						if (err != TPBRT_SUCCESS) {
 							fail(state, err);
 							break;
 						}

@@ -6,7 +6,7 @@
 
 #include <tinypbrt/detail/film.h>
 
-#include <tinypbrt/detail/error.h>
+#include <tinypbrt/detail/result.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -21,37 +21,37 @@ extern "C" {
 	 * @brief Returns film type based on string value.
 	 * @param type_str String which is convertible to film type.
 	 * @param type Output film type value.
-	 * @return Error code (most possible TPBRT_ERROR_INVALID_FILM_TYPE, TPBRT_ERROR_NONE).
+	 * @return Result code (most possible TPBRT_ERROR_INVALID_FILM_TYPE).
 	 * @ingroup film-private
 	 */
-	tpbrt_error_t tpbrt_film_type_from_string(tpbrt_string_t type_str, tpbrt_film_type_t* type);
+	tpbrt_result_t tpbrt_film_type_from_string(tpbrt_string_t type_str, tpbrt_film_type_t* type);
 
 	/**
 	 * @brief Returns film sensor based on string value.
 	 * @param sensor_str String which is convertible to film sensor.
 	 * @param sensor Output film sensor value.
-	 * @return Error code (most possible TPBRT_ERROR_INVALID_FILM_SENSOR, TPBRT_ERROR_NONE).
+	 * @return Result code (most possible TPBRT_ERROR_INVALID_FILM_SENSOR).
 	 * @ingroup film-private
 	 */
-	tpbrt_error_t tpbrt_film_sensor_from_string(tpbrt_string_t sensor_str, tpbrt_film_sensor_t* sensor);
+	tpbrt_result_t tpbrt_film_sensor_from_string(tpbrt_string_t sensor_str, tpbrt_film_sensor_t* sensor);
 
 	/**
 	 * @brief Initializes default film.
 	 * @param film Output film data.
-	 * @return Error code (most possible TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
+	 * @return Result code (most possible TPBRT_ERROR_INVALID_POINTER).
 	 * @ingroup film-private
 	 */
-	tpbrt_error_t tpbrt_film_init_default(tpbrt_film_t* film);
+	tpbrt_result_t tpbrt_film_init_default(tpbrt_film_t* film);
 
 	/**
 	 * @brief Initializes film.
 	 * @param type_str Film type string.
 	 * @param params Parameters list.
 	 * @param film Output film data.
-	 * @return Error code (most possible TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_INVALID_FILM_TYPE, TPBRT_ERROR_INVALID_FILM_SENSOR, TPBRT_ERROR_NONE).
+	 * @return Result code (most possible TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_INVALID_FILM_TYPE, TPBRT_ERROR_INVALID_FILM_SENSOR).
 	 * @ingroup film-private
 	 */
-	tpbrt_error_t tpbrt_film_init(tpbrt_string_t type_str, const tpbrt_params_list_t* params, tpbrt_film_t* film);
+	tpbrt_result_t tpbrt_film_init(tpbrt_string_t type_str, const tpbrt_params_list_t* params, tpbrt_film_t* film);
 
 	/**
 	 * @brief Frees all film resources.

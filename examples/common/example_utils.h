@@ -16,20 +16,20 @@ const char* example_name(const char* const* names, size_t count, unsigned value)
 #define EXAMPLE_NAME(table, value) example_name((table), sizeof(table) / sizeof((table)[0]), (unsigned)(value))
 
 /* Nazwy typów z pliku sceny, indeksowane wartością enuma (rozmiar tablic = *_MAX_NUM). */
-extern const char* const example_camera_names[TPBRT_CAMERA_TYPE_MAX_NUM];
-extern const char* const example_film_names[TPBRT_FILM_TYPE_MAX_NUM];
-extern const char* const example_sampler_names[TPBRT_SAMPLER_TYPE_MAX_NUM];
-extern const char* const example_integrator_names[TPBRT_INTEGRATOR_TYPE_MAX_NUM];
-extern const char* const example_filter_names[TPBRT_FILTER_TYPE_MAX_NUM];
-extern const char* const example_accelerator_names[TPBRT_ACCELERATOR_TYPE_MAX_NUM];
-extern const char* const example_shape_names[TPBRT_SHAPE_TYPE_MAX_NUM];
-extern const char* const example_material_names[TPBRT_MATERIAL_TYPE_MAX_NUM];
-extern const char* const example_texture_class_names[TPBRT_TEXTURE_CLASS_MAX_NUM];
-extern const char* const example_light_names[TPBRT_LIGHT_SOURCE_TYPE_MAX_NUM];
-extern const char* const example_media_names[TPBRT_MEDIA_TYPE_MAX_NUM];
+extern const char* const EXAMPLE_CAMERA_NAMES[TPBRT_CAMERA_TYPE_MAX_NUM];
+extern const char* const EXAMPLE_FILM_NAMES[TPBRT_FILM_TYPE_MAX_NUM];
+extern const char* const EXAMPLE_SAMPLER_NAMES[TPBRT_SAMPLER_TYPE_MAX_NUM];
+extern const char* const EXAMPLE_INTEGRATOR_NAMES[TPBRT_INTEGRATOR_TYPE_MAX_NUM];
+extern const char* const EXAMPLE_FILTER_NAMES[TPBRT_FILTER_TYPE_MAX_NUM];
+extern const char* const EXAMPLE_ACCELERATOR_NAMES[TPBRT_ACCELERATOR_TYPE_MAX_NUM];
+extern const char* const EXAMPLE_SHAPE_NAMES[TPBRT_SHAPE_TYPE_MAX_NUM];
+extern const char* const EXAMPLE_MATERIAL_NAMES[TPBRT_MATERIAL_TYPE_MAX_NUM];
+extern const char* const EXAMPLE_TEXTURE_CLASS_NAMES[TPBRT_TEXTURE_CLASS_MAX_NUM];
+extern const char* const EXAMPLE_LIGHT_NAMES[TPBRT_LIGHT_SOURCE_TYPE_MAX_NUM];
+extern const char* const EXAMPLE_MEDIA_NAMES[TPBRT_MEDIA_TYPE_MAX_NUM];
 
-/** Wypisuje kod błędu i jego opis z tpbrt_get_error_message na stderr. */
-void example_print_error(const char* what, tpbrt_error_t err);
+/** Wypisuje kod błędu i jego opis z tpbrt_get_result_message na stderr. */
+void example_print_error(const char* what, tpbrt_result_t err);
 
 /** Wypisuje widmo (rgb, blackbody, stała, wbudowane, plik, pary długość fali/wartość). */
 void example_print_spectrum(FILE* out, const tpbrt_spectrum_t* s);

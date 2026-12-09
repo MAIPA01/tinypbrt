@@ -20,17 +20,17 @@ namespace tpbrt {
 	 */
 	enum class filter_type : uchar_t {
 		/// @copybrief TPBRT_FILTER_TYPE_BOX
-		BOX		 = TPBRT_FILTER_TYPE_BOX,
+		Box		 = TPBRT_FILTER_TYPE_BOX,
 		/// @copybrief TPBRT_FILTER_TYPE_GAUSSIAN
-		GAUSSIAN = TPBRT_FILTER_TYPE_GAUSSIAN,
+		Gaussian = TPBRT_FILTER_TYPE_GAUSSIAN,
 		/// @copybrief TPBRT_FILTER_TYPE_MITCHELL
-		MITCHELL = TPBRT_FILTER_TYPE_MITCHELL,
+		Mitchell = TPBRT_FILTER_TYPE_MITCHELL,
 		/// @copybrief TPBRT_FILTER_TYPE_SINC
-		SINC	 = TPBRT_FILTER_TYPE_SINC,
+		Sinc	 = TPBRT_FILTER_TYPE_SINC,
 		/// @copybrief TPBRT_FILTER_TYPE_TRIANGLE
-		TRIANGLE = TPBRT_FILTER_TYPE_TRIANGLE,
+		Triangle = TPBRT_FILTER_TYPE_TRIANGLE,
 		/// @copybrief TPBRT_FILTER_TYPE_MAX_NUM
-		MAX_NUM	 = TPBRT_FILTER_TYPE_MAX_NUM,
+		MaxNum	 = TPBRT_FILTER_TYPE_MAX_NUM,
 	};
 
 	/**
@@ -42,12 +42,12 @@ namespace tpbrt {
 	[[nodiscard]] constexpr std::string_view to_string(const filter_type type) noexcept {
 		using enum filter_type;
 			switch (type) {
-			case BOX:	   return "box";
-			case GAUSSIAN: return "gaussian";
-			case MITCHELL: return "mitchell";
-			case SINC:	   return "sinc";
-			case TRIANGLE: return "triangle";
-			case MAX_NUM:  return "maxnum";
+			case Box:	   return "box";
+			case Gaussian: return "gaussian";
+			case Mitchell: return "mitchell";
+			case Sinc:	   return "sinc";
+			case Triangle: return "triangle";
+			case MaxNum:   return "maxnum";
 			default:	   return "UNKNOWN";
 			}
 	}
@@ -119,13 +119,13 @@ namespace tpbrt {
 		[[nodiscard]] constexpr filter_type type() const noexcept { return static_cast<filter_type>(_native->type); }
 
 		/// @brief Returns true if type is gaussian.
-		[[nodiscard]] constexpr bool_t is_gaussian() const noexcept { return type() == filter_type::GAUSSIAN; }
+		[[nodiscard]] constexpr bool_t is_gaussian() const noexcept { return type() == filter_type::Gaussian; }
 
 		/// @brief Returns true if type is mitchell.
-		[[nodiscard]] constexpr bool_t is_mitchell() const noexcept { return type() == filter_type::MITCHELL; }
+		[[nodiscard]] constexpr bool_t is_mitchell() const noexcept { return type() == filter_type::Mitchell; }
 
 		/// @brief Returns true if type is sinc.
-		[[nodiscard]] constexpr bool_t is_sinc() const noexcept { return type() == filter_type::SINC; }
+		[[nodiscard]] constexpr bool_t is_sinc() const noexcept { return type() == filter_type::Sinc; }
 
 		/// @brief Returns gaussian parameters (std::nullopt if the type is different).
 		[[nodiscard]] constexpr std::optional<filter_gaussian_params> as_gaussian() const noexcept {
@@ -149,10 +149,10 @@ namespace tpbrt {
 		[[nodiscard]] constexpr variant_type to_variant() const noexcept {
 			using enum filter_type;
 				switch (type()) {
-				case GAUSSIAN: return _native->as.gaussian;
-				case MITCHELL: return _native->as.mitchell;
-				case SINC:	   return _native->as.sinc;
-				case MAX_NUM:  [[fallthrough]];
+				case Gaussian: return _native->as.gaussian;
+				case Mitchell: return _native->as.mitchell;
+				case Sinc:	   return _native->as.sinc;
+				case MaxNum:   [[fallthrough]];
 				default:	   break;
 				}
 			return std::nullopt;

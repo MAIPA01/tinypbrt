@@ -22,7 +22,7 @@ int main(const int argc, const char* const* const argv) {
 			return 1;
 		}
 
-	// result<scene>: either the loaded scene or an error code (no exceptions)
+	// expected<scene>: either the loaded scene or an error code (no exceptions)
 	auto loaded = tpbrt::load_scene_from_file(argv[1]);
 		if (!loaded) {
 			std::fprintf(stderr, "cannot load %s: %s\n", argv[1], tpbrt::to_string(loaded.get_error()).c_str());

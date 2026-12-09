@@ -22,7 +22,7 @@ namespace tpbrt_test {
 	};
 
 	template<typename E>
-	using from_string_fn_t = tpbrt_error_t (*)(tpbrt_string_t, E*);
+	using from_string_fn_t = tpbrt_result_t (*)(tpbrt_string_t, E*);
 
 	class UnterminatedString {
 	public:
@@ -44,7 +44,7 @@ namespace tpbrt_test {
 	};
 
 	template<typename E>
-	tpbrt_error_t call_from_string(const from_string_fn_t<E> fn, const std::string& text, E* const out) {
+	tpbrt_result_t call_from_string(const from_string_fn_t<E> fn, const std::string& text, E* const out) {
 		const UnterminatedString s(text);
 		return fn(s.get(), out);
 	}
@@ -58,7 +58,7 @@ namespace tpbrt_test {
 	}
 
 	template<typename E, std::size_t N>
-	void check_from_string(const from_string_fn_t<E> fn, const FromStringCase<E> (&cases)[N], const tpbrt_error_t invalid_error,
+	void check_from_string(const from_string_fn_t<E> fn, const FromStringCase<E> (&cases)[N], const tpbrt_result_t invalid_error,
 	  const E max_num) {
 		ASSERT_EQ(N, static_cast<std::size_t>(max_num)) << "test nie obejmuje wszystkich wartosci enuma";
 		std::set<int> values;
@@ -75,7 +75,7 @@ namespace tpbrt_test {
 				const std::string text = c.text;
 
 				E out				   = sentinel;
-				EXPECT_EQ(call_from_string(fn, text, &out), TPBRT_ERROR_NONE);
+				EXPECT_EQ(call_from_string(fn, text, &out), TPBRT_SUCCESS);
 				EXPECT_EQ(static_cast<int>(out), static_cast<int>(c.value));
 
 				{
@@ -84,12 +84,12 @@ namespace tpbrt_test {
 					s.data = buffer.c_str();
 					s.size = text.size();
 					out	   = sentinel;
-					EXPECT_EQ(fn(s, &out), TPBRT_ERROR_NONE);
+					EXPECT_EQ(fn(s, &out), TPBRT_SUCCESS);
 					EXPECT_EQ(static_cast<int>(out), static_cast<int>(c.value));
 				}
 
-				const std::string prefix = text.substr(0u, text.size() - 1u);
-					if (!prefix.empty() && texts.count(prefix) == 0u) {
+					if (const std::string prefix = text.substr(0u, text.size() - 1u);
+					  !prefix.empty() && texts.count(prefix) == 0u) {
 						out = sentinel;
 						EXPECT_EQ(call_from_string(fn, prefix, &out), invalid_error) << "prefiks \"" << prefix << "\"";
 						EXPECT_EQ(static_cast<int>(out), static_cast<int>(sentinel)) << "wartosc nadpisana przy bledzie";

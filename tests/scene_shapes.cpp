@@ -75,7 +75,7 @@ TEST(scene_shapes, trianglemesh_errors) {
 	  Scene("WorldBegin\nShape \"trianglemesh\" \"point3 P\" [ 0 0 0 1 0 0 0 1 0 ] \"integer indices\" [ 0 1 5 ]\n").error(),
 	  TPBRT_ERROR_INDEX_OUT_OF_RANGE
 	);
-	EXPECT_NE(Scene("WorldBegin\nShape \"trianglemesh\" \"integer indices\" [ 0 1 2 ]\n").error(), TPBRT_ERROR_NONE);
+	EXPECT_NE(Scene("WorldBegin\nShape \"trianglemesh\" \"integer indices\" [ 0 1 2 ]\n").error(), TPBRT_SUCCESS);
 }
 
 TEST(scene_shapes, bilinearmesh) {
@@ -115,23 +115,23 @@ TEST(scene_shapes, curve_defaults) {
 TEST(scene_shapes, curve_control_points_follow_pbrt) {
 	struct curve_case {
 		const char* params;
-		tpbrt_error_t error;
+		tpbrt_result_t error;
 		tpbrt_size_t segments;
 	};
 
 	/* clang-format off */
 	const curve_case cases[] = {
-		{ "\"point3 P\" [ 0 0 0  1 0 0  2 0 0  3 0 0  4 0 0  5 0 0  6 0 0 ]", TPBRT_ERROR_NONE, 2u },
+		{ "\"point3 P\" [ 0 0 0  1 0 0  2 0 0  3 0 0  4 0 0  5 0 0  6 0 0 ]", TPBRT_SUCCESS, 2u },
 		{ "\"point3 P\" [ 0 0 0  1 0 0  2 0 0  3 0 0  4 0 0 ]", TPBRT_ERROR_INVALID_PARAM_VALUE, 0u },
 		{ "\"point3 P\" [ 0 0 0  1 0 0  2 0 0 ]", TPBRT_ERROR_INVALID_PARAM_VALUE, 0u },
-		{ "\"integer degree\" 2 \"point3 P\" [ 0 0 0  1 0 0  2 0 0  3 0 0  4 0 0 ]", TPBRT_ERROR_NONE, 2u },
+		{ "\"integer degree\" 2 \"point3 P\" [ 0 0 0  1 0 0  2 0 0  3 0 0  4 0 0 ]", TPBRT_SUCCESS, 2u },
 		{ "\"integer degree\" 2 \"point3 P\" [ 0 0 0  1 0 0  2 0 0  3 0 0 ]", TPBRT_ERROR_INVALID_PARAM_VALUE, 0u },
-		{ "\"string basis\" \"bspline\" \"point3 P\" [ 0 0 0  1 0 0  2 0 0  3 0 0  4 0 0 ]", TPBRT_ERROR_NONE, 2u },
-		{ "\"string basis\" \"bspline\" \"integer degree\" 2 \"point3 P\" [ 0 0 0  1 0 0  2 0 0 ]", TPBRT_ERROR_NONE, 1u },
+		{ "\"string basis\" \"bspline\" \"point3 P\" [ 0 0 0  1 0 0  2 0 0  3 0 0  4 0 0 ]", TPBRT_SUCCESS, 2u },
+		{ "\"string basis\" \"bspline\" \"integer degree\" 2 \"point3 P\" [ 0 0 0  1 0 0  2 0 0 ]", TPBRT_SUCCESS, 1u },
 		{ "\"string basis\" \"bspline\" \"integer degree\" 2 \"point3 P\" [ 0 0 0  1 0 0 ]", TPBRT_ERROR_INVALID_PARAM_VALUE, 0u },
 		{ "\"float width\" 1", TPBRT_ERROR_MISSING_REQUIRED_PARAMETER, 0u },
 		{ "\"string type\" \"ribbon\" \"point3 P\" [ 0 0 0  1 0 0  2 0 0  3 0 0  4 0 0  5 0 0  6 0 0 ]"
-		  " \"normal N\" [ 0 0 1  0 1 0  0 0 1 ]", TPBRT_ERROR_NONE, 2u },
+		  " \"normal N\" [ 0 0 1  0 1 0  0 0 1 ]", TPBRT_SUCCESS, 2u },
 		{ "\"string type\" \"ribbon\" \"point3 P\" [ 0 0 0  1 0 0  2 0 0  3 0 0  4 0 0  5 0 0  6 0 0 ]"
 		  " \"normal N\" [ 0 0 1  0 0 1 ]", TPBRT_ERROR_INVALID_PARAM_VALUE, 0u },
 		{ "\"string type\" \"ribbon\" \"point3 P\" [ 0 0 0  1 0 0  2 0 0  3 0 0 ]", TPBRT_ERROR_MISSING_REQUIRED_PARAMETER, 0u },
@@ -162,7 +162,7 @@ TEST(scene_shapes, curve_bezier_segments) {
 	ASSERT_TRUE(s.ok()) << s.error();
 	const auto segment = [&s](const std::size_t shape, const std::size_t index) {
 		std::array<tpbrt_point3_t, 4> p {};
-		EXPECT_EQ(tpbrt_shape_curve_get_bezier_segment(&s->shapes.shapes[shape].as.curve, index, p.data()), TPBRT_ERROR_NONE);
+		EXPECT_EQ(tpbrt_shape_curve_get_bezier_segment(&s->shapes.shapes[shape].as.curve, index, p.data()), TPBRT_SUCCESS);
 		return p;
 	};
 	// Bezier segments share the end point
@@ -220,7 +220,7 @@ TEST(scene_shapes, alpha_is_float_texture) {
 	EXPECT_FLOAT_EQ(a.as.spectrum.as.constant, 0.25f);
 	EXPECT_FLOAT_EQ(s->shapes.shapes[1].alpha.as.spectrum.as.constant, 1.0f);
 
-	EXPECT_NE(Scene("WorldBegin\nShape \"sphere\" \"spectrum alpha\" [ 400 1 700 1 ]\n").error(), TPBRT_ERROR_NONE);
+	EXPECT_NE(Scene("WorldBegin\nShape \"sphere\" \"spectrum alpha\" [ 400 1 700 1 ]\n").error(), TPBRT_SUCCESS);
 }
 
 TEST(scene_shapes, area_light_attached) {

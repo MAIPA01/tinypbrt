@@ -5,11 +5,11 @@
 #include <tinypbrt/detail/common_internal.h>
 #include <tinypbrt/detail/token_internal.h>
 
-tpbrt_error_t tpbrt_tokenizer_init(tpbrt_tokenizer_t* const tokenizer, const tpbrt_string_t str) {
+tpbrt_result_t tpbrt_tokenizer_init(tpbrt_tokenizer_t* const tokenizer, const tpbrt_string_t str) {
 		if (tokenizer == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	*tokenizer = (tpbrt_tokenizer_t) { .str = str, .offset = 0u };
-	return TPBRT_ERROR_NONE;
+	return TPBRT_SUCCESS;
 }
 
 tpbrt_bool_t tpbrt_tokenizer_peek(tpbrt_tokenizer_t* const tokenizer, tpbrt_token_t* const out_token) {

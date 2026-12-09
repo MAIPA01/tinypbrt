@@ -23,14 +23,14 @@ extern "C" {
 namespace {
 	template<class CppEnum, class CEnum, class Parse>
 	void expect_round_trip(const Parse parse) {
-			for (int i = 0; i < static_cast<int>(CppEnum::MAX_NUM); ++i) {
+			for (int i = 0; i < static_cast<int>(CppEnum::MaxNum); ++i) {
 				const auto value			= static_cast<CppEnum>(i);
 				const std::string_view name = tpbrt::to_string(value);
 				CEnum parsed {};
-				EXPECT_EQ(parse(tpbrt_string_t { .data = name.data(), .size = name.size() }, &parsed), TPBRT_ERROR_NONE) << name;
+				EXPECT_EQ(parse(tpbrt_string_t { .data = name.data(), .size = name.size() }, &parsed), TPBRT_SUCCESS) << name;
 				EXPECT_EQ(static_cast<int>(parsed), i) << name;
 			}
-		EXPECT_EQ(tpbrt::to_string(CppEnum::MAX_NUM), "maxnum");
+		EXPECT_EQ(tpbrt::to_string(CppEnum::MaxNum), "maxnum");
 	}
 } // namespace
 
@@ -71,6 +71,6 @@ ROUND_TRIP(texture_mapping, tpbrt_texture_mapping_t, tpbrt_texture_mapping_from_
 
 TEST(cpp_enums, unknown_values) {
 	EXPECT_EQ(tpbrt::to_string(static_cast<tpbrt::shape_type>(200)), "UNKNOWN");
-	EXPECT_EQ(tpbrt::to_string(tpbrt::texture_encoding::SRGB), "sRGB");
-	EXPECT_EQ(tpbrt::to_string(tpbrt::shape_curve_degree::DEGREE_3), "3");
+	EXPECT_EQ(tpbrt::to_string(tpbrt::texture_encoding::Srgb), "sRGB");
+	EXPECT_EQ(tpbrt::to_string(tpbrt::shape_curve_degree::Degree3), "3");
 }

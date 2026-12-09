@@ -84,7 +84,7 @@ TEST(scene_media, legacy_type_argument) {
 }
 
 TEST(scene_media, requires_type) {
-	EXPECT_NE(Scene("MakeNamedMedium \"fog\"\nWorldBegin\n").error(), TPBRT_ERROR_NONE);
+	EXPECT_NE(Scene("MakeNamedMedium \"fog\"\nWorldBegin\n").error(), TPBRT_SUCCESS);
 	EXPECT_EQ(Scene("MakeNamedMedium \"fog\" \"string type\" \"smoke\"\nWorldBegin\n").error(), TPBRT_ERROR_INVALID_MEDIA_TYPE);
 }
 

@@ -6,7 +6,7 @@
 
 static void print_camera(const tpbrt_scene_t* const scene) {
 	const tpbrt_camera_t* const camera = &scene->camera;
-	printf("camera:      %s", EXAMPLE_NAME(example_camera_names, camera->type));
+	printf("camera:      %s", EXAMPLE_NAME(EXAMPLE_CAMERA_NAMES, camera->type));
 		switch (camera->type) {
 		case TPBRT_CAMERA_TYPE_PERSPECTIVE:
 			printf(" fov=%g lensradius=%g focaldistance=%g", camera->as.perspective.fov, camera->as.perspective.lens_radius,
@@ -39,14 +39,14 @@ static void print_camera(const tpbrt_scene_t* const scene) {
 
 static void print_film(const tpbrt_film_t* const film) {
 	printf("film:        %s %ux%u -> \"" EXAMPLE_STR_FMT "\" iso=%g diagonal=%gmm\n",
-	  EXAMPLE_NAME(example_film_names, film->type), film->x_resolution, film->y_resolution, EXAMPLE_STR_ARG(film->file_name),
+	  EXAMPLE_NAME(EXAMPLE_FILM_NAMES, film->type), film->x_resolution, film->y_resolution, EXAMPLE_STR_ARG(film->file_name),
 	  film->iso, film->diagonal);
 	printf("             cropwindow=[%g %g %g %g]\n", film->crop_window[0], film->crop_window[1], film->crop_window[2],
 	  film->crop_window[3]);
 }
 
 static void print_sampler(const tpbrt_sampler_t* const sampler) {
-	printf("sampler:     %s", EXAMPLE_NAME(example_sampler_names, sampler->type));
+	printf("sampler:     %s", EXAMPLE_NAME(EXAMPLE_SAMPLER_NAMES, sampler->type));
 		switch (sampler->type) {
 		case TPBRT_SAMPLER_TYPE_HALTON:		  printf(" pixelsamples=%u", sampler->as.halton.pixel_samples); break;
 		case TPBRT_SAMPLER_TYPE_INDEPENDENT:  printf(" pixelsamples=%u", sampler->as.independent.pixel_samples); break;
@@ -63,7 +63,7 @@ static void print_sampler(const tpbrt_sampler_t* const sampler) {
 }
 
 static void print_integrator(const tpbrt_integrator_t* const integrator) {
-	printf("integrator:  %s", EXAMPLE_NAME(example_integrator_names, integrator->type));
+	printf("integrator:  %s", EXAMPLE_NAME(EXAMPLE_INTEGRATOR_NAMES, integrator->type));
 		switch (integrator->type) {
 		case TPBRT_INTEGRATOR_TYPE_VOL_PATH: printf(" maxdepth=%u", integrator->as.vol_path.max_depth); break;
 		case TPBRT_INTEGRATOR_TYPE_PATH:	 printf(" maxdepth=%u", integrator->as.path.max_depth); break;
@@ -78,13 +78,13 @@ static void print_integrator(const tpbrt_integrator_t* const integrator) {
 
 int main(const int argc, char** argv) {
 		if (argc < 2) {
-			fprintf(stderr, "usage: %s scene.pbrt\n", argv[0]);
+			fprintf_s(stderr, "usage: %s scene.pbrt\n", argv[0]);
 			return 1;
 		}
 
 	tpbrt_scene_t scene;
-	const tpbrt_error_t err = tpbrt_scene_load_from_file(argv[1], &scene);
-		if (err != TPBRT_ERROR_NONE) {
+	const tpbrt_result_t err = tpbrt_scene_load_from_file(argv[1], &scene);
+		if (err != TPBRT_SUCCESS) {
 			example_print_error(argv[1], err);
 			return 1;
 		}
@@ -93,9 +93,9 @@ int main(const int argc, char** argv) {
 	print_film(&scene.film);
 	print_sampler(&scene.sampler);
 	print_integrator(&scene.integrator);
-	printf("filter:      %s radius=(%g, %g)\n", EXAMPLE_NAME(example_filter_names, scene.filter.type), scene.filter.x_radius,
+	printf("filter:      %s radius=(%g, %g)\n", EXAMPLE_NAME(EXAMPLE_FILTER_NAMES, scene.filter.type), scene.filter.x_radius,
 	  scene.filter.y_radius);
-	printf("accelerator: %s\n", EXAMPLE_NAME(example_accelerator_names, scene.accelerator.type));
+	printf("accelerator: %s\n", EXAMPLE_NAME(EXAMPLE_ACCELERATOR_NAMES, scene.accelerator.type));
 	printf("time:        [%g, %g]\n", scene.start_time, scene.end_time);
 
 	size_t shapes_by_type[TPBRT_SHAPE_TYPE_MAX_NUM] = { 0 };
@@ -110,26 +110,26 @@ int main(const int argc, char** argv) {
 	printf("\nshapes:      %zu (+%zu inside %zu object(s), %zu instance(s))\n", scene.shapes.count, object_shapes,
 	  scene.objects.count, scene.instances.count);
 		for (unsigned t = 0; t < TPBRT_SHAPE_TYPE_MAX_NUM; ++t) {
-				if (shapes_by_type[t] != 0u) { printf("  %-14s %zu\n", EXAMPLE_NAME(example_shape_names, t), shapes_by_type[t]); }
+				if (shapes_by_type[t] != 0u) { printf("  %-14s %zu\n", EXAMPLE_NAME(EXAMPLE_SHAPE_NAMES, t), shapes_by_type[t]); }
 		}
 
 	printf("materials:   %zu\n", scene.materials.count);
 		for (size_t i = 0; i < scene.materials.count; ++i) {
 			const tpbrt_material_t* const m = &scene.materials.materials[i];
-			printf("  %-14s \"" EXAMPLE_STR_FMT "\"\n", EXAMPLE_NAME(example_material_names, m->type), EXAMPLE_STR_ARG(m->name));
+			printf("  %-14s \"" EXAMPLE_STR_FMT "\"\n", EXAMPLE_NAME(EXAMPLE_MATERIAL_NAMES, m->type), EXAMPLE_STR_ARG(m->name));
 		}
 
 	printf("textures:    %zu\n", scene.textures.count);
 		for (size_t i = 0; i < scene.textures.count; ++i) {
 			const tpbrt_texture_t* const t = &scene.textures.textures[i];
-			printf("  %-14s \"" EXAMPLE_STR_FMT "\" (%s)\n", EXAMPLE_NAME(example_texture_class_names, t->tex_class),
+			printf("  %-14s \"" EXAMPLE_STR_FMT "\" (%s)\n", EXAMPLE_NAME(EXAMPLE_TEXTURE_CLASS_NAMES, t->tex_class),
 			  EXAMPLE_STR_ARG(t->name), t->type == TPBRT_TEXTURE_TYPE_FLOAT ? "float" : "spectrum");
 		}
 
 	printf("media:       %zu\n", scene.medias.count);
 		for (size_t i = 0; i < scene.medias.count; ++i) {
 			const tpbrt_media_t* const m = &scene.medias.medias[i];
-			printf("  %-14s \"" EXAMPLE_STR_FMT "\"\n", EXAMPLE_NAME(example_media_names, m->type), EXAMPLE_STR_ARG(m->name));
+			printf("  %-14s \"" EXAMPLE_STR_FMT "\"\n", EXAMPLE_NAME(EXAMPLE_MEDIA_NAMES, m->type), EXAMPLE_STR_ARG(m->name));
 		}
 
 	printf("lights:      %zu light source(s), %zu area light(s)\n", scene.lights.lights_sources.count,

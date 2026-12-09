@@ -25,9 +25,9 @@ static void emit_triangle(exporter_t* const e, const size_t base, const size_t a
 
 static void emit_material(const exporter_t* const e, const tpbrt_shape_t* const shape) {
 	const tpbrt_material_t* material = TPBRT_NULL;
-		if (tpbrt_get_material_by_handle(&e->scene->materials, shape->material, &material) != TPBRT_ERROR_NONE) { return; }
+		if (tpbrt_get_material_by_handle(&e->scene->materials, shape->material, &material) != TPBRT_SUCCESS) { return; }
 		if (material->name.size > 0u) { fprintf(e->out, "usemtl " EXAMPLE_STR_FMT "\n", EXAMPLE_STR_ARG(material->name)); }
-		else { fprintf(e->out, "usemtl %s_%zu\n", EXAMPLE_NAME(example_material_names, material->type), (size_t)material->idx); }
+		else { fprintf(e->out, "usemtl %s_%zu\n", EXAMPLE_NAME(EXAMPLE_MATERIAL_NAMES, material->type), (size_t)material->idx); }
 }
 
 static void export_sphere(exporter_t* const e, const tpbrt_mat4_t* const m, const tpbrt_shape_sphere_params_t* const s) {
@@ -103,7 +103,7 @@ static void export_disk(exporter_t* const e, const tpbrt_mat4_t* const m, const 
 }
 
 static void export_shape(exporter_t* const e, const tpbrt_shape_t* const shape, const tpbrt_mat4_t* const object_to_world) {
-	fprintf(e->out, "o %s_%zu\n", EXAMPLE_NAME(example_shape_names, shape->type), e->object_count++);
+	fprintf(e->out, "o %s_%zu\n", EXAMPLE_NAME(EXAMPLE_SHAPE_NAMES, shape->type), e->object_count++);
 	emit_material(e, shape);
 
 	const size_t base = e->vertex_count;
@@ -135,7 +135,7 @@ static void export_shape(exporter_t* const e, const tpbrt_shape_t* const shape, 
 			fprintf(e->out, "# plymesh \"" EXAMPLE_STR_FMT "\" is not loaded by tinypbrt\n",
 			  EXAMPLE_STR_ARG(shape->as.ply_mesh.file_name));
 			break;
-		default: fprintf(e->out, "# %s is not exported\n", EXAMPLE_NAME(example_shape_names, shape->type)); break;
+		default: fprintf(e->out, "# %s is not exported\n", EXAMPLE_NAME(EXAMPLE_SHAPE_NAMES, shape->type)); break;
 		}
 }
 
@@ -146,8 +146,8 @@ int main(const int argc, char** argv) {
 		}
 
 	tpbrt_scene_t scene;
-	const tpbrt_error_t err = tpbrt_scene_load_from_file(argv[1], &scene);
-		if (err != TPBRT_ERROR_NONE) {
+	const tpbrt_result_t err = tpbrt_scene_load_from_file(argv[1], &scene);
+		if (err != TPBRT_SUCCESS) {
 			example_print_error(argv[1], err);
 			return 1;
 		}
@@ -165,8 +165,7 @@ int main(const int argc, char** argv) {
 		for (size_t i = 0; i < scene.shapes.count; ++i) {
 			const tpbrt_shape_t* const shape	= &scene.shapes.shapes[i];
 			const tpbrt_mat4_t* object_to_world = TPBRT_NULL;
-				if (tpbrt_get_transform(&scene.transforms, shape->transform.start_transform, &object_to_world) ==
-					TPBRT_ERROR_NONE) {
+				if (tpbrt_get_transform(&scene.transforms, shape->transform.start_transform, &object_to_world) == TPBRT_SUCCESS) {
 					export_shape(&e, shape, object_to_world);
 				}
 		}
@@ -175,9 +174,9 @@ int main(const int argc, char** argv) {
 			const tpbrt_object_instance_t* const instance = &scene.instances.instances[i];
 			const tpbrt_object_t* object				  = TPBRT_NULL;
 			const tpbrt_mat4_t* instance_to_world		  = TPBRT_NULL;
-				if (tpbrt_get_object_by_handle(&scene.objects, instance->object, &object) != TPBRT_ERROR_NONE ||
+				if (tpbrt_get_object_by_handle(&scene.objects, instance->object, &object) != TPBRT_SUCCESS ||
 					tpbrt_get_transform(&scene.transforms, instance->transform.start_transform, &instance_to_world) !=
-					  TPBRT_ERROR_NONE) {
+					  TPBRT_SUCCESS) {
 					continue;
 				}
 			fprintf(out, "g instance_%zu_" EXAMPLE_STR_FMT "\n", i, EXAMPLE_STR_ARG(object->name));
@@ -185,7 +184,7 @@ int main(const int argc, char** argv) {
 					const tpbrt_shape_t* const shape	= &object->children.shapes[c];
 					const tpbrt_mat4_t* shape_to_object = TPBRT_NULL;
 						if (tpbrt_get_transform(&scene.transforms, shape->transform.start_transform, &shape_to_object) !=
-							TPBRT_ERROR_NONE) {
+							TPBRT_SUCCESS) {
 							continue;
 						}
 					const tpbrt_mat4_t shape_to_world = example_mat4_mul(instance_to_world, shape_to_object);

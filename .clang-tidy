@@ -1,29 +1,18 @@
 ---
+# Not enabled for now: bugprone-*, cert-*, cppcoreguidelines-*, modernize-*, performance-*, google-default-arguments,
+# google-runtime-operator, hicpp-exception-baseclass, hicpp-multiway-paths-covered, misc-misplaced-const,
+# misc-new-delete-overloads, misc-non-copyable-objects, misc-throw-by-value-catch-by-reference,
+# misc-unconventional-assign-operator, misc-uniqueptr-reset-release, mpi-buffer-deref, mpi-type-mismatch,
+# openmp-use-default-none, portability-simd-intrinsics.
+# (A YAML block is one string: a "#" inside it is not a comment and quotes are part of the check names.)
 Checks: >
-   '-*,
-   #bugprone-*,
-   #cert-*,
-   #cppcoreguidelines-*,
-   #modernize-*,
-   #google-default-arguments,
-   #google-runtime-operator,
-   #hicpp-exception-baseclass,
-   #hicpp-multiway-paths-covered,
-   #misc-misplaced-const,
-   #misc-new-delete-overloads,
-   #misc-non-copyable-objects,
-   #misc-throw-by-value-catch-by-reference,
-   #misc-unconventional-assign-operator,
-   #misc-uniqueptr-reset-release,
-   #mpi-buffer-deref,
-   #mpi-type-mismatch,
-   #openmp-use-default-none,
-   #performance-*,
-   #portability-simd-intrinsics,
-   readability-*,
-   -readability-uppercase-literal-suffix,
-   -readability-braces-around-statements,
-   -readability-named-parameter
+  -*,
+  clang-diagnostic-*,
+  clang-analyzer-*,
+  readability-*,
+  -readability-uppercase-literal-suffix,
+  -readability-braces-around-statements,
+  -readability-named-parameter
 
 CheckOptions:
     # --- Classes, unions, enums, types ---
@@ -39,7 +28,10 @@ CheckOptions:
 
     # --- Variables ---
     readability-identifier-naming.LocalVariableCase:      lower_case
+    # C: static and global variables and constants UPPER_CASE (C++ directories use CamelCase, see their .clang-tidy)
     readability-identifier-naming.GlobalVariableCase:     UPPER_CASE
+    readability-identifier-naming.GlobalConstantCase:     UPPER_CASE
+    readability-identifier-naming.StaticVariableCase:     UPPER_CASE
     readability-identifier-naming.ParameterCase:          lower_case
     readability-identifier-naming.ConstantCase:           lower_case
     readability-identifier-naming.VariableCase:           lower_case
@@ -58,10 +50,9 @@ CheckOptions:
     readability-identifier-naming.FunctionCase:           lower_case
 
     # --- Constants, macros, enumerators ---
+    # C: UPPER_CASE (C++ directories use CamelCase, see their .clang-tidy)
     readability-identifier-naming.EnumConstantCase:       UPPER_CASE
-    readability-identifier-naming.StaticConstantCase:     CamelCase
-    readability-identifier-naming.StaticConstexprVariableCase:     CamelCase
-    readability-identifier-naming.ConstexprVariableCase:  CamelCase
+    readability-identifier-naming.StaticConstantCase:     UPPER_CASE
     readability-identifier-naming.MacroDefinitionCase:    UPPER_CASE
     readability-identifier-naming.MacroDefinitionIgnoredRegexp:   '^_?[A-Z][A-Z0-9_]*_?$'
 

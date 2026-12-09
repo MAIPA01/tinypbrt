@@ -60,7 +60,7 @@ if (TINYPBRT_ENABLE_CLANG_TIDY)
 
     enable_clang_tidy(
             TARGET ${C_TARGET_BENCHMARK}
-            CONFIG "${PROJECT_SOURCE_DIR}/.clang-tidy"
+            CONFIG "${CMAKE_CURRENT_SOURCE_DIR}/.clang-tidy"
             CXX_STANDARD ${CLANG_TIDY_CXX_STANDARD}
             HEADER_FILTER "^${CMAKE_CURRENT_SOURCE_DIR}[\\\\\/\\\\].*"
             EXCLUDE_HEADER_FILTER "^${PROJECT_SOURCE_DIR}[\\\\\/\\\\]third_party[\\\\\/\\\\].*"

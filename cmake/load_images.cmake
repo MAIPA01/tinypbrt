@@ -1,5 +1,6 @@
-# Image loading (TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES): stb_image for PNG, JPEG, TGA, BMP, HDR, ... and tinyexr (v3, pure
-# C11) for EXR. PFM is read by tinypbrt itself. Both libraries are downloaded with CPM by default and compiled into
+# Image loading (TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES, the code sees TPBRT_LOAD_IMAGES): reading image files with
+# stb_image for PNG, JPEG, TGA, BMP, HDR, ... and tinyexr (v3, pure C11) for EXR; PFM is read by tinypbrt itself. Without
+# the option none of it is compiled. Both libraries are downloaded with CPM by default and compiled into
 # tinypbrt with the allocator of the scene, or taken from the parent project:
 #   TINYPBRT_USE_EXTERNAL_STB_IMAGE  stb_image.h found with find_path (hint: TINYPBRT_STB_IMAGE_INCLUDE_DIR); tinypbrt
 #                                    compiles it with STB_IMAGE_STATIC, so another copy in the program does not clash.
@@ -18,6 +19,9 @@ set(TINYPBRT_STB_IMAGE_GIT_TAG  "6b5799bae8a1fe3792691ef4b72ae26434c3e799" CACHE
 set(TINYPBRT_TINYEXR_VERSION    "3.4.0")
 set(TINYPBRT_TINYEXR_PACKAGE    "" CACHE STRING "Package of an external tinyexr (find_package CONFIG), empty when the target comes from the parent project")
 set(TINYPBRT_TINYEXR_TARGET     "" CACHE STRING "Target of an external tinyexr v3")
+
+# sources of src/src/tinypbrt/detail that read image files, src/CMakeLists.txt leaves them out of the library
+set(TINYPBRT_LOAD_IMAGES_SOURCES_REGEX "/image_(load|decode[a-z_]*)\\.c$")
 
 if (NOT TINYPBRT_ENABLE_LOAD_IMAGES)
     set(TINYPBRT_LOAD_IMAGES_LICENSES)
@@ -74,13 +78,17 @@ else()
 endif()
 # endregion
 
-set(TINYPBRT_LOAD_IMAGES_GLUE
-        ${PROJECT_SOURCE_DIR}/src/images/image_stb.c
-        ${PROJECT_SOURCE_DIR}/src/images/image_exr.c
+# reading image files: left out of the glob of src/CMakeLists.txt (TINYPBRT_LOAD_IMAGES_SOURCES_REGEX) and added here
+set(TINYPBRT_LOAD_IMAGES_DIR ${PROJECT_SOURCE_DIR}/src/src/tinypbrt/detail)
+set(TINYPBRT_LOAD_IMAGES_SOURCES
+        ${TINYPBRT_LOAD_IMAGES_DIR}/image_load.c
+        ${TINYPBRT_LOAD_IMAGES_DIR}/image_decode.c
+        ${TINYPBRT_LOAD_IMAGES_DIR}/image_decode_stb.c
+        ${TINYPBRT_LOAD_IMAGES_DIR}/image_decode_exr.c
 )
 
-# stb_image is compiled by its glue file, tinyexr from its own sources: not our code to lint or to warn about
-set(TINYPBRT_LOAD_IMAGES_QUIET_SOURCES ${PROJECT_SOURCE_DIR}/src/images/image_stb.c ${TINYPBRT_TINYEXR_SOURCES})
+# stb_image is compiled by its decoder file, tinyexr from its own sources: not our code to lint or to warn about
+set(TINYPBRT_LOAD_IMAGES_QUIET_SOURCES ${TINYPBRT_LOAD_IMAGES_DIR}/image_decode_stb.c ${TINYPBRT_TINYEXR_SOURCES})
 
 # licenses of the code compiled into the library, installed next to the license of tinypbrt
 set(TINYPBRT_LOAD_IMAGES_LICENSES ${PROJECT_SOURCE_DIR}/licenses/stb-LICENSE.txt)
@@ -110,8 +118,8 @@ function(tinypbrt_configure_load_images TARGET)
         endforeach()
     endif()
 
-    target_sources(${TARGET} PRIVATE ${TINYPBRT_LOAD_IMAGES_GLUE} ${TINYPBRT_TINYEXR_SOURCES})
-    target_compile_definitions(${TARGET} PRIVATE TINYPBRT_LOAD_IMAGES)
+    target_sources(${TARGET} PRIVATE ${TINYPBRT_LOAD_IMAGES_SOURCES} ${TINYPBRT_TINYEXR_SOURCES})
+    target_compile_definitions(${TARGET} PRIVATE TPBRT_LOAD_IMAGES)
     target_include_directories(${TARGET} SYSTEM PRIVATE ${TINYPBRT_STB_IMAGE_INCLUDE_DIR})
     if (TINYPBRT_TINYEXR_INCLUDE_DIR)
         target_include_directories(${TARGET} SYSTEM PRIVATE ${TINYPBRT_TINYEXR_INCLUDE_DIR})

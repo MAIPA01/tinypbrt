@@ -18,7 +18,7 @@ namespace {
 
 	/* clang-format off */
 	// "dots" with uscale = vscale = 4 at 32 x 32 pixels, '#' inside a dot
-	const char* const pbrt_dots[32] = {
+	const char* const PbrtDots[32] = {
 		".............######..######.....",
 		".............#####....#####.....",
 		"..............###.....####......",
@@ -54,7 +54,7 @@ namespace {
 	};
 
 	// weight of tex2 of a 2D "checkerboard" with uscale 3, vscale 2, udelta 0.25 at 8 x 8 pixels (filter width of a pixel)
-	const float pbrt_checkerboard[64] = {
+	const float PbrtCheckerboard[64] = {
 		0.764060378, 0.654321015, 0.345678985, 0.235939622, 0.441700965, 0.722908139, 0.722908139, 0.441700965,
 		0.975308657, 0.777777791, 0.222222209, 0.0246913433, 0.395061731, 0.901234567, 0.901234567, 0.395061731,
 		0.975308657, 0.777777791, 0.222222209, 0.0246913433, 0.395061731, 0.901234567, 0.901234567, 0.395061731,
@@ -86,8 +86,8 @@ namespace {
 	/// Image of a texture (nullptr when it has none).
 	const tpbrt_image_t* image_of(const tpbrt_scene_t& scene, const tpbrt_size_t texture) {
 		const tpbrt_scene_texture_images_t* const images = texture_images_of(scene);
-			if (images == nullptr || images->textures[texture] == TPBRT_IMAGE_IDX_INVALID) { return nullptr; }
-		return &images->images[images->textures[texture]];
+			if (images == nullptr || images->textures[texture].image_idx == TPBRT_IMAGE_IDX_INVALID) { return nullptr; }
+		return &images->images[images->textures[texture].image_idx];
 	}
 
 	std::vector<float> values_of(const tpbrt_image_t& image) {
@@ -127,7 +127,7 @@ TEST(texture_images, dots_are_the_dots_of_pbrt) {
 					// inside 1, outside 0 (the defaults)
 					row += image->f32_pixels[y * 32u + x] == 1.0f ? '#' : '.';
 				}
-			EXPECT_EQ(row, pbrt_dots[y]) << "row " << y;
+			EXPECT_EQ(row, PbrtDots[y]) << "row " << y;
 		}
 }
 
@@ -142,7 +142,7 @@ TEST(texture_images, checkerboard_is_antialiased_like_pbrt) {
 	const std::vector<float> values = values_of(*image);
 	ASSERT_EQ(values.size(), 64u * 3u);
 		for (std::size_t i = 0; i < 64u; ++i) {
-			const float w = pbrt_checkerboard[i];
+			const float w = PbrtCheckerboard[i];
 			EXPECT_NEAR(values[i * 3u + 0u], 1.0f - w, Eps) << i;
 			EXPECT_NEAR(values[i * 3u + 1u], (1.0f - w) * 0.5f + w * 0.25f, Eps) << i;
 			EXPECT_NEAR(values[i * 3u + 2u], w, Eps) << i;

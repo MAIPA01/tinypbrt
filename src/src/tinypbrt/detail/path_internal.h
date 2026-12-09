@@ -5,7 +5,7 @@
 #include <tinypbrt/detail/fwd_internal.h>
 
 #include <tinypbrt/detail/common.h>
-#include <tinypbrt/detail/error.h>
+#include <tinypbrt/detail/result.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -29,11 +29,11 @@ extern "C" {
 	 * @brief Makes an absolute, normalized directory path (relative paths are relative to the current directory).
 	 * @param directory Directory path ("" or "." for the current directory).
 	 * @param out_path Output path (must be freed with tpbrt_string_free()).
-	 * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_OUT_OF_MEMORY, TPBRT_ERROR_FILE_NOT_FOUND
-	 * when the current directory is not available, TPBRT_ERROR_NONE).
+	 * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_OUT_OF_MEMORY, TPBRT_ERROR_FILE_NOT_FOUND
+	 * when the current directory is not available).
 	 * @ingroup path-private
 	 */
-	tpbrt_error_t tpbrt_path_absolute_directory(const tpbrt_char_t* directory, tpbrt_string_t* out_path);
+	tpbrt_result_t tpbrt_path_absolute_directory(const tpbrt_char_t* directory, tpbrt_string_t* out_path);
 
 	/**
 	 * @brief Resolves path against an absolute directory: relative paths are joined with it, then "." and ".." segments
@@ -41,19 +41,19 @@ extern "C" {
 	 * @param absolute_directory Absolute directory.
 	 * @param path Path to resolve.
 	 * @param out_path Output path (must be freed with tpbrt_string_free()).
-	 * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_OUT_OF_MEMORY, TPBRT_ERROR_NONE).
+	 * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_OUT_OF_MEMORY).
 	 * @ingroup path-private
 	 */
-	tpbrt_error_t tpbrt_path_resolve(tpbrt_string_t absolute_directory, tpbrt_string_t path, tpbrt_string_t* out_path);
+	tpbrt_result_t tpbrt_path_resolve(tpbrt_string_t absolute_directory, tpbrt_string_t path, tpbrt_string_t* out_path);
 
 	/**
 	 * @brief Reads the whole file.
 	 * @param path Path to the file.
 	 * @param out_data Output data, '\0' terminated (must be freed with tpbrt_string_free()).
-	 * @return Error code (possible errors TPBRT_ERROR_FILE_NOT_FOUND, TPBRT_ERROR_OUT_OF_MEMORY, TPBRT_ERROR_NONE).
+	 * @return Result code (possible errors TPBRT_ERROR_FILE_NOT_FOUND, TPBRT_ERROR_OUT_OF_MEMORY).
 	 * @ingroup path-private
 	 */
-	tpbrt_error_t tpbrt_file_read(const tpbrt_char_t* path, tpbrt_string_t* out_data);
+	tpbrt_result_t tpbrt_file_read(const tpbrt_char_t* path, tpbrt_string_t* out_data);
 
 #ifdef __cplusplus
 }

@@ -126,7 +126,7 @@ tinypbrt_enable_coverage(${C_TARGET_C_API_TEST})
 
 # region CPP_TESTS
 # Testy wrappera C++ (C++20). Przy bibliotece współdzielonej linkują statyczną kopię (tinypbrt_static), bo test enumów
-# porównuje to_string() z wewnętrznymi parserami C, a nagłówki C bez TINYPBRT_SHARED_LIBS nie używają dllimport.
+# porównuje to_string() z wewnętrznymi parserami C, a nagłówki C bez TPBRT_SHARED_LIBS nie używają dllimport.
 if (TINYPBRT_BUILD_CPP_WRAPPER AND TARGET tinypbrt_cpp AND NOT TINYPBRT_INSTALL_TEST)
     set(CPP_TARGET_TEST ${PROJECT_NAME}-cpp-tests)
 
@@ -164,7 +164,7 @@ if (TINYPBRT_ENABLE_CLANG_TIDY)
 
     enable_clang_tidy(
             TARGET ${C_TARGET_TEST}
-            CONFIG "${PROJECT_SOURCE_DIR}/.clang-tidy"
+            CONFIG "${CMAKE_CURRENT_SOURCE_DIR}/.clang-tidy"
             CXX_STANDARD ${CLANG_TIDY_CPP_STANDARD}
             HEADER_FILTER "^${CMAKE_CURRENT_SOURCE_DIR}[\\\\\/\\\\].*"
             EXCLUDE_HEADER_FILTER "^${PROJECT_SOURCE_DIR}[\\\\\/\\\\]third_party[\\\\\/\\\\].*"
@@ -172,7 +172,7 @@ if (TINYPBRT_ENABLE_CLANG_TIDY)
 
     enable_clang_tidy(
             TARGET ${C_TARGET_C_API_TEST}
-            CONFIG "${PROJECT_SOURCE_DIR}/.clang-tidy"
+            CONFIG "${CMAKE_CURRENT_SOURCE_DIR}/c_api/.clang-tidy"
             CXX_STANDARD ${CLANG_TIDY_C_STANDARD}
             HEADER_FILTER "^${CMAKE_CURRENT_SOURCE_DIR}[\\\\\/\\\\].*"
             EXCLUDE_HEADER_FILTER "^${PROJECT_SOURCE_DIR}[\\\\\/\\\\]third_party[\\\\\/\\\\].*"

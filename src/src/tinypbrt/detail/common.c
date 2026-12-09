@@ -2,10 +2,9 @@
 
 #include <tinypbrt/detail/common_internal.h>
 
-#include <tinypbrt/detail/memory_internal.h>
-
-#include <tinypbrt/detail/error.h>
 #include <tinypbrt/detail/math_internal.h>
+#include <tinypbrt/detail/memory_internal.h>
+#include <tinypbrt/detail/result.h>
 
 #pragma region PARSING
 
@@ -71,17 +70,17 @@ tpbrt_bool_t tpbrt_read_string_value(const tpbrt_string_t value_str, tpbrt_strin
 }
 
 tpbrt_bool_t tpbrt_read_bool_value(const tpbrt_string_t value_str, tpbrt_bool_t* const out_val) {
-	static const tpbrt_string_t TrueStr	 = TPBRT_STRING_INIT("true");
-	static const tpbrt_string_t FalseStr = TPBRT_STRING_INIT("false");
+	static const tpbrt_string_t TRUE_STR  = TPBRT_STRING_INIT("true");
+	static const tpbrt_string_t FALSE_STR = TPBRT_STRING_INIT("false");
 
 		if (tpbrt_string_empty(value_str) == TPBRT_TRUE || value_str.size < 4u || out_val == TPBRT_NULL) { return TPBRT_FALSE; }
 
-		if (tpbrt_string_equals(value_str, TrueStr) == TPBRT_TRUE) {
+		if (tpbrt_string_equals(value_str, TRUE_STR) == TPBRT_TRUE) {
 			*out_val = TPBRT_TRUE;
 			return TPBRT_TRUE;
 		}
 
-		if (tpbrt_string_equals(value_str, FalseStr) == TPBRT_TRUE) {
+		if (tpbrt_string_equals(value_str, FALSE_STR) == TPBRT_TRUE) {
 			*out_val = TPBRT_FALSE;
 			return TPBRT_TRUE;
 		}
@@ -151,7 +150,7 @@ static void tpbrt_decimal_push_digit(tpbrt_decimal_t* const decimal, const tpbrt
  * @ingroup common-private
  */
 static tpbrt_bool_t tpbrt_decimal_read_exponent(const tpbrt_char_t** const cursor, const tpbrt_char_t* const end,
-												int* const exponent) {
+  int* const exponent) {
 	// clang-format off
 		enum { MAX_EXPONENT = 100000 };
 
@@ -182,8 +181,8 @@ static tpbrt_bool_t tpbrt_decimal_read_exponent(const tpbrt_char_t** const curso
  */
 static tpbrt_double_t tpbrt_decimal_to_double(const tpbrt_decimal_t* const decimal) {
 	// 10^0 .. 10^22 są dokładnie reprezentowalne w double (szybka ścieżka Clingera)
-	static const tpbrt_double_t POW10[] = { 1e0,  1e1,	1e2,  1e3,	1e4,  1e5,	1e6,  1e7,	1e8,  1e9,	1e10, 1e11,
-											1e12, 1e13, 1e14, 1e15, 1e16, 1e17, 1e18, 1e19, 1e20, 1e21, 1e22 };
+	static const tpbrt_double_t POW10[] = { 1e0, 1e1, 1e2, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 1e10, 1e11, 1e12, 1e13, 1e14, 1e15,
+		1e16, 1e17, 1e18, 1e19, 1e20, 1e21, 1e22 };
 
 	enum { MAX_FAST_EXPONENT = 22, MAX_EXACT_DIGITS = 15 };
 
@@ -232,7 +231,7 @@ tpbrt_bool_t tpbrt_read_float_value(const tpbrt_string_t value_str, tpbrt_float_
  * @ingroup common-private
  */
 static tpbrt_bool_t tpbrt_read_digits(const tpbrt_char_t* p, const tpbrt_char_t* const e, const uint64_t max_value,
-									  uint64_t* const out_val) {
+  uint64_t* const out_val) {
 		if (p >= e) { return TPBRT_FALSE; }
 
 	uint64_t value = 0u;
@@ -279,29 +278,29 @@ tpbrt_bool_t tpbrt_read_uint_value(const tpbrt_string_t value_str, tpbrt_uint_t*
 
 #pragma region STRING
 
-tpbrt_error_t tpbrt_copy_chars(tpbrt_char_t* const dst, const tpbrt_size_t dst_size, const tpbrt_char_t* const src,
-							   const tpbrt_size_t n) {
+tpbrt_result_t tpbrt_copy_chars(tpbrt_char_t* const dst, const tpbrt_size_t dst_size, const tpbrt_char_t* const src,
+  const tpbrt_size_t n) {
 		if (dst == TPBRT_NULL || dst_size == 0u || n >= dst_size || (src == TPBRT_NULL && n > 0u)) {
 			return TPBRT_ERROR_INVALID_STRING;
 		}
-		if (n > 0u) { memcpy(dst, src, n); }
+		if (n > 0u) { tpbrt_memory_copy(dst, src, n); }
 	dst[n] = '\0';
-	return TPBRT_ERROR_NONE;
+	return TPBRT_SUCCESS;
 }
 
-tpbrt_error_t tpbrt_string_from_cstr(const tpbrt_char_t* cstr, tpbrt_string_t* const out_val) {
+tpbrt_result_t tpbrt_string_from_cstr(const tpbrt_char_t* cstr, tpbrt_string_t* const out_val) {
 		if (cstr == TPBRT_NULL || out_val == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	*out_val = (tpbrt_string_t) { .data = cstr, .size = strlen(cstr) };
-	return TPBRT_ERROR_NONE;
+	return TPBRT_SUCCESS;
 }
 
-tpbrt_error_t tpbrt_string_copy_unescaped(tpbrt_string_t* const dst, const tpbrt_string_t src) {
+tpbrt_result_t tpbrt_string_copy_unescaped(tpbrt_string_t* const dst, const tpbrt_string_t src) {
 		if (dst == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 		if (tpbrt_string_empty(src)) {
 			*dst = TPBRT_EMPTY_STRING;
-			return TPBRT_ERROR_NONE;
+			return TPBRT_SUCCESS;
 		}
 
 	tpbrt_char_t* const out = tpbrt_malloc(sizeof(tpbrt_char_t) * (src.size + 1u));
@@ -348,43 +347,53 @@ tpbrt_error_t tpbrt_string_copy_unescaped(tpbrt_string_t* const dst, const tpbrt
 		}
 	out[n] = '\0';
 	*dst   = (tpbrt_string_t) { .data = out, .size = n };
-	return TPBRT_ERROR_NONE;
+	return TPBRT_SUCCESS;
 }
 
-tpbrt_error_t tpbrt_string_copy(tpbrt_string_t* const dst, const tpbrt_string_t src) {
+tpbrt_result_t tpbrt_string_copy(tpbrt_string_t* const dst, const tpbrt_string_t src) {
 		if (dst == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 		if (tpbrt_string_empty(src)) {
 			*dst = TPBRT_EMPTY_STRING;
-			return TPBRT_ERROR_NONE;
+			return TPBRT_SUCCESS;
 		}
 
 	dst->data = tpbrt_malloc(sizeof(tpbrt_char_t) * (src.size + 1));
 		if (dst->data == TPBRT_NULL) { return TPBRT_ERROR_OUT_OF_MEMORY; }
 
-	static const tpbrt_char_t NullTerminator = '\0';
-	memcpy((tpbrt_char_t*)dst->data, src.data, sizeof(tpbrt_char_t) * src.size);
-	memcpy((tpbrt_char_t*)(dst->data + src.size), &NullTerminator, sizeof(tpbrt_char_t));
-	dst->size = src.size;
+	tpbrt_char_t* const data = (tpbrt_char_t*)dst->data;
+	tpbrt_memory_copy(data, src.data, sizeof(tpbrt_char_t) * src.size);
+	data[src.size] = '\0';
+	dst->size	   = src.size;
 
-	return TPBRT_ERROR_NONE;
+	return TPBRT_SUCCESS;
 }
 
-tpbrt_error_t tpbrt_string_copy_to(const tpbrt_string_t src, tpbrt_char_t* const dst, const tpbrt_size_t dst_size,
-								   tpbrt_size_t* const out_size) {
+tpbrt_result_t tpbrt_string_copy_to(const tpbrt_string_t src, tpbrt_char_t* const dst, const tpbrt_size_t dst_size,
+  tpbrt_size_t* const out_size) {
 		if (dst == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	const tpbrt_size_t n	= TPBRT_MIN(src.size, dst_size - 1);
-	const tpbrt_error_t err = tpbrt_copy_chars(dst, dst_size, src.data, n);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+	const tpbrt_size_t n	 = TPBRT_MIN(src.size, dst_size - 1);
+	const tpbrt_result_t err = tpbrt_copy_chars(dst, dst_size, src.data, n);
+		if (err != TPBRT_SUCCESS) { return err; }
 
 		if (out_size != TPBRT_NULL) { *out_size = n; }
-	return TPBRT_ERROR_NONE;
+	return TPBRT_SUCCESS;
+}
+
+tpbrt_bool_t tpbrt_string_empty(const tpbrt_string_t str) {
+	return str.data == TPBRT_NULL || str.size == 0u ? TPBRT_TRUE : TPBRT_FALSE;
+}
+
+tpbrt_bool_t tpbrt_string_equals(const tpbrt_string_t a, const tpbrt_string_t b) {
+		if (a.size != b.size) { return TPBRT_FALSE; }
+		if (a.size == 0u) { return TPBRT_TRUE; }
+	return a.data != TPBRT_NULL && b.data != TPBRT_NULL && memcmp(a.data, b.data, a.size) == 0 ? TPBRT_TRUE : TPBRT_FALSE;
 }
 
 tpbrt_bool_t tpbrt_string_equals_cstr(const tpbrt_string_t a, const tpbrt_char_t* const cstr) {
 	tpbrt_string_t str;
-		if (tpbrt_string_from_cstr(cstr, &str) != TPBRT_ERROR_NONE) { return TPBRT_FALSE; }
+		if (tpbrt_string_from_cstr(cstr, &str) != TPBRT_SUCCESS) { return TPBRT_FALSE; }
 	return tpbrt_string_equals(a, str);
 }
 

@@ -63,7 +63,7 @@ TEST(scene_state, make_named_material_requires_type) {
 	EXPECT_EQ(Scene("WorldBegin\nMakeNamedMaterial \"m\"\n").error(), TPBRT_ERROR_NOT_FOUND);
 }
 
-TEST(scene_state, unknown_named_material) { EXPECT_NE(Scene("WorldBegin\nNamedMaterial \"nope\"\n").error(), TPBRT_ERROR_NONE); }
+TEST(scene_state, unknown_named_material) { EXPECT_NE(Scene("WorldBegin\nNamedMaterial \"nope\"\n").error(), TPBRT_SUCCESS); }
 
 TEST(scene_state, reverse_orientation) {
 	const Scene s("WorldBegin\nAttributeBegin\nReverseOrientation\nShape \"sphere\"\nAttributeEnd\nShape \"sphere\"\n");
@@ -111,9 +111,7 @@ TEST(scene_state, unclosed_object_does_not_leak) {
 	(void)s.error();
 }
 
-TEST(scene_state, unknown_object_instance) {
-	EXPECT_NE(Scene("WorldBegin\nObjectInstance \"nope\"\n").error(), TPBRT_ERROR_NONE);
-}
+TEST(scene_state, unknown_object_instance) { EXPECT_NE(Scene("WorldBegin\nObjectInstance \"nope\"\n").error(), TPBRT_SUCCESS); }
 
 TEST(scene_state, medium_interface) {
 	/* clang-format off */
@@ -132,4 +130,4 @@ TEST(scene_state, medium_interface) {
 	EXPECT_EQ(s->shapes.shapes[2].interior_media_handle.media_idx, TPBRT_MEDIA_IDX_INVALID);
 }
 
-TEST(scene_state, unknown_medium) { EXPECT_NE(Scene("WorldBegin\nMediumInterface \"nope\"\n").error(), TPBRT_ERROR_NONE); }
+TEST(scene_state, unknown_medium) { EXPECT_NE(Scene("WorldBegin\nMediumInterface \"nope\"\n").error(), TPBRT_SUCCESS); }

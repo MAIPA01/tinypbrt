@@ -8,44 +8,44 @@ const char* example_name(const char* const* names, const size_t count, const uns
 	return value < count && names[value] != NULL ? names[value] : "?";
 }
 
-const char* const example_camera_names[TPBRT_CAMERA_TYPE_MAX_NUM]	= { "orthographic", "perspective", "realistic", "spherical" };
-const char* const example_film_names[TPBRT_FILM_TYPE_MAX_NUM]		= { "rgb", "gbuffer", "spectral" };
-const char* const example_sampler_names[TPBRT_SAMPLER_TYPE_MAX_NUM] = { "halton", "independent", "paddedsobol", "sobol",
+const char* const EXAMPLE_CAMERA_NAMES[TPBRT_CAMERA_TYPE_MAX_NUM]	= { "orthographic", "perspective", "realistic", "spherical" };
+const char* const EXAMPLE_FILM_NAMES[TPBRT_FILM_TYPE_MAX_NUM]		= { "rgb", "gbuffer", "spectral" };
+const char* const EXAMPLE_SAMPLER_NAMES[TPBRT_SAMPLER_TYPE_MAX_NUM] = { "halton", "independent", "paddedsobol", "sobol",
 	"stratified", "zsobol" };
-const char* const example_integrator_names[TPBRT_INTEGRATOR_TYPE_MAX_NUM] = { "ambientocclusion", "bdpt", "lightpath", "mlt",
+const char* const EXAMPLE_INTEGRATOR_NAMES[TPBRT_INTEGRATOR_TYPE_MAX_NUM] = { "ambientocclusion", "bdpt", "lightpath", "mlt",
 	"path", "randomwalk", "simplepath", "simplevolpath", "sppm", "volpath" };
-const char* const example_filter_names[TPBRT_FILTER_TYPE_MAX_NUM]		  = { "box", "gaussian", "mitchell", "sinc", "triangle" };
-const char* const example_accelerator_names[TPBRT_ACCELERATOR_TYPE_MAX_NUM] = { "bvh", "kdtree" };
-const char* const example_shape_names[TPBRT_SHAPE_TYPE_MAX_NUM]		  = { "bilinearmesh", "curve", "cylinder", "disk", "sphere",
+const char* const EXAMPLE_FILTER_NAMES[TPBRT_FILTER_TYPE_MAX_NUM]		  = { "box", "gaussian", "mitchell", "sinc", "triangle" };
+const char* const EXAMPLE_ACCELERATOR_NAMES[TPBRT_ACCELERATOR_TYPE_MAX_NUM] = { "bvh", "kdtree" };
+const char* const EXAMPLE_SHAPE_NAMES[TPBRT_SHAPE_TYPE_MAX_NUM]		  = { "bilinearmesh", "curve", "cylinder", "disk", "sphere",
 	"trianglemesh", "plymesh", "loopsubdiv" };
-const char* const example_material_names[TPBRT_MATERIAL_TYPE_MAX_NUM] = { "coateddiffuse", "coatedconductor", "conductor",
+const char* const EXAMPLE_MATERIAL_NAMES[TPBRT_MATERIAL_TYPE_MAX_NUM] = { "coateddiffuse", "coatedconductor", "conductor",
 	"dielectric", "diffuse", "diffusetransmission", "hair", "interface", "measured", "mix", "subsurface", "thindielectric" };
-const char* const example_texture_class_names[TPBRT_TEXTURE_CLASS_MAX_NUM] = { "bilerp", "checkerboard", "constant",
+const char* const EXAMPLE_TEXTURE_CLASS_NAMES[TPBRT_TEXTURE_CLASS_MAX_NUM] = { "bilerp", "checkerboard", "constant",
 	"directionmix", "dots", "fbm", "imagemap", "marble", "mix", "ptex", "scale", "windy", "wrinkled" };
-const char* const example_light_names[TPBRT_LIGHT_SOURCE_TYPE_MAX_NUM]	   = { "distant", "goniometric", "infinite", "point",
+const char* const EXAMPLE_LIGHT_NAMES[TPBRT_LIGHT_SOURCE_TYPE_MAX_NUM]	   = { "distant", "goniometric", "infinite", "point",
 	"projection", "spot" };
-const char* const example_media_names[TPBRT_MEDIA_TYPE_MAX_NUM] = { "cloud", "homogeneous", "nanovdb", "rgbgrid", "uniformgrid" };
+const char* const EXAMPLE_MEDIA_NAMES[TPBRT_MEDIA_TYPE_MAX_NUM] = { "cloud", "homogeneous", "nanovdb", "rgbgrid", "uniformgrid" };
 
-void example_print_error(const char* const what, const tpbrt_error_t err) {
+void example_print_error(const char* const what, const tpbrt_result_t err) {
 	char message[128]; // NOLINT(readability-magic-numbers)
-	tpbrt_get_error_message(err, message, sizeof(message));
-	fprintf(stderr, "%s: %s (error %d)\n", what, message, (int)err);
+	tpbrt_get_result_message(err, message, sizeof(message));
+	fprintf_s(stderr, "%s: %s (error %d)\n", what, message, (int)err);
 }
 
 void example_print_spectrum(FILE* const out, const tpbrt_spectrum_t* const s) {
 		switch (s->type) {
-		case TPBRT_SPECTRUM_TYPE_RGB:		fprintf(out, "rgb(%g, %g, %g)", s->as.rgb.r, s->as.rgb.g, s->as.rgb.b); break;
-		case TPBRT_SPECTRUM_TYPE_BLACKBODY: fprintf(out, "blackbody(%g K)", s->as.blackbody); break;
-		case TPBRT_SPECTRUM_TYPE_CONSTANT:	fprintf(out, "%g", s->as.constant); break;
-		case TPBRT_SPECTRUM_TYPE_BUILTIN:	fprintf(out, "builtin #%u", (unsigned)s->as.builtin); break;
-		case TPBRT_SPECTRUM_TYPE_FILE:		fprintf(out, "file \"" EXAMPLE_STR_FMT "\"", EXAMPLE_STR_ARG(s->as.file_name)); break;
+		case TPBRT_SPECTRUM_TYPE_RGB:		fprintf_s(out, "rgb(%g, %g, %g)", s->as.rgb.r, s->as.rgb.g, s->as.rgb.b); break;
+		case TPBRT_SPECTRUM_TYPE_BLACKBODY: fprintf_s(out, "blackbody(%g K)", s->as.blackbody); break;
+		case TPBRT_SPECTRUM_TYPE_CONSTANT:	fprintf_s(out, "%g", s->as.constant); break;
+		case TPBRT_SPECTRUM_TYPE_BUILTIN:	fprintf_s(out, "builtin #%u", (unsigned)s->as.builtin); break;
+		case TPBRT_SPECTRUM_TYPE_FILE:		fprintf_s(out, "file \"" EXAMPLE_STR_FMT "\"", EXAMPLE_STR_ARG(s->as.file_name)); break;
 		case TPBRT_SPECTRUM_TYPE_WAVELENGTHS:
-			fprintf(out, "%zu (lambda, value) pairs", s->as.wavelengths.count);
+			fprintf_s(out, "%zu (lambda, value) pairs", s->as.wavelengths.count);
 				if (s->as.wavelengths.count > 0u) {
-					fprintf(out, " [%g nm: %g ...]", s->as.wavelengths.data[0].wavelength, s->as.wavelengths.data[0].value);
+					fprintf_s(out, " [%g nm: %g ...]", s->as.wavelengths.data[0].wavelength, s->as.wavelengths.data[0].value);
 				}
 			break;
-		default: fprintf(out, "<unknown spectrum>"); break;
+		default: fprintf_s(out, "<unknown spectrum>"); break;
 		}
 }
 
@@ -57,11 +57,11 @@ void example_print_texture_handle(FILE* const out, const tpbrt_textures_list_t t
 		}
 
 	const tpbrt_texture_t* texture = NULL;
-		if (tpbrt_get_texture_by_handle(&textures, handle, &texture) == TPBRT_ERROR_NONE && texture != NULL) {
-			fprintf(out, "texture \"" EXAMPLE_STR_FMT "\" (%s)", EXAMPLE_STR_ARG(texture->name),
-			  EXAMPLE_NAME(example_texture_class_names, texture->tex_class));
+		if (tpbrt_get_texture_by_handle(&textures, handle, &texture) == TPBRT_SUCCESS && texture != NULL) {
+			fprintf_s(out, "texture \"" EXAMPLE_STR_FMT "\" (%s)", EXAMPLE_STR_ARG(texture->name),
+			  EXAMPLE_NAME(EXAMPLE_TEXTURE_CLASS_NAMES, texture->tex_class));
 		}
-		else { fprintf(out, "<none>"); }
+		else { fprintf_s(out, "<none>"); }
 }
 
 tpbrt_vec3_t example_transform_point(const tpbrt_mat4_t* const m, const tpbrt_vec3_t p) {

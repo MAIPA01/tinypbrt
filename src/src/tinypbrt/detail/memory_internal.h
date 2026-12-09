@@ -101,6 +101,25 @@ extern "C" {
 	 */
 	void tpbrt_free(void* ptr);
 
+	/**
+	 * @brief Copies size bytes from the first byte to the last (memcpy without the C11 Annex K problem: memcpy_s is not
+	 * available on most platforms, so the library uses its own loop, which compilers turn into memcpy). Blocks may
+	 * overlap when dst is before src (like memmove for moving data to the front).
+	 * @param dst Destination (at least size bytes).
+	 * @param src Source (at least size bytes).
+	 * @param size Number of bytes.
+	 * @ingroup memory-private
+	 */
+	void tpbrt_memory_copy(void* dst, const void* src, tpbrt_size_t size);
+
+	/**
+	 * @brief Sets size bytes to zero (memset without the C11 Annex K problem, see tpbrt_memory_copy()).
+	 * @param dst Destination (at least size bytes).
+	 * @param size Number of bytes.
+	 * @ingroup memory-private
+	 */
+	void tpbrt_memory_zero(void* dst, tpbrt_size_t size);
+
 #ifdef __cplusplus
 }
 #endif

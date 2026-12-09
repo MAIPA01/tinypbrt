@@ -6,10 +6,10 @@
 
 static int load_and_report(const char* const title, const char* const source, const char* const working_directory) {
 	tpbrt_scene_t scene;
-	const tpbrt_error_t err = tpbrt_scene_load_from_memory(source, working_directory, &scene);
-		if (err != TPBRT_ERROR_NONE) {
+	const tpbrt_result_t err = tpbrt_scene_load_from_memory(source, working_directory, &scene);
+		if (err != TPBRT_SUCCESS) {
 			char message[128]; // NOLINT(readability-magic-numbers)
-			tpbrt_get_error_message(err, message, sizeof(message));
+			tpbrt_get_result_message(err, message, sizeof(message));
 			printf("%-28s -> error %2d: %s\n", title, (int)err, message);
 			return 0;
 		}

@@ -22,11 +22,11 @@ namespace tpbrt {
 	 */
 	enum class texture_handle_value_type : uchar_t {
 		/// @copybrief TPBRT_TEXTURE_HANDLE_VALUE_TYPE_TEXTURE_IDX
-		TEXTURE_IDX = TPBRT_TEXTURE_HANDLE_VALUE_TYPE_TEXTURE_IDX,
+		TextureIdx = TPBRT_TEXTURE_HANDLE_VALUE_TYPE_TEXTURE_IDX,
 		/// @copybrief TPBRT_TEXTURE_HANDLE_VALUE_TYPE_SPECTRUM
-		SPECTRUM	= TPBRT_TEXTURE_HANDLE_VALUE_TYPE_SPECTRUM,
+		Spectrum   = TPBRT_TEXTURE_HANDLE_VALUE_TYPE_SPECTRUM,
 		/// @copybrief TPBRT_TEXTURE_HANDLE_VALUE_TYPE_MAX_NUM
-		MAX_NUM		= TPBRT_TEXTURE_HANDLE_VALUE_TYPE_MAX_NUM,
+		MaxNum	   = TPBRT_TEXTURE_HANDLE_VALUE_TYPE_MAX_NUM,
 	};
 
 	/**
@@ -38,10 +38,10 @@ namespace tpbrt {
 	[[nodiscard]] constexpr std::string_view to_string(const texture_handle_value_type type) noexcept {
 		using enum texture_handle_value_type;
 			switch (type) {
-			case TEXTURE_IDX: return "textureidx";
-			case SPECTRUM:	  return "spectrum";
-			case MAX_NUM:	  return "maxnum";
-			default:		  return "UNKNOWN";
+			case TextureIdx: return "textureidx";
+			case Spectrum:	 return "spectrum";
+			case MaxNum:	 return "maxnum";
+			default:		 return "UNKNOWN";
 			}
 	}
 
@@ -61,12 +61,12 @@ namespace tpbrt {
 
 		/// @brief Returns true if type is texture_idx.
 		[[nodiscard]] constexpr bool_t is_texture_idx() const noexcept {
-			return value_type() == texture_handle_value_type::TEXTURE_IDX;
+			return value_type() == texture_handle_value_type::TextureIdx;
 		}
 
 		/// @brief Returns true if type is spectrum.
 		[[nodiscard]] constexpr bool_t is_spectrum() const noexcept {
-			return value_type() == texture_handle_value_type::SPECTRUM;
+			return value_type() == texture_handle_value_type::Spectrum;
 		}
 
 		/// @brief Returns texture handle value as texture_idx.
@@ -85,10 +85,10 @@ namespace tpbrt {
 		[[nodiscard]] constexpr variant_type to_variant() const noexcept {
 			using enum texture_handle_value_type;
 				switch (value_type()) {
-				case TEXTURE_IDX: return _native->as.texture_idx;
-				case SPECTRUM:	  return _native->as.spectrum;
-				case MAX_NUM:	  [[fallthrough]];
-				default:		  break;
+				case TextureIdx: return _native->as.texture_idx;
+				case Spectrum:	 return _native->as.spectrum;
+				case MaxNum:	 [[fallthrough]];
+				default:		 break;
 				}
 			return std::nullopt;
 		}
@@ -103,11 +103,11 @@ namespace tpbrt {
 	 */
 	enum class texture_type : uchar_t {
 		/// @copybrief TPBRT_TEXTURE_TYPE_FLOAT
-		FLOAT	 = TPBRT_TEXTURE_TYPE_FLOAT,
+		Float	 = TPBRT_TEXTURE_TYPE_FLOAT,
 		/// @copybrief TPBRT_TEXTURE_TYPE_SPECTRUM
-		SPECTRUM = TPBRT_TEXTURE_TYPE_SPECTRUM,
+		Spectrum = TPBRT_TEXTURE_TYPE_SPECTRUM,
 		/// @copybrief TPBRT_TEXTURE_TYPE_MAX_NUM
-		MAX_NUM	 = TPBRT_TEXTURE_TYPE_MAX_NUM,
+		MaxNum	 = TPBRT_TEXTURE_TYPE_MAX_NUM,
 	};
 
 	/**
@@ -119,9 +119,9 @@ namespace tpbrt {
 	[[nodiscard]] constexpr std::string_view to_string(const texture_type type) noexcept {
 		using enum texture_type;
 			switch (type) {
-			case FLOAT:	   return "float";
-			case SPECTRUM: return "spectrum";
-			case MAX_NUM:  return "maxnum";
+			case Float:	   return "float";
+			case Spectrum: return "spectrum";
+			case MaxNum:   return "maxnum";
 			default:	   return "UNKNOWN";
 			}
 	}
@@ -132,33 +132,33 @@ namespace tpbrt {
 	 */
 	enum class texture_class : uchar_t {
 		/// @copybrief TPBRT_TEXTURE_CLASS_BILERP
-		BILERP		  = TPBRT_TEXTURE_CLASS_BILERP,
-		/// @copybrief TPBRT_TEXTURE_CLASS_CHECKER_BOARD
-		CHECKER_BOARD = TPBRT_TEXTURE_CLASS_CHECKER_BOARD,
+		Bilerp		 = TPBRT_TEXTURE_CLASS_BILERP,
+		/// @copybrief TPBRT_TEXTURE_CLASS_CHECKERBOARD
+		Checkerboard = TPBRT_TEXTURE_CLASS_CHECKERBOARD,
 		/// @copybrief TPBRT_TEXTURE_CLASS_CONSTANT
-		CONSTANT	  = TPBRT_TEXTURE_CLASS_CONSTANT,
+		Constant	 = TPBRT_TEXTURE_CLASS_CONSTANT,
 		/// @copybrief TPBRT_TEXTURE_CLASS_DIRECTION_MIX
-		DIRECTION_MIX = TPBRT_TEXTURE_CLASS_DIRECTION_MIX,
+		DirectionMix = TPBRT_TEXTURE_CLASS_DIRECTION_MIX,
 		/// @copybrief TPBRT_TEXTURE_CLASS_DOTS
-		DOTS		  = TPBRT_TEXTURE_CLASS_DOTS,
+		Dots		 = TPBRT_TEXTURE_CLASS_DOTS,
 		/// @copybrief TPBRT_TEXTURE_CLASS_FBM
-		FBM			  = TPBRT_TEXTURE_CLASS_FBM,
+		Fbm			 = TPBRT_TEXTURE_CLASS_FBM,
 		/// @copybrief TPBRT_TEXTURE_CLASS_IMAGE_MAP
-		IMAGE_MAP	  = TPBRT_TEXTURE_CLASS_IMAGE_MAP,
+		ImageMap	 = TPBRT_TEXTURE_CLASS_IMAGE_MAP,
 		/// @copybrief TPBRT_TEXTURE_CLASS_MARBLE
-		MARBLE		  = TPBRT_TEXTURE_CLASS_MARBLE,
+		Marble		 = TPBRT_TEXTURE_CLASS_MARBLE,
 		/// @copybrief TPBRT_TEXTURE_CLASS_MIX
-		MIX			  = TPBRT_TEXTURE_CLASS_MIX,
+		Mix			 = TPBRT_TEXTURE_CLASS_MIX,
 		/// @copybrief TPBRT_TEXTURE_CLASS_PTEX
-		PTEX		  = TPBRT_TEXTURE_CLASS_PTEX,
+		Ptex		 = TPBRT_TEXTURE_CLASS_PTEX,
 		/// @copybrief TPBRT_TEXTURE_CLASS_SCALE
-		SCALE		  = TPBRT_TEXTURE_CLASS_SCALE,
+		Scale		 = TPBRT_TEXTURE_CLASS_SCALE,
 		/// @copybrief TPBRT_TEXTURE_CLASS_WINDY
-		WINDY		  = TPBRT_TEXTURE_CLASS_WINDY,
+		Windy		 = TPBRT_TEXTURE_CLASS_WINDY,
 		/// @copybrief TPBRT_TEXTURE_CLASS_WRINKLED
-		WRINKLED	  = TPBRT_TEXTURE_CLASS_WRINKLED,
+		Wrinkled	 = TPBRT_TEXTURE_CLASS_WRINKLED,
 		/// @copybrief TPBRT_TEXTURE_CLASS_MAX_NUM
-		MAX_NUM		  = TPBRT_TEXTURE_CLASS_MAX_NUM,
+		MaxNum		 = TPBRT_TEXTURE_CLASS_MAX_NUM,
 	};
 
 	/**
@@ -170,21 +170,21 @@ namespace tpbrt {
 	[[nodiscard]] constexpr std::string_view to_string(const texture_class class_val) noexcept {
 		using enum texture_class;
 			switch (class_val) {
-			case BILERP:		return "bilerp";
-			case CHECKER_BOARD: return "checkerboard";
-			case CONSTANT:		return "constant";
-			case DIRECTION_MIX: return "directionmix";
-			case DOTS:			return "dots";
-			case FBM:			return "fbm";
-			case IMAGE_MAP:		return "imagemap";
-			case MARBLE:		return "marble";
-			case MIX:			return "mix";
-			case PTEX:			return "ptex";
-			case SCALE:			return "scale";
-			case WINDY:			return "windy";
-			case WRINKLED:		return "wrinkled";
-			case MAX_NUM:		return "maxnum";
-			default:			return "UNKNOWN";
+			case Bilerp:	   return "bilerp";
+			case Checkerboard: return "checkerboard";
+			case Constant:	   return "constant";
+			case DirectionMix: return "directionmix";
+			case Dots:		   return "dots";
+			case Fbm:		   return "fbm";
+			case ImageMap:	   return "imagemap";
+			case Marble:	   return "marble";
+			case Mix:		   return "mix";
+			case Ptex:		   return "ptex";
+			case Scale:		   return "scale";
+			case Windy:		   return "windy";
+			case Wrinkled:	   return "wrinkled";
+			case MaxNum:	   return "maxnum";
+			default:		   return "UNKNOWN";
 			}
 	}
 
@@ -296,19 +296,18 @@ namespace tpbrt {
 	};
 
 	/**
-	 * @brief C++ wrapper for tpbrt_texture_fbm_params_t, shared by the fbm, wrinkled and windy textures.
-	 * @details The texture class is a template parameter, so every texture class gets its own type (a type alias
-	 * would make them the same type and std::visit could not tell fbm, wrinkled and windy apart).
-	 * @tparam Class Texture class (FBM, WRINKLED or WINDY).
+	 * @brief C++ wrapper for the parameters of the fbm, wrinkled and windy textures (the same fields).
+	 * @tparam Class Texture class (Fbm, Wrinkled or Windy).
+	 * @tparam Native C parameters of the texture class.
 	 * @ingroup texture-cpp-public
 	 */
-	template<texture_class Class>
-	struct texture_noise_params : detail::wrapper<texture_noise_params<Class>, tpbrt_texture_fbm_params_t> {
+	template<texture_class Class, class Native>
+	struct texture_noise_params : detail::wrapper<texture_noise_params<Class, Native>, Native> {
 		/// @brief Texture class described by these parameters.
 		static constexpr texture_class TextureClass = Class;
 
 		/// @brief Default wrapper constructor.
-		using detail::wrapper<texture_noise_params, tpbrt_texture_fbm_params_t>::wrapper;
+		using detail::wrapper<texture_noise_params, Native>::wrapper;
 
 		/// @brief Returns octaves value.
 		[[nodiscard]] constexpr uint_t octaves() const noexcept { return this->_native->octaves; }
@@ -327,19 +326,19 @@ namespace tpbrt {
 	 * @brief C++ wrapper for tpbrt_texture_fbm_params_t.
 	 * @ingroup texture-cpp-public
 	 */
-	using texture_fbm_params	  = texture_noise_params<texture_class::FBM>;
+	using texture_fbm_params	  = texture_noise_params<texture_class::Fbm, tpbrt_texture_fbm_params_t>;
 
 	/**
 	 * @brief C++ wrapper for tpbrt_texture_wrinkled_params_t.
 	 * @ingroup texture-cpp-public
 	 */
-	using texture_wrinkled_params = texture_noise_params<texture_class::WRINKLED>;
+	using texture_wrinkled_params = texture_noise_params<texture_class::Wrinkled, tpbrt_texture_wrinkled_params_t>;
 
 	/**
 	 * @brief C++ wrapper for tpbrt_texture_windy_params_t.
 	 * @ingroup texture-cpp-public
 	 */
-	using texture_windy_params	  = texture_noise_params<texture_class::WINDY>;
+	using texture_windy_params	  = texture_noise_params<texture_class::Windy, tpbrt_texture_windy_params_t>;
 
 	/**
 	 * @copybrief tpbrt_texture_wrap_t
@@ -347,13 +346,13 @@ namespace tpbrt {
 	 */
 	enum class texture_wrap : uchar_t {
 		/// @copybrief TPBRT_TEXTURE_WRAP_REPEAT
-		REPEAT	= TPBRT_TEXTURE_WRAP_REPEAT,
+		Repeat = TPBRT_TEXTURE_WRAP_REPEAT,
 		/// @copybrief TPBRT_TEXTURE_WRAP_BLACK
-		BLACK	= TPBRT_TEXTURE_WRAP_BLACK,
+		Black  = TPBRT_TEXTURE_WRAP_BLACK,
 		/// @copybrief TPBRT_TEXTURE_WRAP_CLAMP
-		CLAMP	= TPBRT_TEXTURE_WRAP_CLAMP,
+		Clamp  = TPBRT_TEXTURE_WRAP_CLAMP,
 		/// @copybrief TPBRT_TEXTURE_WRAP_MAX_NUM
-		MAX_NUM = TPBRT_TEXTURE_WRAP_MAX_NUM,
+		MaxNum = TPBRT_TEXTURE_WRAP_MAX_NUM,
 	};
 
 	/**
@@ -365,11 +364,11 @@ namespace tpbrt {
 	[[nodiscard]] constexpr std::string_view to_string(const texture_wrap wrap) noexcept {
 		using enum texture_wrap;
 			switch (wrap) {
-			case REPEAT:  return "repeat";
-			case BLACK:	  return "black";
-			case CLAMP:	  return "clamp";
-			case MAX_NUM: return "maxnum";
-			default:	  return "UNKNOWN";
+			case Repeat: return "repeat";
+			case Black:	 return "black";
+			case Clamp:	 return "clamp";
+			case MaxNum: return "maxnum";
+			default:	 return "UNKNOWN";
 			}
 	}
 
@@ -379,15 +378,15 @@ namespace tpbrt {
 	 */
 	enum class texture_filter : uchar_t {
 		/// @copybrief TPBRT_TEXTURE_FILTER_BILINEAR
-		BILINEAR  = TPBRT_TEXTURE_FILTER_BILINEAR,
+		Bilinear  = TPBRT_TEXTURE_FILTER_BILINEAR,
 		/// @copybrief TPBRT_TEXTURE_FILTER_EWA
-		EWA		  = TPBRT_TEXTURE_FILTER_EWA,
+		Ewa		  = TPBRT_TEXTURE_FILTER_EWA,
 		/// @copybrief TPBRT_TEXTURE_FILTER_TRILINEAR
-		TRILINEAR = TPBRT_TEXTURE_FILTER_TRILINEAR,
+		Trilinear = TPBRT_TEXTURE_FILTER_TRILINEAR,
 		/// @copybrief TPBRT_TEXTURE_FILTER_POINT
-		POINT	  = TPBRT_TEXTURE_FILTER_POINT,
+		Point	  = TPBRT_TEXTURE_FILTER_POINT,
 		/// @copybrief TPBRT_TEXTURE_FILTER_MAX_NUM
-		MAX_NUM	  = TPBRT_TEXTURE_FILTER_MAX_NUM,
+		MaxNum	  = TPBRT_TEXTURE_FILTER_MAX_NUM,
 	};
 
 	/**
@@ -399,11 +398,11 @@ namespace tpbrt {
 	[[nodiscard]] constexpr std::string_view to_string(const texture_filter filter) noexcept {
 		using enum texture_filter;
 			switch (filter) {
-			case BILINEAR:	return "bilinear";
-			case EWA:		return "ewa";
-			case TRILINEAR: return "trilinear";
-			case POINT:		return "point";
-			case MAX_NUM:	return "maxnum";
+			case Bilinear:	return "bilinear";
+			case Ewa:		return "ewa";
+			case Trilinear: return "trilinear";
+			case Point:		return "point";
+			case MaxNum:	return "maxnum";
 			default:		return "UNKNOWN";
 			}
 	}
@@ -414,13 +413,13 @@ namespace tpbrt {
 	 */
 	enum class texture_encoding : uchar_t {
 		/// @copybrief TPBRT_TEXTURE_ENCODING_SRGB
-		SRGB	= TPBRT_TEXTURE_ENCODING_SRGB,
+		Srgb   = TPBRT_TEXTURE_ENCODING_SRGB,
 		/// @copybrief TPBRT_TEXTURE_ENCODING_LINEAR
-		LINEAR	= TPBRT_TEXTURE_ENCODING_LINEAR,
+		Linear = TPBRT_TEXTURE_ENCODING_LINEAR,
 		/// @copybrief TPBRT_TEXTURE_ENCODING_GAMMA
-		GAMMA	= TPBRT_TEXTURE_ENCODING_GAMMA,
+		Gamma  = TPBRT_TEXTURE_ENCODING_GAMMA,
 		/// @copybrief TPBRT_TEXTURE_ENCODING_MAX_NUM
-		MAX_NUM = TPBRT_TEXTURE_ENCODING_MAX_NUM,
+		MaxNum = TPBRT_TEXTURE_ENCODING_MAX_NUM,
 	};
 
 	/**
@@ -432,11 +431,11 @@ namespace tpbrt {
 	[[nodiscard]] constexpr std::string_view to_string(const texture_encoding encoding) noexcept {
 		using enum texture_encoding;
 			switch (encoding) {
-			case SRGB:	  return "sRGB";
-			case LINEAR:  return "linear";
-			case GAMMA:	  return "gamma";
-			case MAX_NUM: return "maxnum";
-			default:	  return "UNKNOWN";
+			case Srgb:	 return "sRGB";
+			case Linear: return "linear";
+			case Gamma:	 return "gamma";
+			case MaxNum: return "maxnum";
+			default:	 return "UNKNOWN";
 			}
 	}
 
@@ -582,15 +581,15 @@ namespace tpbrt {
 	 */
 	enum class texture_mapping : uchar_t {
 		/// @copybrief TPBRT_TEXTURE_MAPPING_UV
-		UV			= TPBRT_TEXTURE_MAPPING_UV,
+		Uv			= TPBRT_TEXTURE_MAPPING_UV,
 		/// @copybrief TPBRT_TEXTURE_MAPPING_SPHERICAL
-		SPHERICAL	= TPBRT_TEXTURE_MAPPING_SPHERICAL,
+		Spherical	= TPBRT_TEXTURE_MAPPING_SPHERICAL,
 		/// @copybrief TPBRT_TEXTURE_MAPPING_CYLINDRICAL
-		CYLINDRICAL = TPBRT_TEXTURE_MAPPING_CYLINDRICAL,
+		Cylindrical = TPBRT_TEXTURE_MAPPING_CYLINDRICAL,
 		/// @copybrief TPBRT_TEXTURE_MAPPING_PLANAR
-		PLANAR		= TPBRT_TEXTURE_MAPPING_PLANAR,
+		Planar		= TPBRT_TEXTURE_MAPPING_PLANAR,
 		/// @copybrief TPBRT_TEXTURE_MAPPING_MAX_NUM
-		MAX_NUM		= TPBRT_TEXTURE_MAPPING_MAX_NUM,
+		MaxNum		= TPBRT_TEXTURE_MAPPING_MAX_NUM,
 	};
 
 	/**
@@ -602,11 +601,11 @@ namespace tpbrt {
 	[[nodiscard]] constexpr std::string_view to_string(const texture_mapping mapping) noexcept {
 		using enum texture_mapping;
 			switch (mapping) {
-			case UV:		  return "uv";
-			case SPHERICAL:	  return "spherical";
-			case CYLINDRICAL: return "cylindrical";
-			case PLANAR:	  return "planar";
-			case MAX_NUM:	  return "maxnum";
+			case Uv:		  return "uv";
+			case Spherical:	  return "spherical";
+			case Cylindrical: return "cylindrical";
+			case Planar:	  return "planar";
+			case MaxNum:	  return "maxnum";
 			default:		  return "UNKNOWN";
 			}
 	}
@@ -638,19 +637,18 @@ namespace tpbrt {
 	};
 
 	/**
-	 * @brief C++ wrapper for tpbrt_texture_mapping_spherical_params_t, shared by the spherical and cylindrical mappings.
-	 * @details The mapping is a template parameter, so both mappings get their own type (see texture_noise_params).
-	 * @tparam Mapping Texture mapping (SPHERICAL or CYLINDRICAL).
+	 * @brief C++ wrapper for the parameters of the spherical and cylindrical mappings (the same fields).
+	 * @tparam Mapping Texture mapping (Spherical or Cylindrical).
+	 * @tparam Native C parameters of the mapping.
 	 * @ingroup texture-cpp-public
 	 */
-	template<texture_mapping Mapping>
-	struct texture_mapping_transform_params
-		: detail::wrapper<texture_mapping_transform_params<Mapping>, tpbrt_texture_mapping_spherical_params_t> {
+	template<texture_mapping Mapping, class Native>
+	struct texture_mapping_transform_params : detail::wrapper<texture_mapping_transform_params<Mapping, Native>, Native> {
 		/// @brief Mapping described by these parameters.
 		static constexpr texture_mapping TextureMapping = Mapping;
 
 		/// @brief Default wrapper constructor.
-		using detail::wrapper<texture_mapping_transform_params, tpbrt_texture_mapping_spherical_params_t>::wrapper;
+		using detail::wrapper<texture_mapping_transform_params, Native>::wrapper;
 
 		/// @brief Returns transform value.
 		[[nodiscard]] constexpr transform_handle transform() const noexcept { return this->_native->transform; }
@@ -663,13 +661,15 @@ namespace tpbrt {
 	 * @brief C++ wrapper for tpbrt_texture_mapping_spherical_params_t.
 	 * @ingroup texture-cpp-public
 	 */
-	using texture_mapping_spherical_params	 = texture_mapping_transform_params<texture_mapping::SPHERICAL>;
+	using texture_mapping_spherical_params =
+	  texture_mapping_transform_params<texture_mapping::Spherical, tpbrt_texture_mapping_spherical_params_t>;
 
 	/**
 	 * @brief C++ wrapper for tpbrt_texture_mapping_cylindrical_params_t.
 	 * @ingroup texture-cpp-public
 	 */
-	using texture_mapping_cylindrical_params = texture_mapping_transform_params<texture_mapping::CYLINDRICAL>;
+	using texture_mapping_cylindrical_params =
+	  texture_mapping_transform_params<texture_mapping::Cylindrical, tpbrt_texture_mapping_cylindrical_params_t>;
 
 	/**
 	 * @brief C++ wrapper for tpbrt_texture_mapping_planar_params_t.
@@ -732,43 +732,43 @@ namespace tpbrt {
 		}
 
 		/// @brief Returns true if type is bilerp.
-		[[nodiscard]] constexpr bool_t is_bilerp() const noexcept { return tex_class() == texture_class::BILERP; }
+		[[nodiscard]] constexpr bool_t is_bilerp() const noexcept { return tex_class() == texture_class::Bilerp; }
 
 		/// @brief Returns true if type is checkerboard.
-		[[nodiscard]] constexpr bool_t is_checkerboard() const noexcept { return tex_class() == texture_class::CHECKER_BOARD; }
+		[[nodiscard]] constexpr bool_t is_checkerboard() const noexcept { return tex_class() == texture_class::Checkerboard; }
 
 		/// @brief Returns true if type is constant.
-		[[nodiscard]] constexpr bool_t is_constant() const noexcept { return tex_class() == texture_class::CONSTANT; }
+		[[nodiscard]] constexpr bool_t is_constant() const noexcept { return tex_class() == texture_class::Constant; }
 
 		/// @brief Returns true if type is direction_mix.
-		[[nodiscard]] constexpr bool_t is_direction_mix() const noexcept { return tex_class() == texture_class::DIRECTION_MIX; }
+		[[nodiscard]] constexpr bool_t is_direction_mix() const noexcept { return tex_class() == texture_class::DirectionMix; }
 
 		/// @brief Returns true if type is dots.
-		[[nodiscard]] constexpr bool_t is_dots() const noexcept { return tex_class() == texture_class::DOTS; }
+		[[nodiscard]] constexpr bool_t is_dots() const noexcept { return tex_class() == texture_class::Dots; }
 
 		/// @brief Returns true if type is fbm.
-		[[nodiscard]] constexpr bool_t is_fbm() const noexcept { return tex_class() == texture_class::FBM; }
+		[[nodiscard]] constexpr bool_t is_fbm() const noexcept { return tex_class() == texture_class::Fbm; }
 
 		/// @brief Returns true if type is wrinkled.
-		[[nodiscard]] constexpr bool_t is_wrinkled() const noexcept { return tex_class() == texture_class::WRINKLED; }
+		[[nodiscard]] constexpr bool_t is_wrinkled() const noexcept { return tex_class() == texture_class::Wrinkled; }
 
 		/// @brief Returns true if type is windy.
-		[[nodiscard]] constexpr bool_t is_windy() const noexcept { return tex_class() == texture_class::WINDY; }
+		[[nodiscard]] constexpr bool_t is_windy() const noexcept { return tex_class() == texture_class::Windy; }
 
 		/// @brief Returns true if type is image_map.
-		[[nodiscard]] constexpr bool_t is_image_map() const noexcept { return tex_class() == texture_class::IMAGE_MAP; }
+		[[nodiscard]] constexpr bool_t is_image_map() const noexcept { return tex_class() == texture_class::ImageMap; }
 
 		/// @brief Returns true if type is marble.
-		[[nodiscard]] constexpr bool_t is_marble() const noexcept { return tex_class() == texture_class::MARBLE; }
+		[[nodiscard]] constexpr bool_t is_marble() const noexcept { return tex_class() == texture_class::Marble; }
 
 		/// @brief Returns true if type is mix.
-		[[nodiscard]] constexpr bool_t is_mix() const noexcept { return tex_class() == texture_class::MIX; }
+		[[nodiscard]] constexpr bool_t is_mix() const noexcept { return tex_class() == texture_class::Mix; }
 
 		/// @brief Returns true if type is ptex.
-		[[nodiscard]] constexpr bool_t is_ptex() const noexcept { return tex_class() == texture_class::PTEX; }
+		[[nodiscard]] constexpr bool_t is_ptex() const noexcept { return tex_class() == texture_class::Ptex; }
 
 		/// @brief Returns true if type is scale.
-		[[nodiscard]] constexpr bool_t is_scale() const noexcept { return tex_class() == texture_class::SCALE; }
+		[[nodiscard]] constexpr bool_t is_scale() const noexcept { return tex_class() == texture_class::Scale; }
 
 		/// @brief Returns texture parameters as bilerp.
 		[[nodiscard]] constexpr std::optional<texture_bilerp_params> as_bilerp() const noexcept {
@@ -852,21 +852,21 @@ namespace tpbrt {
 		[[nodiscard]] constexpr variant_type to_variant() const noexcept {
 			using enum texture_class;
 				switch (tex_class()) {
-				case BILERP:		return _native->as.bilerp;
-				case CHECKER_BOARD: return _native->as.checkerboard;
-				case CONSTANT:		return _native->as.constant;
-				case DIRECTION_MIX: return _native->as.direction_mix;
-				case DOTS:			return _native->as.dots;
-				case FBM:			return texture_fbm_params(_native->as.fbm);
-				case WRINKLED:		return texture_wrinkled_params(_native->as.wrinkled);
-				case WINDY:			return texture_windy_params(_native->as.windy);
-				case IMAGE_MAP:		return _native->as.image_map;
-				case MARBLE:		return _native->as.marble;
-				case MIX:			return _native->as.mix;
-				case PTEX:			return _native->as.ptex;
-				case SCALE:			return _native->as.scale;
-				case MAX_NUM:		[[fallthrough]];
-				default:			break;
+				case Bilerp:	   return _native->as.bilerp;
+				case Checkerboard: return _native->as.checkerboard;
+				case Constant:	   return _native->as.constant;
+				case DirectionMix: return _native->as.direction_mix;
+				case Dots:		   return _native->as.dots;
+				case Fbm:		   return texture_fbm_params(_native->as.fbm);
+				case Wrinkled:	   return texture_wrinkled_params(_native->as.wrinkled);
+				case Windy:		   return texture_windy_params(_native->as.windy);
+				case ImageMap:	   return _native->as.image_map;
+				case Marble:	   return _native->as.marble;
+				case Mix:		   return _native->as.mix;
+				case Ptex:		   return _native->as.ptex;
+				case Scale:		   return _native->as.scale;
+				case MaxNum:	   [[fallthrough]];
+				default:		   break;
 				}
 			return std::nullopt;
 		}
@@ -882,18 +882,18 @@ namespace tpbrt {
 		}
 
 		/// @brief Returns true if type is uv.
-		[[nodiscard]] constexpr bool_t is_mapping_uv() const noexcept { return mapping() == texture_mapping::UV; }
+		[[nodiscard]] constexpr bool_t is_mapping_uv() const noexcept { return mapping() == texture_mapping::Uv; }
 
 		/// @brief Returns true if type is spherical.
-		[[nodiscard]] constexpr bool_t is_mapping_spherical() const noexcept { return mapping() == texture_mapping::SPHERICAL; }
+		[[nodiscard]] constexpr bool_t is_mapping_spherical() const noexcept { return mapping() == texture_mapping::Spherical; }
 
 		/// @brief Returns true if type is cylindrical.
 		[[nodiscard]] constexpr bool_t is_mapping_cylindrical() const noexcept {
-			return mapping() == texture_mapping::CYLINDRICAL;
+			return mapping() == texture_mapping::Cylindrical;
 		}
 
 		/// @brief Returns true if type is planar.
-		[[nodiscard]] constexpr bool_t is_mapping_planar() const noexcept { return mapping() == texture_mapping::PLANAR; }
+		[[nodiscard]] constexpr bool_t is_mapping_planar() const noexcept { return mapping() == texture_mapping::Planar; }
 
 		/// @brief Returns texture mapping parameters as uv.
 		[[nodiscard]] constexpr std::optional<texture_mapping_uv_params> mapping_as_uv() const noexcept {
@@ -923,11 +923,11 @@ namespace tpbrt {
 		[[nodiscard]] constexpr mapping_variant_type mapping_to_variant() const noexcept {
 			using enum texture_mapping;
 				switch (mapping()) {
-				case UV:		  return _native->mapping_as.uv;
-				case SPHERICAL:	  return texture_mapping_spherical_params(_native->mapping_as.spherical);
-				case CYLINDRICAL: return texture_mapping_cylindrical_params(_native->mapping_as.cylindrical);
-				case PLANAR:	  return _native->mapping_as.planar;
-				case MAX_NUM:	  [[fallthrough]];
+				case Uv:		  return _native->mapping_as.uv;
+				case Spherical:	  return texture_mapping_spherical_params(_native->mapping_as.spherical);
+				case Cylindrical: return texture_mapping_cylindrical_params(_native->mapping_as.cylindrical);
+				case Planar:	  return _native->mapping_as.planar;
+				case MaxNum:	  [[fallthrough]];
 				default:		  break;
 				}
 			return std::nullopt;
@@ -949,7 +949,7 @@ namespace tpbrt {
 	/**
 	 * @brief C++ wrapper for tpbrt_textures_list_t.
 	 * @details Index access (operator[], at(size_t), iteration) works as in tpbrt::array, at(handle) and at(name) use
-	 * the C lookups and return error::NOT_FOUND (or the C error code) when there is no such texture.
+	 * the C lookups and return result::NotFound (or the C error code) when there is no such texture.
 	 * @ingroup texture-cpp-public
 	 */
 	struct textures_list : array<tpbrt_textures_list_t, texture, &tpbrt_textures_list_t::textures> {
@@ -963,31 +963,31 @@ namespace tpbrt {
 		using array::operator[];
 
 		/// @brief Returns texture pointed by given handle.
-		[[nodiscard]] result<element_type> at(const texture_handle handle) const noexcept {
+		[[nodiscard]] expected<element_type> at(const texture_handle handle) const noexcept {
 			return detail::find_in<element_type, tpbrt_texture_t>(tpbrt_get_texture_by_handle, _native, &handle.native());
 		}
 
 		/// @brief Returns texture with given name.
-		[[nodiscard]] result<element_type> at(const std::string_view name) const noexcept {
+		[[nodiscard]] expected<element_type> at(const std::string_view name) const noexcept {
 			return detail::find_in<element_type, tpbrt_texture_t>(tpbrt_get_texture_by_name, _native,
 			  detail::to_native_string(name));
 		}
 
 		/// @brief Returns texture pointed by given handle.
-		[[nodiscard]] result<element_type> operator[](const texture_handle handle) const noexcept { return at(handle); }
+		[[nodiscard]] expected<element_type> operator[](const texture_handle handle) const noexcept { return at(handle); }
 
 		/// @brief Returns texture with given name.
-		[[nodiscard]] result<element_type> operator[](const std::string_view name) const noexcept { return at(name); }
+		[[nodiscard]] expected<element_type> operator[](const std::string_view name) const noexcept { return at(name); }
 	};
 
 	/**
 	 * @brief Returns texture to which handle is provided.
 	 * @param list List of textures in which texture given by handle should be.
 	 * @param handle Handle to texture.
-	 * @return Result with the texture or with error code (most likely error::NOT_FOUND).
+	 * @return Result with the texture or with error code (most likely result::NotFound).
 	 * @ingroup texture-cpp-public
 	 */
-	[[nodiscard]] inline result<texture> get_texture(const textures_list list, const texture_handle handle) noexcept {
+	[[nodiscard]] inline expected<texture> get_texture(const textures_list list, const texture_handle handle) noexcept {
 		return list.at(handle);
 	}
 
@@ -995,10 +995,10 @@ namespace tpbrt {
 	 * @brief Returns texture with given name.
 	 * @param list List of textures in which searched texture should be.
 	 * @param name Name of the searched texture.
-	 * @return Result with the texture or with error code (most likely error::NOT_FOUND).
+	 * @return Result with the texture or with error code (most likely result::NotFound).
 	 * @ingroup texture-cpp-public
 	 */
-	[[nodiscard]] inline result<texture> get_texture(const textures_list list, const std::string_view name) noexcept {
+	[[nodiscard]] inline expected<texture> get_texture(const textures_list list, const std::string_view name) noexcept {
 		return list.at(name);
 	}
 } // namespace tpbrt

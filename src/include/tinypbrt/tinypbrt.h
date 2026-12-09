@@ -15,7 +15,6 @@
 #include <tinypbrt/detail/color.h>
 #include <tinypbrt/detail/common.h>
 #include <tinypbrt/detail/coord.h>
-#include <tinypbrt/detail/error.h>
 #include <tinypbrt/detail/export.h>
 #include <tinypbrt/detail/extension.h>
 #include <tinypbrt/detail/film.h>
@@ -30,6 +29,7 @@
 #include <tinypbrt/detail/object.h>
 #include <tinypbrt/detail/object_instance.h>
 #include <tinypbrt/detail/options.h>
+#include <tinypbrt/detail/result.h>
 #include <tinypbrt/detail/sampler.h>
 #include <tinypbrt/detail/scene.h>
 #include <tinypbrt/detail/shape.h>

@@ -8,7 +8,7 @@
  * @brief All directives as strings in the same order as enum values.
  * @ingroup token-private
  */
-static const tpbrt_string_t directives_strs[TPBRT_DIRECTIVE_MAX_NUM] = {
+static const tpbrt_string_t DIRECTIVES_STRS[TPBRT_DIRECTIVE_MAX_NUM] = {
 	TPBRT_STRING_INIT("Identity"),
 	TPBRT_STRING_INIT("Translate"),
 	TPBRT_STRING_INIT("Scale"),
@@ -62,15 +62,15 @@ static const tpbrt_string_t directives_strs[TPBRT_DIRECTIVE_MAX_NUM] = {
 	TPBRT_STRING_INIT("TransformEnd"),
 };
 
-tpbrt_error_t tpbrt_directive_from_string(const tpbrt_string_t directive_str, tpbrt_directive_t* directive_out) {
+tpbrt_result_t tpbrt_directive_from_string(const tpbrt_string_t directive_str, tpbrt_directive_t* directive_out) {
 		if (directive_out == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 		if (tpbrt_string_empty(directive_str) == TPBRT_TRUE) { return TPBRT_ERROR_INVALID_DIRECTIVE; }
 
 		for (tpbrt_directive_t d = 0; d < TPBRT_DIRECTIVE_MAX_NUM; ++d) {
-				if (tpbrt_string_equals(directive_str, directives_strs[d]) == TPBRT_TRUE) {
+				if (tpbrt_string_equals(directive_str, DIRECTIVES_STRS[d]) == TPBRT_TRUE) {
 					*directive_out = d;
-					return TPBRT_ERROR_NONE;
+					return TPBRT_SUCCESS;
 				}
 		}
 
@@ -80,33 +80,33 @@ tpbrt_error_t tpbrt_directive_from_string(const tpbrt_string_t directive_str, tp
 tpbrt_size_t tpbrt_directive_size(const tpbrt_directive_t directive) {
 		if (directive >= TPBRT_DIRECTIVE_MAX_NUM) { return 0u; }
 
-	return directives_strs[directive].size;
+	return DIRECTIVES_STRS[directive].size;
 }
 
-tpbrt_error_t tpbrt_token_init(const tpbrt_string_t value, tpbrt_token_t* const token) {
+tpbrt_result_t tpbrt_token_init(const tpbrt_string_t value, tpbrt_token_t* const token) {
 		if (token == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	token->value	 = value;
 	token->type		 = TPBRT_TOKEN_TYPE_SINGLE;
 	token->directive = TPBRT_DIRECTIVE_MAX_NUM;
 
-		if (value.size == 0u || value.data == TPBRT_NULL) { return TPBRT_ERROR_NONE; }
+		if (value.size == 0u || value.data == TPBRT_NULL) { return TPBRT_SUCCESS; }
 
 	const tpbrt_char_t first = value.data[0];
 
 		if (first >= 'A' && first <= 'Z') {
 			tpbrt_directive_t directive = TPBRT_DIRECTIVE_MAX_NUM;
-				if (tpbrt_directive_from_string(value, &directive) == TPBRT_ERROR_NONE) {
+				if (tpbrt_directive_from_string(value, &directive) == TPBRT_SUCCESS) {
 					token->type		 = TPBRT_TOKEN_TYPE_DIRECTIVE;
 					token->directive = directive;
 				}
-			return TPBRT_ERROR_NONE;
+			return TPBRT_SUCCESS;
 		}
 
 		if (value.size >= 2u && first == '\"' && value.data[value.size - 1u] == '\"') {
 			token->type = TPBRT_TOKEN_TYPE_QUOTED_STRING;
 		}
-	return TPBRT_ERROR_NONE;
+	return TPBRT_SUCCESS;
 }
 
 tpbrt_size_t tpbrt_token_size(const tpbrt_token_t* const token) {

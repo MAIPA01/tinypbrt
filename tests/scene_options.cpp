@@ -69,5 +69,5 @@ TEST(scene_options, pixel_filter) {
 
 TEST(scene_options, option_directive) {
 	EXPECT_TRUE(Scene("Option \"bool disablepixeljitter\" true\nWorldBegin\n").ok());
-	EXPECT_NE(Scene("Option \"bool nosuchoption\" true\nWorldBegin\n").error(), TPBRT_ERROR_NONE);
+	EXPECT_NE(Scene("Option \"bool nosuchoption\" true\nWorldBegin\n").error(), TPBRT_SUCCESS);
 }

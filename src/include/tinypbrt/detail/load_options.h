@@ -82,9 +82,12 @@ extern "C" {
 		/// of the color space (white = rgb(1, 1, 1)), light spectra are normalized to a luminance of 1 like pbrt-v4 does
 		/// (the light scale stays separate) and medium emission keeps its absolute value. Constant (float) values and rgb
 		/// values are kept. The result is an approximation of the color the spectrum would give in pbrt-v4.
-		TPBRT_LOAD_OPTION_FLAG_CONVERT_SPECTRA_TO_RGB =
-		  1u << 14 | TPBRT_LOAD_OPTION_FLAG_RESOLVE_BUILTIN_SPECTRA | TPBRT_LOAD_OPTION_FLAG_LOAD_WAVELENGTHS_FILES,
-		/// @brief Replaces builtin scattering (e.g. "Apple", "Shampoo") with their samples from pbrt-v4.
+		TPBRT_LOAD_OPTION_FLAG_CONVERT_SPECTRA_TO_RGB = 1u << 14 | TPBRT_LOAD_OPTION_FLAG_RESOLVE_BUILTIN_SPECTRA |
+		  TPBRT_LOAD_OPTION_FLAG_LOAD_WAVELENGTHS_FILES,
+		/// @brief Replaces named measured scattering ("preset" of homogeneous and uniform grid media, "name" of subsurface
+		/// materials, e.g. "Apple", "Shampoo") with the rgb sigma_a and sigma_s pbrt-v4 uses for them (in mm^-1, given in
+		/// sRGB and converted to the color space active where the object is defined). Subsurface materials also get g = 0
+		/// like in pbrt-v4, the values are reduced scattering coefficients. Other spectrum options apply to the result.
 		TPBRT_LOAD_OPTION_FLAG_RESOLVE_BUILTIN_SCATTERING = 1u << 15,
 		/// @brief Skips Material and MakeNamedMaterial; material handles of shapes are invalid.
 		TPBRT_LOAD_OPTION_FLAG_SKIP_MATERIALS			  = 1u << 16,
@@ -95,7 +98,8 @@ extern "C" {
 		/// @brief Skips Shape and ObjectInstance, objects are not created (ObjectBegin and ObjectEnd still open and close a
 		/// scope like AttributeBegin and AttributeEnd).
 		TPBRT_LOAD_OPTION_FLAG_SKIP_SHAPES				  = 1u << 19,
-		/// @brief Skips Medias
+		/// @brief Skips MakeNamedMedium; MediumInterface sets no media, so the media handles of the camera, shapes and
+		/// lights are invalid.
 		TPBRT_LOAD_OPTION_FLAG_SKIP_MEDIAS				  = 1u << 20,
 		/// @brief Converts the scene from the left-handed pbrt-v4 convention to a right-handed one by mirroring the world over
 		/// the x-axis (x -> -x), so a right-handed renderer gives the same image as pbrt-v4. Every transform M becomes
@@ -152,11 +156,11 @@ extern "C" {
 	 */
 	typedef struct tpbrt_allocator_t {
 		/// @brief Allocates size bytes aligned like malloc.
-		void* (*allocate)(void* user_data, size_t size);
+		void* (*allocate)(void* user_data, tpbrt_size_t size);
 		/// @brief Resizes a block returned by allocate.
-		void* (*reallocate)(void* user_data, void* ptr, size_t old_size, size_t new_size);
+		void* (*reallocate)(void* user_data, void* ptr, tpbrt_size_t old_size, tpbrt_size_t new_size);
 		/// @brief Frees a block returned by allocate or reallocate.
-		void (*deallocate)(void* user_data, void* ptr, size_t size);
+		void (*deallocate)(void* user_data, void* ptr, tpbrt_size_t size);
 		/// @brief Value passed to every function.
 		void* user_data;
 	} tpbrt_allocator_t;
@@ -172,7 +176,7 @@ extern "C" {
 	 * @ingroup load-options-public
 	 */
 	typedef tpbrt_bool_t (*tpbrt_texture_image_resolution_t)(void* user_data, const tpbrt_textures_list_t* textures,
-															 tpbrt_size_t texture_idx, tpbrt_uint_t* width, tpbrt_uint_t* height);
+	  tpbrt_size_t texture_idx, tpbrt_uint_t* width, tpbrt_uint_t* height);
 
 	/**
 	 * @brief Options for loading a scene.
@@ -239,7 +243,7 @@ extern "C" {
 	 * @return Supported flags.
 	 * @ingroup load-options-public
 	 */
-	TPBRT_API tpbrt_uint_t tpbrt_supported_load_option_flags(void);
+	TPBRT_API tpbrt_load_option_flags_t tpbrt_supported_load_option_flags(void);
 
 #define TPBRT_LOAD_OPTIONS_INIT       \
 	{                                 \

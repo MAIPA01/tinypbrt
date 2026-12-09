@@ -21,6 +21,8 @@ set(INSTALL_SOURCES_DIR src)
 
 set(C_TARGET_SOURCES ${C_TARGET_NAME}_SOURCES)
 file(GLOB_RECURSE ${C_TARGET_SOURCES} CONFIGURE_DEPENDS ${BUILD_SOURCES_DIR}/*.c)
+# reading image files is added by tinypbrt_configure_load_images (cmake/load_images.cmake) when it is enabled
+list(FILTER ${C_TARGET_SOURCES} EXCLUDE REGEX "${TINYPBRT_LOAD_IMAGES_SOURCES_REGEX}")
 
 set(CPP_TARGET_SOURCES ${CPP_TARGET_NAME}_SOURCES)
 file(GLOB_RECURSE ${CPP_TARGET_SOURCES} CONFIGURE_DEPENDS ${BUILD_SOURCES_DIR}/*.cpp)
@@ -68,7 +70,7 @@ function(tinypbrt_configure_c_library TARGET)
 
     # region COMPILE_DEFINITIONS
     target_compile_definitions(${TARGET} PRIVATE $<BUILD_INTERFACE:
-            $<$<BOOL:${TINYPBRT_DISABLE_ASSERT_ON_RELEASE}>:TINYPBRT_DISABLE_ASSERT_ON_RELEASE>
+            $<$<BOOL:${TINYPBRT_DISABLE_ASSERT_ON_RELEASE}>:TPBRT_DISABLE_ASSERT_ON_RELEASE>
             >
     )
     # endregion
@@ -172,7 +174,7 @@ function(tinypbrt_configure_cpp_library TARGET C_LIBRARY)
     target_precompile_headers(${TARGET} PRIVATE "$<BUILD_INTERFACE:${BUILD_PRIVATE_HEADERS_DIR}/${C_TARGET_NAME}/pch.hpp>")
     target_include_directories(${TARGET} PRIVATE $<BUILD_INTERFACE:${BUILD_PRIVATE_HEADERS_DIR}>)
     target_compile_definitions(${TARGET} PRIVATE $<BUILD_INTERFACE:
-            $<$<BOOL:${TINYPBRT_DISABLE_ASSERT_ON_RELEASE}>:TINYPBRT_DISABLE_ASSERT_ON_RELEASE>
+            $<$<BOOL:${TINYPBRT_DISABLE_ASSERT_ON_RELEASE}>:TPBRT_DISABLE_ASSERT_ON_RELEASE>
             >
     )
     tinypbrt_configure_cpp_compile_options(${TARGET})
@@ -187,9 +189,9 @@ endif()
 
 # region SHARED_LIBRARY
 if (TINYPBRT_BUILD_SHARED)
-    target_compile_definitions(${C_TARGET_NAME} PUBLIC TINYPBRT_SHARED_LIBS)
+    target_compile_definitions(${C_TARGET_NAME} PUBLIC TPBRT_SHARED_LIBS)
     set_target_properties(${C_TARGET_NAME} PROPERTIES
-            DEFINE_SYMBOL TINYPBRT_EXPORTS
+            DEFINE_SYMBOL TPBRT_EXPORTS
             C_VISIBILITY_PRESET hidden
             VISIBILITY_INLINES_HIDDEN ON
             VERSION ${PROJECT_VERSION}
@@ -203,7 +205,7 @@ if (TINYPBRT_BUILD_SHARED)
 
     if (TINYPBRT_BUILD_CPP_WRAPPER AND NOT CPP_TARGET_HEADER_ONLY)
         set_target_properties(${CPP_TARGET_NAME} PROPERTIES
-                DEFINE_SYMBOL TINYPBRT_CPP_EXPORTS
+                DEFINE_SYMBOL TPBRT_CPP_EXPORTS
                 CXX_VISIBILITY_PRESET hidden
                 VISIBILITY_INLINES_HIDDEN ON
                 VERSION ${PROJECT_VERSION}
@@ -262,11 +264,12 @@ if (TINYPBRT_ENABLE_CLANG_TIDY)
         endif()
 
         if (TARGET ${CLANG_TIDY_CPP_TARGET})
+            # the filter does not end with "$": a Makefile reads "$" and the next character as a variable
             enable_clang_tidy(
                     TARGET ${CLANG_TIDY_CPP_TARGET}
-                    CONFIG "${PROJECT_SOURCE_DIR}/.clang-tidy"
+                    CONFIG "${BUILD_PUBLIC_HEADERS_DIR}/${C_TARGET_NAME}/detail/cpp/.clang-tidy"
                     CXX_STANDARD c++20
-                    HEADER_FILTER "^${CMAKE_CURRENT_SOURCE_DIR}[\\\\\/\\\\].*\\.hpp$"
+                    HEADER_FILTER "^${CMAKE_CURRENT_SOURCE_DIR}[\\\\\/\\\\].*\\.hpp"
                     EXCLUDE_HEADER_FILTER "^${PROJECT_SOURCE_DIR}[\\\\\/\\\\]third_party[\\\\\/\\\\].*"
             )
         endif()

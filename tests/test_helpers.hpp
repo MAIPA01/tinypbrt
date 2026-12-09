@@ -14,9 +14,9 @@
 #include <string>
 #include <vector>
 
-inline void print_to(const tpbrt_error_t err, std::ostream* const os) {
+inline void print_to(const tpbrt_result_t err, std::ostream* const os) {
 	char msg[128] = {};
-	tpbrt_get_error_message(err, msg, sizeof(msg));
+	tpbrt_get_result_message(err, msg, sizeof(msg));
 	*os << err << " (" << msg << ")";
 }
 
@@ -74,33 +74,33 @@ namespace tpbrt_test {
 		Scene& operator=(Scene&&) = delete;
 
 		~Scene() {
-				if (_err == TPBRT_ERROR_NONE) { tpbrt_scene_free(&_scene); }
+				if (_err == TPBRT_SUCCESS) { tpbrt_scene_free(&_scene); }
 		}
 
-		tpbrt_error_t error() const { return _err; }
+		tpbrt_result_t error() const { return _err; }
 
-		bool ok() const { return _err == TPBRT_ERROR_NONE; }
+		bool ok() const { return _err == TPBRT_SUCCESS; }
 
 		const tpbrt_scene_t& operator*() const { return _scene; }
 
 		const tpbrt_scene_t* operator->() const { return &_scene; }
 
 	private:
-		Scene() : _err(TPBRT_ERROR_NONE) { std::memset(&_scene, 0, sizeof(_scene)); }
+		Scene() : _err(TPBRT_SUCCESS) { std::memset(&_scene, 0, sizeof(_scene)); }
 
 		tpbrt_scene_t _scene;
-		tpbrt_error_t _err;
+		tpbrt_result_t _err;
 		std::string _source;
 	};
 
 	inline const tpbrt_mat4_t& matrix(const tpbrt_scene_t& scene, const tpbrt_transform_handle_t handle) {
-		static tpbrt_mat4_t invalid;
+		static tpbrt_mat4_t Invalid;
 		const tpbrt_mat4_t* m	= nullptr;
-		const tpbrt_error_t err = tpbrt_get_transform(&scene.transforms, handle, &m);
-		EXPECT_EQ(err, TPBRT_ERROR_NONE) << "invalid transform handle " << handle.transform_idx;
-			if (err != TPBRT_ERROR_NONE || m == nullptr) {
-				tpbrt_mat4_identity(&invalid);
-				return invalid;
+		const tpbrt_result_t err = tpbrt_get_transform(&scene.transforms, handle, &m);
+		EXPECT_EQ(err, TPBRT_SUCCESS) << "invalid transform handle " << handle.transform_idx;
+			if (err != TPBRT_SUCCESS || m == nullptr) {
+				tpbrt_mat4_identity(&Invalid);
+				return Invalid;
 			}
 		return *m;
 	}
@@ -133,33 +133,33 @@ namespace tpbrt_test {
 			std::memset(&_element, 0, sizeof(_element));
 			tpbrt_parser_t parser;
 			_err = tpbrt_parser_init(&parser, str(_text.c_str()));
-				if (_err == TPBRT_ERROR_NONE) { _err = tpbrt_parser_next(&parser, &_element); }
+				if (_err == TPBRT_SUCCESS) { _err = tpbrt_parser_next(&parser, &_element); }
 		}
 
 		Params(const Params&)			 = delete;
 		Params& operator=(const Params&) = delete;
 
 		~Params() {
-				if (_err == TPBRT_ERROR_NONE) { tpbrt_element_free(&_element); }
+				if (_err == TPBRT_SUCCESS) { tpbrt_element_free(&_element); }
 		}
 
-		tpbrt_error_t error() const { return _err; }
+		tpbrt_result_t error() const { return _err; }
 
 		const tpbrt_params_list_t& list() const { return _element.as.generic_with_params.params; }
 
 	private:
 		std::string _text;
 		tpbrt_element_t _element;
-		tpbrt_error_t _err;
+		tpbrt_result_t _err;
 	};
 
 	class TempDir {
 	public:
 		TempDir() {
-			static std::atomic<unsigned> counter { 0 };
+			static std::atomic<unsigned> Counter { 0 };
 			const auto base = std::filesystem::temp_directory_path();
 				for (;;) {
-					_path = base / ("tinypbrt-tests-" + std::to_string(counter++) + "-" +
+					_path = base / ("tinypbrt-tests-" + std::to_string(Counter++) + "-" +
 									 std::to_string(reinterpret_cast<std::uintptr_t>(this) & 0xFFFFu));
 					std::error_code ec;
 						if (std::filesystem::create_directories(_path, ec)) { break; }

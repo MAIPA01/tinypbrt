@@ -4,9 +4,8 @@
 
 #include <tinypbrt/detail/fwd_internal.h>
 
-#include <tinypbrt/detail/error.h>
-
 #include <tinypbrt/detail/common_internal.h>
+#include <tinypbrt/detail/result.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -32,10 +31,10 @@ extern "C" {
 	 * @brief Initializes tokenizer.
 	 * @param tokenizer Tokenizer data.
 	 * @param str String to tokenize.
-	 * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
+	 * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
 	 * @ingroup tokenizer-private
 	 */
-	tpbrt_error_t tpbrt_tokenizer_init(tpbrt_tokenizer_t* tokenizer, tpbrt_string_t str);
+	tpbrt_result_t tpbrt_tokenizer_init(tpbrt_tokenizer_t* tokenizer, tpbrt_string_t str);
 
 	/**
 	 * @brief Gets next token. Doesn't change current tokenizer offset.

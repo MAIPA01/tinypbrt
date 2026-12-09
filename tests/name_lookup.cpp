@@ -47,25 +47,24 @@ TEST_P(name_lookup, every_name_resolves_to_its_own_element) {
 			const std::string id			 = std::to_string(i);
 
 			const tpbrt_material_t* material = nullptr;
-			ASSERT_EQ(tpbrt_get_material_by_name(&s->materials, key("mat" + id), &material), TPBRT_ERROR_NONE) << id;
+			ASSERT_EQ(tpbrt_get_material_by_name(&s->materials, key("mat" + id), &material), TPBRT_SUCCESS) << id;
 			EXPECT_EQ(to_std(material->name), "mat" + id);
 
 			const tpbrt_media_t* media = nullptr;
-			ASSERT_EQ(tpbrt_get_media_by_name(&s->medias, key("med" + id), &media), TPBRT_ERROR_NONE) << id;
+			ASSERT_EQ(tpbrt_get_media_by_name(&s->medias, key("med" + id), &media), TPBRT_SUCCESS) << id;
 			EXPECT_EQ(to_std(media->name), "med" + id);
 
 			const tpbrt_object_t* object = nullptr;
-			ASSERT_EQ(tpbrt_get_object_by_name(&s->objects, key("obj" + id), &object), TPBRT_ERROR_NONE) << id;
+			ASSERT_EQ(tpbrt_get_object_by_name(&s->objects, key("obj" + id), &object), TPBRT_SUCCESS) << id;
 			ASSERT_EQ(object->children.count, 1u);
 			EXPECT_FLOAT_EQ(object->children.shapes[0].as.sphere.radius, static_cast<float>(i + 1));
 
 			const tpbrt_texture_t* texture = nullptr;
-			ASSERT_EQ(tpbrt_get_texture_by_name(&s->textures, key("tex" + id), &texture), TPBRT_ERROR_NONE) << id;
+			ASSERT_EQ(tpbrt_get_texture_by_name(&s->textures, key("tex" + id), &texture), TPBRT_SUCCESS) << id;
 			EXPECT_EQ(texture->type, TPBRT_TEXTURE_TYPE_SPECTRUM);
 
 			const tpbrt_texture_t* reflectance = nullptr;
-			ASSERT_EQ(tpbrt_get_texture_by_handle(&s->textures, &material->as.diffuse.reflectance, &reflectance),
-			  TPBRT_ERROR_NONE);
+			ASSERT_EQ(tpbrt_get_texture_by_handle(&s->textures, &material->as.diffuse.reflectance, &reflectance), TPBRT_SUCCESS);
 			EXPECT_EQ(to_std(reflectance->name), "tex" + id);
 			EXPECT_EQ(reflectance->type, TPBRT_TEXTURE_TYPE_SPECTRUM);
 		}
@@ -74,10 +73,10 @@ TEST_P(name_lookup, every_name_resolves_to_its_own_element) {
 		for (int i = 0; i < count; ++i) {
 			const tpbrt_shape_t& shape		 = s->shapes.shapes[i];
 			const tpbrt_material_t* material = nullptr;
-			ASSERT_EQ(tpbrt_get_material_by_handle(&s->materials, shape.material, &material), TPBRT_ERROR_NONE);
+			ASSERT_EQ(tpbrt_get_material_by_handle(&s->materials, shape.material, &material), TPBRT_SUCCESS);
 			EXPECT_EQ(to_std(material->name), "mat" + std::to_string(count - 1 - i));
 			const tpbrt_media_t* media = nullptr;
-			ASSERT_EQ(tpbrt_get_media_by_handle(&s->medias, shape.interior_media_handle, &media), TPBRT_ERROR_NONE);
+			ASSERT_EQ(tpbrt_get_media_by_handle(&s->medias, shape.interior_media_handle, &media), TPBRT_SUCCESS);
 			EXPECT_EQ(to_std(media->name), "med" + std::to_string(i));
 		}
 

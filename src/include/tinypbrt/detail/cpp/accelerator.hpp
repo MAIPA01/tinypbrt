@@ -23,11 +23,11 @@ namespace tpbrt {
 	 */
 	enum class accelerator_type : uchar_t {
 		/// @copybrief TPBRT_ACCELERATOR_TYPE_BVH
-		BVH		= TPBRT_ACCELERATOR_TYPE_BVH,
+		Bvh	   = TPBRT_ACCELERATOR_TYPE_BVH,
 		/// @copybrief TPBRT_ACCELERATOR_TYPE_KD_TREE
-		KD_TREE = TPBRT_ACCELERATOR_TYPE_KD_TREE,
+		KdTree = TPBRT_ACCELERATOR_TYPE_KD_TREE,
 		/// @copybrief TPBRT_ACCELERATOR_TYPE_MAX_NUM
-		MAX_NUM = TPBRT_ACCELERATOR_TYPE_MAX_NUM,
+		MaxNum = TPBRT_ACCELERATOR_TYPE_MAX_NUM,
 	};
 
 	/**
@@ -39,10 +39,10 @@ namespace tpbrt {
 	[[nodiscard]] constexpr std::string_view to_string(const accelerator_type type) noexcept {
 		using enum accelerator_type;
 			switch (type) {
-			case BVH:	  return "bvh";
-			case KD_TREE: return "kdtree";
-			case MAX_NUM: return "maxnum";
-			default:	  return "UNKNOWN";
+			case Bvh:	 return "bvh";
+			case KdTree: return "kdtree";
+			case MaxNum: return "maxnum";
+			default:	 return "UNKNOWN";
 			}
 	}
 
@@ -52,15 +52,15 @@ namespace tpbrt {
 	 */
 	enum class accelerator_bvh_split_method : uchar_t {
 		/// @copybrief TPBRT_ACCELERATOR_BVH_SPLIT_METHOD_SAH
-		SAH		= TPBRT_ACCELERATOR_BVH_SPLIT_METHOD_SAH,
+		Sah	   = TPBRT_ACCELERATOR_BVH_SPLIT_METHOD_SAH,
 		/// @copybrief TPBRT_ACCELERATOR_BVH_SPLIT_METHOD_MIDDLE
-		MIDDLE	= TPBRT_ACCELERATOR_BVH_SPLIT_METHOD_MIDDLE,
+		Middle = TPBRT_ACCELERATOR_BVH_SPLIT_METHOD_MIDDLE,
 		/// @copybrief TPBRT_ACCELERATOR_BVH_SPLIT_METHOD_EQUAL
-		EQUAL	= TPBRT_ACCELERATOR_BVH_SPLIT_METHOD_EQUAL,
+		Equal  = TPBRT_ACCELERATOR_BVH_SPLIT_METHOD_EQUAL,
 		/// @copybrief TPBRT_ACCELERATOR_BVH_SPLIT_METHOD_HLBVH
-		HLBVH	= TPBRT_ACCELERATOR_BVH_SPLIT_METHOD_HLBVH,
+		Hlbvh  = TPBRT_ACCELERATOR_BVH_SPLIT_METHOD_HLBVH,
 		/// @copybrief TPBRT_ACCELERATOR_BVH_SPLIT_METHOD_MAX_NUM
-		MAX_NUM = TPBRT_ACCELERATOR_BVH_SPLIT_METHOD_MAX_NUM,
+		MaxNum = TPBRT_ACCELERATOR_BVH_SPLIT_METHOD_MAX_NUM,
 	};
 
 	/**
@@ -72,12 +72,12 @@ namespace tpbrt {
 	[[nodiscard]] constexpr std::string_view to_string(const accelerator_bvh_split_method method) noexcept {
 		using enum accelerator_bvh_split_method;
 			switch (method) {
-			case SAH:	  return "sah";
-			case MIDDLE:  return "middle";
-			case EQUAL:	  return "equal";
-			case HLBVH:	  return "hlbvh";
-			case MAX_NUM: return "maxnum";
-			default:	  return "UNKNOWN";
+			case Sah:	 return "sah";
+			case Middle: return "middle";
+			case Equal:	 return "equal";
+			case Hlbvh:	 return "hlbvh";
+			case MaxNum: return "maxnum";
+			default:	 return "UNKNOWN";
 			}
 	}
 
@@ -143,10 +143,10 @@ namespace tpbrt {
 		[[nodiscard]] constexpr accelerator_type type() const noexcept { return static_cast<accelerator_type>(_native->type); }
 
 		/// @brief Returns true if type is bvh.
-		[[nodiscard]] constexpr bool_t is_bvh() const noexcept { return type() == accelerator_type::BVH; }
+		[[nodiscard]] constexpr bool_t is_bvh() const noexcept { return type() == accelerator_type::Bvh; }
 
 		/// @brief Returns true if type is kd tree.
-		[[nodiscard]] constexpr bool_t is_kd_tree() const noexcept { return type() == accelerator_type::KD_TREE; }
+		[[nodiscard]] constexpr bool_t is_kd_tree() const noexcept { return type() == accelerator_type::KdTree; }
 
 		/// @brief Returns accelerator parameters as bvh.
 		[[nodiscard]] constexpr std::optional<accelerator_bvh_params> as_bvh() const noexcept {
@@ -164,10 +164,10 @@ namespace tpbrt {
 		[[nodiscard]] constexpr variant_type to_variant() const noexcept {
 			using enum accelerator_type;
 				switch (type()) {
-				case BVH:	  return _native->as.bvh;
-				case KD_TREE: return _native->as.kd_tree;
-				case MAX_NUM: [[fallthrough]];
-				default:	  break;
+				case Bvh:	 return _native->as.bvh;
+				case KdTree: return _native->as.kd_tree;
+				case MaxNum: [[fallthrough]];
+				default:	 break;
 				}
 			return std::nullopt;
 		}

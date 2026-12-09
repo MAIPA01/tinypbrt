@@ -29,13 +29,13 @@ namespace {
 
 	vec3 to_vec(const tpbrt_vec3_t& v) { return { v.x, v.y, v.z }; }
 
-	vec3 sub(const vec3 a, const vec3 b) { return { a.x - b.x, a.y - b.y, a.z - b.z }; }
+	vec3 sub(const vec3& a, const vec3& b) { return { a.x - b.x, a.y - b.y, a.z - b.z }; }
 
-	vec3 cross(const vec3 a, const vec3 b) { return { a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x }; }
+	vec3 cross(const vec3& a, const vec3& b) { return { a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x }; }
 
-	double dot(const vec3 a, const vec3 b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
+	double dot(const vec3& a, const vec3& b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
 
-	double length(const vec3 a) { return std::sqrt(dot(a, a)); }
+	double length(const vec3& a) { return std::sqrt(dot(a, a)); }
 
 	/// Geometric normal of triangle t as pbrt-v4 computes it (cross(p0 - p2, p1 - p2) == cross(p1 - p0, p2 - p0)).
 	vec3 face_normal(const tpbrt_shape_triangle_mesh_params_t& m, const std::size_t t) {
@@ -139,7 +139,7 @@ TEST(load_options, sphere_to_triangle_mesh) {
 	const tpbrt_shape_t& shape = scene->shapes.shapes[0];
 	ASSERT_EQ(shape.type, TPBRT_SHAPE_TYPE_TRIANGLE_MESH);
 	const tpbrt_material_t* material = nullptr;
-	ASSERT_EQ(tpbrt_get_material_by_handle(&scene->materials, shape.material, &material), TPBRT_ERROR_NONE);
+	ASSERT_EQ(tpbrt_get_material_by_handle(&scene->materials, shape.material, &material), TPBRT_SUCCESS);
 	EXPECT_EQ(material->type, TPBRT_MATERIAL_TYPE_CONDUCTOR) << "shape values are kept";
 
 	const tpbrt_shape_triangle_mesh_params_t& m = shape.as.triangle_mesh;
@@ -295,14 +295,14 @@ TEST(load_options, bilinear_mesh_with_uv_shares_vertices) {
 // region LOOP_SUBDIVISION
 namespace {
 	/* clang-format off */
-	const char* const tetrahedron = "Shape \"loopsubdiv\" \"point3 P\" [ 1 1 1  1 -1 -1  -1 1 -1  -1 -1 1 ]"
+	const char* const Tetrahedron = "Shape \"loopsubdiv\" \"point3 P\" [ 1 1 1  1 -1 -1  -1 1 -1  -1 -1 1 ]"
 									" \"integer indices\" [ 0 1 2  0 3 1  0 2 3  1 3 2 ]";
 	/* clang-format on */
 } // namespace
 
 TEST(load_options, loop_subdivision_level_0_moves_to_the_limit_surface) {
 	const tpbrt_load_options_t options = options_with(TPBRT_LOAD_OPTION_FLAG_APPLY_LOOP_SUBDIVISION);
-	const Scene s(std::string("WorldBegin\n") + tetrahedron + " \"integer levels\" 0\n", &options);
+	const Scene s(std::string("WorldBegin\n") + Tetrahedron + " \"integer levels\" 0\n", &options);
 	ASSERT_TRUE(s.ok()) << s.error();
 	const tpbrt_shape_triangle_mesh_params_t& m = s->shapes.shapes[0].as.triangle_mesh;
 	ASSERT_EQ(m.p.count, 4u);
@@ -316,7 +316,7 @@ TEST(load_options, loop_subdivision_level_0_moves_to_the_limit_surface) {
 
 TEST(load_options, loop_subdivision_levels) {
 	const tpbrt_load_options_t options = options_with(TPBRT_LOAD_OPTION_FLAG_APPLY_LOOP_SUBDIVISION);
-	const Scene s(std::string("WorldBegin\n") + tetrahedron + " \"integer levels\" 2\n", &options);
+	const Scene s(std::string("WorldBegin\n") + Tetrahedron + " \"integer levels\" 2\n", &options);
 	ASSERT_TRUE(s.ok()) << s.error();
 	const tpbrt_shape_triangle_mesh_params_t& m = s->shapes.shapes[0].as.triangle_mesh;
 	// V: 4 -> 4 + 6 = 10 -> 10 + 24 = 34, F: 4 -> 16 -> 64 (closed mesh: V - E + F = 2)
@@ -360,7 +360,7 @@ TEST(load_options, loop_subdivision_errors) {
 	);
 	EXPECT_EQ(non_manifold.error(), TPBRT_ERROR_INVALID_PARAM_VALUE);
 
-	const Scene without_flag(std::string("WorldBegin\n") + tetrahedron + "\n");
+	const Scene without_flag(std::string("WorldBegin\n") + Tetrahedron + "\n");
 	ASSERT_TRUE(without_flag.ok());
 	EXPECT_EQ(without_flag->shapes.shapes[0].type, TPBRT_SHAPE_TYPE_LOOP_SUBDIV);
 }
@@ -416,12 +416,12 @@ TEST(load_options, reverse_orientation_of_other_shapes_is_kept) {
 
 TEST(load_options, load_from_file_ex) {
 	const TempDir dir;
-	const std::string main = dir.write("main.pbrt", "WorldBegin\nInclude \"shapes.pbrt\"\n");
-	dir.write("shapes.pbrt", "Shape \"cylinder\"\n");
+	const std::string main			   = dir.write("main.pbrt", "WorldBegin\nInclude \"shapes.pbrt\"\n");
+	std::ignore						   = dir.write("shapes.pbrt", "Shape \"cylinder\"\n");
 	const tpbrt_load_options_t options = options_with(TPBRT_LOAD_OPTION_FLAG_CONVERT_CYLINDER_TO_TRIANGLE_MESH);
 
 	tpbrt_scene_t scene;
-	ASSERT_EQ(tpbrt_scene_load_from_file_ex(main.c_str(), &options, &scene), TPBRT_ERROR_NONE);
+	ASSERT_EQ(tpbrt_scene_load_from_file_ex(main.c_str(), &options, &scene), TPBRT_SUCCESS);
 	EXPECT_EQ(scene.shapes.shapes[0].type, TPBRT_SHAPE_TYPE_TRIANGLE_MESH) << "shapes from Include are converted too";
 	tpbrt_scene_free(&scene);
 
@@ -452,14 +452,14 @@ TEST(load_options, resolve_file_paths) {
 		"Material \"dielectric\" \"spectrum eta\" \"spd/glass.spd\"\n"
 		"Material \"conductor\" \"spectrum eta\" \"metal-Cu-eta\" \"spectrum k\" \"metal-Cu-k\"\n"
 		"Include \"parts/part.pbrt\"\n");
-	dir.write("scenes/parts/part.pbrt", "Shape \"plymesh\" \"string filename\" \"meshes/bunny.ply\"\n"
+	std::ignore = dir.write("scenes/parts/part.pbrt", "Shape \"plymesh\" \"string filename\" \"meshes/bunny.ply\"\n"
 		"Attribute \"shape\" \"string filename\" \"meshes/default.ply\"\nShape \"plymesh\"\n");
 	/* clang-format on */
 	const std::filesystem::path scenes = std::filesystem::path(dir.path()) / "scenes";
 
 	const tpbrt_load_options_t options = options_with(TPBRT_LOAD_OPTION_FLAG_RESOLVE_FILE_PATHS);
 	tpbrt_scene_t scene;
-	ASSERT_EQ(tpbrt_scene_load_from_file_ex(main.c_str(), &options, &scene), TPBRT_ERROR_NONE);
+	ASSERT_EQ(tpbrt_scene_load_from_file_ex(main.c_str(), &options, &scene), TPBRT_SUCCESS);
 
 	EXPECT_EQ(to_std(scene.options.mse_reference_image), expected_path(scenes, "ref/reference.exr"));
 	EXPECT_EQ(to_std(scene.film.file_name), "out.exr") << "output image is kept as written";
@@ -487,7 +487,7 @@ TEST(load_options, resolve_file_paths) {
 	  << "defaults from Attribute are resolved too";
 	tpbrt_scene_free(&scene);
 
-	ASSERT_EQ(tpbrt_scene_load_from_file(main.c_str(), &scene), TPBRT_ERROR_NONE);
+	ASSERT_EQ(tpbrt_scene_load_from_file(main.c_str(), &scene), TPBRT_SUCCESS);
 	EXPECT_EQ(to_std(scene.textures.textures[0].as.image_map.file_name), "tex/wood.png") << "without the flag nothing changes";
 	tpbrt_scene_free(&scene);
 }
@@ -552,7 +552,7 @@ TEST(load_options, ignore_unknown_parameters) {
 // region SKIP
 namespace {
 	/* clang-format off */
-	const char* const skip_scene =
+	const char* const SkipScene =
 		"WorldBegin\n"
 		"LightSource \"point\"\n"
 		"Texture \"checks\" \"spectrum\" \"checkerboard\"\n"
@@ -571,7 +571,7 @@ namespace {
 } // namespace
 
 TEST(load_options, skip_nothing) {
-	const Scene s(skip_scene);
+	const Scene s(SkipScene);
 	ASSERT_TRUE(s.ok()) << s.error();
 	EXPECT_EQ(s->lights.lights_sources.count, 1u);
 	EXPECT_EQ(s->lights.area_lights.count, 1u);
@@ -584,7 +584,7 @@ TEST(load_options, skip_nothing) {
 
 TEST(load_options, skip_materials) {
 	const tpbrt_load_options_t options = options_with(TPBRT_LOAD_OPTION_FLAG_SKIP_MATERIALS);
-	const Scene s(skip_scene, &options);
+	const Scene s(SkipScene, &options);
 	ASSERT_TRUE(s.ok()) << s.error();
 	EXPECT_EQ(s->materials.count, 0u);
 	EXPECT_EQ(s->textures.count, 2u);
@@ -595,7 +595,7 @@ TEST(load_options, skip_materials) {
 
 TEST(load_options, skip_textures) {
 	const tpbrt_load_options_t options = options_with(TPBRT_LOAD_OPTION_FLAG_SKIP_TEXTURES);
-	const Scene s(skip_scene, &options);
+	const Scene s(SkipScene, &options);
 	ASSERT_TRUE(s.ok()) << s.error();
 	EXPECT_EQ(s->textures.count, 0u);
 	ASSERT_EQ(s->materials.count, 1u);
@@ -606,7 +606,7 @@ TEST(load_options, skip_textures) {
 
 TEST(load_options, skip_lights) {
 	const tpbrt_load_options_t options = options_with(TPBRT_LOAD_OPTION_FLAG_SKIP_LIGHTS);
-	const Scene s(skip_scene, &options);
+	const Scene s(SkipScene, &options);
 	ASSERT_TRUE(s.ok()) << s.error();
 	EXPECT_EQ(s->lights.lights_sources.count, 0u);
 	EXPECT_EQ(s->lights.area_lights.count, 0u);
@@ -616,7 +616,7 @@ TEST(load_options, skip_lights) {
 
 TEST(load_options, skip_shapes) {
 	const tpbrt_load_options_t options = options_with(TPBRT_LOAD_OPTION_FLAG_SKIP_SHAPES);
-	const Scene s(skip_scene, &options);
+	const Scene s(SkipScene, &options);
 	ASSERT_TRUE(s.ok()) << s.error();
 	EXPECT_EQ(s->shapes.count, 0u);
 	EXPECT_EQ(s->objects.count, 0u);
@@ -633,7 +633,7 @@ TEST(load_options, skip_everything) {
 	const tpbrt_load_options_t options =
 	  options_with(TPBRT_LOAD_OPTION_FLAG_SKIP_MATERIALS | TPBRT_LOAD_OPTION_FLAG_SKIP_TEXTURES |
 				   TPBRT_LOAD_OPTION_FLAG_SKIP_LIGHTS | TPBRT_LOAD_OPTION_FLAG_SKIP_SHAPES);
-	const Scene s(skip_scene, &options);
+	const Scene s(SkipScene, &options);
 	ASSERT_TRUE(s.ok()) << s.error();
 	EXPECT_EQ(s->shapes.count + s->materials.count + s->textures.count + s->lights.lights_sources.count, 0u);
 }
@@ -697,12 +697,12 @@ TEST(load_options, load_wavelengths_files) {
 	const std::string main = dir.write("scenes/main.pbrt",
 	  "WorldBegin\nMaterial \"dielectric\" \"spectrum eta\" \"spd/glass.spd\"\nLightSource \"point\" \"spectrum I\" \"spd/l.spd\"\n");
 	/* clang-format on */
-	dir.write("scenes/spd/glass.spd", "# glass\n400 1.5  # blue\n500, 1.25\n\n600\t1.0\r\n");
-	dir.write("scenes/spd/l.spd", "380 0 780 2");
+	std::ignore						   = dir.write("scenes/spd/glass.spd", "# glass\n400 1.5  # blue\n500, 1.25\n\n600\t1.0\r\n");
+	std::ignore						   = dir.write("scenes/spd/l.spd", "380 0 780 2");
 
 	const tpbrt_load_options_t options = options_with(TPBRT_LOAD_OPTION_FLAG_LOAD_WAVELENGTHS_FILES);
 	tpbrt_scene_t scene;
-	ASSERT_EQ(tpbrt_scene_load_from_file_ex(main.c_str(), &options, &scene), TPBRT_ERROR_NONE);
+	ASSERT_EQ(tpbrt_scene_load_from_file_ex(main.c_str(), &options, &scene), TPBRT_SUCCESS);
 
 	const tpbrt_spectrum_t& eta = handle_spectrum(scene.materials.materials[0].as.dielectric.eta);
 	ASSERT_EQ(eta.type, TPBRT_SPECTRUM_TYPE_WAVELENGTHS);
@@ -727,7 +727,7 @@ TEST(load_options, load_wavelengths_files) {
 TEST(load_options, invalid_wavelengths_files) {
 	const TempDir dir;
 	/* clang-format off */
-	const std::pair<std::string, tpbrt_error_t> files[] = {
+	const std::pair<std::string, tpbrt_result_t> files[] = {
 		{ "400 1 500", TPBRT_ERROR_INVALID_PARAM_VALUE },
 		{ "# nothing\n", TPBRT_ERROR_INVALID_PARAM_VALUE },
 		{ "500 1 400 1", TPBRT_ERROR_INVALID_PARAM_VALUE },
@@ -736,7 +736,7 @@ TEST(load_options, invalid_wavelengths_files) {
 	/* clang-format on */
 	const tpbrt_load_options_t options = options_with(TPBRT_LOAD_OPTION_FLAG_LOAD_WAVELENGTHS_FILES);
 		for (const auto& [content, error] : files) {
-			dir.write("bad.spd", content);
+			std::ignore = dir.write("bad.spd", content);
 			const Scene s("WorldBegin\nMaterial \"dielectric\" \"spectrum eta\" \"bad.spd\"\n", &options, dir.path().c_str());
 			EXPECT_EQ(s.error(), error) << content;
 		}
@@ -747,7 +747,7 @@ TEST(load_options, invalid_wavelengths_files) {
 
 TEST(load_options, convert_spectra_to_rgb) {
 	const TempDir dir;
-	dir.write("half.spd", "300 0.5\n900 0.5\n");
+	std::ignore						   = dir.write("half.spd", "300 0.5\n900 0.5\n");
 	/* clang-format off */
 	const std::string source =
 		"WorldBegin\n"
@@ -828,7 +828,7 @@ TEST(load_options, flags_left_out_of_the_build_are_reported) {
 namespace {
 	tpbrt_mat4_t matrix_of(const tpbrt_scene_t& scene, const tpbrt_transform_handle_t handle) {
 		const tpbrt_mat4_t* m = nullptr;
-		EXPECT_EQ(tpbrt_get_transform(&scene.transforms, handle, &m), TPBRT_ERROR_NONE);
+		EXPECT_EQ(tpbrt_get_transform(&scene.transforms, handle, &m), TPBRT_SUCCESS);
 		return m != nullptr ? *m : tpbrt_mat4_t {};
 	}
 
@@ -842,7 +842,7 @@ namespace {
 	}
 
 	/* clang-format off */
-	const char* const instanced_scene =
+	const char* const InstancedScene =
 		"WorldBegin\n"
 		"Shape \"sphere\"\n"
 		"ObjectBegin \"tree\"\n"
@@ -858,7 +858,7 @@ namespace {
 
 TEST(load_options, flatten_instances) {
 	const tpbrt_load_options_t options = options_with(TPBRT_LOAD_OPTION_FLAG_FLATTEN_INSTANCES);
-	const Scene s(instanced_scene, &options);
+	const Scene s(InstancedScene, &options);
 	ASSERT_TRUE(s.ok()) << s.error();
 	EXPECT_EQ(s->objects.count, 0u);
 	EXPECT_EQ(s->instances.count, 0u);
@@ -999,7 +999,7 @@ TEST(load_options, bake_converted_and_subdivided_meshes) {
 
 TEST(load_options, bake_object_shapes_without_flatten) {
 	const tpbrt_load_options_t options = options_with(TPBRT_LOAD_OPTION_FLAG_BAKE_TRANSFORMS);
-	const Scene s(instanced_scene, &options);
+	const Scene s(InstancedScene, &options);
 	ASSERT_TRUE(s.ok()) << s.error();
 	ASSERT_EQ(s->objects.count, 2u);
 	const tpbrt_shape_t& child = s->objects.objects[0].children.shapes[0];
@@ -1011,7 +1011,7 @@ TEST(load_options, bake_object_shapes_without_flatten) {
 TEST(load_options, flatten_and_bake_everything_to_world) {
 	const tpbrt_load_options_t options =
 	  options_with(TPBRT_LOAD_OPTION_FLAG_FLATTEN_INSTANCES | TPBRT_LOAD_OPTION_FLAG_BAKE_TRANSFORMS);
-	const Scene s(instanced_scene, &options);
+	const Scene s(InstancedScene, &options);
 	ASSERT_TRUE(s.ok()) << s.error();
 	ASSERT_EQ(s->shapes.count, 5u);
 	const tpbrt_shape_triangle_mesh_params_t& first	 = s->shapes.shapes[1].as.triangle_mesh;
@@ -1185,7 +1185,9 @@ TEST(load_options, multi_segment_curves) {
 	EXPECT_NEAR(m.n.data[6].y, 1.0f, EPS);
 	EXPECT_NEAR(m.n.data[10].z, 1.0f, EPS);
 	// width along the whole curve: 1 at x = 0, 2 at x = 3, 3 at x = 6 (strip across y or z)
-	const auto width = [&m](const std::size_t row) { return length(sub(to_vec(m.p.data[row * 2 + 1]), to_vec(m.p.data[row * 2]))); };
+	const auto width = [&m](const std::size_t row) {
+		return length(sub(to_vec(m.p.data[row * 2 + 1]), to_vec(m.p.data[row * 2])));
+	};
 	EXPECT_NEAR(width(0), 1.0, 1e-5);
 	EXPECT_NEAR(width(2), 2.0, 1e-5);
 	EXPECT_NEAR(width(5), 3.0, 1e-5);
@@ -1280,7 +1282,7 @@ namespace {
 	}
 
 	/* clang-format off */
-	const char* const rhs_scene =
+	const char* const RhsScene =
 		"LookAt 0 0 -5  0 0 0  0 1 0\nCamera \"perspective\"\n"
 		"WorldBegin\n"
 		"LightSource \"point\" \"point3 from\" [ 1 2 3 ]\n"
@@ -1294,9 +1296,9 @@ namespace {
 } // namespace
 
 TEST(load_options, convert_to_rhs_mirrors_the_world) {
-	const Scene lhs(rhs_scene);
+	const Scene lhs(RhsScene);
 	const tpbrt_load_options_t options = options_with(TPBRT_LOAD_OPTION_FLAG_CONVERT_TO_RHS);
-	const Scene rhs(rhs_scene, &options);
+	const Scene rhs(RhsScene, &options);
 	ASSERT_TRUE(lhs.ok()) << lhs.error();
 	ASSERT_TRUE(rhs.ok()) << rhs.error();
 
@@ -1333,7 +1335,7 @@ TEST(load_options, convert_to_rhs_mirrors_the_world) {
 
 TEST(load_options, convert_to_rhs_camera_looks_along_minus_z) {
 	const tpbrt_load_options_t options = options_with(TPBRT_LOAD_OPTION_FLAG_CONVERT_TO_RHS);
-	const Scene s(rhs_scene, &options);
+	const Scene s(RhsScene, &options);
 	ASSERT_TRUE(s.ok()) << s.error();
 	const tpbrt_mat4_t camera = matrix_of(*s, s->camera.transform.start_transform);
 	EXPECT_GT(determinant3(camera), 0.0) << "a proper rotation, no mirror";
@@ -1350,8 +1352,8 @@ TEST(load_options, convert_to_rhs_with_instances_flatten_and_bake) {
 	);
 	const tpbrt_load_options_t flatten =
 	  options_with(TPBRT_LOAD_OPTION_FLAG_FLATTEN_INSTANCES | TPBRT_LOAD_OPTION_FLAG_BAKE_TRANSFORMS);
-	const Scene reference(instanced_scene, &flatten);
-	const Scene rhs(instanced_scene, &all);
+	const Scene reference(InstancedScene, &flatten);
+	const Scene rhs(InstancedScene, &all);
 	ASSERT_TRUE(reference.ok()) << reference.error();
 	ASSERT_TRUE(rhs.ok()) << rhs.error();
 	ASSERT_EQ(rhs->shapes.count, reference->shapes.count);
@@ -1383,7 +1385,7 @@ TEST(load_options, convert_to_rhs_with_instances_flatten_and_bake) {
 
 TEST(load_options, convert_to_rhs_keeps_object_space_of_instances) {
 	const tpbrt_load_options_t options = options_with(TPBRT_LOAD_OPTION_FLAG_CONVERT_TO_RHS);
-	const Scene s(instanced_scene, &options);
+	const Scene s(InstancedScene, &options);
 	ASSERT_TRUE(s.ok()) << s.error();
 	ASSERT_EQ(s->instances.count, 2u);
 	// S * Translate(10, 0, 0) * S = Translate(-10, 0, 0), object shapes are mirrored inside the object
@@ -1410,3 +1412,33 @@ TEST(load_options, convert_to_rhs_mirrors_curves) {
 // endregion
 
 // NOLINTEND(readability-function-cognitive-complexity, readability-magic-numbers)
+
+TEST(load_options, skip_medias) {
+	const tpbrt_load_options_t options = options_with(TPBRT_LOAD_OPTION_FLAG_SKIP_MEDIAS);
+	// a medium that does not exist is no error either, nothing is looked up
+	const Scene s("MakeNamedMedium \"fog\" \"string type\" \"homogeneous\"\nMediumInterface \"fog\" \"missing\"\n"
+				  "Camera \"perspective\"\nWorldBegin\nMediumInterface \"fog\" \"\"\nShape \"sphere\"\n",
+	  &options);
+	ASSERT_TRUE(s.ok()) << s.error();
+	EXPECT_EQ(s->medias.count, 0u);
+	ASSERT_EQ(s->shapes.count, 1u);
+	EXPECT_EQ(s->shapes.shapes[0].interior_media_handle.media_idx, TPBRT_MEDIA_IDX_INVALID);
+	EXPECT_EQ(s->shapes.shapes[0].exterior_media_handle.media_idx, TPBRT_MEDIA_IDX_INVALID);
+	EXPECT_EQ(s->camera.interior_media_handle.media_idx, TPBRT_MEDIA_IDX_INVALID);
+}
+
+TEST(load_options, implied_flags_alone_do_not_set_the_flag_implying_them) {
+	// TPBRT_LOAD_OPTION_FLAG_CONVERT_SPECTRA_TO_RGB contains RESOLVE_BUILTIN_SPECTRA, which alone gives samples
+	const tpbrt_load_options_t options = options_with(TPBRT_LOAD_OPTION_FLAG_RESOLVE_BUILTIN_SPECTRA);
+	const Scene s("WorldBegin\nLightSource \"point\" \"spectrum I\" \"stdillum-D65\"\n", &options);
+	ASSERT_TRUE(s.ok()) << s.error();
+	EXPECT_EQ(s->lights.lights_sources.lights[0].as.point.i.type, TPBRT_SPECTRUM_TYPE_WAVELENGTHS);
+
+	// TPBRT_LOAD_OPTION_FLAG_APPLY_IMAGE_TEXTURE_PARAMS contains LOAD_IMAGES, which alone makes no texture images
+		if ((tpbrt_supported_load_option_flags() & TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES) == 0u) { return; }
+	const tpbrt_load_options_t images = options_with(TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES);
+	const Scene t("WorldBegin\n", &images);
+	ASSERT_TRUE(t.ok()) << t.error();
+	EXPECT_EQ(tpbrt_scene_find_extension(&*t, TPBRT_SCENE_EXTENSION_TYPE_TEXTURE_IMAGES), nullptr);
+	EXPECT_NE(tpbrt_scene_find_extension(&*t, TPBRT_SCENE_EXTENSION_TYPE_IMAGES), nullptr);
+}

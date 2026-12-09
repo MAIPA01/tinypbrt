@@ -13,7 +13,7 @@
  * instead, which gives the same values.
  * @ingroup noise-private
  */
-static const tpbrt_byte_t tpbrt_noise_perm[TPBRT_NOISE_PERM_SIZE] = {
+static const tpbrt_byte_t TPBRT_NOISE_PERM[TPBRT_NOISE_PERM_SIZE] = {
 	/* clang-format off */
 	151, 160, 137,  91,  90,  15, 131,  13, 201,  95,  96,  53, 194, 233,   7, 225,
 	140,  36, 103,  30,  69, 142,   8,  99,  37, 240,  21,  10,  23, 190,   6, 148,
@@ -47,18 +47,18 @@ static tpbrt_int_t tpbrt_noise_wrap(const tpbrt_int_t value) {
  * @ingroup noise-private
  */
 static tpbrt_float_t tpbrt_noise_grad(const tpbrt_int_t x, const tpbrt_int_t y, const tpbrt_int_t z, const tpbrt_float_t dx,
-									  const tpbrt_float_t dy, const tpbrt_float_t dz) {
-	static const tpbrt_int_t GradientMask = 15;
-	static const tpbrt_int_t FirstHalf	  = 8;
-	static const tpbrt_int_t FirstQuarter = 4;
-	static const tpbrt_int_t UseDxA		  = 12;
-	static const tpbrt_int_t UseDxB		  = 13;
+  const tpbrt_float_t dy, const tpbrt_float_t dz) {
+	static const tpbrt_int_t GRADIENT_MASK = 15;
+	static const tpbrt_int_t FIRST_HALF	   = 8;
+	static const tpbrt_int_t FIRST_QUARTER = 4;
+	static const tpbrt_int_t USE_DX_A	   = 12;
+	static const tpbrt_int_t USE_DX_B	   = 13;
 	const tpbrt_int_t h =
-	  tpbrt_noise_perm[tpbrt_noise_wrap(tpbrt_noise_perm[tpbrt_noise_wrap(tpbrt_noise_perm[tpbrt_noise_wrap(x)] + y)] + z)] &
-	  GradientMask;
-	const tpbrt_bool_t special = h == UseDxA || h == UseDxB ? TPBRT_TRUE : TPBRT_FALSE;
-	const tpbrt_float_t u	   = h < FirstHalf || special == TPBRT_TRUE ? dx : dy;
-	const tpbrt_float_t v	   = h < FirstQuarter || special == TPBRT_TRUE ? dy : dz;
+	  TPBRT_NOISE_PERM[tpbrt_noise_wrap(TPBRT_NOISE_PERM[tpbrt_noise_wrap(TPBRT_NOISE_PERM[tpbrt_noise_wrap(x)] + y)] + z)] &
+	  GRADIENT_MASK;
+	const tpbrt_bool_t special = h == USE_DX_A || h == USE_DX_B ? TPBRT_TRUE : TPBRT_FALSE;
+	const tpbrt_float_t u	   = h < FIRST_HALF || special == TPBRT_TRUE ? dx : dy;
+	const tpbrt_float_t v	   = h < FIRST_QUARTER || special == TPBRT_TRUE ? dy : dz;
 	return ((h & 1) != 0 ? -u : u) + ((h & 2) != 0 ? -v : v);
 }
 
@@ -88,10 +88,10 @@ static tpbrt_float_t tpbrt_noise_lerp(const tpbrt_float_t t, const tpbrt_float_t
 
 tpbrt_float_t tpbrt_noise(tpbrt_float_t x, tpbrt_float_t y, tpbrt_float_t z) {
 	// large coordinates would overflow the integer cell indices
-	static const tpbrt_float_t Period = (tpbrt_float_t)(1 << 30);
-	x								  = fmodf(x, Period);
-	y								  = fmodf(y, Period);
-	z								  = fmodf(z, Period);
+	static const tpbrt_float_t PERIOD = (tpbrt_float_t)(1 << 30);
+	x								  = fmodf(x, PERIOD);
+	y								  = fmodf(y, PERIOD);
+	z								  = fmodf(z, PERIOD);
 	const tpbrt_int_t ix			  = (tpbrt_int_t)floorf(x);
 	const tpbrt_int_t iy			  = (tpbrt_int_t)floorf(y);
 	const tpbrt_int_t iz			  = (tpbrt_int_t)floorf(z);

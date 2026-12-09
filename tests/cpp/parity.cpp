@@ -7,7 +7,7 @@
 namespace {
 	struct c_scene {
 		tpbrt_scene_t native {};
-		tpbrt_error_t error = TPBRT_ERROR_NONE;
+		tpbrt_result_t error = TPBRT_SUCCESS;
 
 		explicit c_scene(const std::string& path) { error = tpbrt_scene_load_from_file(path.c_str(), &native); }
 
@@ -15,7 +15,7 @@ namespace {
 		c_scene& operator=(const c_scene&) = delete;
 
 		~c_scene() {
-				if (error == TPBRT_ERROR_NONE) { tpbrt_scene_free(&native); }
+				if (error == TPBRT_SUCCESS) { tpbrt_scene_free(&native); }
 		}
 	};
 
@@ -27,7 +27,7 @@ INSTANTIATE_TEST_SUITE_P(example_scenes, cpp_parity, ::testing::Values("cornell_
 TEST_P(cpp_parity, same_values_as_the_c_api) {
 	const std::string path = std::string(TINYPBRT_EXAMPLE_SCENES_DIR) + "/" + GetParam();
 	const c_scene c(path);
-	ASSERT_EQ(c.error, TPBRT_ERROR_NONE);
+	ASSERT_EQ(c.error, TPBRT_SUCCESS);
 	const auto loaded = tpbrt::load_scene_from_file(path);
 	ASSERT_TRUE(loaded) << tpbrt::to_string(loaded.get_error());
 	const tpbrt::scene& s = *loaded;

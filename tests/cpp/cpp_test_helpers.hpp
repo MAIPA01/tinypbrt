@@ -10,9 +10,9 @@
 #include <string>
 
 namespace tpbrt {
-	/// @brief Readable error codes in gtest messages.
-	inline void print_to(const error err, std::ostream* const os) {
-		*os << static_cast<int>(err) << " (" << to_string(err) << ")";
+	/// @brief Readable result codes in gtest messages.
+	inline void print_to(const result res, std::ostream* const os) {
+		*os << static_cast<int>(res) << " (" << to_string(res) << ")";
 	}
 } // namespace tpbrt
 
@@ -30,7 +30,7 @@ namespace tpbrt_cpp_test {
 	}
 
 	/// @brief Error returned when loading given scene text.
-	inline tpbrt::error load_error(const std::string& text) { return tpbrt::load_scene_from_memory(text).get_error(); }
+	inline tpbrt::result load_error(const std::string& text) { return tpbrt::load_scene_from_memory(text).get_error(); }
 } // namespace tpbrt_cpp_test
 
 #endif // _TINYPBRT_TESTS_CPP_TEST_HELPERS_HPP_
