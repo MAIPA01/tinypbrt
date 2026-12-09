@@ -65,6 +65,18 @@ extern "C" {
 	 */
 	typedef unsigned char tpbrt_uchar_t;
 
+	/**
+	 * @brief Bool type.
+	 * @ingroup common-public
+	 */
+	typedef uint8_t tpbrt_bool_t;
+
+	/**
+	 * @brief Byte type.
+	 * @ingroup common-public
+	 */
+	typedef uint8_t tpbrt_byte_t;
+
 	typedef struct tpbrt_string_t tpbrt_string_t;
 
 	typedef struct tpbrt_string_array_t tpbrt_string_array_t;
@@ -72,10 +84,10 @@ extern "C" {
 
 #pragma region MATH
 	/**
-	 * @brief Bool type.
+	 * @brief Short type.
 	 * @ingroup math-public
 	 */
-	typedef uint8_t tpbrt_bool_t;
+	typedef int16_t tpbrt_short_t;
 	/**
 	 * @brief Unsigned short type.
 	 * @ingroup math-public
@@ -432,6 +444,35 @@ extern "C" {
 
 #pragma region ACCELERATOR
 	typedef struct tpbrt_accelerator_t tpbrt_accelerator_t;
+#pragma endregion
+
+#pragma region EXTENSION
+	typedef struct tpbrt_scene_extension_t tpbrt_scene_extension_t;
+#pragma endregion
+
+#pragma region IMAGE
+	/**
+	 * @brief Image index type.
+	 * @ingroup image-public
+	 */
+	typedef tpbrt_idx_t tpbrt_image_idx_t;
+/**
+ * @brief Image index of an object without an image.
+ * @ingroup image-public
+ */
+#define TPBRT_IMAGE_IDX_INVALID TPBRT_IDX_INVALID
+
+	typedef struct tpbrt_image_handle_t tpbrt_image_handle_t;
+
+	typedef struct tpbrt_image_t tpbrt_image_t;
+
+	typedef struct tpbrt_scene_images_t tpbrt_scene_images_t;
+#pragma endregion
+
+#pragma region LOAD_OPTIONS
+	typedef struct tpbrt_allocator_t tpbrt_allocator_t;
+
+	typedef struct tpbrt_load_options_t tpbrt_load_options_t;
 #pragma endregion
 
 #ifdef __cplusplus

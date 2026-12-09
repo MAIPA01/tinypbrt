@@ -49,7 +49,8 @@ extern "C" {
 	 * @ingroup material-private
 	 */
 	tpbrt_error_t tpbrt_material_init(tpbrt_string_t type_str, const tpbrt_params_list_t* params,
-	  const tpbrt_textures_list_t* textures, const tpbrt_materials_list_t* materials, tpbrt_material_t* material);
+									  const tpbrt_textures_list_t* textures, const tpbrt_materials_list_t* materials,
+									  tpbrt_material_t* material);
 	/**
 	 * @brief Initializes named material.
 	 * @param name Material name string.
@@ -61,7 +62,8 @@ extern "C" {
 	 * @ingroup material-private
 	 */
 	tpbrt_error_t tpbrt_material_init_named(tpbrt_string_t name, const tpbrt_params_list_t* params,
-	  const tpbrt_textures_list_t* textures, const tpbrt_materials_list_t* materials, tpbrt_material_t* material);
+											const tpbrt_textures_list_t* textures, const tpbrt_materials_list_t* materials,
+											tpbrt_material_t* material);
 	/**
 	 * @brief Frees all material resources.
 	 * @param material Material data containing resources to free.
@@ -87,7 +89,7 @@ extern "C" {
 	 * @ingroup material-private
 	 */
 	tpbrt_error_t tpbrt_materials_list_append(tpbrt_materials_list_t* materials_list, const tpbrt_material_t* material,
-	  tpbrt_material_handle_t* handle);
+											  tpbrt_material_handle_t* handle);
 	/**
 	 * @brief Returns material from list with given name.
 	 * @param materials_list Materials list data.
@@ -97,7 +99,7 @@ extern "C" {
 	 * @ingroup material-private
 	 */
 	tpbrt_error_t tpbrt_materials_list_get(const tpbrt_materials_list_t* materials_list, tpbrt_string_t material_name,
-	  const tpbrt_material_t** material);
+										   const tpbrt_material_t** material);
 	/**
 	 * @brief Returns material handle from list with given name.
 	 * @param materials_list Materials list data.
@@ -107,7 +109,7 @@ extern "C" {
 	 * @ingroup material-private
 	 */
 	tpbrt_error_t tpbrt_materials_list_get_handle(const tpbrt_materials_list_t* materials_list, tpbrt_string_t material_name,
-	  tpbrt_material_handle_t* material_handle);
+												  tpbrt_material_handle_t* material_handle);
 	/**
 	 * @brief Shrinks materials list to fit final size.
 	 * @param materials_list Materials list data.

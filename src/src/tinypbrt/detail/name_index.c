@@ -81,7 +81,7 @@ static tpbrt_bool_t tpbrt_name_index_names_equal(const tpbrt_string_t* const a, 
  * @ingroup name-index-private
  */
 static void tpbrt_name_index_place(tpbrt_idx_t* const slots, const tpbrt_uint_t capacity, const uint32_t hash,
-  const tpbrt_idx_t element_idx) {
+								   const tpbrt_idx_t element_idx) {
 	tpbrt_uint_t slot = tpbrt_name_index_slot(hash, capacity);
 		while (slots[slot] != TPBRT_IDX_INVALID) { slot = slot + 1u == capacity ? 0u : slot + 1u; }
 	slots[slot] = element_idx;
@@ -96,7 +96,7 @@ static void tpbrt_name_index_place(tpbrt_idx_t* const slots, const tpbrt_uint_t 
  * @ingroup name-index-private
  */
 static tpbrt_error_t tpbrt_name_index_rebuild(tpbrt_name_index_t* const index, const tpbrt_name_index_view_t* const view,
-  const tpbrt_uint_t capacity) {
+											  const tpbrt_uint_t capacity) {
 	tpbrt_idx_t* const slots = tpbrt_malloc(sizeof(tpbrt_idx_t) * capacity);
 		if (slots == TPBRT_NULL) { return TPBRT_ERROR_OUT_OF_MEMORY; }
 
@@ -123,7 +123,7 @@ static tpbrt_error_t tpbrt_name_index_rebuild(tpbrt_name_index_t* const index, c
 static tpbrt_uint_t tpbrt_name_index_min_capacity(const tpbrt_uint_t count) { return count + (count / 3u) + 1u; }
 
 tpbrt_error_t tpbrt_name_index_insert(tpbrt_name_index_t* const index, const tpbrt_name_index_view_t* const view,
-  const tpbrt_idx_t element_idx) {
+									  const tpbrt_idx_t element_idx) {
 		if (index == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	const tpbrt_string_t* const name = tpbrt_name_index_name_at(view, element_idx);
@@ -147,7 +147,7 @@ tpbrt_error_t tpbrt_name_index_insert(tpbrt_name_index_t* const index, const tpb
 }
 
 tpbrt_idx_t tpbrt_name_index_find(const tpbrt_name_index_t* const index, const tpbrt_name_index_view_t* const view,
-  const tpbrt_string_t name, const tpbrt_name_index_filter_t filter, const void* const context) {
+								  const tpbrt_string_t name, const tpbrt_name_index_filter_t filter, const void* const context) {
 		if (index == TPBRT_NULL || name.size == 0u) { return TPBRT_IDX_INVALID; }
 
 		if (index->capacity == 0u) {
@@ -169,7 +169,7 @@ tpbrt_idx_t tpbrt_name_index_find(const tpbrt_name_index_t* const index, const t
 
 				if (tpbrt_name_index_names_equal(tpbrt_name_index_name_at(view, element_idx), name) == TPBRT_TRUE &&
 					(filter == TPBRT_NULL ||
-					  filter((const tpbrt_uchar_t*)view->elements + (element_idx * view->stride), context) == TPBRT_TRUE)) {
+					 filter((const tpbrt_uchar_t*)view->elements + (element_idx * view->stride), context) == TPBRT_TRUE)) {
 					return element_idx;
 				}
 

@@ -32,7 +32,7 @@ tpbrt_error_t tpbrt_camera_type_from_string(const tpbrt_string_t type_str, tpbrt
 }
 
 tpbrt_error_t tpbrt_camera_spherical_mapping_from_string(const tpbrt_string_t mapping_str,
-  tpbrt_camera_spherical_mapping_t* const mapping) {
+														 tpbrt_camera_spherical_mapping_t* const mapping) {
 	static const tpbrt_string_t MappingsStrs[TPBRT_CAMERA_SPHERICAL_MAPPING_MAX_NUM] = {
 		TPBRT_STRING_INIT("equalarea"),
 		TPBRT_STRING_INIT("equirectangular"),
@@ -53,13 +53,10 @@ tpbrt_error_t tpbrt_camera_spherical_mapping_from_string(const tpbrt_string_t ma
 }
 
 tpbrt_error_t tpbrt_camera_realistic_aperture_builtin_from_string(const tpbrt_string_t builtin_str,
-  tpbrt_camera_realistic_aperture_builtin_t* const builtin) {
+																  tpbrt_camera_realistic_aperture_builtin_t* const builtin) {
 	static const tpbrt_string_t BuiltinsStrs[TPBRT_CAMERA_REALISTIC_APERTURE_BUILTIN_MAX_NUM] = {
-		TPBRT_STRING_INIT("circular"),
-		TPBRT_STRING_INIT("gaussian"),
-		TPBRT_STRING_INIT("square"),
-		TPBRT_STRING_INIT("pentagon"),
-		TPBRT_STRING_INIT("star"),
+		TPBRT_STRING_INIT("circular"), TPBRT_STRING_INIT("gaussian"), TPBRT_STRING_INIT("square"),
+		TPBRT_STRING_INIT("pentagon"), TPBRT_STRING_INIT("star"),
 	};
 
 		if (builtin == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
@@ -88,8 +85,8 @@ tpbrt_error_t tpbrt_camera_realistic_aperture_builtin_from_string(const tpbrt_st
  * @ingroup camera-private
  */
 static tpbrt_error_t tpbrt_camera_read_image(tpbrt_float_t* const frame_aspect_ratio, tpbrt_float_t screen_window[4],
-  tpbrt_float_t* const lens_radius, tpbrt_float_t* const focal_distance, const tpbrt_film_t* const film,
-  const tpbrt_params_list_t* const params) {
+											 tpbrt_float_t* const lens_radius, tpbrt_float_t* const focal_distance,
+											 const tpbrt_film_t* const film, const tpbrt_params_list_t* const params) {
 		if (frame_aspect_ratio == TPBRT_NULL || screen_window == TPBRT_NULL || lens_radius == TPBRT_NULL ||
 			focal_distance == TPBRT_NULL || film == TPBRT_NULL) {
 			return TPBRT_ERROR_INVALID_POINTER;
@@ -148,11 +145,11 @@ static tpbrt_error_t tpbrt_camera_read_image(tpbrt_float_t* const frame_aspect_r
  * @ingroup camera-private
  */
 static tpbrt_error_t tpbrt_camera_read_orthographic(tpbrt_camera_orthographic_params_t* const orthographic_params,
-  const tpbrt_film_t* const film, const tpbrt_params_list_t* const params) {
+													const tpbrt_film_t* const film, const tpbrt_params_list_t* const params) {
 		if (orthographic_params == TPBRT_NULL || film == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	return tpbrt_camera_read_image(&orthographic_params->frame_aspect_ratio, orthographic_params->screen_window,
-	  &orthographic_params->lens_radius, &orthographic_params->focal_distance, film, params);
+								   &orthographic_params->lens_radius, &orthographic_params->focal_distance, film, params);
 }
 
 /**
@@ -164,15 +161,16 @@ static tpbrt_error_t tpbrt_camera_read_orthographic(tpbrt_camera_orthographic_pa
  * @ingroup camera-private
  */
 static tpbrt_error_t tpbrt_camera_read_perspective(tpbrt_camera_perspective_params_t* const perspective_params,
-  const tpbrt_film_t* const film, const tpbrt_params_list_t* const params) {
+												   const tpbrt_film_t* const film, const tpbrt_params_list_t* const params) {
 		if (perspective_params == TPBRT_NULL || film == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	static const tpbrt_string_t FovStr	  = TPBRT_STRING_INIT("fov");
 
 	static const tpbrt_float_t FovDefault = 90.0f;
 
-	const tpbrt_error_t err = tpbrt_camera_read_image(&perspective_params->frame_aspect_ratio, perspective_params->screen_window,
-	  &perspective_params->lens_radius, &perspective_params->focal_distance, film, params);
+	const tpbrt_error_t err =
+	  tpbrt_camera_read_image(&perspective_params->frame_aspect_ratio, perspective_params->screen_window,
+							  &perspective_params->lens_radius, &perspective_params->focal_distance, film, params);
 		if (err != TPBRT_ERROR_NONE) { return err; }
 
 	return tpbrt_params_list_get_float(params, FovStr, FovDefault, &perspective_params->fov);
@@ -186,7 +184,7 @@ static tpbrt_error_t tpbrt_camera_read_perspective(tpbrt_camera_perspective_para
  * @ingroup camera-private
  */
 static tpbrt_error_t tpbrt_camera_read_realistic(tpbrt_camera_realistic_params_t* const realistic_params,
-  const tpbrt_params_list_t* const params) {
+												 const tpbrt_params_list_t* const params) {
 		if (realistic_params == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	static const tpbrt_string_t LensFileStr			   = TPBRT_STRING_INIT("lensfile");
@@ -241,7 +239,7 @@ static tpbrt_error_t tpbrt_camera_read_realistic(tpbrt_camera_realistic_params_t
  * @ingroup camera-private
  */
 static tpbrt_error_t tpbrt_camera_read_spherical(tpbrt_camera_spherical_params_t* const spherical_params,
-  const tpbrt_params_list_t* const params) {
+												 const tpbrt_params_list_t* const params) {
 		if (spherical_params == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	static const tpbrt_string_t MappingStr	   = TPBRT_STRING_INIT("mapping");
@@ -286,8 +284,10 @@ tpbrt_error_t tpbrt_camera_create_info_init_default(tpbrt_camera_create_info_t* 
 }
 
 tpbrt_error_t tpbrt_camera_create_info_init(const tpbrt_string_t type_str, const tpbrt_params_list_t* const params,
-  const tpbrt_transform_animated_t transform, const tpbrt_media_handle_t interior_media_handle,
-  const tpbrt_media_handle_t exterior_media_handle, tpbrt_camera_create_info_t* const info) {
+											const tpbrt_transform_animated_t transform,
+											const tpbrt_media_handle_t interior_media_handle,
+											const tpbrt_media_handle_t exterior_media_handle,
+											tpbrt_camera_create_info_t* const info) {
 		if (info == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 		if (memset(info, 0, sizeof(tpbrt_camera_create_info_t)) == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
@@ -325,7 +325,7 @@ void tpbrt_camera_create_info_free(tpbrt_camera_create_info_t* const info) {
 }
 
 tpbrt_error_t tpbrt_camera_init(const tpbrt_camera_create_info_t* const info, const tpbrt_film_t* const film,
-  tpbrt_camera_t* const camera) {
+								tpbrt_camera_t* const camera) {
 		if (camera == TPBRT_NULL || film == TPBRT_NULL || info == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 		if (memset(camera, 0, sizeof(tpbrt_camera_t)) == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }

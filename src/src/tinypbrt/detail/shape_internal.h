@@ -60,9 +60,10 @@ extern "C" {
 	 * @ingroup shape-private
 	 */
 	tpbrt_error_t tpbrt_shape_init(tpbrt_string_t type_str, const tpbrt_params_list_t* params,
-	  const tpbrt_textures_list_t* textures, tpbrt_transform_animated_t transform, tpbrt_material_handle_t material_handle,
-	  tpbrt_area_light_handle_t area_light_handle, tpbrt_media_handle_t interior_media_handle,
-	  tpbrt_media_handle_t exterior_media_handle, tpbrt_bool_t reverse_orientation, tpbrt_shape_t* shape);
+								   const tpbrt_textures_list_t* textures, tpbrt_transform_animated_t transform,
+								   tpbrt_material_handle_t material_handle, tpbrt_area_light_handle_t area_light_handle,
+								   tpbrt_media_handle_t interior_media_handle, tpbrt_media_handle_t exterior_media_handle,
+								   tpbrt_bool_t reverse_orientation, tpbrt_shape_t* shape);
 	/**
 	 * @brief Frees all shape resources.
 	 * @param shape Shape data containing resources to free.
@@ -120,7 +121,7 @@ extern "C" {
 	 * @ingroup shape-private
 	 */
 	tpbrt_error_t tpbrt_triangle_mesh_alloc(tpbrt_shape_triangle_mesh_params_t* mesh, tpbrt_size_t vertices_count,
-	  tpbrt_size_t triangles_count, tpbrt_bool_t with_normals, tpbrt_bool_t with_uvs);
+											tpbrt_size_t triangles_count, tpbrt_bool_t with_normals, tpbrt_bool_t with_uvs);
 	/**
 	 * @brief Replaces the parameters of the shape with the triangle mesh (the shape takes ownership of the mesh arrays).
 	 * @param shape Shape to change.

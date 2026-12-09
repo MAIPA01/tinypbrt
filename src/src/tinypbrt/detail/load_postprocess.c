@@ -15,7 +15,7 @@
 
 #pragma region CONVERT_TO_RHS
 
-// pbrt-v4 is left-handed: its camera looks along +z with x to the right. Mirroring the whole world over the x axis
+// pbrt-v4 is left-handed: its camera looks along +z with x to the right. Mirroring the whole world over the x-axis
 // (S = diag(-1, 1, 1)) and the camera with it keeps every image the same, and the mirrored world viewed by a right-handed
 // camera (x right, y up, looking along -z: F = diag(1, 1, -1) in camera space) is the right-handed version of the scene.
 // world' = S * world, so a transform M becomes S * M. Shapes stored as points are mirrored in their own data as well,
@@ -45,7 +45,7 @@ static tpbrt_float_t tpbrt_rhs_negate(const tpbrt_float_t value) { return value 
  * @ingroup load-options-private
  */
 static tpbrt_error_t tpbrt_rhs_handle(tpbrt_transforms_list_builder_t* const builder, tpbrt_transform_handle_t* const handle,
-  const tpbrt_rhs_mode_t mode) {
+									  const tpbrt_rhs_mode_t mode) {
 		if (handle->transform_idx == TPBRT_TRANSFORM_IDX_INVALID) { return TPBRT_ERROR_NONE; }
 
 	const tpbrt_mat4_t* source = TPBRT_NULL;
@@ -67,10 +67,10 @@ static tpbrt_error_t tpbrt_rhs_handle(tpbrt_transforms_list_builder_t* const bui
  * @ingroup load-options-private
  */
 static tpbrt_error_t tpbrt_rhs_animated(tpbrt_transforms_list_builder_t* const builder,
-  tpbrt_transform_animated_t* const transform, const tpbrt_rhs_mode_t mode) {
+										tpbrt_transform_animated_t* const transform, const tpbrt_rhs_mode_t mode) {
 	const tpbrt_bool_t same =
 	  transform->start_transform.transform_idx == transform->end_transform.transform_idx ? TPBRT_TRUE : TPBRT_FALSE;
-	tpbrt_error_t err = tpbrt_rhs_handle(builder, &transform->start_transform, mode);
+	const tpbrt_error_t err = tpbrt_rhs_handle(builder, &transform->start_transform, mode);
 		if (err != TPBRT_ERROR_NONE) { return err; }
 		if (same == TPBRT_TRUE) {
 			transform->end_transform = transform->start_transform;
@@ -83,7 +83,7 @@ static tpbrt_error_t tpbrt_rhs_animated(tpbrt_transforms_list_builder_t* const b
  * @brief Mirrors shapes: data and S * M * S when the data can be mirrored, otherwise S * M.
  * @ingroup load-options-private
  */
-static tpbrt_error_t tpbrt_rhs_shapes(tpbrt_transforms_list_builder_t* const builder, tpbrt_shapes_list_t* const shapes) {
+static tpbrt_error_t tpbrt_rhs_shapes(tpbrt_transforms_list_builder_t* const builder, const tpbrt_shapes_list_t* const shapes) {
 		for (tpbrt_size_t i = 0u; i < shapes->count; ++i) {
 			tpbrt_shape_t* const shape = &shapes->shapes[i];
 			const tpbrt_rhs_mode_t mode =
@@ -100,7 +100,7 @@ static tpbrt_error_t tpbrt_rhs_shapes(tpbrt_transforms_list_builder_t* const bui
  */
 static tpbrt_transform_handle_t* tpbrt_rhs_texture_class_transform(tpbrt_texture_t* const texture) {
 		switch (texture->tex_class) {
-		case TPBRT_TEXTURE_CLASS_CHECKER_BOARD: return &texture->as.checkerboard.transform;
+		case TPBRT_TEXTURE_CLASS_CHECKERBOARD:	return &texture->as.checkerboard.transform;
 		case TPBRT_TEXTURE_CLASS_DIRECTION_MIX: return &texture->as.direction_mix.transform;
 		case TPBRT_TEXTURE_CLASS_FBM:			return &texture->as.fbm.transform;
 		case TPBRT_TEXTURE_CLASS_MARBLE:		return &texture->as.marble.transform;
@@ -141,7 +141,7 @@ static tpbrt_error_t tpbrt_rhs_texture(tpbrt_transforms_list_builder_t* const bu
  * @ingroup load-options-private
  */
 static tpbrt_error_t tpbrt_postprocess_convert_to_rhs(tpbrt_transforms_list_builder_t* const builder,
-  tpbrt_scene_t* const scene) {
+													  tpbrt_scene_t* const scene) {
 	tpbrt_error_t err = tpbrt_rhs_handle(builder, &scene->camera.transform.start_transform, TPBRT_RHS_MODE_CAMERA);
 		if (err == TPBRT_ERROR_NONE) {
 			err = tpbrt_rhs_handle(builder, &scene->camera.transform.end_transform, TPBRT_RHS_MODE_CAMERA);
@@ -175,7 +175,8 @@ static tpbrt_error_t tpbrt_postprocess_convert_to_rhs(tpbrt_transforms_list_buil
  * @ingroup load-options-private
  */
 static tpbrt_error_t tpbrt_postprocess_get_animated(const tpbrt_transforms_list_t* const list,
-  const tpbrt_transform_animated_t transform, tpbrt_mat4_animated_t* const out) {
+													const tpbrt_transform_animated_t transform,
+													tpbrt_mat4_animated_t* const out) {
 	const tpbrt_mat4_t* start = TPBRT_NULL;
 	const tpbrt_mat4_t* end	  = TPBRT_NULL;
 	tpbrt_error_t err		  = tpbrt_transforms_list_get(list, transform.start_transform, &start);
@@ -192,7 +193,8 @@ static tpbrt_error_t tpbrt_postprocess_get_animated(const tpbrt_transforms_list_
  * @ingroup load-options-private
  */
 static tpbrt_error_t tpbrt_postprocess_compose(tpbrt_transforms_list_builder_t* const builder,
-  const tpbrt_transform_animated_t instance, const tpbrt_transform_animated_t shape, tpbrt_transform_animated_t* const out) {
+											   const tpbrt_transform_animated_t instance, const tpbrt_transform_animated_t shape,
+											   tpbrt_transform_animated_t* const out) {
 	tpbrt_mat4_animated_t a;
 	tpbrt_mat4_animated_t b;
 	tpbrt_error_t err = tpbrt_postprocess_get_animated(builder->list, instance, &a);
@@ -216,8 +218,9 @@ static tpbrt_error_t tpbrt_postprocess_compose(tpbrt_transforms_list_builder_t* 
  * @ingroup load-options-private
  */
 static tpbrt_error_t tpbrt_postprocess_flatten_child(tpbrt_transforms_list_builder_t* const builder,
-  const tpbrt_transform_animated_t instance_transform, tpbrt_shape_t* const child, const tpbrt_bool_t move,
-  tpbrt_shapes_list_t* const shapes) {
+													 const tpbrt_transform_animated_t instance_transform,
+													 tpbrt_shape_t* const child, const tpbrt_bool_t move,
+													 tpbrt_shapes_list_t* const shapes) {
 	tpbrt_transform_animated_t transform;
 	tpbrt_error_t err = tpbrt_postprocess_compose(builder, instance_transform, child->transform, &transform);
 		if (err != TPBRT_ERROR_NONE) { return err; }
@@ -246,7 +249,7 @@ static tpbrt_error_t tpbrt_postprocess_flatten_child(tpbrt_transforms_list_build
  * @ingroup load-options-private
  */
 static tpbrt_error_t tpbrt_postprocess_flatten_instances(tpbrt_transforms_list_builder_t* const builder,
-  tpbrt_scene_t* const scene) {
+														 tpbrt_scene_t* const scene) {
 	tpbrt_objects_list_t* const objects		   = &scene->objects;
 	tpbrt_objects_instances_list_t* const list = &scene->instances;
 
@@ -262,12 +265,12 @@ static tpbrt_error_t tpbrt_postprocess_flatten_instances(tpbrt_transforms_list_b
 			const tpbrt_object_instance_t* const instance = &list->instances[i];
 				if (instance->object.object_idx >= objects->count) { continue; }
 
-			tpbrt_object_t* const object = &objects->objects[instance->object.object_idx];
-			const tpbrt_bool_t last		 = --remaining[instance->object.object_idx] == 0u ? TPBRT_TRUE : TPBRT_FALSE;
+			const tpbrt_object_t* const object = &objects->objects[instance->object.object_idx];
+			const tpbrt_bool_t last			   = --remaining[instance->object.object_idx] == 0u ? TPBRT_TRUE : TPBRT_FALSE;
 
 				for (tpbrt_size_t c = 0u; c < object->children.count && err == TPBRT_ERROR_NONE; ++c) {
 					err = tpbrt_postprocess_flatten_child(builder, instance->transform, &object->children.shapes[c], last,
-					  &scene->shapes);
+														  &scene->shapes);
 				}
 		}
 
@@ -288,8 +291,8 @@ static tpbrt_error_t tpbrt_postprocess_flatten_instances(tpbrt_transforms_list_b
  * @brief Bakes the transform of a mesh shape into its vertices when it is not animated and replaces it with identity.
  * @ingroup load-options-private
  */
-static tpbrt_error_t tpbrt_postprocess_bake(tpbrt_transforms_list_builder_t* const builder,
-  const tpbrt_transform_animated_t identity, tpbrt_shape_t* const shape) {
+static tpbrt_error_t tpbrt_postprocess_bake(const tpbrt_transforms_list_builder_t* const builder,
+											const tpbrt_transform_animated_t identity, tpbrt_shape_t* const shape) {
 		// animated: the shape would need a different position for every time
 		if (shape->transform.start_transform.transform_idx != shape->transform.end_transform.transform_idx) {
 			return TPBRT_ERROR_NONE;
@@ -312,7 +315,9 @@ static tpbrt_error_t tpbrt_postprocess_bake(tpbrt_transforms_list_builder_t* con
  * @ingroup load-options-private
  */
 static tpbrt_error_t tpbrt_postprocess_shapes(const tpbrt_load_settings_t* const settings,
-  tpbrt_transforms_list_builder_t* const builder, const tpbrt_transform_animated_t identity, tpbrt_shapes_list_t* const shapes) {
+											  const tpbrt_transforms_list_builder_t* const builder,
+											  const tpbrt_transform_animated_t identity,
+											  const tpbrt_shapes_list_t* const shapes) {
 	const tpbrt_bool_t bake	   = tpbrt_load_settings_has(settings, TPBRT_LOAD_OPTION_FLAG_BAKE_TRANSFORMS);
 	const tpbrt_bool_t reverse = tpbrt_load_settings_has(settings, TPBRT_LOAD_OPTION_FLAG_APPLY_REVERSE_ORIENTATION);
 
@@ -327,12 +332,13 @@ static tpbrt_error_t tpbrt_postprocess_shapes(const tpbrt_load_settings_t* const
 }
 
 tpbrt_error_t tpbrt_load_settings_apply_to_scene(const tpbrt_load_settings_t* const settings,
-  tpbrt_transforms_list_builder_t* const transforms_list_builder, tpbrt_scene_t* const scene) {
+												 tpbrt_transforms_list_builder_t* const transforms_list_builder,
+												 tpbrt_scene_t* const scene) {
 		if (settings == TPBRT_NULL || transforms_list_builder == TPBRT_NULL || scene == TPBRT_NULL) {
 			return TPBRT_ERROR_INVALID_POINTER;
 		}
 
-	tpbrt_error_t err = TPBRT_ERROR_NONE;
+	tpbrt_error_t err;
 		if (tpbrt_load_settings_has(settings, TPBRT_LOAD_OPTION_FLAG_CONVERT_TO_RHS) == TPBRT_TRUE) {
 			err = tpbrt_postprocess_convert_to_rhs(transforms_list_builder, scene);
 				if (err != TPBRT_ERROR_NONE) { return err; }
@@ -357,7 +363,8 @@ tpbrt_error_t tpbrt_load_settings_apply_to_scene(const tpbrt_load_settings_t* co
 				if (err != TPBRT_ERROR_NONE) { return err; }
 		}
 		else {
-			identity = (tpbrt_transform_animated_t) { TPBRT_TRANSFORM_HANDLE_INVALID_INIT, TPBRT_TRANSFORM_HANDLE_INVALID_INIT };
+			identity = (tpbrt_transform_animated_t) { .start_transform = TPBRT_TRANSFORM_HANDLE_INVALID_INIT,
+													  .end_transform   = TPBRT_TRANSFORM_HANDLE_INVALID_INIT };
 		}
 
 	err = tpbrt_postprocess_shapes(settings, transforms_list_builder, identity, &scene->shapes);

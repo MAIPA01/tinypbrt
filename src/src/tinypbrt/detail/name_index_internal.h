@@ -59,7 +59,7 @@ extern "C" {
 	 * @ingroup name-index-private
 	 */
 	tpbrt_error_t tpbrt_name_index_insert(tpbrt_name_index_t* index, const tpbrt_name_index_view_t* view,
-	  tpbrt_idx_t element_idx);
+										  tpbrt_idx_t element_idx);
 
 	/**
 	 * @brief Finds first element with given name which also if not TPBRT_NULL passes additional search condition.
@@ -72,7 +72,7 @@ extern "C" {
 	 * @ingroup name-index-private
 	 */
 	tpbrt_idx_t tpbrt_name_index_find(const tpbrt_name_index_t* index, const tpbrt_name_index_view_t* view, tpbrt_string_t name,
-	  tpbrt_name_index_filter_t filter, const void* context);
+									  tpbrt_name_index_filter_t filter, const void* context);
 
 	/**
 	 * @brief Shrinks data to min required.

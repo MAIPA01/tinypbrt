@@ -38,8 +38,9 @@ extern "C" {
 	 * @ingroup light-private
 	 */
 	tpbrt_error_t tpbrt_light_source_init(tpbrt_string_t type_str, const tpbrt_params_list_t* params,
-	  tpbrt_color_space_t color_space, tpbrt_transform_handle_t transform, tpbrt_media_handle_t interior_media_handle,
-	  tpbrt_media_handle_t exterior_media_handle, tpbrt_light_source_t* light_source);
+										  tpbrt_color_space_t color_space, tpbrt_transform_handle_t transform,
+										  tpbrt_media_handle_t interior_media_handle, tpbrt_media_handle_t exterior_media_handle,
+										  tpbrt_light_source_t* light_source);
 	/**
 	 * @brief Frees all light source resources.
 	 * @param light_source Light source data containing resources to free.
@@ -79,7 +80,7 @@ extern "C" {
 	 * @ingroup light-private
 	 */
 	tpbrt_error_t tpbrt_area_light_init(tpbrt_string_t type_str, const tpbrt_params_list_t* params,
-	  tpbrt_color_space_t color_space, tpbrt_area_light_t* area_light);
+										tpbrt_color_space_t color_space, tpbrt_area_light_t* area_light);
 	/**
 	 * @brief Frees all area light resources.
 	 * @param area_light Area light data containing resources to free.
@@ -104,7 +105,7 @@ extern "C" {
 	 * @ingroup light-private
 	 */
 	tpbrt_error_t tpbrt_lights_list_append_light_source(tpbrt_lights_list_t* lights_list,
-	  const tpbrt_light_source_t* light_source);
+														const tpbrt_light_source_t* light_source);
 	/**
 	 * @brief Adds area light and returns handle to added area light.
 	 * @param lights_list Lights list data.
@@ -114,7 +115,7 @@ extern "C" {
 	 * @ingroup light-private
 	 */
 	tpbrt_error_t tpbrt_lights_list_append_area_light(tpbrt_lights_list_t* lights_list, tpbrt_area_light_handle_t* handle,
-	  const tpbrt_area_light_t* area_light);
+													  const tpbrt_area_light_t* area_light);
 	/**
 	 * @brief Shrinks lights list to fit final size.
 	 * @param lights_list Lights list data.

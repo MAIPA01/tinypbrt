@@ -1,9 +1,11 @@
 // tinyexr glue (TINYPBRT_ENABLE_LOAD_IMAGES). tinyexr v3 is pure C11 and takes an allocator, so every byte it
 // allocates comes from the allocator of the scene, like the rest of the loading.
+
+#if defined(TINYPBRT_ENABLE_LOAD_IMAGES)
+
 #include <tinypbrt/pch.h>
 
 #include <tinypbrt/detail/image_internal.h>
-
 #include <tinypbrt/detail/memory_internal.h>
 
 #include <exr.h>
@@ -20,7 +22,7 @@ enum { TPBRT_IMAGE_EXR_MAX_CHANNELS = 4 };
  */
 typedef struct tpbrt_image_exr_channels_t {
 	/// @brief Index of the channel in the part.
-	int32_t index[TPBRT_IMAGE_EXR_MAX_CHANNELS];
+	tpbrt_int_t index[TPBRT_IMAGE_EXR_MAX_CHANNELS];
 	/// @brief Count of channels.
 	tpbrt_uint_t count;
 } tpbrt_image_exr_channels_t;
@@ -31,7 +33,7 @@ typedef struct tpbrt_image_exr_channels_t {
  */
 static void* tpbrt_image_exr_alloc(void* const user, const size_t size) {
 	(void)user;
-	return tpbrt_malloc(size);
+	return tpbrt_malloc((tpbrt_size_t)size);
 }
 
 /**
@@ -56,8 +58,8 @@ static tpbrt_error_t tpbrt_image_exr_error(const exr_result result) {
  * @brief Index of the full resolution channel with a name (-1 when there is none).
  * @ingroup image-private
  */
-static int32_t tpbrt_image_exr_find_channel(const exr_header* const header, const char* const name) {
-		for (int32_t c = 0; c < header->num_channels; ++c) {
+static tpbrt_int_t tpbrt_image_exr_find_channel(const exr_header* const header, const tpbrt_char_t* const name) {
+		for (tpbrt_int_t c = 0; c < header->num_channels; ++c) {
 			const exr_channel* const channel = &header->channels[c];
 				if (strcmp(channel->name, name) == 0) { return channel->x_sampling == 1 && channel->y_sampling == 1 ? c : -1; }
 		}
@@ -70,15 +72,15 @@ static int32_t tpbrt_image_exr_find_channel(const exr_header* const header, cons
  * @ingroup image-private
  */
 static tpbrt_bool_t tpbrt_image_exr_select_channels(const exr_header* const header,
-  tpbrt_image_exr_channels_t* const out_channels) {
+													tpbrt_image_exr_channels_t* const out_channels) {
 		if (header->num_channels == 1) {
 			out_channels->index[0] = 0;
 			out_channels->count	   = 1u;
 			return header->channels[0].x_sampling == 1 && header->channels[0].y_sampling == 1 ? TPBRT_TRUE : TPBRT_FALSE;
 		}
 
-	static const char* const Names[TPBRT_IMAGE_EXR_MAX_CHANNELS] = { "R", "G", "B", "A" };
-	static const tpbrt_uint_t Rgb								 = 3u;
+	static const tpbrt_char_t* const Names[TPBRT_IMAGE_EXR_MAX_CHANNELS] = { "R", "G", "B", "A" };
+	static const tpbrt_uint_t Rgb										 = 3u;
 		for (tpbrt_uint_t c = 0u; c < TPBRT_IMAGE_EXR_MAX_CHANNELS; ++c) {
 			out_channels->index[c] = tpbrt_image_exr_find_channel(header, Names[c]);
 		}
@@ -95,7 +97,7 @@ static tpbrt_bool_t tpbrt_image_exr_select_channels(const exr_header* const head
  * @ingroup image-private
  */
 static tpbrt_error_t tpbrt_image_exr_interleave(const exr_part* const part, const tpbrt_image_exr_channels_t* const channels,
-  tpbrt_float_t* const out_pixels) {
+												tpbrt_float_t* const out_pixels) {
 	const tpbrt_size_t count   = (tpbrt_size_t)part->width * (tpbrt_size_t)part->height;
 	tpbrt_float_t* const plane = tpbrt_malloc(count * sizeof(tpbrt_float_t));
 		if (plane == TPBRT_NULL) { return TPBRT_ERROR_OUT_OF_MEMORY; }
@@ -103,8 +105,8 @@ static tpbrt_error_t tpbrt_image_exr_interleave(const exr_part* const part, cons
 	tpbrt_error_t err = TPBRT_ERROR_NONE;
 		for (tpbrt_uint_t c = 0u; c < channels->count && err == TPBRT_ERROR_NONE; ++c) {
 			const int32_t index = channels->index[c];
-			err					= tpbrt_image_exr_error(exr_convert_pixels(plane, EXR_PIXEL_FLOAT, part->images[index],
-			  part->header.channels[index].pixel_type, count, EXR_CONVERT_RAW));
+			err = tpbrt_image_exr_error(exr_convert_pixels(plane, EXR_PIXEL_FLOAT, part->images[index],
+														   part->header.channels[index].pixel_type, count, EXR_CONVERT_RAW));
 				for (tpbrt_size_t i = 0u; i < count && err == TPBRT_ERROR_NONE; ++i) {
 					out_pixels[(i * channels->count) + c] = plane[i];
 				}
@@ -118,7 +120,7 @@ static tpbrt_error_t tpbrt_image_exr_interleave(const exr_part* const part, cons
  * @ingroup image-private
  */
 static tpbrt_error_t tpbrt_image_exr_decode_part(const exr_allocator* const allocator, const exr_part* const part,
-  tpbrt_image_t* const out_image) {
+												 tpbrt_image_t* const out_image) {
 		if (part->width <= 0 || part->height <= 0 || part->images == TPBRT_NULL) { return TPBRT_ERROR_INVALID_IMAGE; }
 
 	static const tpbrt_uint_t Rgba = TPBRT_IMAGE_EXR_MAX_CHANNELS;
@@ -126,9 +128,9 @@ static tpbrt_error_t tpbrt_image_exr_decode_part(const exr_allocator* const allo
 	tpbrt_uint_t channels_count	   = 0u;
 		if (exr_part_is_luminance_chroma(part) != 0) {
 			// subsampled chroma, tinyexr reconstructs the colors
-			int width		  = 0;
-			int height		  = 0;
-			tpbrt_error_t err = tpbrt_image_exr_error(exr_part_yc_to_rgba_float(allocator, part, &pixels, &width, &height));
+			tpbrt_int_t width  = 0;
+			tpbrt_int_t height = 0;
+			tpbrt_error_t err  = tpbrt_image_exr_error(exr_part_yc_to_rgba_float(allocator, part, &pixels, &width, &height));
 				if (err != TPBRT_ERROR_NONE) { return err; }
 			channels_count = Rgba;
 		}
@@ -159,7 +161,7 @@ static tpbrt_error_t tpbrt_image_exr_decode_part(const exr_allocator* const allo
 	return TPBRT_ERROR_NONE;
 }
 
-tpbrt_error_t tpbrt_image_decode_exr(const unsigned char* const data, const tpbrt_size_t size, tpbrt_image_t* const out_image) {
+tpbrt_error_t tpbrt_image_decode_exr(const tpbrt_byte_t* const data, const tpbrt_size_t size, tpbrt_image_t* const out_image) {
 		if (data == TPBRT_NULL || out_image == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	const exr_allocator allocator = { TPBRT_NULL, tpbrt_image_exr_alloc, tpbrt_image_exr_free };
@@ -169,7 +171,7 @@ tpbrt_error_t tpbrt_image_decode_exr(const unsigned char* const data, const tpbr
 
 	// the first part with flat pixels (deep parts hold samples, not an image)
 	const exr_part* part = TPBRT_NULL;
-		for (int32_t p = 0; err == TPBRT_ERROR_NONE && part == TPBRT_NULL && p < file.num_parts; ++p) {
+		for (tpbrt_int_t p = 0; err == TPBRT_ERROR_NONE && part == TPBRT_NULL && p < file.num_parts; ++p) {
 				if (file.parts[p].is_deep == 0) { part = &file.parts[p]; }
 		}
 		if (err == TPBRT_ERROR_NONE) {
@@ -178,3 +180,4 @@ tpbrt_error_t tpbrt_image_decode_exr(const unsigned char* const data, const tpbr
 	exr_image_free(&file);
 	return err;
 }
+#endif

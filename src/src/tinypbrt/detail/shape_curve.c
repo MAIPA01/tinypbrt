@@ -76,7 +76,7 @@ typedef struct tpbrt_curve_segment_t {
  * @ingroup shape-private
  */
 static tpbrt_curve_vec_t tpbrt_cv(const tpbrt_double_t x, const tpbrt_double_t y, const tpbrt_double_t z) {
-	const tpbrt_curve_vec_t v = { x, y, z };
+	const tpbrt_curve_vec_t v = { .x = x, .y = y, .z = z };
 	return v;
 }
 
@@ -184,7 +184,7 @@ static tpbrt_curve_vec_t tpbrt_cv_perpendicular(const tpbrt_curve_vec_t t) {
  * @ingroup shape-private
  */
 static void tpbrt_curve_segment_init(const tpbrt_curve_desc_t* const desc, const tpbrt_size_t index,
-  tpbrt_curve_segment_t* const segment) {
+									 tpbrt_curve_segment_t* const segment) {
 	tpbrt_point3_t points[4];
 	(void)tpbrt_shape_curve_get_bezier_segment(desc->curve, index, points);
 		for (tpbrt_size_t i = 0u; i < 4u; ++i) { segment->p[i] = tpbrt_cv_from(points[i]); }
@@ -206,7 +206,7 @@ static void tpbrt_curve_segment_init(const tpbrt_curve_desc_t* const desc, const
  * @ingroup shape-private
  */
 static tpbrt_curve_vec_t tpbrt_curve_eval(const tpbrt_curve_segment_t* const segment, const tpbrt_double_t u,
-  tpbrt_curve_vec_t* const derivative) {
+										  tpbrt_curve_vec_t* const derivative) {
 	static const tpbrt_double_t Degree = 3.0;
 	const tpbrt_curve_vec_t a0		   = tpbrt_cv_lerp(u, segment->p[0], segment->p[1]);
 	const tpbrt_curve_vec_t a1		   = tpbrt_cv_lerp(u, segment->p[1], segment->p[2]);
@@ -225,7 +225,7 @@ static tpbrt_curve_vec_t tpbrt_curve_ribbon_normal(const tpbrt_curve_segment_t* 
 		if (segment->normal_angle == 0.0) { return segment->n0; }
 	const tpbrt_double_t inv_sin = 1.0 / sin(segment->normal_angle);
 	return tpbrt_cv_madd(tpbrt_cv_scale(segment->n0, sin((1.0 - u) * segment->normal_angle) * inv_sin), segment->n1,
-	  sin(u * segment->normal_angle) * inv_sin);
+						 sin(u * segment->normal_angle) * inv_sin);
 }
 
 #pragma endregion
@@ -242,7 +242,7 @@ static tpbrt_curve_vec_t tpbrt_curve_ribbon_normal(const tpbrt_curve_segment_t* 
  * @ingroup shape-private
  */
 static void tpbrt_curve_frame_step(const tpbrt_curve_vec_t p0, const tpbrt_curve_vec_t t0, const tpbrt_curve_vec_t p1,
-  const tpbrt_curve_vec_t t1, tpbrt_curve_vec_t* const r) {
+								   const tpbrt_curve_vec_t t1, tpbrt_curve_vec_t* const r) {
 	// reflection: x - 2 (v . x) / (v . v) v
 	static const tpbrt_double_t Two = 2.0;
 	const tpbrt_curve_vec_t v1		= tpbrt_cv_sub(p1, p0);
@@ -292,7 +292,8 @@ typedef struct tpbrt_curve_point_t {
  * @ingroup shape-private
  */
 static void tpbrt_curve_write_row(const tpbrt_curve_desc_t* const desc, const tpbrt_curve_segment_t* const segment,
-  const tpbrt_curve_point_t* const point, const tpbrt_shape_triangle_mesh_params_t* const mesh, const tpbrt_size_t first) {
+								  const tpbrt_curve_point_t* const point, const tpbrt_shape_triangle_mesh_params_t* const mesh,
+								  const tpbrt_size_t first) {
 	static const tpbrt_double_t Half	 = 0.5;
 	static const tpbrt_double_t FullTurn = 2.0 * (tpbrt_double_t)TPBRT_PI;
 	const tpbrt_double_t width			 = desc->width0 + (desc->width1 - desc->width0) * point->global_t;
@@ -329,7 +330,7 @@ static void tpbrt_curve_write_row(const tpbrt_curve_desc_t* const desc, const tp
  * @ingroup shape-private
  */
 static tpbrt_curve_vec_t tpbrt_curve_tangent(const tpbrt_curve_segment_t* const segment, const tpbrt_curve_vec_t derivative,
-  const tpbrt_curve_vec_t previous) {
+											 const tpbrt_curve_vec_t previous) {
 	tpbrt_curve_vec_t t = previous;
 		if (tpbrt_cv_normalize(derivative, &t) == TPBRT_TRUE) { return t; }
 		if (tpbrt_cv_normalize(tpbrt_cv_sub(segment->p[3], segment->p[0]), &t) == TPBRT_TRUE) { return t; }
@@ -341,7 +342,7 @@ static tpbrt_curve_vec_t tpbrt_curve_tangent(const tpbrt_curve_segment_t* const 
  * @ingroup shape-private
  */
 static void tpbrt_curve_write_vertices(const tpbrt_curve_desc_t* const desc,
-  const tpbrt_shape_triangle_mesh_params_t* const mesh) {
+									   const tpbrt_shape_triangle_mesh_params_t* const mesh) {
 	const tpbrt_size_t row = desc->across + 1u;
 	tpbrt_curve_point_t point;
 	point.t				= tpbrt_cv(0.0, 0.0, 1.0);
@@ -374,7 +375,7 @@ static void tpbrt_curve_write_vertices(const tpbrt_curve_desc_t* const desc,
  * @ingroup shape-private
  */
 static void tpbrt_curve_write_indices(const tpbrt_curve_desc_t* const desc,
-  const tpbrt_shape_triangle_mesh_params_t* const mesh) {
+									  const tpbrt_shape_triangle_mesh_params_t* const mesh) {
 	const tpbrt_size_t row	   = desc->across + 1u;
 	const tpbrt_size_t segment = (desc->along + 1u) * row;
 	tpbrt_uint_t* out		   = mesh->indices.data;
@@ -406,7 +407,7 @@ static void tpbrt_curve_write_indices(const tpbrt_curve_desc_t* const desc,
  * @ingroup shape-private
  */
 static void tpbrt_curve_describe(const tpbrt_shape_curve_params_t* const curve, const tpbrt_load_settings_t* const settings,
-  tpbrt_curve_desc_t* const desc) {
+								 tpbrt_curve_desc_t* const desc) {
 	desc->curve	 = curve;
 	desc->count	 = tpbrt_shape_curve_segments_count(curve);
 	desc->width0 = (tpbrt_double_t)(curve->width0.has_value ? curve->width0.value : curve->width);

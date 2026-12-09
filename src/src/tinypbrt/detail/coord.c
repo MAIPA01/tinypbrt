@@ -42,7 +42,7 @@ tpbrt_error_t tpbrt_coord_system_map_init(tpbrt_coord_system_map_t* const map) {
 }
 
 tpbrt_error_t tpbrt_coord_system_map_insert(tpbrt_coord_system_map_t* const map, const tpbrt_string_t name,
-  const tpbrt_mat4_animated_t* const transform) {
+											const tpbrt_mat4_animated_t* const transform) {
 		if (map == TPBRT_NULL || transform == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	const tpbrt_coord_system_map_entry_t entry = (tpbrt_coord_system_map_entry_t) { .name = name, .transform = *transform };
@@ -69,7 +69,7 @@ tpbrt_error_t tpbrt_coord_system_map_insert(tpbrt_coord_system_map_t* const map,
 }
 
 tpbrt_error_t tpbrt_coord_system_map_get(const tpbrt_coord_system_map_t* const map, const tpbrt_string_t name,
-  tpbrt_mat4_animated_t* const out_transform) {
+										 tpbrt_mat4_animated_t* const out_transform) {
 		if (map == TPBRT_NULL || out_transform == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 		for (tpbrt_size_t i = 0; i < map->count; i++) {

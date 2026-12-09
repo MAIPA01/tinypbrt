@@ -28,7 +28,7 @@ tpbrt_error_t tpbrt_accelerator_type_from_string(const tpbrt_string_t type_str, 
 }
 
 tpbrt_error_t tpbrt_accelerator_bvh_split_method_from_string(const tpbrt_string_t method_str,
-  tpbrt_accelerator_bvh_split_method_t* const method) {
+															 tpbrt_accelerator_bvh_split_method_t* const method) {
 	static const tpbrt_string_t MethodsStrs[TPBRT_ACCELERATOR_BVH_SPLIT_METHOD_MAX_NUM] = {
 		TPBRT_STRING_INIT("sah"),
 		TPBRT_STRING_INIT("middle"),
@@ -58,7 +58,7 @@ tpbrt_error_t tpbrt_accelerator_bvh_split_method_from_string(const tpbrt_string_
  * @ingroup accelerator-private
  */
 static tpbrt_error_t tpbrt_accelerator_read_bvh(tpbrt_accelerator_bvh_params_t* const bvh_params,
-  const tpbrt_params_list_t* const params) {
+												const tpbrt_params_list_t* const params) {
 		if (bvh_params == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	static const tpbrt_string_t MaxNodesPrimsStr   = TPBRT_STRING_INIT("maxnodeprims");
@@ -95,7 +95,7 @@ static tpbrt_error_t tpbrt_accelerator_read_bvh(tpbrt_accelerator_bvh_params_t* 
  * @ingroup accelerator-private
  */
 static tpbrt_error_t tpbrt_accelerator_read_kd_tree(tpbrt_accelerator_kd_tree_params_t* const kd_tree_params,
-  const tpbrt_params_list_t* const params) {
+													const tpbrt_params_list_t* const params) {
 		if (kd_tree_params == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	static const tpbrt_string_t IntersectCostStr   = TPBRT_STRING_INIT("intersectcost");
@@ -140,7 +140,7 @@ tpbrt_error_t tpbrt_accelerator_init_default(tpbrt_accelerator_t* const accelera
 }
 
 tpbrt_error_t tpbrt_accelerator_init(const tpbrt_string_t type_str, const tpbrt_params_list_t* const params,
-  tpbrt_accelerator_t* const accelerator) {
+									 tpbrt_accelerator_t* const accelerator) {
 		if (accelerator == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 		if (memset(accelerator, 0, sizeof(tpbrt_accelerator_t)) == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }

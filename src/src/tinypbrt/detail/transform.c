@@ -21,7 +21,7 @@ tpbrt_error_t tpbrt_transforms_list_init(tpbrt_transforms_list_t* const transfor
 }
 
 tpbrt_error_t tpbrt_transforms_list_append(tpbrt_transforms_list_t* const transforms_list, const tpbrt_mat4_t* const transform,
-  tpbrt_transform_handle_t* const out_handle) {
+										   tpbrt_transform_handle_t* const out_handle) {
 		if (transforms_list == TPBRT_NULL || transform == TPBRT_NULL || out_handle == TPBRT_NULL) {
 			return TPBRT_ERROR_INVALID_POINTER;
 		}
@@ -39,7 +39,7 @@ tpbrt_error_t tpbrt_transforms_list_append(tpbrt_transforms_list_t* const transf
 }
 
 tpbrt_error_t tpbrt_transforms_list_get(const tpbrt_transforms_list_t* const transforms_list,
-  const tpbrt_transform_handle_t transform_handle, const tpbrt_mat4_t** const transform) {
+										const tpbrt_transform_handle_t transform_handle, const tpbrt_mat4_t** const transform) {
 		if (transform == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 		if (transform_handle.transform_idx == TPBRT_TRANSFORM_IDX_INVALID ||
@@ -68,7 +68,7 @@ tpbrt_bool_t tpbrt_transforms_list_empty(const tpbrt_transforms_list_t* const tr
 #pragma region TRANSFORMS_LIST_BUILDER
 
 tpbrt_error_t tpbrt_transforms_list_builder_init(tpbrt_transforms_list_builder_t* const builder,
-  tpbrt_transforms_list_t* const list) {
+												 tpbrt_transforms_list_t* const list) {
 		if (builder == TPBRT_NULL || list == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	*builder =
@@ -77,7 +77,7 @@ tpbrt_error_t tpbrt_transforms_list_builder_init(tpbrt_transforms_list_builder_t
 }
 
 static tpbrt_error_t tpbrt_transforms_list_builder_rehash(tpbrt_transforms_list_builder_t* const builder,
-  const tpbrt_size_t new_buckets_count) {
+														  const tpbrt_size_t new_buckets_count) {
 		if (builder == TPBRT_NULL || builder->list == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	tpbrt_transform_idx_t* const new_buckets = tpbrt_realloc(builder->buckets, new_buckets_count * sizeof(tpbrt_transform_idx_t));
@@ -97,7 +97,8 @@ static tpbrt_error_t tpbrt_transforms_list_builder_rehash(tpbrt_transforms_list_
 }
 
 tpbrt_error_t tpbrt_transforms_list_builder_append(tpbrt_transforms_list_builder_t* const builder,
-  const tpbrt_mat4_t* const transform, tpbrt_transform_handle_t* const out_handle) {
+												   const tpbrt_mat4_t* const transform,
+												   tpbrt_transform_handle_t* const out_handle) {
 		if (builder == TPBRT_NULL || builder->list == TPBRT_NULL || transform == TPBRT_NULL || out_handle == TPBRT_NULL) {
 			return TPBRT_ERROR_INVALID_POINTER;
 		}
@@ -138,7 +139,8 @@ tpbrt_error_t tpbrt_transforms_list_builder_append(tpbrt_transforms_list_builder
 }
 
 tpbrt_error_t tpbrt_transforms_list_builder_append_animated(tpbrt_transforms_list_builder_t* const builder,
-  const tpbrt_mat4_animated_t* const transform, tpbrt_transform_animated_t* const out_transform) {
+															const tpbrt_mat4_animated_t* const transform,
+															tpbrt_transform_animated_t* const out_transform) {
 		if (builder == TPBRT_NULL || builder->list == TPBRT_NULL || transform == TPBRT_NULL || out_transform == TPBRT_NULL) {
 			return TPBRT_ERROR_INVALID_POINTER;
 		}
@@ -169,7 +171,7 @@ void tpbrt_transforms_list_builder_finish(tpbrt_transforms_list_builder_t* const
 #pragma region API
 
 tpbrt_error_t tpbrt_get_transform(const tpbrt_transforms_list_t* const transforms, const tpbrt_transform_handle_t handle,
-  const tpbrt_mat4_t** transform) {
+								  const tpbrt_mat4_t** transform) {
 	return tpbrt_transforms_list_get(transforms, handle, transform);
 }
 

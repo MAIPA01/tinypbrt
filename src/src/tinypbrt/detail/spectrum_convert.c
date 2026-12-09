@@ -16,7 +16,7 @@
 #pragma region EVALUATION
 
 /**
- * @brief Evaluates piecewise linear samples, outside of the samples the first or the last value is used.
+ * @brief Evaluates piecewise linear samples, outside the samples the first or the last value is used.
  * @ingroup spectrum-convert-private
  */
 static double tpbrt_samples_eval(const tpbrt_wavelength_t* const samples, const tpbrt_size_t count, const double lambda) {
@@ -31,7 +31,7 @@ static double tpbrt_samples_eval(const tpbrt_wavelength_t* const samples, const 
 				if (samples[mid].wavelength <= lambda) { lo = mid; }
 				else { hi = mid; }
 		}
-	const double t = (lambda - samples[lo].wavelength) / (samples[lo + 1u].wavelength - samples[lo].wavelength);
+	const tpbrt_double_t t = (lambda - samples[lo].wavelength) / (samples[lo + 1u].wavelength - samples[lo].wavelength);
 	return samples[lo].value * (1.0 - t) + samples[lo + 1u].value * t;
 }
 
@@ -41,16 +41,16 @@ static double tpbrt_samples_eval(const tpbrt_wavelength_t* const samples, const 
  * @param temperature Temperature in kelvin.
  * @ingroup spectrum-convert-private
  */
-static double tpbrt_blackbody(const double lambda, const double temperature) {
+static tpbrt_double_t tpbrt_blackbody(const tpbrt_double_t lambda, const tpbrt_double_t temperature) {
 	// speed of light, Planck and Boltzmann constants (the values of pbrt-v4)
-	static const double C		  = 299792458.0;
-	static const double H		  = 6.62606957e-34;
-	static const double Kb		  = 1.3806488e-23;
-	static const double Nanometer = 1e-9;
+	static const tpbrt_double_t C		  = 299792458.0;
+	static const tpbrt_double_t H		  = 6.62606957e-34;
+	static const tpbrt_double_t Kb		  = 1.3806488e-23;
+	static const tpbrt_double_t Nanometer = 1e-9;
 		if (temperature <= 0.0) { return 0.0; }
-	const double two_hc2 = 2.0 * H * C * C;
-	const double l		 = lambda * Nanometer;
-	const double l2		 = l * l;
+	const tpbrt_double_t two_hc2 = 2.0 * H * C * C;
+	const tpbrt_double_t l		 = lambda * Nanometer;
+	const tpbrt_double_t l2		 = l * l;
 	return two_hc2 / (l2 * l2 * l * (exp((H * C) / (l * Kb * temperature)) - 1.0));
 }
 
@@ -58,9 +58,10 @@ static double tpbrt_blackbody(const double lambda, const double temperature) {
  * @brief Evaluates samples or a blackbody spectrum (normalized to a peak of 1 like pbrt-v4 BlackbodySpectrum).
  * @ingroup spectrum-convert-private
  */
-static double tpbrt_spectrum_eval(const tpbrt_spectrum_t* const spectrum, const double lambda, const double blackbody_norm) {
+static tpbrt_double_t tpbrt_spectrum_eval(const tpbrt_spectrum_t* const spectrum, const tpbrt_double_t lambda,
+										  const tpbrt_double_t blackbody_norm) {
 		if (spectrum->type == TPBRT_SPECTRUM_TYPE_BLACKBODY) {
-			return tpbrt_blackbody(lambda, (double)spectrum->as.blackbody) * blackbody_norm;
+			return tpbrt_blackbody(lambda, (tpbrt_double_t)spectrum->as.blackbody) * blackbody_norm;
 		}
 	return tpbrt_samples_eval(spectrum->as.wavelengths.data, spectrum->as.wavelengths.count, lambda);
 }
@@ -74,44 +75,44 @@ static double tpbrt_spectrum_eval(const tpbrt_spectrum_t* const spectrum, const 
  * @ingroup spectrum-convert-private
  */
 static tpbrt_rgb_t tpbrt_spectrum_rgb(const tpbrt_spectrum_t* const spectrum, const tpbrt_color_space_t color_space,
-  const tpbrt_spectrum_usage_t usage) {
+									  const tpbrt_spectrum_usage_t usage) {
 	const tpbrt_color_space_data_t* const cs	  = &tpbrt_color_spaces[color_space];
 	const tpbrt_builtin_spectrum_data_t* const il = &tpbrt_builtin_spectra[cs->illuminant];
 
-	double blackbody_norm						  = 1.0;
+	tpbrt_double_t blackbody_norm				  = 1.0;
 		if (spectrum->type == TPBRT_SPECTRUM_TYPE_BLACKBODY && spectrum->as.blackbody > 0.0f) {
 			// Wien's displacement law gives the peak (in meters, converted to nanometers)
-			static const double WienConstant	   = 2.8977721e-3;
-			static const double NanometersPerMeter = 1e9;
-			const double lambda_max				   = WienConstant / (double)spectrum->as.blackbody * NanometersPerMeter;
-			blackbody_norm						   = 1.0 / tpbrt_blackbody(lambda_max, (double)spectrum->as.blackbody);
+			static const tpbrt_double_t WienConstant	   = 2.8977721e-3;
+			static const tpbrt_double_t NanometersPerMeter = 1e9;
+			const double lambda_max = WienConstant / (tpbrt_double_t)spectrum->as.blackbody * NanometersPerMeter;
+			blackbody_norm			= 1.0 / tpbrt_blackbody(lambda_max, (tpbrt_double_t)spectrum->as.blackbody);
 		}
 
-	double xyz[3]	  = { 0.0, 0.0, 0.0 };
-	double normalizer = 0.0;
+	tpbrt_double_t xyz[3]	  = { 0.0, 0.0, 0.0 };
+	tpbrt_double_t normalizer = 0.0;
 		for (tpbrt_size_t i = 0u; i < TPBRT_CIE_SAMPLES; ++i) {
-			const double lambda = (double)(TPBRT_CIE_LAMBDA_MIN + (int)i);
-			double s			= tpbrt_spectrum_eval(spectrum, lambda, blackbody_norm);
+			const tpbrt_double_t lambda = (tpbrt_double_t)(TPBRT_CIE_LAMBDA_MIN + (int)i);
+			tpbrt_double_t s			= tpbrt_spectrum_eval(spectrum, lambda, blackbody_norm);
 				if (usage == TPBRT_SPECTRUM_USAGE_REFLECTANCE) {
 					// reflectance under the illuminant of the color space, white (1) gives its white point
-					const double illuminant = tpbrt_samples_eval(il->samples, il->count, lambda);
+					const tpbrt_double_t illuminant = tpbrt_samples_eval(il->samples, il->count, lambda);
 					s *= illuminant;
-					normalizer += illuminant * (double)tpbrt_cie_y[i];
+					normalizer += illuminant * (tpbrt_double_t)tpbrt_cie_y[i];
 				}
 				else if (usage == TPBRT_SPECTRUM_USAGE_LIGHT) {
 					// pbrt-v4 lights divide their scale by the luminance of the spectrum
-					normalizer += s * (double)tpbrt_cie_y[i];
+					normalizer += s * (tpbrt_double_t)tpbrt_cie_y[i];
 				}
-			xyz[0] += s * (double)tpbrt_cie_x[i];
-			xyz[1] += s * (double)tpbrt_cie_y[i];
-			xyz[2] += s * (double)tpbrt_cie_z[i];
+			xyz[0] += s * (tpbrt_double_t)tpbrt_cie_x[i];
+			xyz[1] += s * (tpbrt_double_t)tpbrt_cie_y[i];
+			xyz[2] += s * (tpbrt_double_t)tpbrt_cie_z[i];
 		}
 		if (usage == TPBRT_SPECTRUM_USAGE_EMISSION) { normalizer = TPBRT_CIE_Y_INTEGRAL; }
 
 	tpbrt_rgb_t rgb = TPBRT_RGB_INIT(0.0f, 0.0f, 0.0f);
 		if (normalizer <= 0.0) { return rgb; }
 
-	double c[3];
+	tpbrt_double_t c[3];
 		for (tpbrt_size_t r = 0u; r < 3u; ++r) {
 			c[r] =
 			  (cs->rgb_from_xyz[r][0] * xyz[0] + cs->rgb_from_xyz[r][1] * xyz[1] + cs->rgb_from_xyz[r][2] * xyz[2]) / normalizer;
@@ -143,7 +144,7 @@ static tpbrt_bool_t tpbrt_spectrum_file_is_separator(const tpbrt_char_t c) {
  * @ingroup spectrum-convert-private
  */
 static tpbrt_bool_t tpbrt_spectrum_file_next_token(const tpbrt_string_t text, tpbrt_size_t* const pos,
-  tpbrt_string_t* const out_token) {
+												   tpbrt_string_t* const out_token) {
 	tpbrt_size_t i = *pos;
 		while (i < text.size) {
 				if (text.data[i] == '#') {
@@ -168,7 +169,7 @@ static tpbrt_bool_t tpbrt_spectrum_file_next_token(const tpbrt_string_t text, tp
  * @ingroup spectrum-convert-private
  */
 static tpbrt_error_t tpbrt_spectrum_file_append(tpbrt_wavelength_array_t* const samples, tpbrt_size_t* const capacity,
-  const tpbrt_wavelength_t sample) {
+												const tpbrt_wavelength_t sample) {
 		if (samples->count > 0u && sample.wavelength <= samples->data[samples->count - 1u].wavelength) {
 			return TPBRT_ERROR_INVALID_PARAM_VALUE;
 		}
@@ -221,7 +222,7 @@ static tpbrt_error_t tpbrt_spectrum_parse_file(const tpbrt_string_t text, tpbrt_
  * @ingroup spectrum-convert-private
  */
 static tpbrt_error_t tpbrt_spectrum_read_file(const tpbrt_string_t file_name, const tpbrt_string_t base_directory,
-  tpbrt_wavelength_array_t* const out) {
+											  tpbrt_wavelength_array_t* const out) {
 	tpbrt_string_t path;
 	tpbrt_error_t err = tpbrt_path_resolve(base_directory, file_name, &path);
 		if (err != TPBRT_ERROR_NONE) { return err; }
@@ -239,7 +240,7 @@ static tpbrt_error_t tpbrt_spectrum_read_file(const tpbrt_string_t file_name, co
 #pragma endregion
 
 tpbrt_error_t tpbrt_spectrum_apply_load_settings(tpbrt_spectrum_t* const spectrum, const tpbrt_load_settings_t* const settings,
-  const tpbrt_color_space_t color_space, const tpbrt_spectrum_usage_t usage) {
+												 const tpbrt_color_space_t color_space, const tpbrt_spectrum_usage_t usage) {
 		if (spectrum == TPBRT_NULL || settings == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 		if (spectrum->type == TPBRT_SPECTRUM_TYPE_BUILTIN &&
@@ -247,8 +248,8 @@ tpbrt_error_t tpbrt_spectrum_apply_load_settings(tpbrt_spectrum_t* const spectru
 			spectrum->as.builtin < TPBRT_SPECTRUM_BUILTIN_MAX_NUM) {
 			const tpbrt_builtin_spectrum_data_t* const data = &tpbrt_builtin_spectra[spectrum->as.builtin];
 			tpbrt_wavelength_array_t samples;
-			const tpbrt_error_t err = tpbrt_wavelengths_array_copy(&samples,
-			  (tpbrt_wavelength_array_t) { .data = (tpbrt_wavelength_t*)data->samples, .count = data->count });
+			const tpbrt_error_t err = tpbrt_wavelengths_array_copy(
+			  &samples, (tpbrt_wavelength_array_t) { .data = (tpbrt_wavelength_t*)data->samples, .count = data->count });
 				if (err != TPBRT_ERROR_NONE) { return err; }
 			spectrum->type			 = TPBRT_SPECTRUM_TYPE_WAVELENGTHS;
 			spectrum->as.wavelengths = samples;
@@ -275,7 +276,8 @@ tpbrt_error_t tpbrt_spectrum_apply_load_settings(tpbrt_spectrum_t* const spectru
 }
 
 tpbrt_error_t tpbrt_spectrum_to_rgb(const tpbrt_spectrum_t* const spectrum, const tpbrt_string_t base_directory,
-  const tpbrt_color_space_t color_space, const tpbrt_spectrum_usage_t usage, tpbrt_rgb_t* const out_rgb) {
+									const tpbrt_color_space_t color_space, const tpbrt_spectrum_usage_t usage,
+									tpbrt_rgb_t* const out_rgb) {
 		if (spectrum == TPBRT_NULL || out_rgb == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 		switch (spectrum->type) {
@@ -316,7 +318,7 @@ tpbrt_error_t tpbrt_spectrum_to_rgb(const tpbrt_spectrum_t* const spectrum, cons
  * @ingroup spectrum-convert-private
  */
 static tpbrt_error_t tpbrt_handle_apply(tpbrt_texture_handle_t* const handle, const tpbrt_load_settings_t* const settings,
-  const tpbrt_color_space_t color_space) {
+										const tpbrt_color_space_t color_space) {
 		if (handle->value_type != TPBRT_TEXTURE_HANDLE_VALUE_TYPE_SPECTRUM) { return TPBRT_ERROR_NONE; }
 	return tpbrt_spectrum_apply_load_settings(&handle->as.spectrum, settings, color_space, TPBRT_SPECTRUM_USAGE_REFLECTANCE);
 }
@@ -326,7 +328,7 @@ static tpbrt_error_t tpbrt_handle_apply(tpbrt_texture_handle_t* const handle, co
  * @ingroup spectrum-convert-private
  */
 static tpbrt_error_t tpbrt_handles_apply(tpbrt_texture_handle_t* const* const handles, const tpbrt_size_t count,
-  const tpbrt_load_settings_t* const settings, const tpbrt_color_space_t color_space) {
+										 const tpbrt_load_settings_t* const settings, const tpbrt_color_space_t color_space) {
 		for (tpbrt_size_t i = 0u; i < count; ++i) {
 			const tpbrt_error_t err = tpbrt_handle_apply(handles[i], settings, color_space);
 				if (err != TPBRT_ERROR_NONE) { return err; }
@@ -341,7 +343,8 @@ static tpbrt_error_t tpbrt_handles_apply(tpbrt_texture_handle_t* const* const ha
 #define TPBRT_COUNT_OF(array) (sizeof(array) / sizeof((array)[0]))
 
 tpbrt_error_t tpbrt_material_apply_spectrum_settings(tpbrt_material_t* const material,
-  const tpbrt_load_settings_t* const settings, const tpbrt_color_space_t color_space) {
+													 const tpbrt_load_settings_t* const settings,
+													 const tpbrt_color_space_t color_space) {
 		if (material == TPBRT_NULL || settings == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	// float values (roughness, g, amount) are constants, which are never changed, so every handle can be passed
@@ -357,13 +360,13 @@ tpbrt_error_t tpbrt_material_apply_spectrum_settings(tpbrt_material_t* const mat
 					if (err != TPBRT_ERROR_NONE) { return err; }
 					if (m->value_type == TPBRT_MATERIAL_CONDUCTOR_VALUE_TYPE_REFLECTANCE) {
 						return tpbrt_spectrum_apply_load_settings(&m->as.reflectance, settings, color_space,
-						  TPBRT_SPECTRUM_USAGE_REFLECTANCE);
+																  TPBRT_SPECTRUM_USAGE_REFLECTANCE);
 					}
 				err = tpbrt_spectrum_apply_load_settings(&m->as.conductor.eta, settings, color_space,
-				  TPBRT_SPECTRUM_USAGE_REFLECTANCE);
+														 TPBRT_SPECTRUM_USAGE_REFLECTANCE);
 					if (err != TPBRT_ERROR_NONE) { return err; }
 				return tpbrt_spectrum_apply_load_settings(&m->as.conductor.k, settings, color_space,
-				  TPBRT_SPECTRUM_USAGE_REFLECTANCE);
+														  TPBRT_SPECTRUM_USAGE_REFLECTANCE);
 			}
 			case TPBRT_MATERIAL_TYPE_CONDUCTOR: {
 				tpbrt_material_conductor_params_t* const m = &material->as.conductor;
@@ -373,11 +376,11 @@ tpbrt_error_t tpbrt_material_apply_spectrum_settings(tpbrt_material_t* const mat
 				tpbrt_texture_handle_t* const handles[] = { &m->as.conductor.eta, &m->as.conductor.k };
 				return tpbrt_handles_apply(handles, TPBRT_COUNT_OF(handles), settings, color_space);
 			}
-		case TPBRT_MATERIAL_TYPE_DIELECTRIC: return tpbrt_handle_apply(&material->as.dielectric.eta, settings, color_space);
+		case TPBRT_MATERIAL_TYPE_DIELECTRIC:		  return tpbrt_handle_apply(&material->as.dielectric.eta, settings, color_space);
 			case TPBRT_MATERIAL_TYPE_THIN_DIELECTRIC: {
 				return tpbrt_handle_apply(&material->as.thin_dielectric.eta, settings, color_space);
 			}
-		case TPBRT_MATERIAL_TYPE_DIFFUSE: return tpbrt_handle_apply(&material->as.diffuse.reflectance, settings, color_space);
+		case TPBRT_MATERIAL_TYPE_DIFFUSE:				   return tpbrt_handle_apply(&material->as.diffuse.reflectance, settings, color_space);
 			case TPBRT_MATERIAL_TYPE_DIFFUSE_TRANSMISSION: {
 				tpbrt_material_diffuse_transmission_params_t* const m = &material->as.diffuse_transmission;
 				tpbrt_texture_handle_t* const handles[]				  = { &m->reflectance, &m->transmittance };
@@ -403,7 +406,7 @@ tpbrt_error_t tpbrt_material_apply_spectrum_settings(tpbrt_material_t* const mat
 }
 
 tpbrt_error_t tpbrt_texture_apply_spectrum_settings(tpbrt_texture_t* const texture, const tpbrt_load_settings_t* const settings,
-  const tpbrt_color_space_t color_space) {
+													const tpbrt_color_space_t color_space) {
 		if (texture == TPBRT_NULL || settings == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 		switch (texture->tex_class) {
@@ -412,7 +415,7 @@ tpbrt_error_t tpbrt_texture_apply_spectrum_settings(tpbrt_texture_t* const textu
 				tpbrt_texture_handle_t* const handles[] = { &t->v00, &t->v01, &t->v10, &t->v11 };
 				return tpbrt_handles_apply(handles, TPBRT_COUNT_OF(handles), settings, color_space);
 			}
-			case TPBRT_TEXTURE_CLASS_CHECKER_BOARD: {
+			case TPBRT_TEXTURE_CLASS_CHECKERBOARD: {
 				tpbrt_texture_handle_t* const handles[] = { &texture->as.checkerboard.tex1, &texture->as.checkerboard.tex2 };
 				return tpbrt_handles_apply(handles, TPBRT_COUNT_OF(handles), settings, color_space);
 			}
@@ -435,10 +438,11 @@ tpbrt_error_t tpbrt_texture_apply_spectrum_settings(tpbrt_texture_t* const textu
 }
 
 tpbrt_error_t tpbrt_light_source_apply_spectrum_settings(tpbrt_light_source_t* const light,
-  const tpbrt_load_settings_t* const settings, const tpbrt_color_space_t color_space) {
+														 const tpbrt_load_settings_t* const settings,
+														 const tpbrt_color_space_t color_space) {
 		if (light == TPBRT_NULL || settings == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	tpbrt_spectrum_t* spectrum = TPBRT_NULL;
+	tpbrt_spectrum_t* spectrum;
 		switch (light->type) {
 		case TPBRT_LIGHT_SOURCE_TYPE_DISTANT:	  spectrum = &light->as.distant.l; break;
 		case TPBRT_LIGHT_SOURCE_TYPE_GONIOMETRIC: spectrum = &light->as.goniometric.i; break;
@@ -452,7 +456,8 @@ tpbrt_error_t tpbrt_light_source_apply_spectrum_settings(tpbrt_light_source_t* c
 }
 
 tpbrt_error_t tpbrt_area_light_apply_spectrum_settings(tpbrt_area_light_t* const light,
-  const tpbrt_load_settings_t* const settings, const tpbrt_color_space_t color_space) {
+													   const tpbrt_load_settings_t* const settings,
+													   const tpbrt_color_space_t color_space) {
 		if (light == TPBRT_NULL || settings == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 		if (light->type != TPBRT_AREA_LIGHT_TYPE_DIFFUSE) { return TPBRT_ERROR_NONE; }
 	return tpbrt_spectrum_apply_load_settings(&light->as.diffuse.l, settings, color_space, TPBRT_SPECTRUM_USAGE_LIGHT);
@@ -463,18 +468,18 @@ tpbrt_error_t tpbrt_area_light_apply_spectrum_settings(tpbrt_area_light_t* const
  * @ingroup spectrum-convert-private
  */
 static tpbrt_error_t tpbrt_media_sigma_apply(tpbrt_spectrum_t* const a, tpbrt_spectrum_t* const s,
-  const tpbrt_load_settings_t* const settings, const tpbrt_color_space_t color_space) {
+											 const tpbrt_load_settings_t* const settings, const tpbrt_color_space_t color_space) {
 	const tpbrt_error_t err = tpbrt_spectrum_apply_load_settings(a, settings, color_space, TPBRT_SPECTRUM_USAGE_REFLECTANCE);
 		if (err != TPBRT_ERROR_NONE) { return err; }
 	return tpbrt_spectrum_apply_load_settings(s, settings, color_space, TPBRT_SPECTRUM_USAGE_REFLECTANCE);
 }
 
 tpbrt_error_t tpbrt_media_apply_spectrum_settings(tpbrt_media_t* const media, const tpbrt_load_settings_t* const settings,
-  const tpbrt_color_space_t color_space) {
+												  const tpbrt_color_space_t color_space) {
 		if (media == TPBRT_NULL || settings == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	tpbrt_media_scattering_t* scattering = TPBRT_NULL;
-	tpbrt_spectrum_t* le				 = TPBRT_NULL;
+	tpbrt_media_scattering_t* scattering;
+	tpbrt_spectrum_t* le;
 		switch (media->type) {
 			case TPBRT_MEDIA_TYPE_CLOUD: {
 				return tpbrt_media_sigma_apply(&media->as.cloud.sigma_a, &media->as.cloud.sigma_s, settings, color_space);

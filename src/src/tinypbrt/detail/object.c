@@ -65,25 +65,26 @@ tpbrt_error_t tpbrt_objects_list_append(tpbrt_objects_list_t* const objects_list
 	  tpbrt_array_reserve_append(objects_list->objects, objects_list->count, sizeof(tpbrt_object_t));
 		if (new_list == TPBRT_NULL) { return TPBRT_ERROR_OUT_OF_MEMORY; }
 
-	const tpbrt_size_t idx = objects_list->count;
-	new_list[idx]		   = *object;
-	new_list[idx].idx	   = (tpbrt_idx_t)idx;
-	objects_list->objects  = new_list;
-	objects_list->count	   = idx + 1u;
+	const tpbrt_size_t idx	= objects_list->count;
+	new_list[idx]			= *object;
+	new_list[idx].idx		= (tpbrt_idx_t)idx;
+	objects_list->objects	= new_list;
+	objects_list->count		= idx + 1u;
 
-	const tpbrt_error_t err = tpbrt_name_index_insert(&objects_list->names,
-	  &(TPBRT_NAME_INDEX_VIEW(new_list, idx + 1u, tpbrt_object_t)), (tpbrt_idx_t)idx);
+	const tpbrt_error_t err = tpbrt_name_index_insert(
+	  &objects_list->names, &(TPBRT_NAME_INDEX_VIEW(new_list, idx + 1u, tpbrt_object_t)), (tpbrt_idx_t)idx);
 		// the list owns the element only when it is fully registered
 		if (err != TPBRT_ERROR_NONE) { objects_list->count = idx; }
 	return err;
 }
 
 tpbrt_error_t tpbrt_objects_list_get(const tpbrt_objects_list_t* const objects_list, const tpbrt_string_t object_name,
-  const tpbrt_object_t** const object) {
+									 const tpbrt_object_t** const object) {
 		if (object == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	const tpbrt_idx_t idx = tpbrt_name_index_find(&objects_list->names,
-	  &(TPBRT_NAME_INDEX_VIEW(objects_list->objects, objects_list->count, tpbrt_object_t)), object_name, TPBRT_NULL, TPBRT_NULL);
+	const tpbrt_idx_t idx = tpbrt_name_index_find(
+	  &objects_list->names, &(TPBRT_NAME_INDEX_VIEW(objects_list->objects, objects_list->count, tpbrt_object_t)), object_name,
+	  TPBRT_NULL, TPBRT_NULL);
 		if (idx == TPBRT_IDX_INVALID) {
 			*object = TPBRT_NULL;
 			return TPBRT_ERROR_NOT_FOUND;
@@ -98,11 +99,11 @@ tpbrt_error_t tpbrt_objects_list_shrink_to_fit(tpbrt_objects_list_t* const objec
 
 	objects_list->objects = tpbrt_array_shrink_to_fit(objects_list->objects, objects_list->count, sizeof(tpbrt_object_t));
 	return tpbrt_name_index_shrink(&objects_list->names,
-	  &(TPBRT_NAME_INDEX_VIEW(objects_list->objects, objects_list->count, tpbrt_object_t)));
+								   &(TPBRT_NAME_INDEX_VIEW(objects_list->objects, objects_list->count, tpbrt_object_t)));
 }
 
 tpbrt_error_t tpbrt_objects_list_get_handle(const tpbrt_objects_list_t* const objects_list, const tpbrt_string_t object_name,
-  tpbrt_object_handle_t* const object_handle) {
+											tpbrt_object_handle_t* const object_handle) {
 		if (object_handle == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	const tpbrt_object_t* object;
@@ -139,12 +140,12 @@ void tpbrt_objects_list_free(tpbrt_objects_list_t* const objects_list) {
 #pragma region API
 
 tpbrt_error_t tpbrt_get_object_by_name(const tpbrt_objects_list_t* const objects, const tpbrt_string_t name,
-  const tpbrt_object_t** const object) {
+									   const tpbrt_object_t** const object) {
 	return tpbrt_objects_list_get(objects, name, object);
 }
 
 tpbrt_error_t tpbrt_get_object_by_handle(const tpbrt_objects_list_t* const objects, const tpbrt_object_handle_t handle,
-  const tpbrt_object_t** const object) {
+										 const tpbrt_object_t** const object) {
 		if (object == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 		if (handle.object_idx == TPBRT_OBJECT_IDX_INVALID || handle.object_idx >= objects->count) {

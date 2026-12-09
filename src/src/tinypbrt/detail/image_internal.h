@@ -58,7 +58,7 @@ extern "C" {
 	 * @ingroup image-private
 	 */
 	tpbrt_error_t tpbrt_image_convert_to_linear(const tpbrt_image_t* raw, tpbrt_texture_encoding_t encoding, tpbrt_float_t gamma,
-	  tpbrt_image_t* out_image);
+												tpbrt_image_t* out_image);
 
 	/**
 	 * @brief Frees the file name and the pixels of an image.
@@ -77,7 +77,7 @@ extern "C" {
 	 * TPBRT_ERROR_NONE).
 	 * @ingroup image-private
 	 */
-	tpbrt_error_t tpbrt_image_decode(const unsigned char* data, tpbrt_size_t size, tpbrt_image_t* out_image);
+	tpbrt_error_t tpbrt_image_decode(const tpbrt_byte_t* data, tpbrt_size_t size, tpbrt_image_t* out_image);
 
 	/**
 	 * @brief Decodes a PFM (portable float map) file, rows are flipped to go from the top to the bottom.
@@ -87,7 +87,7 @@ extern "C" {
 	 * @return Error code (possible errors TPBRT_ERROR_OUT_OF_MEMORY, TPBRT_ERROR_INVALID_IMAGE, TPBRT_ERROR_NONE).
 	 * @ingroup image-private
 	 */
-	tpbrt_error_t tpbrt_image_decode_pfm(const unsigned char* data, tpbrt_size_t size, tpbrt_image_t* out_image);
+	tpbrt_error_t tpbrt_image_decode_pfm(const tpbrt_byte_t* data, tpbrt_size_t size, tpbrt_image_t* out_image);
 
 #if defined(TINYPBRT_LOAD_IMAGES)
 	/**
@@ -99,18 +99,18 @@ extern "C" {
 	 * @return Error code (possible errors TPBRT_ERROR_OUT_OF_MEMORY, TPBRT_ERROR_INVALID_IMAGE, TPBRT_ERROR_NONE).
 	 * @ingroup image-private
 	 */
-	tpbrt_error_t tpbrt_image_decode_stb(const unsigned char* data, tpbrt_size_t size, tpbrt_image_t* out_image);
+	tpbrt_error_t tpbrt_image_decode_stb(const tpbrt_byte_t* data, tpbrt_size_t size, tpbrt_image_t* out_image);
 
 	/**
 	 * @brief Decodes the first flat part of an OpenEXR file with tinyexr (src/images/image_exr.c) into floats: one
-	 * channel (gray), R, G, B and the optional A, or luminance and chroma (Y, RY, BY) converted to RGBA.
+	 * channel (gray), R, G, B and the optional A, or luminance and Chroma (Y, RY, BY) converted to RGBA.
 	 * @param data File contents.
 	 * @param size File size in bytes.
 	 * @param out_image Output image.
 	 * @return Error code (possible errors TPBRT_ERROR_OUT_OF_MEMORY, TPBRT_ERROR_INVALID_IMAGE, TPBRT_ERROR_NONE).
 	 * @ingroup image-private
 	 */
-	tpbrt_error_t tpbrt_image_decode_exr(const unsigned char* data, tpbrt_size_t size, tpbrt_image_t* out_image);
+	tpbrt_error_t tpbrt_image_decode_exr(const tpbrt_byte_t* data, tpbrt_size_t size, tpbrt_image_t* out_image);
 #endif
 
 #ifdef __cplusplus

@@ -49,7 +49,7 @@ extern "C" {
 	 * @ingroup media-private
 	 */
 	tpbrt_error_t tpbrt_media_init(tpbrt_string_t name, tpbrt_string_t type_str, const tpbrt_params_list_t* params,
-	  tpbrt_transform_handle_t transform, tpbrt_media_t* media);
+								   tpbrt_transform_handle_t transform, tpbrt_media_t* media);
 	/**
 	 * @brief Frees media data.
 	 * @param media Media data to free.
@@ -83,7 +83,7 @@ extern "C" {
 	 * @ingroup media-private
 	 */
 	tpbrt_error_t tpbrt_medias_list_get(const tpbrt_medias_list_t* medias_list, tpbrt_string_t media_name,
-	  const tpbrt_media_t** media);
+										const tpbrt_media_t** media);
 	/**
 	 * @brief Returns media handle to media with given name from medias list.
 	 * @param medias_list Medias list.
@@ -93,7 +93,7 @@ extern "C" {
 	 * @ingroup media-private
 	 */
 	tpbrt_error_t tpbrt_medias_list_get_handle(const tpbrt_medias_list_t* medias_list, tpbrt_string_t media_name,
-	  tpbrt_media_handle_t* media_handle);
+											   tpbrt_media_handle_t* media_handle);
 	/**
 	 * @brief Shrinks medias list to minimum size.
 	 * @param medias_list Medias list to shrink.

@@ -76,24 +76,12 @@ tpbrt_error_t tpbrt_film_type_from_string(const tpbrt_string_t type_str, tpbrt_f
 
 tpbrt_error_t tpbrt_film_sensor_from_string(const tpbrt_string_t sensor_str, tpbrt_film_sensor_t* const sensor) {
 	static const tpbrt_string_t SensorsStrs[TPBRT_FILM_SENSOR_MAX_NUM] = {
-		TPBRT_STRING_INIT("cie1931"),
-		TPBRT_STRING_INIT("canon_eos_100d"),
-		TPBRT_STRING_INIT("canon_eos_1dx_mkii"),
-		TPBRT_STRING_INIT("canon_eos_200d"),
-		TPBRT_STRING_INIT("canon_eos_200d_mkii"),
-		TPBRT_STRING_INIT("canon_eos_5d"),
-		TPBRT_STRING_INIT("canon_eos_5d_mkii"),
-		TPBRT_STRING_INIT("canon_eos_5d_mkiii"),
-		TPBRT_STRING_INIT("canon_eos_5d_mkiv"),
-		TPBRT_STRING_INIT("canon_eos_5ds"),
-		TPBRT_STRING_INIT("canon_eos_m"),
-		TPBRT_STRING_INIT("hasselblad_l1d_20c"),
-		TPBRT_STRING_INIT("nikon_d810"),
-		TPBRT_STRING_INIT("nikon_d850"),
-		TPBRT_STRING_INIT("sony_ilce_6400"),
-		TPBRT_STRING_INIT("sony_ilce_7m3"),
-		TPBRT_STRING_INIT("sony_ilce_7rm3"),
-		TPBRT_STRING_INIT("sony_ilce_9"),
+		TPBRT_STRING_INIT("cie1931"),			TPBRT_STRING_INIT("canon_eos_100d"),	  TPBRT_STRING_INIT("canon_eos_1dx_mkii"),
+		TPBRT_STRING_INIT("canon_eos_200d"),	TPBRT_STRING_INIT("canon_eos_200d_mkii"), TPBRT_STRING_INIT("canon_eos_5d"),
+		TPBRT_STRING_INIT("canon_eos_5d_mkii"), TPBRT_STRING_INIT("canon_eos_5d_mkiii"),  TPBRT_STRING_INIT("canon_eos_5d_mkiv"),
+		TPBRT_STRING_INIT("canon_eos_5ds"),		TPBRT_STRING_INIT("canon_eos_m"),		  TPBRT_STRING_INIT("hasselblad_l1d_20c"),
+		TPBRT_STRING_INIT("nikon_d810"),		TPBRT_STRING_INIT("nikon_d850"),		  TPBRT_STRING_INIT("sony_ilce_6400"),
+		TPBRT_STRING_INIT("sony_ilce_7m3"),		TPBRT_STRING_INIT("sony_ilce_7rm3"),	  TPBRT_STRING_INIT("sony_ilce_9"),
 	};
 
 		if (sensor == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
@@ -145,7 +133,7 @@ tpbrt_error_t tpbrt_film_init_default(tpbrt_film_t* film) {
  * @ingroup film-private
  */
 static tpbrt_error_t tpbrt_film_read_gbuffer(tpbrt_film_gbuffer_params_t* const gbuffer,
-  const tpbrt_params_list_t* const params) {
+											 const tpbrt_params_list_t* const params) {
 		if (gbuffer == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	static const tpbrt_string_t CoordSysStr				   = TPBRT_STRING_INIT("coordinatesystem");
@@ -178,7 +166,7 @@ static tpbrt_error_t tpbrt_film_read_gbuffer(tpbrt_film_gbuffer_params_t* const 
  * @ingroup film-private
  */
 static tpbrt_error_t tpbrt_film_read_spectral(tpbrt_film_spectral_params_t* const spectral,
-  const tpbrt_params_list_t* const params) {
+											  const tpbrt_params_list_t* const params) {
 		if (spectral == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	static const tpbrt_string_t NBucketsStr		= TPBRT_STRING_INIT("nbuckets");
@@ -348,7 +336,7 @@ tpbrt_error_t tpbrt_film_init(const tpbrt_string_t type_str, const tpbrt_params_
 		}
 
 	err = tpbrt_params_list_get_float(params, MaxComponentValueStr, tpbrt_film_max_component_value_default,
-	  &film->max_component_value);
+									  &film->max_component_value);
 		if (err != TPBRT_ERROR_NONE) {
 			tpbrt_film_free(film);
 			return err;

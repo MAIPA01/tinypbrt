@@ -15,18 +15,10 @@
 
 tpbrt_error_t tpbrt_material_type_from_string(const tpbrt_string_t type_str, tpbrt_material_type_t* const type) {
 	static const tpbrt_string_t TypesStrs[TPBRT_MATERIAL_TYPE_MAX_NUM] = {
-		TPBRT_STRING_INIT("coateddiffuse"),
-		TPBRT_STRING_INIT("coatedconductor"),
-		TPBRT_STRING_INIT("conductor"),
-		TPBRT_STRING_INIT("dielectric"),
-		TPBRT_STRING_INIT("diffuse"),
-		TPBRT_STRING_INIT("diffusetransmission"),
-		TPBRT_STRING_INIT("hair"),
-		TPBRT_STRING_INIT("interface"),
-		TPBRT_STRING_INIT("measured"),
-		TPBRT_STRING_INIT("mix"),
-		TPBRT_STRING_INIT("subsurface"),
-		TPBRT_STRING_INIT("thindielectric"),
+		TPBRT_STRING_INIT("coateddiffuse"), TPBRT_STRING_INIT("coatedconductor"), TPBRT_STRING_INIT("conductor"),
+		TPBRT_STRING_INIT("dielectric"),	TPBRT_STRING_INIT("diffuse"),		  TPBRT_STRING_INIT("diffusetransmission"),
+		TPBRT_STRING_INIT("hair"),			TPBRT_STRING_INIT("interface"),		  TPBRT_STRING_INIT("measured"),
+		TPBRT_STRING_INIT("mix"),			TPBRT_STRING_INIT("subsurface"),	  TPBRT_STRING_INIT("thindielectric"),
 	};
 
 		if (type == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
@@ -52,7 +44,8 @@ tpbrt_error_t tpbrt_material_type_from_string(const tpbrt_string_t type_str, tpb
  * @ingroup material-private
  */
 static tpbrt_error_t tpbrt_material_read_bump_map(tpbrt_material_bump_map_params_t* const bump_map,
-  const tpbrt_params_list_t* const params, const tpbrt_textures_list_t* const textures) {
+												  const tpbrt_params_list_t* const params,
+												  const tpbrt_textures_list_t* const textures) {
 		if (bump_map == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	static const tpbrt_string_t DisplacementStr				= TPBRT_STRING_INIT("displacement");
@@ -62,12 +55,12 @@ static tpbrt_error_t tpbrt_material_read_bump_map(tpbrt_material_bump_map_params
 	static const tpbrt_string_t NormalMapDefault			= TPBRT_EMPTY_STRING_INIT;
 
 	tpbrt_error_t err = tpbrt_params_list_get_texture_of_type(params, DisplacementStr, textures, TPBRT_TEXTURE_TYPE_FLOAT,
-	  &DisplacementDefault, &bump_map->as.displacement);
+															  &DisplacementDefault, &bump_map->as.displacement);
 		if (err != TPBRT_ERROR_NONE) { return err; }
 
 		if (bump_map->as.displacement.value_type != TPBRT_TEXTURE_HANDLE_VALUE_TYPE_TEXTURE_IDX ||
 			(bump_map->as.displacement.value_type == TPBRT_TEXTURE_HANDLE_VALUE_TYPE_TEXTURE_IDX &&
-			  bump_map->as.displacement.as.texture_idx != TPBRT_TEXTURE_IDX_INVALID)) {
+			 bump_map->as.displacement.as.texture_idx != TPBRT_TEXTURE_IDX_INVALID)) {
 			bump_map->type = TPBRT_MATERIAL_BUMP_MAP_TYPE_DISPLACEMENT;
 			return TPBRT_ERROR_NONE;
 		}
@@ -97,23 +90,25 @@ static tpbrt_error_t tpbrt_material_read_bump_map(tpbrt_material_bump_map_params
  * @ingroup material-private
  */
 static tpbrt_error_t tpbrt_material_read_roughness_named(tpbrt_material_roughness_params_t* const roughness_params,
-  const tpbrt_params_list_t* const params, const tpbrt_textures_list_t* const textures, const tpbrt_string_t roughness_str,
-  const tpbrt_string_t u_str, const tpbrt_string_t v_str, const tpbrt_string_t remap_str) {
+														 const tpbrt_params_list_t* const params,
+														 const tpbrt_textures_list_t* const textures,
+														 const tpbrt_string_t roughness_str, const tpbrt_string_t u_str,
+														 const tpbrt_string_t v_str, const tpbrt_string_t remap_str) {
 		if (roughness_params == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	static const tpbrt_texture_handle_t RoughnessDefault = TPBRT_TEXTURE_HANDLE_SPECTRUM_CONSTANT_INIT(0.0f);
 	static const tpbrt_bool_t RemapDefault				 = TPBRT_TRUE;
 
 	tpbrt_error_t err = tpbrt_params_list_get_texture_of_type(params, roughness_str, textures, TPBRT_TEXTURE_TYPE_FLOAT,
-	  &RoughnessDefault, &roughness_params->roughness);
+															  &RoughnessDefault, &roughness_params->roughness);
 		if (err != TPBRT_ERROR_NONE) { return err; }
 
 	err = tpbrt_params_list_get_texture_of_type(params, u_str, textures, TPBRT_TEXTURE_TYPE_FLOAT, &roughness_params->roughness,
-	  &roughness_params->u_roughness);
+												&roughness_params->u_roughness);
 		if (err != TPBRT_ERROR_NONE) { return err; }
 
 	err = tpbrt_params_list_get_texture_of_type(params, v_str, textures, TPBRT_TEXTURE_TYPE_FLOAT, &roughness_params->roughness,
-	  &roughness_params->v_roughness);
+												&roughness_params->v_roughness);
 		if (err != TPBRT_ERROR_NONE) { return err; }
 
 	tpbrt_bool_t remap_roughness;
@@ -133,7 +128,8 @@ static tpbrt_error_t tpbrt_material_read_roughness_named(tpbrt_material_roughnes
  * @ingroup material-private
  */
 static tpbrt_error_t tpbrt_material_read_roughness(tpbrt_material_roughness_params_t* const roughness_params,
-  const tpbrt_params_list_t* const params, const tpbrt_textures_list_t* const textures) {
+												   const tpbrt_params_list_t* const params,
+												   const tpbrt_textures_list_t* const textures) {
 		if (roughness_params == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	static const tpbrt_string_t RoughnessStr	  = TPBRT_STRING_INIT("roughness");
@@ -142,7 +138,7 @@ static tpbrt_error_t tpbrt_material_read_roughness(tpbrt_material_roughness_para
 	static const tpbrt_string_t RemapRoughnessStr = TPBRT_STRING_INIT("remaproughness");
 
 	return tpbrt_material_read_roughness_named(roughness_params, params, textures, RoughnessStr, URoughnessStr, VRoughnessStr,
-	  RemapRoughnessStr);
+											   RemapRoughnessStr);
 }
 
 /**
@@ -154,7 +150,8 @@ static tpbrt_error_t tpbrt_material_read_roughness(tpbrt_material_roughness_para
  * @ingroup material-private
  */
 static tpbrt_error_t tpbrt_material_read_coated_diffuse(tpbrt_material_coated_diffuse_params_t* const coated_diffuse,
-  const tpbrt_params_list_t* const params, const tpbrt_textures_list_t* const textures) {
+														const tpbrt_params_list_t* const params,
+														const tpbrt_textures_list_t* const textures) {
 		if (coated_diffuse == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	static const tpbrt_string_t AlbedoStr				   = TPBRT_STRING_INIT("albedo");
@@ -177,7 +174,7 @@ static tpbrt_error_t tpbrt_material_read_coated_diffuse(tpbrt_material_coated_di
 		if (err != TPBRT_ERROR_NONE) { return err; }
 
 	err = tpbrt_params_list_get_texture_of_type(params, AlbedoStr, textures, TPBRT_TEXTURE_TYPE_SPECTRUM, &AlbedoDefault,
-	  &coated_diffuse->albedo);
+												&coated_diffuse->albedo);
 		if (err != TPBRT_ERROR_NONE) { return err; }
 
 	err = tpbrt_params_list_get_texture_of_type(params, GStr, textures, TPBRT_TEXTURE_TYPE_FLOAT, &GDefault, &coated_diffuse->g);
@@ -210,7 +207,8 @@ static tpbrt_error_t tpbrt_material_read_coated_diffuse(tpbrt_material_coated_di
  * @ingroup material-private
  */
 static tpbrt_error_t tpbrt_material_read_coated_conductor(tpbrt_material_coated_conductor_params_t* const coated_conductor,
-  const tpbrt_params_list_t* const params, const tpbrt_textures_list_t* const textures) {
+														  const tpbrt_params_list_t* const params,
+														  const tpbrt_textures_list_t* const textures) {
 		if (coated_conductor == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	static const tpbrt_string_t AlbedoStr				   = TPBRT_STRING_INIT("albedo");
@@ -245,7 +243,7 @@ static tpbrt_error_t tpbrt_material_read_coated_conductor(tpbrt_material_coated_
 		if (err != TPBRT_ERROR_NONE) { return err; }
 
 	err = tpbrt_params_list_get_texture_of_type(params, AlbedoStr, textures, TPBRT_TEXTURE_TYPE_SPECTRUM, &AlbedoDefault,
-	  &coated_conductor->albedo);
+												&coated_conductor->albedo);
 		if (err != TPBRT_ERROR_NONE) { return err; }
 
 	err =
@@ -276,12 +274,14 @@ static tpbrt_error_t tpbrt_material_read_coated_conductor(tpbrt_material_coated_
 		}
 		else { coated_conductor->value_type = TPBRT_MATERIAL_CONDUCTOR_VALUE_TYPE_REFLECTANCE; }
 
-	err = tpbrt_material_read_roughness_named(&coated_conductor->conductor_roughness_params, params, textures,
-	  ConductorRoughnessStr, ConductorURoughnessStr, ConductorVRoughnessStr, ConductorRemapRoughnessStr);
+	err =
+	  tpbrt_material_read_roughness_named(&coated_conductor->conductor_roughness_params, params, textures, ConductorRoughnessStr,
+										  ConductorURoughnessStr, ConductorVRoughnessStr, ConductorRemapRoughnessStr);
 		if (err != TPBRT_ERROR_NONE) { return err; }
 
 	return tpbrt_material_read_roughness_named(&coated_conductor->interface_roughness_params, params, textures,
-	  InterfaceRoughnessStr, InterfaceURoughnessStr, InterfaceVRoughnessStr, InterfaceRemapRoughnessStr);
+											   InterfaceRoughnessStr, InterfaceURoughnessStr, InterfaceVRoughnessStr,
+											   InterfaceRemapRoughnessStr);
 }
 
 /**
@@ -293,7 +293,8 @@ static tpbrt_error_t tpbrt_material_read_coated_conductor(tpbrt_material_coated_
  * @ingroup material-private
  */
 static tpbrt_error_t tpbrt_material_read_conductor(tpbrt_material_conductor_params_t* const conductor,
-  const tpbrt_params_list_t* const params, const tpbrt_textures_list_t* const textures) {
+												   const tpbrt_params_list_t* const params,
+												   const tpbrt_textures_list_t* const textures) {
 		if (conductor == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	static const tpbrt_string_t ReflectanceStr			   = TPBRT_STRING_INIT("reflectance");
@@ -309,7 +310,7 @@ static tpbrt_error_t tpbrt_material_read_conductor(tpbrt_material_conductor_para
 		if (err != TPBRT_ERROR_NONE) { return err; }
 
 	err = tpbrt_params_list_get_texture_of_type(params, ReflectanceStr, textures, TPBRT_TEXTURE_TYPE_SPECTRUM,
-	  &ReflectanceDefault, &conductor->as.reflectance);
+												&ReflectanceDefault, &conductor->as.reflectance);
 		if (err != TPBRT_ERROR_NONE) { return err; }
 
 		if (conductor->as.reflectance.value_type == TPBRT_TEXTURE_HANDLE_VALUE_TYPE_TEXTURE_IDX &&
@@ -317,11 +318,11 @@ static tpbrt_error_t tpbrt_material_read_conductor(tpbrt_material_conductor_para
 			conductor->value_type = TPBRT_MATERIAL_CONDUCTOR_VALUE_TYPE_ETA_K;
 
 			err = tpbrt_params_list_get_texture_of_type(params, EtaStr, textures, TPBRT_TEXTURE_TYPE_SPECTRUM, &EtaDefault,
-			  &conductor->as.conductor.eta);
+														&conductor->as.conductor.eta);
 				if (err != TPBRT_ERROR_NONE) { return err; }
 
 			err = tpbrt_params_list_get_texture_of_type(params, KStr, textures, TPBRT_TEXTURE_TYPE_SPECTRUM, &KDefault,
-			  &conductor->as.conductor.k);
+														&conductor->as.conductor.k);
 				if (err != TPBRT_ERROR_NONE) { return err; }
 		}
 		else { conductor->value_type = TPBRT_MATERIAL_CONDUCTOR_VALUE_TYPE_REFLECTANCE; }
@@ -338,7 +339,8 @@ static tpbrt_error_t tpbrt_material_read_conductor(tpbrt_material_conductor_para
  * @ingroup material-private
  */
 static tpbrt_error_t tpbrt_material_read_dielectric(tpbrt_material_dielectric_params_t* const dielectric,
-  const tpbrt_params_list_t* const params, const tpbrt_textures_list_t* const textures) {
+													const tpbrt_params_list_t* const params,
+													const tpbrt_textures_list_t* const textures) {
 		if (dielectric == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	static const tpbrt_string_t EtaStr			   = TPBRT_STRING_INIT("eta");
@@ -363,7 +365,8 @@ static tpbrt_error_t tpbrt_material_read_dielectric(tpbrt_material_dielectric_pa
  * @ingroup material-private
  */
 static tpbrt_error_t tpbrt_material_read_diffuse(tpbrt_material_diffuse_params_t* const diffuse,
-  const tpbrt_params_list_t* const params, const tpbrt_textures_list_t* const textures) {
+												 const tpbrt_params_list_t* const params,
+												 const tpbrt_textures_list_t* const textures) {
 		if (diffuse == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	static const tpbrt_string_t ReflectanceStr			   = TPBRT_STRING_INIT("reflectance");
@@ -374,7 +377,7 @@ static tpbrt_error_t tpbrt_material_read_diffuse(tpbrt_material_diffuse_params_t
 		if (err != TPBRT_ERROR_NONE) { return err; }
 
 	err = tpbrt_params_list_get_texture_of_type(params, ReflectanceStr, textures, TPBRT_TEXTURE_TYPE_SPECTRUM,
-	  &ReflectanceDefault, &diffuse->reflectance);
+												&ReflectanceDefault, &diffuse->reflectance);
 		if (err != TPBRT_ERROR_NONE) { return err; }
 
 	return TPBRT_ERROR_NONE;
@@ -390,8 +393,7 @@ static tpbrt_error_t tpbrt_material_read_diffuse(tpbrt_material_diffuse_params_t
  */
 static tpbrt_error_t tpbrt_material_read_diffuse_transmission(
   tpbrt_material_diffuse_transmission_params_t* const diffuse_transmission, const tpbrt_params_list_t* const params,
-  const tpbrt_textures_list_t* const textures
-) {
+  const tpbrt_textures_list_t* const textures) {
 		if (diffuse_transmission == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	static const tpbrt_string_t ReflectanceStr				 = TPBRT_STRING_INIT("reflectance");
@@ -406,15 +408,15 @@ static tpbrt_error_t tpbrt_material_read_diffuse_transmission(
 		if (err != TPBRT_ERROR_NONE) { return err; }
 
 	err = tpbrt_params_list_get_texture_of_type(params, ReflectanceStr, textures, TPBRT_TEXTURE_TYPE_SPECTRUM,
-	  &ReflectanceDefault, &diffuse_transmission->reflectance);
+												&ReflectanceDefault, &diffuse_transmission->reflectance);
 		if (err != TPBRT_ERROR_NONE) { return err; }
 
 	err = tpbrt_params_list_get_texture_of_type(params, TransmittanceStr, textures, TPBRT_TEXTURE_TYPE_SPECTRUM,
-	  &TransmittanceDefault, &diffuse_transmission->transmittance);
+												&TransmittanceDefault, &diffuse_transmission->transmittance);
 		if (err != TPBRT_ERROR_NONE) { return err; }
 
 	return tpbrt_params_list_get_texture_of_type(params, ScaleStr, textures, TPBRT_TEXTURE_TYPE_FLOAT, &ScaleDefault,
-	  &diffuse_transmission->scale);
+												 &diffuse_transmission->scale);
 }
 
 /**
@@ -426,7 +428,7 @@ static tpbrt_error_t tpbrt_material_read_diffuse_transmission(
  * @ingroup material-private
  */
 static tpbrt_error_t tpbrt_material_read_hair(tpbrt_material_hair_params_t* const hair, const tpbrt_params_list_t* const params,
-  const tpbrt_textures_list_t* const textures) {
+											  const tpbrt_textures_list_t* const textures) {
 		if (hair == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	static const tpbrt_string_t SigmaAStr				   = TPBRT_STRING_INIT("sigma_a");
@@ -451,19 +453,19 @@ static tpbrt_error_t tpbrt_material_read_hair(tpbrt_material_hair_params_t* cons
 		if (err != TPBRT_ERROR_NONE) { return err; }
 
 	err = tpbrt_params_list_get_texture_of_type(params, SigmaAStr, textures, TPBRT_TEXTURE_TYPE_SPECTRUM, &SigmaADefault,
-	  &hair->sigma_a);
+												&hair->sigma_a);
 		if (err != TPBRT_ERROR_NONE) { return err; }
 
 	err = tpbrt_params_list_get_texture_of_type(params, ReflectanceStr, textures, TPBRT_TEXTURE_TYPE_SPECTRUM,
-	  &ReflectanceDefault, &hair->reflectance);
+												&ReflectanceDefault, &hair->reflectance);
 		if (err != TPBRT_ERROR_NONE) { return err; }
 
 	err = tpbrt_params_list_get_texture_of_type(params, EumelaninStr, textures, TPBRT_TEXTURE_TYPE_FLOAT, &EumelaninDefault,
-	  &hair->eumelanin);
+												&hair->eumelanin);
 		if (err != TPBRT_ERROR_NONE) { return err; }
 
 	err = tpbrt_params_list_get_texture_of_type(params, PheomelaninStr, textures, TPBRT_TEXTURE_TYPE_FLOAT, &PheomelaninDefault,
-	  &hair->pheomelanin);
+												&hair->pheomelanin);
 		if (err != TPBRT_ERROR_NONE) { return err; }
 
 	err = tpbrt_params_list_get_texture_of_type(params, EtaStr, textures, TPBRT_TEXTURE_TYPE_FLOAT, &EtaDefault, &hair->eta);
@@ -478,7 +480,7 @@ static tpbrt_error_t tpbrt_material_read_hair(tpbrt_material_hair_params_t* cons
 		if (err != TPBRT_ERROR_NONE) { return err; }
 
 	return tpbrt_params_list_get_texture_of_type(params, AlphaStr, textures, TPBRT_TEXTURE_TYPE_FLOAT, &AlphaDefault,
-	  &hair->alpha);
+												 &hair->alpha);
 }
 
 /**
@@ -490,7 +492,8 @@ static tpbrt_error_t tpbrt_material_read_hair(tpbrt_material_hair_params_t* cons
  * @ingroup material-private
  */
 static tpbrt_error_t tpbrt_material_read_measured(tpbrt_material_measured_params_t* const measured,
-  const tpbrt_params_list_t* const params, const tpbrt_textures_list_t* const textures) {
+												  const tpbrt_params_list_t* const params,
+												  const tpbrt_textures_list_t* const textures) {
 		if (measured == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	static const tpbrt_string_t FileNameStr = TPBRT_STRING_INIT("filename");
@@ -511,7 +514,8 @@ static tpbrt_error_t tpbrt_material_read_measured(tpbrt_material_measured_params
  * @ingroup material-private
  */
 static tpbrt_error_t tpbrt_material_read_mix(tpbrt_material_mix_params_t* const mix, const tpbrt_params_list_t* const params,
-  const tpbrt_textures_list_t* const textures, const tpbrt_materials_list_t* const materials) {
+											 const tpbrt_textures_list_t* const textures,
+											 const tpbrt_materials_list_t* const materials) {
 		if (mix == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	static const tpbrt_string_t MaterialsStr		  = TPBRT_STRING_INIT("materials");
@@ -533,7 +537,7 @@ static tpbrt_error_t tpbrt_material_read_mix(tpbrt_material_mix_params_t* const 
 	tpbrt_string_array_free(&temp_strings);
 
 	return tpbrt_params_list_get_texture_of_type(params, AmountStr, textures, TPBRT_TEXTURE_TYPE_FLOAT, &AmountDefault,
-	  &mix->amount);
+												 &mix->amount);
 }
 
 /**
@@ -545,7 +549,8 @@ static tpbrt_error_t tpbrt_material_read_mix(tpbrt_material_mix_params_t* const 
  * @ingroup material-private
  */
 static tpbrt_error_t tpbrt_material_read_subsurface_scattering(tpbrt_material_subsurface_scattering_t* const scattering,
-  const tpbrt_params_list_t* const params, const tpbrt_textures_list_t* const textures) {
+															   const tpbrt_params_list_t* const params,
+															   const tpbrt_textures_list_t* const textures) {
 		if (scattering == TPBRT_NULL || params == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	static const tpbrt_string_t NameStr				  = TPBRT_STRING_INIT("name");
@@ -574,11 +579,11 @@ static tpbrt_error_t tpbrt_material_read_subsurface_scattering(tpbrt_material_su
 	scattering->type = TPBRT_MATERIAL_SUBSURFACE_SCATTERING_VALUE_SIGMA;
 
 	err = tpbrt_params_list_get_texture_of_type(params, SigmaAStr, textures, TPBRT_TEXTURE_TYPE_SPECTRUM, &SigmaADefault,
-	  &scattering->as.sigma.a);
+												&scattering->as.sigma.a);
 		if (err != TPBRT_ERROR_NONE) { return err; }
 
 	return tpbrt_params_list_get_texture_of_type(params, SigmaSStr, textures, TPBRT_TEXTURE_TYPE_SPECTRUM, &SigmaSDefault,
-	  &scattering->as.sigma.s);
+												 &scattering->as.sigma.s);
 }
 
 /**
@@ -590,7 +595,8 @@ static tpbrt_error_t tpbrt_material_read_subsurface_scattering(tpbrt_material_su
  * @ingroup material-private
  */
 static tpbrt_error_t tpbrt_material_read_subsurface(tpbrt_material_subsurface_params_t* const subsurface,
-  const tpbrt_params_list_t* const params, const tpbrt_textures_list_t* const textures) {
+													const tpbrt_params_list_t* const params,
+													const tpbrt_textures_list_t* const textures) {
 		if (subsurface == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	static const tpbrt_string_t EtaStr					   = TPBRT_STRING_INIT("eta");
@@ -620,7 +626,7 @@ static tpbrt_error_t tpbrt_material_read_subsurface(tpbrt_material_subsurface_pa
 		if (err != TPBRT_ERROR_NONE) { return err; }
 
 	err = tpbrt_params_list_get_texture_of_type(params, ReflectanceStr, textures, TPBRT_TEXTURE_TYPE_SPECTRUM,
-	  &ReflectanceDefault, &subsurface->reflectance);
+												&ReflectanceDefault, &subsurface->reflectance);
 		if (err != TPBRT_ERROR_NONE) { return err; }
 
 	err = tpbrt_material_read_subsurface_scattering(&subsurface->scattering, params, textures);
@@ -641,7 +647,8 @@ static tpbrt_error_t tpbrt_material_read_subsurface(tpbrt_material_subsurface_pa
  * @ingroup material-private
  */
 static tpbrt_error_t tpbrt_material_read_thin_dielectric(tpbrt_material_thin_dielectric_params_t* const thin_dielectric,
-  const tpbrt_params_list_t* const params, const tpbrt_textures_list_t* const textures) {
+														 const tpbrt_params_list_t* const params,
+														 const tpbrt_textures_list_t* const textures) {
 		if (thin_dielectric == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	static const tpbrt_string_t EtaStr			   = TPBRT_STRING_INIT("eta");
@@ -655,7 +662,8 @@ static tpbrt_error_t tpbrt_material_read_thin_dielectric(tpbrt_material_thin_die
 }
 
 tpbrt_error_t tpbrt_material_init(const tpbrt_string_t type_str, const tpbrt_params_list_t* const params,
-  const tpbrt_textures_list_t* const textures, const tpbrt_materials_list_t* const materials, tpbrt_material_t* const material) {
+								  const tpbrt_textures_list_t* const textures, const tpbrt_materials_list_t* const materials,
+								  tpbrt_material_t* const material) {
 		if (material == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 		if (memset(material, 0, sizeof(tpbrt_material_t)) == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
@@ -731,7 +739,8 @@ tpbrt_error_t tpbrt_material_init(const tpbrt_string_t type_str, const tpbrt_par
 }
 
 tpbrt_error_t tpbrt_material_init_named(const tpbrt_string_t name, const tpbrt_params_list_t* const params,
-  const tpbrt_textures_list_t* const textures, const tpbrt_materials_list_t* const materials, tpbrt_material_t* const material) {
+										const tpbrt_textures_list_t* const textures,
+										const tpbrt_materials_list_t* const materials, tpbrt_material_t* const material) {
 		if (material == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 		if (tpbrt_string_empty(name)) { return TPBRT_ERROR_INVALID_STRING; }
@@ -885,7 +894,7 @@ tpbrt_error_t tpbrt_materials_list_init(tpbrt_materials_list_t* const materials_
 }
 
 tpbrt_error_t tpbrt_materials_list_append(tpbrt_materials_list_t* const materials_list, const tpbrt_material_t* const material,
-  tpbrt_material_handle_t* const handle) {
+										  tpbrt_material_handle_t* const handle) {
 		if (material == TPBRT_NULL || materials_list == TPBRT_NULL || handle == TPBRT_NULL) {
 			return TPBRT_ERROR_INVALID_POINTER;
 		}
@@ -901,8 +910,8 @@ tpbrt_error_t tpbrt_materials_list_append(tpbrt_materials_list_t* const material
 	materials_list->materials = new_list;
 	materials_list->count	  = idx + 1u;
 
-	const tpbrt_error_t err	  = tpbrt_name_index_insert(&materials_list->names,
-	  &(TPBRT_NAME_INDEX_VIEW(new_list, idx + 1u, tpbrt_material_t)), (tpbrt_idx_t)idx);
+	const tpbrt_error_t err	  = tpbrt_name_index_insert(
+	  &materials_list->names, &(TPBRT_NAME_INDEX_VIEW(new_list, idx + 1u, tpbrt_material_t)), (tpbrt_idx_t)idx);
 		// the list owns the element only when it is fully registered
 		if (err != TPBRT_ERROR_NONE) {
 			materials_list->count = idx;
@@ -914,12 +923,12 @@ tpbrt_error_t tpbrt_materials_list_append(tpbrt_materials_list_t* const material
 }
 
 tpbrt_error_t tpbrt_materials_list_get(const tpbrt_materials_list_t* const materials_list, const tpbrt_string_t material_name,
-  const tpbrt_material_t** const material) {
+									   const tpbrt_material_t** const material) {
 		if (material == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	const tpbrt_idx_t idx = tpbrt_name_index_find(&materials_list->names,
-	  &(TPBRT_NAME_INDEX_VIEW(materials_list->materials, materials_list->count, tpbrt_material_t)), material_name, TPBRT_NULL,
-	  TPBRT_NULL);
+	const tpbrt_idx_t idx = tpbrt_name_index_find(
+	  &materials_list->names, &(TPBRT_NAME_INDEX_VIEW(materials_list->materials, materials_list->count, tpbrt_material_t)),
+	  material_name, TPBRT_NULL, TPBRT_NULL);
 		if (idx == TPBRT_IDX_INVALID) {
 			*material = TPBRT_NULL;
 			return TPBRT_ERROR_NOT_FOUND;
@@ -935,11 +944,12 @@ tpbrt_error_t tpbrt_materials_list_shrink_to_fit(tpbrt_materials_list_t* const m
 	materials_list->materials =
 	  tpbrt_array_shrink_to_fit(materials_list->materials, materials_list->count, sizeof(tpbrt_material_t));
 	return tpbrt_name_index_shrink(&materials_list->names,
-	  &(TPBRT_NAME_INDEX_VIEW(materials_list->materials, materials_list->count, tpbrt_material_t)));
+								   &(TPBRT_NAME_INDEX_VIEW(materials_list->materials, materials_list->count, tpbrt_material_t)));
 }
 
 tpbrt_error_t tpbrt_materials_list_get_handle(const tpbrt_materials_list_t* const materials_list,
-  const tpbrt_string_t material_name, tpbrt_material_handle_t* const material_handle) {
+											  const tpbrt_string_t material_name,
+											  tpbrt_material_handle_t* const material_handle) {
 		if (material_handle == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	const tpbrt_material_t* material;
@@ -973,12 +983,12 @@ tpbrt_bool_t tpbrt_materials_list_empty(const tpbrt_materials_list_t* const mate
 #pragma region API
 
 tpbrt_error_t tpbrt_get_material_by_name(const tpbrt_materials_list_t* const materials, const tpbrt_string_t name,
-  const tpbrt_material_t** const material) {
+										 const tpbrt_material_t** const material) {
 	return tpbrt_materials_list_get(materials, name, material);
 }
 
 tpbrt_error_t tpbrt_get_material_by_handle(const tpbrt_materials_list_t* const materials, const tpbrt_material_handle_t handle,
-  const tpbrt_material_t** const material) {
+										   const tpbrt_material_t** const material) {
 		if (material == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 		if (handle.material_idx == TPBRT_MATERIAL_IDX_INVALID || handle.material_idx >= materials->count) {

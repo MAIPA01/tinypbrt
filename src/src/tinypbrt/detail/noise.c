@@ -13,7 +13,7 @@
  * instead, which gives the same values.
  * @ingroup noise-private
  */
-static const unsigned char tpbrt_noise_perm[TPBRT_NOISE_PERM_SIZE] = {
+static const tpbrt_byte_t tpbrt_noise_perm[TPBRT_NOISE_PERM_SIZE] = {
 	/* clang-format off */
 	151, 160, 137,  91,  90,  15, 131,  13, 201,  95,  96,  53, 194, 233,   7, 225,
 	140,  36, 103,  30,  69, 142,   8,  99,  37, 240,  21,  10,  23, 190,   6, 148,
@@ -38,7 +38,7 @@ static const unsigned char tpbrt_noise_perm[TPBRT_NOISE_PERM_SIZE] = {
  * @brief Wraps an index into the permutation table (x & 255 of pbrt-v4, also for negative values).
  * @ingroup noise-private
  */
-static int tpbrt_noise_wrap(const int value) {
+static tpbrt_int_t tpbrt_noise_wrap(const tpbrt_int_t value) {
 	return ((value % TPBRT_NOISE_PERM_SIZE) + TPBRT_NOISE_PERM_SIZE) % TPBRT_NOISE_PERM_SIZE;
 }
 
@@ -46,14 +46,14 @@ static int tpbrt_noise_wrap(const int value) {
  * @brief Gradient of a lattice point dotted with the offset (Grad of pbrt-v4).
  * @ingroup noise-private
  */
-static tpbrt_float_t tpbrt_noise_grad(const int x, const int y, const int z, const tpbrt_float_t dx, const tpbrt_float_t dy,
-  const tpbrt_float_t dz) {
-	static const int GradientMask = 15;
-	static const int FirstHalf	  = 8;
-	static const int FirstQuarter = 4;
-	static const int UseDxA		  = 12;
-	static const int UseDxB		  = 13;
-	const int h =
+static tpbrt_float_t tpbrt_noise_grad(const tpbrt_int_t x, const tpbrt_int_t y, const tpbrt_int_t z, const tpbrt_float_t dx,
+									  const tpbrt_float_t dy, const tpbrt_float_t dz) {
+	static const tpbrt_int_t GradientMask = 15;
+	static const tpbrt_int_t FirstHalf	  = 8;
+	static const tpbrt_int_t FirstQuarter = 4;
+	static const tpbrt_int_t UseDxA		  = 12;
+	static const tpbrt_int_t UseDxB		  = 13;
+	const tpbrt_int_t h =
 	  tpbrt_noise_perm[tpbrt_noise_wrap(tpbrt_noise_perm[tpbrt_noise_wrap(tpbrt_noise_perm[tpbrt_noise_wrap(x)] + y)] + z)] &
 	  GradientMask;
 	const tpbrt_bool_t special = h == UseDxA || h == UseDxB ? TPBRT_TRUE : TPBRT_FALSE;
@@ -92,15 +92,15 @@ tpbrt_float_t tpbrt_noise(tpbrt_float_t x, tpbrt_float_t y, tpbrt_float_t z) {
 	x								  = fmodf(x, Period);
 	y								  = fmodf(y, Period);
 	z								  = fmodf(z, Period);
-	const int ix					  = (int)floorf(x);
-	const int iy					  = (int)floorf(y);
-	const int iz					  = (int)floorf(z);
+	const tpbrt_int_t ix			  = (tpbrt_int_t)floorf(x);
+	const tpbrt_int_t iy			  = (tpbrt_int_t)floorf(y);
+	const tpbrt_int_t iz			  = (tpbrt_int_t)floorf(z);
 	const tpbrt_float_t dx			  = x - (tpbrt_float_t)ix;
 	const tpbrt_float_t dy			  = y - (tpbrt_float_t)iy;
 	const tpbrt_float_t dz			  = z - (tpbrt_float_t)iz;
-	const int x0					  = tpbrt_noise_wrap(ix);
-	const int y0					  = tpbrt_noise_wrap(iy);
-	const int z0					  = tpbrt_noise_wrap(iz);
+	const tpbrt_int_t x0			  = tpbrt_noise_wrap(ix);
+	const tpbrt_int_t y0			  = tpbrt_noise_wrap(iy);
+	const tpbrt_int_t z0			  = tpbrt_noise_wrap(iz);
 
 	const tpbrt_float_t w000		  = tpbrt_noise_grad(x0, y0, z0, dx, dy, dz);
 	const tpbrt_float_t w100		  = tpbrt_noise_grad(x0 + 1, y0, z0, dx - 1.0f, dy, dz);

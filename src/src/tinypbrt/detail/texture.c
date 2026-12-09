@@ -41,18 +41,10 @@ tpbrt_error_t tpbrt_texture_type_from_string(const tpbrt_string_t type_str, tpbr
 
 tpbrt_error_t tpbrt_texture_class_from_string(const tpbrt_string_t class_str, tpbrt_texture_class_t* const class_out) {
 	static const tpbrt_string_t ClassesStrs[TPBRT_TEXTURE_CLASS_MAX_NUM] = {
-		TPBRT_STRING_INIT("bilerp"),
-		TPBRT_STRING_INIT("checkerboard"),
-		TPBRT_STRING_INIT("constant"),
-		TPBRT_STRING_INIT("directionmix"),
-		TPBRT_STRING_INIT("dots"),
-		TPBRT_STRING_INIT("fbm"),
-		TPBRT_STRING_INIT("imagemap"),
-		TPBRT_STRING_INIT("marble"),
-		TPBRT_STRING_INIT("mix"),
-		TPBRT_STRING_INIT("ptex"),
-		TPBRT_STRING_INIT("scale"),
-		TPBRT_STRING_INIT("windy"),
+		TPBRT_STRING_INIT("bilerp"),	   TPBRT_STRING_INIT("checkerboard"), TPBRT_STRING_INIT("constant"),
+		TPBRT_STRING_INIT("directionmix"), TPBRT_STRING_INIT("dots"),		  TPBRT_STRING_INIT("fbm"),
+		TPBRT_STRING_INIT("imagemap"),	   TPBRT_STRING_INIT("marble"),		  TPBRT_STRING_INIT("mix"),
+		TPBRT_STRING_INIT("ptex"),		   TPBRT_STRING_INIT("scale"),		  TPBRT_STRING_INIT("windy"),
 		TPBRT_STRING_INIT("wrinkled"),
 	};
 
@@ -114,7 +106,7 @@ tpbrt_error_t tpbrt_texture_filter_from_string(const tpbrt_string_t filter_str, 
 }
 
 tpbrt_error_t tpbrt_texture_encoding_from_string(const tpbrt_string_t encoding_str, tpbrt_texture_encoding_t* const encoding_out,
-  tpbrt_opt_float_t* const gamma_val_out) {
+												 tpbrt_opt_float_t* const gamma_val_out) {
 	static const tpbrt_string_t EncodingsStrs[TPBRT_TEXTURE_ENCODING_MAX_NUM - 1] = {
 		TPBRT_STRING_INIT("sRGB"),
 		TPBRT_STRING_INIT("linear"),
@@ -184,7 +176,7 @@ tpbrt_error_t tpbrt_texture_mapping_from_string(const tpbrt_string_t mapping_str
  * @ingroup texture-private
  */
 static tpbrt_error_t tpbrt_texture_read_mapping_uv(tpbrt_texture_mapping_uv_params_t* const uv,
-  const tpbrt_params_list_t* const params) {
+												   const tpbrt_params_list_t* const params) {
 		if (uv == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	static const tpbrt_string_t UScaleStr	 = TPBRT_STRING_INIT("uscale");
@@ -217,7 +209,7 @@ static tpbrt_error_t tpbrt_texture_read_mapping_uv(tpbrt_texture_mapping_uv_para
  * @ingroup texture-private
  */
 static tpbrt_error_t tpbrt_texture_read_mapping_spherical(tpbrt_texture_mapping_spherical_params_t* const spherical,
-  const tpbrt_transform_handle_t transform) {
+														  const tpbrt_transform_handle_t transform) {
 		if (spherical == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	spherical->transform = transform;
@@ -233,7 +225,7 @@ static tpbrt_error_t tpbrt_texture_read_mapping_spherical(tpbrt_texture_mapping_
  * @ingroup texture-private
  */
 static tpbrt_error_t tpbrt_texture_read_mapping_cylindrical(tpbrt_texture_mapping_cylindrical_params_t* const cylindrical,
-  const tpbrt_transform_handle_t transform) {
+															const tpbrt_transform_handle_t transform) {
 		if (cylindrical == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	cylindrical->transform = transform;
@@ -250,7 +242,8 @@ static tpbrt_error_t tpbrt_texture_read_mapping_cylindrical(tpbrt_texture_mappin
  * @ingroup texture-private
  */
 static tpbrt_error_t tpbrt_texture_read_mapping_planar(tpbrt_texture_mapping_planar_params_t* const planar,
-  const tpbrt_params_list_t* const params, const tpbrt_transform_handle_t transform) {
+													   const tpbrt_params_list_t* const params,
+													   const tpbrt_transform_handle_t transform) {
 		if (planar == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	planar->transform						 = transform;
@@ -287,7 +280,8 @@ static tpbrt_error_t tpbrt_texture_read_mapping_planar(tpbrt_texture_mapping_pla
  * @ingroup texture-private
  */
 static tpbrt_error_t tpbrt_texture_read_bilerp(tpbrt_texture_bilerp_params_t* const bilerp,
-  const tpbrt_params_list_t* const params, const tpbrt_textures_list_t* const textures, const tpbrt_texture_type_t type) {
+											   const tpbrt_params_list_t* const params,
+											   const tpbrt_textures_list_t* const textures, const tpbrt_texture_type_t type) {
 		if (bilerp == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	static const tpbrt_string_t V00Str			   = TPBRT_STRING_INIT("v00");
@@ -323,8 +317,9 @@ static tpbrt_error_t tpbrt_texture_read_bilerp(tpbrt_texture_bilerp_params_t* co
  * @ingroup texture-private
  */
 static tpbrt_error_t tpbrt_texture_read_checkerboard(tpbrt_texture_checkerboard_params_t* const checkerboard,
-  const tpbrt_params_list_t* const params, const tpbrt_textures_list_t* const textures, const tpbrt_texture_type_t type,
-  const tpbrt_transform_handle_t transform) {
+													 const tpbrt_params_list_t* const params,
+													 const tpbrt_textures_list_t* const textures, const tpbrt_texture_type_t type,
+													 const tpbrt_transform_handle_t transform) {
 		if (checkerboard == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	checkerboard->transform							= transform;
@@ -356,7 +351,8 @@ static tpbrt_error_t tpbrt_texture_read_checkerboard(tpbrt_texture_checkerboard_
  * @ingroup texture-private
  */
 static tpbrt_error_t tpbrt_texture_read_constant(tpbrt_texture_constant_params_t* const constant,
-  const tpbrt_params_list_t* const params, const tpbrt_textures_list_t* const textures, const tpbrt_texture_type_t type) {
+												 const tpbrt_params_list_t* const params,
+												 const tpbrt_textures_list_t* const textures, const tpbrt_texture_type_t type) {
 		if (constant == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	static const tpbrt_string_t ValueStr			 = TPBRT_STRING_INIT("value");
@@ -377,8 +373,9 @@ static tpbrt_error_t tpbrt_texture_read_constant(tpbrt_texture_constant_params_t
  * @ingroup texture-private
  */
 static tpbrt_error_t tpbrt_texture_read_direction_mix(tpbrt_texture_direction_mix_params_t* const direction_mix,
-  const tpbrt_params_list_t* const params, const tpbrt_textures_list_t* const textures, const tpbrt_texture_type_t type,
-  const tpbrt_transform_handle_t transform) {
+													  const tpbrt_params_list_t* const params,
+													  const tpbrt_textures_list_t* const textures,
+													  const tpbrt_texture_type_t type, const tpbrt_transform_handle_t transform) {
 		if (direction_mix == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	direction_mix->transform						= transform;
@@ -411,7 +408,7 @@ static tpbrt_error_t tpbrt_texture_read_direction_mix(tpbrt_texture_direction_mi
  * @ingroup texture-private
  */
 static tpbrt_error_t tpbrt_texture_read_dots(tpbrt_texture_dots_params_t* const dots, const tpbrt_params_list_t* const params,
-  const tpbrt_textures_list_t* const textures, const tpbrt_texture_type_t type) {
+											 const tpbrt_textures_list_t* const textures, const tpbrt_texture_type_t type) {
 		if (dots == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	static const tpbrt_string_t InsideStr			   = TPBRT_STRING_INIT("inside");
@@ -436,7 +433,7 @@ static tpbrt_error_t tpbrt_texture_read_dots(tpbrt_texture_dots_params_t* const 
  * @ingroup texture-private
  */
 static tpbrt_error_t tpbrt_texture_read_fbm(tpbrt_texture_fbm_params_t* const fbm, const tpbrt_params_list_t* const params,
-  const tpbrt_transform_handle_t transform) {
+											const tpbrt_transform_handle_t transform) {
 		if (fbm == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	static const tpbrt_string_t OctavesStr		= TPBRT_STRING_INIT("octaves");
@@ -462,10 +459,22 @@ static tpbrt_error_t tpbrt_texture_read_fbm(tpbrt_texture_fbm_params_t* const fb
  * @ingroup texture-private
  */
 static tpbrt_error_t tpbrt_texture_read_wrinkled(tpbrt_texture_wrinkled_params_t* const wrinkled,
-  const tpbrt_params_list_t* const params, const tpbrt_transform_handle_t transform) {
+												 const tpbrt_params_list_t* const params,
+												 const tpbrt_transform_handle_t transform) {
 		if (wrinkled == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	return tpbrt_texture_read_fbm(wrinkled, params, transform);
+	static const tpbrt_string_t OctavesStr		= TPBRT_STRING_INIT("octaves");
+	static const tpbrt_string_t RoughnessStr	= TPBRT_STRING_INIT("roughness");
+
+	static const tpbrt_uint_t OctavesDefault	= 8u;
+	static const tpbrt_float_t RoughnessDefault = 0.5f;
+
+	wrinkled->transform							= transform;
+
+	const tpbrt_error_t err = tpbrt_params_list_get_uint(params, OctavesStr, OctavesDefault, &wrinkled->octaves);
+		if (err != TPBRT_ERROR_NONE) { return err; }
+
+	return tpbrt_params_list_get_float(params, RoughnessStr, RoughnessDefault, &wrinkled->roughness);
 }
 
 /**
@@ -477,10 +486,21 @@ static tpbrt_error_t tpbrt_texture_read_wrinkled(tpbrt_texture_wrinkled_params_t
  * @ingroup texture-private
  */
 static tpbrt_error_t tpbrt_texture_read_windy(tpbrt_texture_windy_params_t* const windy, const tpbrt_params_list_t* const params,
-  const tpbrt_transform_handle_t transform) {
+											  const tpbrt_transform_handle_t transform) {
 		if (windy == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	return tpbrt_texture_read_fbm(windy, params, transform);
+	static const tpbrt_string_t OctavesStr		= TPBRT_STRING_INIT("octaves");
+	static const tpbrt_string_t RoughnessStr	= TPBRT_STRING_INIT("roughness");
+
+	static const tpbrt_uint_t OctavesDefault	= 8u;
+	static const tpbrt_float_t RoughnessDefault = 0.5f;
+
+	windy->transform							= transform;
+
+	const tpbrt_error_t err						= tpbrt_params_list_get_uint(params, OctavesStr, OctavesDefault, &windy->octaves);
+		if (err != TPBRT_ERROR_NONE) { return err; }
+
+	return tpbrt_params_list_get_float(params, RoughnessStr, RoughnessDefault, &windy->roughness);
 }
 
 /**
@@ -509,7 +529,7 @@ static tpbrt_bool_t tpbrt_texture_has_png_extension(const tpbrt_string_t file_na
  * @ingroup texture-private
  */
 static tpbrt_error_t tpbrt_texture_read_image_map(tpbrt_texture_image_map_params_t* const image_map,
-  const tpbrt_params_list_t* const params) {
+												  const tpbrt_params_list_t* const params) {
 		if (image_map == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	static const tpbrt_string_t FileNameStr			= TPBRT_STRING_INIT("filename");
@@ -594,7 +614,8 @@ static tpbrt_error_t tpbrt_texture_read_image_map(tpbrt_texture_image_map_params
  * @ingroup texture-private
  */
 static tpbrt_error_t tpbrt_texture_read_marble(tpbrt_texture_marble_params_t* const marble,
-  const tpbrt_params_list_t* const params, const tpbrt_transform_handle_t transform) {
+											   const tpbrt_params_list_t* const params,
+											   const tpbrt_transform_handle_t transform) {
 		if (marble == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	marble->transform							= transform;
@@ -632,7 +653,7 @@ static tpbrt_error_t tpbrt_texture_read_marble(tpbrt_texture_marble_params_t* co
  * @ingroup texture-private
  */
 static tpbrt_error_t tpbrt_texture_read_mix(tpbrt_texture_mix_params_t* const mix, const tpbrt_params_list_t* const params,
-  const tpbrt_textures_list_t* const textures, const tpbrt_texture_type_t type) {
+											const tpbrt_textures_list_t* const textures, const tpbrt_texture_type_t type) {
 		if (mix == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	static const tpbrt_string_t Tex1Str				  = TPBRT_STRING_INIT("tex1");
@@ -650,7 +671,7 @@ static tpbrt_error_t tpbrt_texture_read_mix(tpbrt_texture_mix_params_t* const mi
 		if (err != TPBRT_ERROR_NONE) { return err; }
 
 	return tpbrt_params_list_get_texture_of_type(params, AmountStr, textures, TPBRT_TEXTURE_TYPE_FLOAT, &AmountDefault,
-	  &mix->amount);
+												 &mix->amount);
 }
 
 /**
@@ -704,7 +725,7 @@ static tpbrt_error_t tpbrt_texture_read_ptex(tpbrt_texture_ptex_params_t* const 
  * @ingroup texture-private
  */
 static tpbrt_error_t tpbrt_texture_read_scale(tpbrt_texture_scale_params_t* const scale, const tpbrt_params_list_t* const params,
-  const tpbrt_textures_list_t* const textures, const tpbrt_texture_type_t type) {
+											  const tpbrt_textures_list_t* const textures, const tpbrt_texture_type_t type) {
 		if (scale == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	static const tpbrt_string_t TexStr				 = TPBRT_STRING_INIT("tex");
@@ -717,12 +738,12 @@ static tpbrt_error_t tpbrt_texture_read_scale(tpbrt_texture_scale_params_t* cons
 		if (err != TPBRT_ERROR_NONE) { return err; }
 
 	return tpbrt_params_list_get_texture_of_type(params, ScaleStr, textures, TPBRT_TEXTURE_TYPE_FLOAT, &ScaleDefault,
-	  &scale->scale);
+												 &scale->scale);
 }
 
 tpbrt_error_t tpbrt_texture_init(const tpbrt_string_t name, const tpbrt_string_t type_str, const tpbrt_string_t class_str,
-  const tpbrt_params_list_t* const params, const tpbrt_textures_list_t* const textures, const tpbrt_transform_handle_t transform,
-  tpbrt_texture_t* const texture) {
+								 const tpbrt_params_list_t* const params, const tpbrt_textures_list_t* const textures,
+								 const tpbrt_transform_handle_t transform, tpbrt_texture_t* const texture) {
 		if (texture == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 		if (memset(texture, 0, sizeof(tpbrt_texture_t)) == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
@@ -805,7 +826,7 @@ tpbrt_error_t tpbrt_texture_init(const tpbrt_string_t name, const tpbrt_string_t
 				err = tpbrt_texture_read_bilerp(&texture->as.bilerp, params, textures, texture->type);
 				break;
 			}
-			case TPBRT_TEXTURE_CLASS_CHECKER_BOARD: {
+			case TPBRT_TEXTURE_CLASS_CHECKERBOARD: {
 				err = tpbrt_texture_read_checkerboard(&texture->as.checkerboard, params, textures, texture->type, transform);
 				break;
 			}
@@ -895,7 +916,7 @@ void tpbrt_texture_free(tpbrt_texture_t* const texture) {
 				tpbrt_texture_handle_free(&texture->as.scale.tex);
 				break;
 			}
-			case TPBRT_TEXTURE_CLASS_CHECKER_BOARD: {
+			case TPBRT_TEXTURE_CLASS_CHECKERBOARD: {
 				tpbrt_texture_handle_free(&texture->as.checkerboard.tex1);
 				tpbrt_texture_handle_free(&texture->as.checkerboard.tex2);
 				break;
@@ -949,20 +970,20 @@ tpbrt_error_t tpbrt_textures_list_append(tpbrt_textures_list_t* const textures_l
 	textures_list->textures = new_list;
 	textures_list->count	= idx + 1u;
 
-	const tpbrt_error_t err = tpbrt_name_index_insert(&textures_list->names,
-	  &(TPBRT_NAME_INDEX_VIEW(new_list, idx + 1u, tpbrt_texture_t)), (tpbrt_idx_t)idx);
+	const tpbrt_error_t err = tpbrt_name_index_insert(
+	  &textures_list->names, &(TPBRT_NAME_INDEX_VIEW(new_list, idx + 1u, tpbrt_texture_t)), (tpbrt_idx_t)idx);
 		// the list owns the element only when it is fully registered
 		if (err != TPBRT_ERROR_NONE) { textures_list->count = idx; }
 	return err;
 }
 
 tpbrt_error_t tpbrt_textures_list_get(const tpbrt_textures_list_t* const textures_list, const tpbrt_string_t texture_name,
-  const tpbrt_texture_t** const texture) {
+									  const tpbrt_texture_t** const texture) {
 		if (texture == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	const tpbrt_idx_t idx = tpbrt_name_index_find(&textures_list->names,
-	  &(TPBRT_NAME_INDEX_VIEW(textures_list->textures, textures_list->count, tpbrt_texture_t)), texture_name, TPBRT_NULL,
-	  TPBRT_NULL);
+	const tpbrt_idx_t idx = tpbrt_name_index_find(
+	  &textures_list->names, &(TPBRT_NAME_INDEX_VIEW(textures_list->textures, textures_list->count, tpbrt_texture_t)),
+	  texture_name, TPBRT_NULL, TPBRT_NULL);
 		if (idx == TPBRT_IDX_INVALID) {
 			*texture = TPBRT_NULL;
 			return TPBRT_ERROR_NOT_FOUND;
@@ -977,11 +998,11 @@ tpbrt_error_t tpbrt_textures_list_shrink_to_fit(tpbrt_textures_list_t* const tex
 
 	textures_list->textures = tpbrt_array_shrink_to_fit(textures_list->textures, textures_list->count, sizeof(tpbrt_texture_t));
 	return tpbrt_name_index_shrink(&textures_list->names,
-	  &(TPBRT_NAME_INDEX_VIEW(textures_list->textures, textures_list->count, tpbrt_texture_t)));
+								   &(TPBRT_NAME_INDEX_VIEW(textures_list->textures, textures_list->count, tpbrt_texture_t)));
 }
 
 tpbrt_error_t tpbrt_textures_list_get_handle(const tpbrt_textures_list_t* const textures_list, const tpbrt_string_t texture_name,
-  tpbrt_texture_handle_t* const texture_handle) {
+											 tpbrt_texture_handle_t* const texture_handle) {
 		if (texture_handle == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	const tpbrt_texture_t* texture;
@@ -1007,7 +1028,8 @@ static tpbrt_bool_t tpbrt_texture_has_type(const void* const element, const void
 }
 
 tpbrt_error_t tpbrt_textures_list_get_handle_with_type(const tpbrt_textures_list_t* const textures_list,
-  const tpbrt_string_t texture_name, const tpbrt_texture_type_t type, tpbrt_texture_handle_t* const texture_handle) {
+													   const tpbrt_string_t texture_name, const tpbrt_texture_type_t type,
+													   tpbrt_texture_handle_t* const texture_handle) {
 		if (texture_handle == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	const tpbrt_name_index_view_t view = TPBRT_NAME_INDEX_VIEW(textures_list->textures, textures_list->count, tpbrt_texture_t);
@@ -1025,10 +1047,10 @@ tpbrt_error_t tpbrt_textures_list_get_handle_with_type(const tpbrt_textures_list
 }
 
 tpbrt_bool_t tpbrt_textures_list_contains(const tpbrt_textures_list_t* const textures_list, const tpbrt_string_t texture_name,
-  const tpbrt_texture_type_t type) {
+										  const tpbrt_texture_type_t type) {
 	return tpbrt_name_index_find(&textures_list->names,
-			 &(TPBRT_NAME_INDEX_VIEW(textures_list->textures, textures_list->count, tpbrt_texture_t)), texture_name,
-			 tpbrt_texture_has_type, &type) != TPBRT_IDX_INVALID ?
+								 &(TPBRT_NAME_INDEX_VIEW(textures_list->textures, textures_list->count, tpbrt_texture_t)),
+								 texture_name, tpbrt_texture_has_type, &type) != TPBRT_IDX_INVALID ?
 			 TPBRT_TRUE :
 			 TPBRT_FALSE;
 }
@@ -1055,12 +1077,12 @@ tpbrt_bool_t tpbrt_textures_list_empty(const tpbrt_textures_list_t* const textur
 #pragma region API
 
 tpbrt_error_t tpbrt_get_texture_by_name(const tpbrt_textures_list_t* const textures, const tpbrt_string_t name,
-  const tpbrt_texture_t** const texture) {
+										const tpbrt_texture_t** const texture) {
 	return tpbrt_textures_list_get(textures, name, texture);
 }
 
 tpbrt_error_t tpbrt_get_texture_by_handle(const tpbrt_textures_list_t* const textures, const tpbrt_texture_handle_t* const handle,
-  const tpbrt_texture_t** const texture) {
+										  const tpbrt_texture_t** const texture) {
 		if (texture == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 		if (handle->value_type != TPBRT_TEXTURE_HANDLE_VALUE_TYPE_TEXTURE_IDX) {

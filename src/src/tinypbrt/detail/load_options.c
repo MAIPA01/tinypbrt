@@ -28,7 +28,7 @@
  * @ingroup load-options-private
  */
 static tpbrt_error_t tpbrt_load_settings_segments(const tpbrt_uint_t value, const tpbrt_uint_t default_value,
-  const tpbrt_uint_t min_value, tpbrt_uint_t* const out) {
+												  const tpbrt_uint_t min_value, tpbrt_uint_t* const out) {
 		if (value == 0u) {
 			*out = default_value;
 			return TPBRT_ERROR_NONE;
@@ -44,7 +44,7 @@ static tpbrt_error_t tpbrt_load_settings_segments(const tpbrt_uint_t value, cons
  * @ingroup load-options-private
  */
 static tpbrt_error_t tpbrt_load_settings_init_segments(const tpbrt_load_options_t* const src,
-  tpbrt_load_settings_t* const settings) {
+													   tpbrt_load_settings_t* const settings) {
 	// curves: 0 stays 0, the default depends on the curve (its splitdepth, ribbon or tube)
 	static const tpbrt_uint_t PerCurveDefault = 0u;
 	static const tpbrt_uint_t CurveMin		  = 1u;
@@ -59,34 +59,34 @@ static tpbrt_error_t tpbrt_load_settings_init_segments(const tpbrt_load_options_
 	static const tpbrt_uint_t SphereVMin	  = 2u;
 
 	tpbrt_error_t err = tpbrt_load_settings_segments(TPBRT_LOAD_OPTIONS_GET(src, curve_segments), PerCurveDefault, CurveMin,
-	  &settings->curve_segments);
+													 &settings->curve_segments);
 		if (err == TPBRT_ERROR_NONE) {
 			err = tpbrt_load_settings_segments(TPBRT_LOAD_OPTIONS_GET(src, curve_width_segments), PerCurveDefault, CurveMin,
-			  &settings->curve_width_segments);
+											   &settings->curve_width_segments);
 		}
 		if (err == TPBRT_ERROR_NONE) {
 			err = tpbrt_load_settings_segments(TPBRT_LOAD_OPTIONS_GET(src, cylinder_u_segments), AroundDefault, AroundMin,
-			  &settings->cylinder_u_segments);
+											   &settings->cylinder_u_segments);
 		}
 		if (err == TPBRT_ERROR_NONE) {
 			err = tpbrt_load_settings_segments(TPBRT_LOAD_OPTIONS_GET(src, cylinder_v_segments), AlongDefault, AlongMin,
-			  &settings->cylinder_v_segments);
+											   &settings->cylinder_v_segments);
 		}
 		if (err == TPBRT_ERROR_NONE) {
 			err = tpbrt_load_settings_segments(TPBRT_LOAD_OPTIONS_GET(src, disk_u_segments), AroundDefault, AroundMin,
-			  &settings->disk_u_segments);
+											   &settings->disk_u_segments);
 		}
 		if (err == TPBRT_ERROR_NONE) {
 			err = tpbrt_load_settings_segments(TPBRT_LOAD_OPTIONS_GET(src, disk_v_segments), AlongDefault, AlongMin,
-			  &settings->disk_v_segments);
+											   &settings->disk_v_segments);
 		}
 		if (err == TPBRT_ERROR_NONE) {
 			err = tpbrt_load_settings_segments(TPBRT_LOAD_OPTIONS_GET(src, sphere_u_segments), AroundDefault, AroundMin,
-			  &settings->sphere_u_segments);
+											   &settings->sphere_u_segments);
 		}
 		if (err == TPBRT_ERROR_NONE) {
 			err = tpbrt_load_settings_segments(TPBRT_LOAD_OPTIONS_GET(src, sphere_v_segments), SphereVDefault, SphereVMin,
-			  &settings->sphere_v_segments);
+											   &settings->sphere_v_segments);
 		}
 	return err;
 }
@@ -96,7 +96,7 @@ static tpbrt_error_t tpbrt_load_settings_init_segments(const tpbrt_load_options_
  * @ingroup load-options-private
  */
 static tpbrt_error_t tpbrt_load_settings_init_texture_images(const tpbrt_load_options_t* const src,
-  tpbrt_load_settings_t* const settings) {
+															 tpbrt_load_settings_t* const settings) {
 	static const tpbrt_uint_t DefaultSize = 512u;
 	const tpbrt_uint_t width			  = TPBRT_LOAD_OPTIONS_GET(src, texture_image_width);
 	const tpbrt_uint_t height			  = TPBRT_LOAD_OPTIONS_GET(src, texture_image_height);

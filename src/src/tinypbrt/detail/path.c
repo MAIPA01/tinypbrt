@@ -78,7 +78,7 @@ static tpbrt_size_t tpbrt_path_root_length(tpbrt_char_t* const path, const tpbrt
  * @ingroup path-private
  */
 static void tpbrt_path_append_segment(tpbrt_char_t* const path, const tpbrt_size_t root, tpbrt_size_t* const out,
-  const tpbrt_size_t begin, const tpbrt_size_t length, const tpbrt_bool_t separator) {
+									  const tpbrt_size_t begin, const tpbrt_size_t length, const tpbrt_bool_t separator) {
 		if (length == 0u || (length == 1u && path[begin] == '.')) { return; }
 
 		if (length == 2u && path[begin] == '.' && path[begin + 1u] == '.') {
@@ -182,7 +182,7 @@ tpbrt_error_t tpbrt_path_absolute_directory(const tpbrt_char_t* const directory,
 }
 
 tpbrt_error_t tpbrt_path_resolve(const tpbrt_string_t absolute_directory, const tpbrt_string_t path,
-  tpbrt_string_t* const out_path) {
+								 tpbrt_string_t* const out_path) {
 		if (out_path == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 		if (tpbrt_path_is_absolute(path) == TPBRT_TRUE) { return tpbrt_path_join(path, TPBRT_EMPTY_STRING, out_path); }

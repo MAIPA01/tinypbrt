@@ -130,7 +130,7 @@ typedef struct tpbrt_texgen_point_t {
  * @ingroup texture-image-private
  */
 static tpbrt_bool_t tpbrt_texgen_uses_mapping(const tpbrt_texture_class_t tex_class) {
-	return tex_class == TPBRT_TEXTURE_CLASS_BILERP || tex_class == TPBRT_TEXTURE_CLASS_CHECKER_BOARD ||
+	return tex_class == TPBRT_TEXTURE_CLASS_BILERP || tex_class == TPBRT_TEXTURE_CLASS_CHECKERBOARD ||
 			   tex_class == TPBRT_TEXTURE_CLASS_DOTS || tex_class == TPBRT_TEXTURE_CLASS_IMAGE_MAP ?
 			 TPBRT_TRUE :
 			 TPBRT_FALSE;
@@ -144,7 +144,7 @@ static tpbrt_bool_t tpbrt_texgen_uses_mapping(const tpbrt_texture_class_t tex_cl
  * @ingroup texture-image-private
  */
 static tpbrt_uint_t tpbrt_texgen_handles(const tpbrt_texture_t* const texture,
-  const tpbrt_texture_handle_t* out_handles[TPBRT_TEXGEN_MAX_INPUTS]) {
+										 const tpbrt_texture_handle_t* out_handles[TPBRT_TEXGEN_MAX_INPUTS]) {
 	static const tpbrt_uint_t Checkerboard2D = 2u;
 		switch (texture->tex_class) {
 		case TPBRT_TEXTURE_CLASS_CONSTANT:	 out_handles[0] = &texture->as.constant.value; return 1u;
@@ -156,7 +156,7 @@ static tpbrt_uint_t tpbrt_texgen_handles(const tpbrt_texture_t* const texture,
 				out_handles[3] = &texture->as.bilerp.v11;
 				return TPBRT_TEXGEN_MAX_INPUTS;
 			}
-			case TPBRT_TEXTURE_CLASS_CHECKER_BOARD: {
+			case TPBRT_TEXTURE_CLASS_CHECKERBOARD: {
 					if (texture->as.checkerboard.dimension != Checkerboard2D) { return 0u; }
 				out_handles[0] = &texture->as.checkerboard.tex1;
 				out_handles[1] = &texture->as.checkerboard.tex2;
@@ -193,7 +193,8 @@ static tpbrt_uint_t tpbrt_texgen_handles(const tpbrt_texture_t* const texture,
  * @ingroup texture-image-private
  */
 static tpbrt_error_t tpbrt_texgen_resolve_input(const tpbrt_texgen_t* const gen, const tpbrt_size_t idx,
-  const tpbrt_texture_handle_t* const handle, tpbrt_texgen_input_t* const out_input, tpbrt_bool_t* const out_ok) {
+												const tpbrt_texture_handle_t* const handle, tpbrt_texgen_input_t* const out_input,
+												tpbrt_bool_t* const out_ok) {
 	out_input->texture = TPBRT_TEXTURE_IDX_INVALID;
 		if (handle->value_type == TPBRT_TEXTURE_HANDLE_VALUE_TYPE_TEXTURE_IDX) {
 			const tpbrt_texture_idx_t input = handle->as.texture_idx;
@@ -206,7 +207,7 @@ static tpbrt_error_t tpbrt_texgen_resolve_input(const tpbrt_texgen_t* const gen,
 	const tpbrt_texture_t* const texture = &gen->textures->textures[idx];
 	tpbrt_rgb_t rgb;
 	const tpbrt_error_t err = tpbrt_spectrum_to_rgb(&handle->as.spectrum, gen->settings->base_directory, texture->color_space,
-	  TPBRT_SPECTRUM_USAGE_REFLECTANCE, &rgb);
+													TPBRT_SPECTRUM_USAGE_REFLECTANCE, &rgb);
 		if (err != TPBRT_ERROR_NONE) { return err; }
 	out_input->value.c[0] = rgb.r;
 	out_input->value.c[1] = rgb.g;
@@ -230,15 +231,20 @@ static tpbrt_uint_t tpbrt_texgen_clamp_size(const tpbrt_float_t size) {
  * @ingroup texture-image-private
  */
 static void tpbrt_texgen_prepare_image_map(const tpbrt_texgen_t* const gen, const tpbrt_size_t idx,
-  tpbrt_texgen_node_t* const node) {
-	static const tpbrt_uint_t MaxChannels = 4u;
+										   tpbrt_texgen_node_t* const node) {
+	static const tpbrt_image_channels_t MaxChannels = TPBRT_IMAGE_CHANNELS_RGB_ALPHA;
 		if (gen->images == TPBRT_NULL || gen->images->textures == TPBRT_NULL) { return; }
 
-	const tpbrt_idx_t image_idx = gen->images->textures[idx];
-		if (image_idx == TPBRT_IMAGE_IDX_INVALID) { return; }
+	const tpbrt_image_handle_t image_handle = gen->images->textures[idx];
+		if (image_handle.image_idx == TPBRT_IMAGE_IDX_INVALID) { return; }
 
-	const tpbrt_image_t* const image = &gen->images->images[image_idx];
-		if (image->pixels == TPBRT_NULL || image->channels == 0u || image->channels > MaxChannels) { return; }
+	const tpbrt_image_t* const image = &gen->images->images[image_handle.image_idx];
+		if ((image->format == TPBRT_IMAGE_FORMAT_U8 && image->u8_pixels == TPBRT_NULL) ||
+			(image->format == TPBRT_IMAGE_FORMAT_U16 && image->u16_pixels == TPBRT_NULL) ||
+			(image->format == TPBRT_IMAGE_FORMAT_F32 && image->f32_pixels == TPBRT_NULL) || image->channels == 0u ||
+			image->channels > MaxChannels) {
+			return;
+		}
 
 	const tpbrt_texture_mapping_uv_params_t* const uv = &node->texture->mapping_as.uv;
 	node->source.image								  = image;
@@ -270,7 +276,7 @@ static void tpbrt_texgen_combined_resolution(const tpbrt_texgen_t* const gen, tp
  * @ingroup texture-image-private
  */
 static tpbrt_error_t tpbrt_texgen_prepare_inputs(const tpbrt_texgen_t* const gen, const tpbrt_size_t idx,
-  tpbrt_texgen_node_t* const node) {
+												 tpbrt_texgen_node_t* const node) {
 	const tpbrt_texture_handle_t* handles[TPBRT_TEXGEN_MAX_INPUTS] = { TPBRT_NULL, TPBRT_NULL, TPBRT_NULL, TPBRT_NULL };
 	node->inputs_count											   = tpbrt_texgen_handles(node->texture, handles);
 		if (node->inputs_count == 0u) { return TPBRT_ERROR_NONE; }
@@ -347,13 +353,13 @@ static tpbrt_bool_t tpbrt_texgen_wanted(const tpbrt_texgen_t* const gen, const t
  * @ingroup texture-image-private
  */
 static tpbrt_bool_t tpbrt_texgen_resolution(const tpbrt_texgen_t* const gen, const tpbrt_size_t idx,
-  tpbrt_uint_t* const out_width, tpbrt_uint_t* const out_height) {
+											tpbrt_uint_t* const out_width, tpbrt_uint_t* const out_height) {
 	*out_width	= gen->nodes[idx].width;
 	*out_height = gen->nodes[idx].height;
 		if (gen->settings->texture_image_resolution == TPBRT_NULL) { return TPBRT_TRUE; }
 
 		if (gen->settings->texture_image_resolution(gen->settings->texture_image_user_data, gen->textures, idx, out_width,
-			  out_height) == TPBRT_FALSE ||
+													out_height) == TPBRT_FALSE ||
 			*out_width == 0u || *out_height == 0u) {
 			return TPBRT_FALSE;
 		}
@@ -418,14 +424,14 @@ static tpbrt_error_t tpbrt_texgen_make_source(tpbrt_texgen_node_t* const node) {
 #pragma region EVALUATION
 
 static void tpbrt_texgen_eval(const tpbrt_texgen_t* gen, tpbrt_texture_idx_t idx, const tpbrt_texgen_point_t* point,
-  tpbrt_texgen_value_t* out);
+							  tpbrt_texgen_value_t* out);
 
 /**
  * @brief Value of an input at a point.
  * @ingroup texture-image-private
  */
 static tpbrt_texgen_value_t tpbrt_texgen_input(const tpbrt_texgen_t* const gen, const tpbrt_texgen_input_t* const input,
-  const tpbrt_texgen_point_t* const point) {
+											   const tpbrt_texgen_point_t* const point) {
 		if (input->texture == TPBRT_TEXTURE_IDX_INVALID) { return input->value; }
 	tpbrt_texgen_value_t value;
 	tpbrt_texgen_eval(gen, input->texture, point, &value);
@@ -465,7 +471,7 @@ static tpbrt_float_t tpbrt_texgen_checker_filtered(const tpbrt_float_t x, const 
 			return fmodf(floorf(x), Two) == 0.0f ? 1.0f : -1.0f;
 		}
 	return (tpbrt_texgen_checker_integral(x + r) - Two * tpbrt_texgen_checker_integral(x) +
-			 tpbrt_texgen_checker_integral(x - r)) /
+			tpbrt_texgen_checker_integral(x - r)) /
 		   (r * r);
 }
 
@@ -475,7 +481,7 @@ static tpbrt_float_t tpbrt_texgen_checker_filtered(const tpbrt_float_t x, const 
  * @ingroup texture-image-private
  */
 static tpbrt_float_t tpbrt_texgen_checkerboard_weight(const tpbrt_texture_mapping_uv_params_t* const uv,
-  const tpbrt_texgen_point_t* const point) {
+													  const tpbrt_texgen_point_t* const point) {
 	static const tpbrt_float_t FilterScale = 1.5f;
 	static const tpbrt_float_t Half		   = 0.5f;
 	const tpbrt_float_t s				   = uv->u_scale * point->u + uv->u_delta;
@@ -516,8 +522,8 @@ static tpbrt_bool_t tpbrt_texgen_inside_dot(const tpbrt_float_t s, const tpbrt_f
  * @return TPBRT_FALSE when the texel is black (TPBRT_TEXTURE_WRAP_BLACK outside of the image).
  * @ingroup texture-image-private
  */
-static tpbrt_bool_t tpbrt_texgen_wrap(const tpbrt_texture_wrap_t wrap, long long* const coord, const tpbrt_uint_t size) {
-	const long long n = (long long)size;
+static tpbrt_bool_t tpbrt_texgen_wrap(const tpbrt_texture_wrap_t wrap, tpbrt_longlong_t* const coord, const tpbrt_uint_t size) {
+	const tpbrt_longlong_t n = (tpbrt_longlong_t)size;
 		switch (wrap) {
 		case TPBRT_TEXTURE_WRAP_BLACK:	   return *coord >= 0 && *coord < n ? TPBRT_TRUE : TPBRT_FALSE;
 			case TPBRT_TEXTURE_WRAP_CLAMP: {
@@ -534,8 +540,8 @@ static tpbrt_bool_t tpbrt_texgen_wrap(const tpbrt_texture_wrap_t wrap, long long
  * texture averages rgb, or takes the alpha (tpbrt_texgen_source_t::use_alpha).
  * @ingroup texture-image-private
  */
-static tpbrt_texgen_value_t tpbrt_texgen_texel(const tpbrt_texgen_node_t* const node, long long x, long long y) {
-	static const tpbrt_uint_t Rgb			  = 3u;
+static tpbrt_texgen_value_t tpbrt_texgen_texel(const tpbrt_texgen_node_t* const node, tpbrt_longlong_t x, tpbrt_longlong_t y) {
+	static const tpbrt_image_channels_t Rgb	  = TPBRT_IMAGE_CHANNELS_RGB;
 	const tpbrt_texgen_source_t* const source = &node->source;
 	const tpbrt_image_t* const image		  = &source->linear;
 	const tpbrt_texture_wrap_t wrap			  = node->texture->as.image_map.wrap;
@@ -568,20 +574,20 @@ static tpbrt_texgen_value_t tpbrt_texgen_texel(const tpbrt_texgen_node_t* const 
  * @ingroup texture-image-private
  */
 static tpbrt_texgen_value_t tpbrt_texgen_sample(const tpbrt_texgen_node_t* const node, const tpbrt_float_t s,
-  const tpbrt_float_t t) {
+												const tpbrt_float_t t) {
 	const tpbrt_image_t* const image = &node->source.linear;
 	const tpbrt_float_t x			 = s * (tpbrt_float_t)image->width - 0.5f;
 	const tpbrt_float_t y			 = t * (tpbrt_float_t)image->height - 0.5f;
 		if (node->texture->as.image_map.filter == TPBRT_TEXTURE_FILTER_POINT) {
-			return tpbrt_texgen_texel(node, (long long)roundf(x), (long long)roundf(y));
+			return tpbrt_texgen_texel(node, (tpbrt_longlong_t)roundf(x), (tpbrt_longlong_t)roundf(y));
 		}
 
 	const tpbrt_float_t xf		   = floorf(x);
 	const tpbrt_float_t yf		   = floorf(y);
 	const tpbrt_float_t dx		   = x - xf;
 	const tpbrt_float_t dy		   = y - yf;
-	const long long xi			   = (long long)xf;
-	const long long yi			   = (long long)yf;
+	const tpbrt_longlong_t xi	   = (tpbrt_longlong_t)xf;
+	const tpbrt_longlong_t yi	   = (tpbrt_longlong_t)yf;
 	const tpbrt_texgen_value_t v00 = tpbrt_texgen_texel(node, xi, yi);
 	const tpbrt_texgen_value_t v10 = tpbrt_texgen_texel(node, xi + 1, yi);
 	const tpbrt_texgen_value_t v01 = tpbrt_texgen_texel(node, xi, yi + 1);
@@ -595,7 +601,7 @@ static tpbrt_texgen_value_t tpbrt_texgen_sample(const tpbrt_texgen_node_t* const
  * @ingroup texture-image-private
  */
 static tpbrt_texgen_value_t tpbrt_texgen_image_map(const tpbrt_texgen_node_t* const node,
-  const tpbrt_texgen_point_t* const point) {
+												   const tpbrt_texgen_point_t* const point) {
 	const tpbrt_texture_mapping_uv_params_t* const uv = &node->texture->mapping_as.uv;
 	const tpbrt_texture_image_map_params_t* const map = &node->texture->as.image_map;
 	const tpbrt_float_t s							  = uv->u_scale * point->u + uv->u_delta;
@@ -615,22 +621,22 @@ static tpbrt_texgen_value_t tpbrt_texgen_image_map(const tpbrt_texgen_node_t* co
  * @ingroup texture-image-private
  */
 static tpbrt_texgen_value_t tpbrt_texgen_pattern(const tpbrt_texgen_t* const gen, const tpbrt_texgen_node_t* const node,
-  const tpbrt_texgen_point_t* const point) {
+												 const tpbrt_texgen_point_t* const point) {
 	const tpbrt_texture_mapping_uv_params_t* const uv = &node->texture->mapping_as.uv;
 	const tpbrt_float_t s							  = uv->u_scale * point->u + uv->u_delta;
 	const tpbrt_float_t t							  = uv->v_scale * point->v + uv->v_delta;
-	const tpbrt_texgen_value_t zero					  = {
-		{ 0.0f, 0.0f, 0.0f }
-	};
 		switch (node->texture->tex_class) {
 			case TPBRT_TEXTURE_CLASS_BILERP: {
 				const tpbrt_texgen_value_t bottom = tpbrt_texgen_lerp(s, tpbrt_texgen_input(gen, &node->inputs[0], point),
-				  tpbrt_texgen_input(gen, &node->inputs[1], point));
+																	  tpbrt_texgen_input(gen, &node->inputs[1], point));
 				const tpbrt_texgen_value_t top	  = tpbrt_texgen_lerp(s, tpbrt_texgen_input(gen, &node->inputs[2], point),
-				  tpbrt_texgen_input(gen, &node->inputs[3], point));
+																	  tpbrt_texgen_input(gen, &node->inputs[3], point));
 				return tpbrt_texgen_lerp(t, bottom, top);
 			}
-			case TPBRT_TEXTURE_CLASS_CHECKER_BOARD: {
+			case TPBRT_TEXTURE_CLASS_CHECKERBOARD: {
+				const tpbrt_texgen_value_t zero = {
+					{ 0.0f, 0.0f, 0.0f }
+				};
 				// like pbrt-v4, an input with weight 0 is not evaluated
 				const tpbrt_float_t w			= tpbrt_texgen_checkerboard_weight(uv, point);
 				const tpbrt_texgen_value_t tex1 = w != 1.0f ? tpbrt_texgen_input(gen, &node->inputs[0], point) : zero;
@@ -649,7 +655,7 @@ static tpbrt_texgen_value_t tpbrt_texgen_pattern(const tpbrt_texgen_t* const gen
  * @ingroup texture-image-private
  */
 static tpbrt_texgen_value_t tpbrt_texgen_combine(const tpbrt_texgen_t* const gen, const tpbrt_texgen_node_t* const node,
-  const tpbrt_texgen_point_t* const point) {
+												 const tpbrt_texgen_point_t* const point) {
 	const tpbrt_texgen_value_t zero = {
 		{ 0.0f, 0.0f, 0.0f }
 	};
@@ -676,7 +682,7 @@ static tpbrt_texgen_value_t tpbrt_texgen_combine(const tpbrt_texgen_t* const gen
  * @ingroup texture-image-private
  */
 static void tpbrt_texgen_eval(const tpbrt_texgen_t* const gen, const tpbrt_texture_idx_t idx,
-  const tpbrt_texgen_point_t* const point, tpbrt_texgen_value_t* const out) {
+							  const tpbrt_texgen_point_t* const point, tpbrt_texgen_value_t* const out) {
 	const tpbrt_texgen_node_t* const node = &gen->nodes[idx];
 		switch (node->texture->tex_class) {
 		case TPBRT_TEXTURE_CLASS_CONSTANT:	*out = node->inputs[0].value; break;
@@ -700,7 +706,7 @@ static void tpbrt_texgen_eval(const tpbrt_texgen_t* const gen, const tpbrt_textu
  * @ingroup texture-image-private
  */
 static tpbrt_error_t tpbrt_texgen_render(const tpbrt_texgen_t* const gen, const tpbrt_size_t idx, const tpbrt_uint_t width,
-  const tpbrt_uint_t height, tpbrt_image_t* const out_image) {
+										 const tpbrt_uint_t height, tpbrt_image_t* const out_image) {
 	const tpbrt_texture_t* const texture = gen->nodes[idx].texture;
 	const tpbrt_uint_t channels			 = texture->type == TPBRT_TEXTURE_TYPE_SPECTRUM ? TPBRT_TEXGEN_CHANNELS : 1u;
 	// at most TPBRT_TEXTURE_IMAGE_MAX_SIZE^2 * 3 values, which fits in 32 bits, the bytes may not
@@ -746,7 +752,7 @@ static tpbrt_error_t tpbrt_texgen_render(const tpbrt_texgen_t* const gen, const 
  * @ingroup texture-image-private
  */
 static tpbrt_error_t tpbrt_texgen_plan(const tpbrt_texgen_t* const gen, tpbrt_scene_texture_images_t* const ext,
-  tpbrt_size_t* const out_count) {
+									   tpbrt_size_t* const out_count) {
 	const tpbrt_size_t count = gen->textures->count;
 	*out_count				 = 0u;
 		for (tpbrt_size_t i = 0u; i < count; ++i) {
@@ -759,10 +765,10 @@ static tpbrt_error_t tpbrt_texgen_plan(const tpbrt_texgen_t* const gen, tpbrt_sc
 			tpbrt_uint_t width	= 0u;
 			tpbrt_uint_t height = 0u;
 				if (tpbrt_texgen_resolution(gen, i, &width, &height) == TPBRT_FALSE) { continue; }
-			gen->nodes[i].width	 = width;
-			gen->nodes[i].height = height;
-			gen->nodes[i].needed = TPBRT_TRUE;
-			ext->textures[i]	 = (tpbrt_idx_t)(*out_count)++;
+			gen->nodes[i].width		   = width;
+			gen->nodes[i].height	   = height;
+			gen->nodes[i].needed	   = TPBRT_TRUE;
+			ext->textures[i].image_idx = (tpbrt_idx_t)(*out_count)++;
 		}
 	tpbrt_texgen_mark_inputs(gen);
 		for (tpbrt_size_t i = 0u; i < count; ++i) {
@@ -781,7 +787,7 @@ static tpbrt_error_t tpbrt_texgen_plan(const tpbrt_texgen_t* const gen, tpbrt_sc
  * @ingroup texture-image-private
  */
 static tpbrt_error_t tpbrt_texgen_render_all(const tpbrt_texgen_t* const gen, tpbrt_scene_texture_images_t* const ext,
-  const tpbrt_size_t images_count) {
+											 const tpbrt_size_t images_count) {
 		if (images_count == 0u) { return TPBRT_ERROR_NONE; }
 	ext->images = tpbrt_calloc(images_count, sizeof(tpbrt_image_t));
 		if (ext->images == TPBRT_NULL) { return TPBRT_ERROR_OUT_OF_MEMORY; }
@@ -789,9 +795,9 @@ static tpbrt_error_t tpbrt_texgen_render_all(const tpbrt_texgen_t* const gen, tp
 
 	tpbrt_error_t err = TPBRT_ERROR_NONE;
 		for (tpbrt_size_t i = 0u; i < gen->textures->count && err == TPBRT_ERROR_NONE; ++i) {
-			const tpbrt_idx_t image_idx = ext->textures[i];
-				if (image_idx == TPBRT_IMAGE_IDX_INVALID) { continue; }
-			err = tpbrt_texgen_render(gen, i, gen->nodes[i].width, gen->nodes[i].height, &ext->images[image_idx]);
+			const tpbrt_texture_image_handle_t image_handle = ext->textures[i];
+				if (image_handle.image_idx == TPBRT_IMAGE_IDX_INVALID) { continue; }
+			err = tpbrt_texgen_render(gen, i, gen->nodes[i].width, gen->nodes[i].height, &ext->images[image_handle.image_idx]);
 		}
 	return err;
 }
@@ -819,14 +825,21 @@ tpbrt_error_t tpbrt_scene_make_texture_images(const tpbrt_load_settings_t* const
 			tpbrt_free(gen.nodes);
 			return TPBRT_ERROR_OUT_OF_MEMORY;
 		}
-		for (tpbrt_size_t i = 0u; i < count; ++i) { ext->textures[i] = TPBRT_IMAGE_IDX_INVALID; }
+		for (tpbrt_size_t i = 0u; i < count; ++i) { ext->textures[i].image_idx = TPBRT_IMAGE_IDX_INVALID; }
 
 	tpbrt_size_t images_count = 0u;
 	tpbrt_error_t err		  = tpbrt_texgen_plan(&gen, ext, &images_count);
 		if (err == TPBRT_ERROR_NONE) { err = tpbrt_texgen_render_all(&gen, ext, images_count); }
 
 		for (tpbrt_size_t i = 0u; i < count; ++i) {
-				if (gen.nodes[i].source.owned == TPBRT_TRUE) { tpbrt_free(gen.nodes[i].source.linear.pixels); }
+				if (gen.nodes[i].source.owned == TPBRT_TRUE) {
+						switch (gen.nodes[i].source.linear.format) {
+						case TPBRT_IMAGE_FORMAT_U8:	 tpbrt_free(gen.nodes[i].source.linear.u8_pixels); break;
+						case TPBRT_IMAGE_FORMAT_U16: tpbrt_free(gen.nodes[i].source.linear.u16_pixels); break;
+						case TPBRT_IMAGE_FORMAT_F32: tpbrt_free(gen.nodes[i].source.linear.f32_pixels); break;
+						default:					 break;
+						}
+				}
 		}
 	tpbrt_free(gen.nodes);
 	return err;

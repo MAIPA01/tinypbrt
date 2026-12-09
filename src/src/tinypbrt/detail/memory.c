@@ -2,6 +2,8 @@
 
 #include <tinypbrt/detail/memory_internal.h>
 
+#include <tinypbrt/detail/math_internal.h>
+
 /**
  * @brief Data in front of every block.
  * @ingroup memory-private
@@ -71,7 +73,7 @@ static tpbrt_memory_header_t* tpbrt_memory_allocate(const tpbrt_allocator_t* con
 }
 
 /**
- * @brief Fills the header of a new block.
+ * @brief Fills the header with a new block.
  * @param header Header or TPBRT_NULL (out of memory).
  * @param size Size of the block without the header.
  * @param allocator Allocator of the block.
@@ -79,7 +81,7 @@ static tpbrt_memory_header_t* tpbrt_memory_allocate(const tpbrt_allocator_t* con
  * @ingroup memory-private
  */
 static void* tpbrt_memory_block_init(tpbrt_memory_header_t* const header, const tpbrt_size_t size,
-  const tpbrt_allocator_t* const allocator) {
+									 const tpbrt_allocator_t* const allocator) {
 		if (header == TPBRT_NULL) { return TPBRT_NULL; }
 	header->block.size		= size;
 	header->block.allocator = allocator;
@@ -119,7 +121,7 @@ void* tpbrt_malloc(const tpbrt_size_t size) {
 }
 
 void* tpbrt_calloc(const tpbrt_size_t count, const tpbrt_size_t size) {
-		if (size != 0u && count > SIZE_MAX / size) { return TPBRT_NULL; }
+		if (size != 0u && count > TPBRT_SIZE_MAX / size) { return TPBRT_NULL; }
 
 	const tpbrt_size_t bytes = tpbrt_memory_block_size(count * size);
 	void* const ptr			 = tpbrt_malloc(bytes);

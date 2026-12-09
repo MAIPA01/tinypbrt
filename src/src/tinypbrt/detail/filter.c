@@ -7,11 +7,8 @@
 
 tpbrt_error_t tpbrt_filter_type_from_string(const tpbrt_string_t type_str, tpbrt_filter_type_t* const type) {
 	static const tpbrt_string_t TypesStrs[TPBRT_FILTER_TYPE_MAX_NUM] = {
-		TPBRT_STRING_INIT("box"),
-		TPBRT_STRING_INIT("gaussian"),
-		TPBRT_STRING_INIT("mitchell"),
-		TPBRT_STRING_INIT("sinc"),
-		TPBRT_STRING_INIT("triangle"),
+		TPBRT_STRING_INIT("box"),  TPBRT_STRING_INIT("gaussian"), TPBRT_STRING_INIT("mitchell"),
+		TPBRT_STRING_INIT("sinc"), TPBRT_STRING_INIT("triangle"),
 	};
 
 		if (type == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
@@ -68,7 +65,7 @@ static tpbrt_error_t tpbrt_filter_read_box(tpbrt_float_t* const default_radius) 
  * @ingroup filter-private
  */
 static tpbrt_error_t tpbrt_filter_read_gaussian(tpbrt_filter_gaussian_params_t* const gaussian,
-  const tpbrt_params_list_t* const params, tpbrt_float_t* const default_radius) {
+												const tpbrt_params_list_t* const params, tpbrt_float_t* const default_radius) {
 		if (gaussian == TPBRT_NULL || default_radius == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	static const tpbrt_string_t SigmaStr	  = TPBRT_STRING_INIT("sigma");
@@ -90,7 +87,7 @@ static tpbrt_error_t tpbrt_filter_read_gaussian(tpbrt_filter_gaussian_params_t* 
  * @ingroup filter-private
  */
 static tpbrt_error_t tpbrt_filter_read_mitchell(tpbrt_filter_mitchell_params_t* const mitchell,
-  const tpbrt_params_list_t* const params, tpbrt_float_t* const default_radius) {
+												const tpbrt_params_list_t* const params, tpbrt_float_t* const default_radius) {
 		if (mitchell == TPBRT_NULL || default_radius == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	static const tpbrt_string_t BStr		  = TPBRT_STRING_INIT("B");
@@ -117,7 +114,7 @@ static tpbrt_error_t tpbrt_filter_read_mitchell(tpbrt_filter_mitchell_params_t* 
  * @ingroup filter-private
  */
 static tpbrt_error_t tpbrt_filter_read_sinc(tpbrt_filter_sinc_params_t* const sinc, const tpbrt_params_list_t* const params,
-  tpbrt_float_t* const default_radius) {
+											tpbrt_float_t* const default_radius) {
 		if (sinc == TPBRT_NULL || default_radius == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	static const tpbrt_string_t TauStr	  = TPBRT_STRING_INIT("tau");
@@ -146,7 +143,7 @@ static tpbrt_error_t tpbrt_filter_read_triangle(tpbrt_float_t* const default_rad
 }
 
 tpbrt_error_t tpbrt_filter_init(const tpbrt_string_t type, const tpbrt_params_list_t* const params,
-  tpbrt_filter_t* const filter) {
+								tpbrt_filter_t* const filter) {
 		if (filter == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 		if (memset(filter, 0, sizeof(tpbrt_filter_t)) == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }

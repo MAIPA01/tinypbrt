@@ -43,7 +43,7 @@ extern "C" {
 	 * @ingroup transform-private
 	 */
 	tpbrt_error_t tpbrt_transforms_list_append(tpbrt_transforms_list_t* transforms_list, const tpbrt_mat4_t* transform,
-	  tpbrt_transform_handle_t* out_handle);
+											   tpbrt_transform_handle_t* out_handle);
 	/**
 	 * @brief Returns transform based on given handle.
 	 * @param transforms_list Transforms list data.
@@ -53,7 +53,7 @@ extern "C" {
 	 * @ingroup transform-private
 	 */
 	tpbrt_error_t tpbrt_transforms_list_get(const tpbrt_transforms_list_t* transforms_list,
-	  tpbrt_transform_handle_t transform_handle, const tpbrt_mat4_t** transform);
+											tpbrt_transform_handle_t transform_handle, const tpbrt_mat4_t** transform);
 	/**
 	 * @brief Frees transform list.
 	 * @param transforms_list Transforms list data.
@@ -104,7 +104,7 @@ extern "C" {
 	 * @ingroup transform-private
 	 */
 	tpbrt_error_t tpbrt_transforms_list_builder_append(tpbrt_transforms_list_builder_t* builder, const tpbrt_mat4_t* transform,
-	  tpbrt_transform_handle_t* out_handle);
+													   tpbrt_transform_handle_t* out_handle);
 	/**
 	 * @brief Appends animated transform to transforms list.
 	 * @param builder Transforms list builder.
@@ -114,7 +114,8 @@ extern "C" {
 	 * @ingroup transform-private
 	 */
 	tpbrt_error_t tpbrt_transforms_list_builder_append_animated(tpbrt_transforms_list_builder_t* builder,
-	  const tpbrt_mat4_animated_t* transform, tpbrt_transform_animated_t* out_transform);
+																const tpbrt_mat4_animated_t* transform,
+																tpbrt_transform_animated_t* out_transform);
 	/**
 	 * @brief Frees transforms list builder.
 	 * @param builder Transforms list builder to free.

@@ -8,12 +8,8 @@
 
 tpbrt_error_t tpbrt_sampler_type_from_string(const tpbrt_string_t type_str, tpbrt_sampler_type_t* const type) {
 	static const tpbrt_string_t TypesStrs[TPBRT_SAMPLER_TYPE_MAX_NUM] = {
-		TPBRT_STRING_INIT("halton"),
-		TPBRT_STRING_INIT("independent"),
-		TPBRT_STRING_INIT("paddedsobol"),
-		TPBRT_STRING_INIT("sobol"),
-		TPBRT_STRING_INIT("stratified"),
-		TPBRT_STRING_INIT("zsobol"),
+		TPBRT_STRING_INIT("halton"), TPBRT_STRING_INIT("independent"), TPBRT_STRING_INIT("paddedsobol"),
+		TPBRT_STRING_INIT("sobol"),	 TPBRT_STRING_INIT("stratified"),  TPBRT_STRING_INIT("zsobol"),
 	};
 
 		if (type == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
@@ -60,7 +56,7 @@ tpbrt_error_t tpbrt_sampler_random_from_string(const tpbrt_string_t random_str, 
  * @ingroup sampler-private
  */
 static tpbrt_error_t tpbrt_sampler_read_pixel_samples(tpbrt_uint_t* const pixel_samples,
-  const tpbrt_params_list_t* const params) {
+													  const tpbrt_params_list_t* const params) {
 		if (pixel_samples == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	static const tpbrt_string_t PixelSamplesStr	  = TPBRT_STRING_INIT("pixelsamples");
@@ -79,7 +75,8 @@ static tpbrt_error_t tpbrt_sampler_read_pixel_samples(tpbrt_uint_t* const pixel_
  * @ingroup sampler-private
  */
 static tpbrt_error_t tpbrt_sampler_read_randomization(tpbrt_sampler_random_t* const randomization,
-  const tpbrt_params_list_t* const params, const tpbrt_sampler_random_t default_random) {
+													  const tpbrt_params_list_t* const params,
+													  const tpbrt_sampler_random_t default_random) {
 		if (randomization == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	static const tpbrt_string_t RandomizationStr	 = TPBRT_STRING_INIT("randomization");
@@ -108,7 +105,7 @@ static tpbrt_error_t tpbrt_sampler_read_randomization(tpbrt_sampler_random_t* co
  * @ingroup sampler-private
  */
 static tpbrt_error_t tpbrt_sampler_read_halton(tpbrt_sampler_halton_params_t* const halton,
-  const tpbrt_params_list_t* const params) {
+											   const tpbrt_params_list_t* const params) {
 		if (halton == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	static const tpbrt_sampler_random_t RandomizationDefault = TPBRT_SAMPLER_RANDOM_PERMUTE_DIGITS;
@@ -131,7 +128,7 @@ static tpbrt_error_t tpbrt_sampler_read_halton(tpbrt_sampler_halton_params_t* co
  * @ingroup sampler-private
  */
 static tpbrt_error_t tpbrt_sampler_read_independent(tpbrt_sampler_independent_params_t* const independent,
-  const tpbrt_params_list_t* const params) {
+													const tpbrt_params_list_t* const params) {
 		if (independent == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	return tpbrt_sampler_read_pixel_samples(&independent->pixel_samples, params);
@@ -145,7 +142,7 @@ static tpbrt_error_t tpbrt_sampler_read_independent(tpbrt_sampler_independent_pa
  * @ingroup sampler-private
  */
 static tpbrt_error_t tpbrt_sampler_read_padded_sobol(tpbrt_sampler_padded_sobol_params_t* const padded_sobol,
-  const tpbrt_params_list_t* const params) {
+													 const tpbrt_params_list_t* const params) {
 		if (padded_sobol == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	static const tpbrt_sampler_random_t RandomizationDefault = TPBRT_SAMPLER_RANDOM_FAST_OWEN;
@@ -169,7 +166,7 @@ static tpbrt_error_t tpbrt_sampler_read_padded_sobol(tpbrt_sampler_padded_sobol_
  * @ingroup sampler-private
  */
 static tpbrt_error_t tpbrt_sampler_read_sobol(tpbrt_sampler_sobol_params_t* const sobol,
-  const tpbrt_params_list_t* const params) {
+											  const tpbrt_params_list_t* const params) {
 		if (sobol == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	static const tpbrt_sampler_random_t RandomizationDefault = TPBRT_SAMPLER_RANDOM_FAST_OWEN;
@@ -193,7 +190,7 @@ static tpbrt_error_t tpbrt_sampler_read_sobol(tpbrt_sampler_sobol_params_t* cons
  * @ingroup sampler-private
  */
 static tpbrt_error_t tpbrt_sampler_read_stratified(tpbrt_sampler_stratified_params_t* const stratified,
-  const tpbrt_params_list_t* const params) {
+												   const tpbrt_params_list_t* const params) {
 		if (stratified == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	static const tpbrt_string_t JitterStr	  = TPBRT_STRING_INIT("jitter");
@@ -223,7 +220,7 @@ static tpbrt_error_t tpbrt_sampler_read_stratified(tpbrt_sampler_stratified_para
  * @ingroup sampler-private
  */
 static tpbrt_error_t tpbrt_sampler_read_z_sobol(tpbrt_sampler_z_sobol_params_t* const z_sobol,
-  const tpbrt_params_list_t* const params) {
+												const tpbrt_params_list_t* const params) {
 		if (z_sobol == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	static const tpbrt_sampler_random_t RandomizationDefault = TPBRT_SAMPLER_RANDOM_FAST_OWEN;
@@ -255,7 +252,7 @@ tpbrt_error_t tpbrt_sampler_init_default(tpbrt_sampler_t* const sampler) {
 }
 
 tpbrt_error_t tpbrt_sampler_init(const tpbrt_string_t type_str, const tpbrt_params_list_t* const params,
-  tpbrt_sampler_t* sampler) {
+								 tpbrt_sampler_t* sampler) {
 		if (sampler == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 		if (memset(sampler, 0, sizeof(tpbrt_sampler_t)) == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }

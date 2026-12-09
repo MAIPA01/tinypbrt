@@ -151,7 +151,7 @@ static void tpbrt_decimal_push_digit(tpbrt_decimal_t* const decimal, const tpbrt
  * @ingroup common-private
  */
 static tpbrt_bool_t tpbrt_decimal_read_exponent(const tpbrt_char_t** const cursor, const tpbrt_char_t* const end,
-  int* const exponent) {
+												int* const exponent) {
 	// clang-format off
 		enum { MAX_EXPONENT = 100000 };
 
@@ -182,8 +182,8 @@ static tpbrt_bool_t tpbrt_decimal_read_exponent(const tpbrt_char_t** const curso
  */
 static tpbrt_double_t tpbrt_decimal_to_double(const tpbrt_decimal_t* const decimal) {
 	// 10^0 .. 10^22 są dokładnie reprezentowalne w double (szybka ścieżka Clingera)
-	static const tpbrt_double_t POW10[] = { 1e0, 1e1, 1e2, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 1e10, 1e11, 1e12, 1e13, 1e14, 1e15,
-		1e16, 1e17, 1e18, 1e19, 1e20, 1e21, 1e22 };
+	static const tpbrt_double_t POW10[] = { 1e0,  1e1,	1e2,  1e3,	1e4,  1e5,	1e6,  1e7,	1e8,  1e9,	1e10, 1e11,
+											1e12, 1e13, 1e14, 1e15, 1e16, 1e17, 1e18, 1e19, 1e20, 1e21, 1e22 };
 
 	enum { MAX_FAST_EXPONENT = 22, MAX_EXACT_DIGITS = 15 };
 
@@ -232,7 +232,7 @@ tpbrt_bool_t tpbrt_read_float_value(const tpbrt_string_t value_str, tpbrt_float_
  * @ingroup common-private
  */
 static tpbrt_bool_t tpbrt_read_digits(const tpbrt_char_t* p, const tpbrt_char_t* const e, const uint64_t max_value,
-  uint64_t* const out_val) {
+									  uint64_t* const out_val) {
 		if (p >= e) { return TPBRT_FALSE; }
 
 	uint64_t value = 0u;
@@ -280,7 +280,7 @@ tpbrt_bool_t tpbrt_read_uint_value(const tpbrt_string_t value_str, tpbrt_uint_t*
 #pragma region STRING
 
 tpbrt_error_t tpbrt_copy_chars(tpbrt_char_t* const dst, const tpbrt_size_t dst_size, const tpbrt_char_t* const src,
-  const tpbrt_size_t n) {
+							   const tpbrt_size_t n) {
 		if (dst == TPBRT_NULL || dst_size == 0u || n >= dst_size || (src == TPBRT_NULL && n > 0u)) {
 			return TPBRT_ERROR_INVALID_STRING;
 		}
@@ -371,7 +371,7 @@ tpbrt_error_t tpbrt_string_copy(tpbrt_string_t* const dst, const tpbrt_string_t 
 }
 
 tpbrt_error_t tpbrt_string_copy_to(const tpbrt_string_t src, tpbrt_char_t* const dst, const tpbrt_size_t dst_size,
-  tpbrt_size_t* const out_size) {
+								   tpbrt_size_t* const out_size) {
 		if (dst == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	const tpbrt_size_t n	= TPBRT_MIN(src.size, dst_size - 1);

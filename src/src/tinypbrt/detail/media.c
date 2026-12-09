@@ -20,11 +20,8 @@
 
 tpbrt_error_t tpbrt_media_type_from_string(const tpbrt_string_t type_str, tpbrt_media_type_t* const type) {
 	static const tpbrt_string_t TypesStrs[TPBRT_MEDIA_TYPE_MAX_NUM] = {
-		TPBRT_STRING_INIT("cloud"),
-		TPBRT_STRING_INIT("homogeneous"),
-		TPBRT_STRING_INIT("nanovdb"),
-		TPBRT_STRING_INIT("rgbgrid"),
-		TPBRT_STRING_INIT("uniformgrid"),
+		TPBRT_STRING_INIT("cloud"),	  TPBRT_STRING_INIT("homogeneous"), TPBRT_STRING_INIT("nanovdb"),
+		TPBRT_STRING_INIT("rgbgrid"), TPBRT_STRING_INIT("uniformgrid"),
 	};
 
 		if (type == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
@@ -49,7 +46,7 @@ tpbrt_error_t tpbrt_media_type_from_string(const tpbrt_string_t type_str, tpbrt_
  * @ingroup media-private
  */
 static tpbrt_error_t tpbrt_media_read_scattering(tpbrt_media_scattering_t* const scattering,
-  const tpbrt_params_list_t* const params) {
+												 const tpbrt_params_list_t* const params) {
 		if (scattering == TPBRT_NULL || params == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	static const tpbrt_string_t PresetStr		= TPBRT_STRING_INIT("preset");
@@ -143,7 +140,7 @@ static tpbrt_error_t tpbrt_media_read_cloud(tpbrt_media_cloud_params_t* const cl
  * @ingroup media-private
  */
 static tpbrt_error_t tpbrt_media_read_homogeneous(tpbrt_media_homogeneous_params_t* const homogeneous,
-  const tpbrt_params_list_t* const params) {
+												  const tpbrt_params_list_t* const params) {
 		if (homogeneous == TPBRT_NULL || params == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	static const tpbrt_string_t GStr		  = TPBRT_STRING_INIT("g");
@@ -179,7 +176,7 @@ static tpbrt_error_t tpbrt_media_read_homogeneous(tpbrt_media_homogeneous_params
  * @ingroup media-private
  */
 static tpbrt_error_t tpbrt_media_read_nano_vdb(tpbrt_media_nano_vdb_params_t* const nano_vdb,
-  const tpbrt_params_list_t* const params) {
+											   const tpbrt_params_list_t* const params) {
 		if (nano_vdb == TPBRT_NULL || params == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	static const tpbrt_string_t GStr					= TPBRT_STRING_INIT("g");
@@ -232,7 +229,7 @@ static tpbrt_error_t tpbrt_media_read_nano_vdb(tpbrt_media_nano_vdb_params_t* co
  * @ingroup media-private
  */
 static tpbrt_error_t tpbrt_media_read_rgb_grid(tpbrt_media_rgb_grid_params_t* const rgb_grid,
-  const tpbrt_params_list_t* const params) {
+											   const tpbrt_params_list_t* const params) {
 		if (rgb_grid == TPBRT_NULL || params == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	static const tpbrt_string_t GStr		  = TPBRT_STRING_INIT("g");
@@ -306,7 +303,7 @@ static tpbrt_error_t tpbrt_media_read_rgb_grid(tpbrt_media_rgb_grid_params_t* co
  * @ingroup media-private
  */
 static tpbrt_error_t tpbrt_media_read_uniform_grid(tpbrt_media_uniform_grid_params_t* const uniform_grid,
-  const tpbrt_params_list_t* const params) {
+												   const tpbrt_params_list_t* const params) {
 		if (uniform_grid == TPBRT_NULL || params == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	static const tpbrt_string_t DensityStr				= TPBRT_STRING_INIT("density");
@@ -387,7 +384,7 @@ static tpbrt_error_t tpbrt_media_read_uniform_grid(tpbrt_media_uniform_grid_para
 }
 
 tpbrt_error_t tpbrt_media_init(const tpbrt_string_t name, const tpbrt_string_t type_str, const tpbrt_params_list_t* const params,
-  const tpbrt_transform_handle_t transform, tpbrt_media_t* const media) {
+							   const tpbrt_transform_handle_t transform, tpbrt_media_t* const media) {
 		if (media == TPBRT_NULL || params == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 		if (memset(media, 0, sizeof(tpbrt_media_t)) == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
@@ -548,11 +545,12 @@ tpbrt_error_t tpbrt_medias_list_append(tpbrt_medias_list_t* const medias_list, c
 }
 
 tpbrt_error_t tpbrt_medias_list_get(const tpbrt_medias_list_t* const medias_list, const tpbrt_string_t media_name,
-  const tpbrt_media_t** const media) {
+									const tpbrt_media_t** const media) {
 		if (media == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	const tpbrt_idx_t idx = tpbrt_name_index_find(&medias_list->names,
-	  &(TPBRT_NAME_INDEX_VIEW(medias_list->medias, medias_list->count, tpbrt_media_t)), media_name, TPBRT_NULL, TPBRT_NULL);
+	const tpbrt_idx_t idx =
+	  tpbrt_name_index_find(&medias_list->names, &(TPBRT_NAME_INDEX_VIEW(medias_list->medias, medias_list->count, tpbrt_media_t)),
+							media_name, TPBRT_NULL, TPBRT_NULL);
 		if (idx == TPBRT_IDX_INVALID) {
 			*media = TPBRT_NULL;
 			return TPBRT_ERROR_NOT_FOUND;
@@ -567,11 +565,11 @@ tpbrt_error_t tpbrt_medias_list_shrink_to_fit(tpbrt_medias_list_t* const medias_
 
 	medias_list->medias = tpbrt_array_shrink_to_fit(medias_list->medias, medias_list->count, sizeof(tpbrt_media_t));
 	return tpbrt_name_index_shrink(&medias_list->names,
-	  &(TPBRT_NAME_INDEX_VIEW(medias_list->medias, medias_list->count, tpbrt_media_t)));
+								   &(TPBRT_NAME_INDEX_VIEW(medias_list->medias, medias_list->count, tpbrt_media_t)));
 }
 
 tpbrt_error_t tpbrt_medias_list_get_handle(const tpbrt_medias_list_t* const medias_list, const tpbrt_string_t media_name,
-  tpbrt_media_handle_t* const media_handle) {
+										   tpbrt_media_handle_t* const media_handle) {
 		if (media_handle == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	const tpbrt_media_t* object;
@@ -608,12 +606,12 @@ tpbrt_bool_t tpbrt_medias_list_empty(const tpbrt_medias_list_t* const medias_lis
 #pragma region API
 
 tpbrt_error_t tpbrt_get_media_by_name(const tpbrt_medias_list_t* const medias, const tpbrt_string_t name,
-  const tpbrt_media_t** const media) {
+									  const tpbrt_media_t** const media) {
 	return tpbrt_medias_list_get(medias, name, media);
 }
 
 tpbrt_error_t tpbrt_get_media_by_handle(const tpbrt_medias_list_t* const medias, const tpbrt_media_handle_t handle,
-  const tpbrt_media_t** const media) {
+										const tpbrt_media_t** const media) {
 		if (media == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 		if (handle.media_idx == TPBRT_MEDIA_IDX_INVALID || handle.media_idx >= medias->count) {

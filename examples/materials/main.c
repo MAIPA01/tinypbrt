@@ -124,7 +124,7 @@ int main(const int argc, char** argv) {
 			printf("  \"" EXAMPLE_STR_FMT "\": %s %s\n", EXAMPLE_STR_ARG(texture->name),
 			  texture->type == TPBRT_TEXTURE_TYPE_FLOAT ? "float" : "spectrum",
 			  EXAMPLE_NAME(example_texture_class_names, texture->tex_class));
-				if (texture->tex_class == TPBRT_TEXTURE_CLASS_CHECKER_BOARD) {
+				if (texture->tex_class == TPBRT_TEXTURE_CLASS_CHECKERBOARD) {
 					printf("    tex1: ");
 					example_print_texture_handle(stdout, scene.textures, &texture->as.checkerboard.tex1);
 					printf("\n    tex2: ");

@@ -63,7 +63,7 @@ extern "C" {
 	 * @ingroup spectrum-convert-private
 	 */
 	tpbrt_error_t tpbrt_spectrum_apply_load_settings(tpbrt_spectrum_t* spectrum, const tpbrt_load_settings_t* settings,
-	  tpbrt_color_space_t color_space, tpbrt_spectrum_usage_t usage);
+													 tpbrt_color_space_t color_space, tpbrt_spectrum_usage_t usage);
 
 	/**
 	 * @brief Converts any spectrum to rgb without changing it (builtin spectra and spectrum files are read as needed).
@@ -77,7 +77,7 @@ extern "C" {
 	 * @ingroup spectrum-convert-private
 	 */
 	tpbrt_error_t tpbrt_spectrum_to_rgb(const tpbrt_spectrum_t* spectrum, tpbrt_string_t base_directory,
-	  tpbrt_color_space_t color_space, tpbrt_spectrum_usage_t usage, tpbrt_rgb_t* out_rgb);
+										tpbrt_color_space_t color_space, tpbrt_spectrum_usage_t usage, tpbrt_rgb_t* out_rgb);
 
 	/**
 	 * @brief Applies the spectrum load options to every spectrum of a material.
@@ -88,7 +88,7 @@ extern "C" {
 	 * @ingroup spectrum-convert-private
 	 */
 	tpbrt_error_t tpbrt_material_apply_spectrum_settings(tpbrt_material_t* material, const tpbrt_load_settings_t* settings,
-	  tpbrt_color_space_t color_space);
+														 tpbrt_color_space_t color_space);
 
 	/**
 	 * @brief Applies the spectrum load options to every spectrum of a texture.
@@ -99,7 +99,7 @@ extern "C" {
 	 * @ingroup spectrum-convert-private
 	 */
 	tpbrt_error_t tpbrt_texture_apply_spectrum_settings(tpbrt_texture_t* texture, const tpbrt_load_settings_t* settings,
-	  tpbrt_color_space_t color_space);
+														tpbrt_color_space_t color_space);
 
 	/**
 	 * @brief Applies the spectrum load options to the spectrum of a light source.
@@ -110,7 +110,7 @@ extern "C" {
 	 * @ingroup spectrum-convert-private
 	 */
 	tpbrt_error_t tpbrt_light_source_apply_spectrum_settings(tpbrt_light_source_t* light, const tpbrt_load_settings_t* settings,
-	  tpbrt_color_space_t color_space);
+															 tpbrt_color_space_t color_space);
 
 	/**
 	 * @brief Applies the spectrum load options to the spectrum of an area light.
@@ -121,7 +121,7 @@ extern "C" {
 	 * @ingroup spectrum-convert-private
 	 */
 	tpbrt_error_t tpbrt_area_light_apply_spectrum_settings(tpbrt_area_light_t* light, const tpbrt_load_settings_t* settings,
-	  tpbrt_color_space_t color_space);
+														   tpbrt_color_space_t color_space);
 
 	/**
 	 * @brief Applies the spectrum load options to every spectrum of a medium.
@@ -132,7 +132,7 @@ extern "C" {
 	 * @ingroup spectrum-convert-private
 	 */
 	tpbrt_error_t tpbrt_media_apply_spectrum_settings(tpbrt_media_t* media, const tpbrt_load_settings_t* settings,
-	  tpbrt_color_space_t color_space);
+													  tpbrt_color_space_t color_space);
 
 #ifdef __cplusplus
 }

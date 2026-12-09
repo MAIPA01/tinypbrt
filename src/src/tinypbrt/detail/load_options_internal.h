@@ -78,7 +78,8 @@ extern "C" {
 	 * @ingroup load-options-private
 	 */
 	tpbrt_error_t tpbrt_load_settings_apply_to_scene(const tpbrt_load_settings_t* settings,
-	  tpbrt_transforms_list_builder_t* transforms_list_builder, tpbrt_scene_t* scene);
+													 tpbrt_transforms_list_builder_t* transforms_list_builder,
+													 tpbrt_scene_t* scene);
 
 	/**
 	 * @brief Checks if the given flag is set.
@@ -88,7 +89,7 @@ extern "C" {
 	 * @ingroup load-options-private
 	 */
 	static inline tpbrt_bool_t tpbrt_load_settings_has(const tpbrt_load_settings_t* const settings,
-	  const tpbrt_load_option_flag_t flag) {
+													   const tpbrt_load_option_flag_t flag) {
 		return (settings->flags & (tpbrt_uint_t)flag) != 0u ? TPBRT_TRUE : TPBRT_FALSE;
 	}
 

@@ -102,7 +102,7 @@ extern "C" {
 		tpbrt_uint_t x_samples;
 		/// @brief The number of samples per pixel to take in the y direction. In general, "xsamples" and "ysamples" should be set to the same value for best results.
 		tpbrt_uint_t y_samples;
-		/// @brief Whether or not the generated samples should be jittered inside each stratum; this is generally only worth setting to "false" for comparisons between jittered and uniform sampling—uniform sampling will almost always give a worse result.
+		/// @brief Whether the generated samples should be jittered inside each stratum; this is generally only worth setting to "false" for comparisons between jittered and uniform sampling—uniform sampling will almost always give a worse result.
 		tpbrt_bool_t jitter : 1;
 	} tpbrt_sampler_stratified_params_t;
 

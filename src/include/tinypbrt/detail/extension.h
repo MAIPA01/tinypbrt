@@ -34,6 +34,8 @@ extern "C" {
 		/// @brief Images of textures made with TPBRT_LOAD_OPTION_FLAG_APPLY_IMAGE_TEXTURE_PARAMS and
 		/// TPBRT_LOAD_OPTION_FLAG_GENERATE_TEXTURE_IMAGES (tpbrt_scene_texture_images_t).
 		TPBRT_SCENE_EXTENSION_TYPE_TEXTURE_IMAGES = 2,
+		/// @brief Count of available extension types.
+		TPBRT_SCENE_EXTENSION_TYPE_MAX_NUM		  = 3,
 		/// @brief Keeps the enumeration 32 bits wide.
 		TPBRT_SCENE_EXTENSION_TYPE_MAX_ENUM		  = 0x7FFFFFFF,
 	} tpbrt_scene_extension_type_t;

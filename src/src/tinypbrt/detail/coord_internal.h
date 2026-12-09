@@ -69,7 +69,7 @@ extern "C" {
 	 * @ingroup coord-private
 	 */
 	tpbrt_error_t tpbrt_coord_system_map_insert(tpbrt_coord_system_map_t* map, tpbrt_string_t name,
-	  const tpbrt_mat4_animated_t* transform);
+												const tpbrt_mat4_animated_t* transform);
 	/**
 	 * @brief Returns entry from map with given name if exists.
 	 * @param map Map data structure.
@@ -79,7 +79,7 @@ extern "C" {
 	 * @ingroup coord-private
 	 */
 	tpbrt_error_t tpbrt_coord_system_map_get(const tpbrt_coord_system_map_t* map, tpbrt_string_t name,
-	  tpbrt_mat4_animated_t* out_transform);
+											 tpbrt_mat4_animated_t* out_transform);
 	/**
 	 * @brief Frees all map resources.
 	 * @param map Map data structure.

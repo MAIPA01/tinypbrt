@@ -78,7 +78,7 @@ extern "C" {
 	 * @ingroup object-private
 	 */
 	tpbrt_error_t tpbrt_objects_list_get(const tpbrt_objects_list_t* objects_list, tpbrt_string_t object_name,
-	  const tpbrt_object_t** object);
+										 const tpbrt_object_t** object);
 	/**
 	 * @brief Returns object of given name handle.
 	 * @param objects_list Objects list.
@@ -88,7 +88,7 @@ extern "C" {
 	 * @ingroup object-private
 	 */
 	tpbrt_error_t tpbrt_objects_list_get_handle(const tpbrt_objects_list_t* objects_list, tpbrt_string_t object_name,
-	  tpbrt_object_handle_t* object_handle);
+												tpbrt_object_handle_t* object_handle);
 	/**
 	 * @brief Checks if objects list is empty.
 	 * @param objects_list Objects list.

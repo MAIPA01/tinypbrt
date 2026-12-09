@@ -13,22 +13,10 @@
 
 tpbrt_error_t tpbrt_param_type_from_string(const tpbrt_string_t type_str, tpbrt_param_type_t* const type_out) {
 	static const tpbrt_string_t TypesStrs[TPBRT_PARAM_TYPE_MAX_NUM] = {
-		TPBRT_STRING_INIT("integer"),
-		TPBRT_STRING_INIT("float"),
-		TPBRT_STRING_INIT("point2"),
-		TPBRT_STRING_INIT("vector2"),
-		TPBRT_STRING_INIT("point3"),
-		TPBRT_STRING_INIT("point"),
-		TPBRT_STRING_INIT("vector3"),
-		TPBRT_STRING_INIT("vector"),
-		TPBRT_STRING_INIT("normal3"),
-		TPBRT_STRING_INIT("normal"),
-		TPBRT_STRING_INIT("spectrum"),
-		TPBRT_STRING_INIT("rgb"),
-		TPBRT_STRING_INIT("blackbody"),
-		TPBRT_STRING_INIT("bool"),
-		TPBRT_STRING_INIT("string"),
-		TPBRT_STRING_INIT("texture"),
+		TPBRT_STRING_INIT("integer"),	TPBRT_STRING_INIT("float"),	 TPBRT_STRING_INIT("point2"),	TPBRT_STRING_INIT("vector2"),
+		TPBRT_STRING_INIT("point3"),	TPBRT_STRING_INIT("point"),	 TPBRT_STRING_INIT("vector3"),	TPBRT_STRING_INIT("vector"),
+		TPBRT_STRING_INIT("normal3"),	TPBRT_STRING_INIT("normal"), TPBRT_STRING_INIT("spectrum"), TPBRT_STRING_INIT("rgb"),
+		TPBRT_STRING_INIT("blackbody"), TPBRT_STRING_INIT("bool"),	 TPBRT_STRING_INIT("string"),	TPBRT_STRING_INIT("texture"),
 	};
 
 		if (type_out == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
@@ -46,7 +34,7 @@ tpbrt_error_t tpbrt_param_type_from_string(const tpbrt_string_t type_str, tpbrt_
 }
 
 tpbrt_error_t tpbrt_param_init(const tpbrt_string_t declaration, const tpbrt_param_value_type_t value_type,
-  const tpbrt_string_t value_str, tpbrt_param_t* const param) {
+							   const tpbrt_string_t value_str, tpbrt_param_t* const param) {
 		if (param == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 		if (memset(param, 0, sizeof(tpbrt_param_t)) == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
@@ -123,7 +111,7 @@ tpbrt_error_t tpbrt_param_as_strings(const tpbrt_param_t* const param, tpbrt_str
 }
 
 tpbrt_error_t tpbrt_param_as_strings_of_size(const tpbrt_param_t* const param, const tpbrt_size_t desired_size,
-  tpbrt_string_array_t* const out_vals) {
+											 tpbrt_string_array_t* const out_vals) {
 		if (param == TPBRT_NULL || out_vals == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	tpbrt_string_array_t values;
@@ -207,7 +195,7 @@ tpbrt_error_t tpbrt_param_as_bools(const tpbrt_param_t* const param, tpbrt_bool_
 }
 
 tpbrt_error_t tpbrt_param_as_bools_of_size(const tpbrt_param_t* const param, const tpbrt_size_t desired_size,
-  tpbrt_bool_array_t* const out_vals) {
+										   tpbrt_bool_array_t* const out_vals) {
 		if (param == TPBRT_NULL || out_vals == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	tpbrt_bool_array_t values;
@@ -292,7 +280,7 @@ tpbrt_error_t tpbrt_param_as_floats(const tpbrt_param_t* const param, tpbrt_floa
 }
 
 tpbrt_error_t tpbrt_param_as_floats_of_size(const tpbrt_param_t* const param, const tpbrt_size_t desired_size,
-  tpbrt_float_array_t* const out_vals) {
+											tpbrt_float_array_t* const out_vals) {
 		if (param == TPBRT_NULL || out_vals == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	tpbrt_float_array_t values;
@@ -377,7 +365,7 @@ tpbrt_error_t tpbrt_param_as_ints(const tpbrt_param_t* const param, tpbrt_int_ar
 }
 
 tpbrt_error_t tpbrt_param_as_ints_of_size(const tpbrt_param_t* const param, const tpbrt_size_t desired_size,
-  tpbrt_int_array_t* const out_vals) {
+										  tpbrt_int_array_t* const out_vals) {
 		if (param == TPBRT_NULL || out_vals == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	tpbrt_int_array_t values;
@@ -462,7 +450,7 @@ tpbrt_error_t tpbrt_param_as_uints(const tpbrt_param_t* const param, tpbrt_uint_
 }
 
 tpbrt_error_t tpbrt_param_as_uints_of_size(const tpbrt_param_t* const param, const tpbrt_size_t desired_size,
-  tpbrt_uint_array_t* const out_vals) {
+										   tpbrt_uint_array_t* const out_vals) {
 		if (param == TPBRT_NULL || out_vals == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	tpbrt_uint_array_t values;
@@ -515,7 +503,7 @@ tpbrt_error_t tpbrt_param_as_rgbs(const tpbrt_param_t* const param, tpbrt_rgb_ar
 }
 
 tpbrt_error_t tpbrt_param_as_rgbs_of_size(const tpbrt_param_t* const param, const tpbrt_size_t desired_size,
-  tpbrt_rgb_array_t* const out_vals) {
+										  tpbrt_rgb_array_t* const out_vals) {
 	return tpbrt_param_as_vec3s_of_size(param, desired_size, out_vals);
 }
 
@@ -577,7 +565,7 @@ tpbrt_error_t tpbrt_param_as_wavelengths(const tpbrt_param_t* const param, tpbrt
 }
 
 tpbrt_error_t tpbrt_param_as_wavelengths_of_size(const tpbrt_param_t* const param, const tpbrt_size_t desired_size,
-  tpbrt_wavelength_array_t* const out_vals) {
+												 tpbrt_wavelength_array_t* const out_vals) {
 		if (param == TPBRT_NULL || out_vals == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	tpbrt_wavelength_array_t values;
@@ -705,7 +693,7 @@ tpbrt_error_t tpbrt_param_as_vec2s(const tpbrt_param_t* const param, tpbrt_vec2_
 }
 
 tpbrt_error_t tpbrt_param_as_vec2s_of_size(const tpbrt_param_t* const param, const tpbrt_size_t desired_size,
-  tpbrt_vec2_array_t* const out_vals) {
+										   tpbrt_vec2_array_t* const out_vals) {
 		if (param == TPBRT_NULL || out_vals == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	tpbrt_vec2_array_t values;
@@ -745,7 +733,7 @@ tpbrt_error_t tpbrt_param_as_point2s(const tpbrt_param_t* const param, tpbrt_poi
 }
 
 tpbrt_error_t tpbrt_param_as_point2s_of_size(const tpbrt_param_t* const param, const tpbrt_size_t desired_size,
-  tpbrt_point2_array_t* const out_vals) {
+											 tpbrt_point2_array_t* const out_vals) {
 	return tpbrt_param_as_vec2s_of_size(param, desired_size, out_vals);
 }
 
@@ -814,7 +802,7 @@ tpbrt_error_t tpbrt_param_as_vec3s(const tpbrt_param_t* const param, tpbrt_vec3_
 }
 
 tpbrt_error_t tpbrt_param_as_vec3s_of_size(const tpbrt_param_t* const param, const tpbrt_size_t desired_size,
-  tpbrt_vec3_array_t* const out_vals) {
+										   tpbrt_vec3_array_t* const out_vals) {
 		if (param == TPBRT_NULL || out_vals == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	tpbrt_vec3_array_t values;
@@ -854,7 +842,7 @@ tpbrt_error_t tpbrt_param_as_vecs(const tpbrt_param_t* const param, tpbrt_vec_ar
 }
 
 tpbrt_error_t tpbrt_param_as_vecs_of_size(const tpbrt_param_t* const param, const tpbrt_size_t desired_size,
-  tpbrt_vec_array_t* const out_vals) {
+										  tpbrt_vec_array_t* const out_vals) {
 	return tpbrt_param_as_vec3s_of_size(param, desired_size, out_vals);
 }
 
@@ -867,7 +855,7 @@ tpbrt_error_t tpbrt_param_as_point3s(const tpbrt_param_t* const param, tpbrt_poi
 }
 
 tpbrt_error_t tpbrt_param_as_point3s_of_size(const tpbrt_param_t* const param, const tpbrt_size_t desired_size,
-  tpbrt_point3_array_t* const out_vals) {
+											 tpbrt_point3_array_t* const out_vals) {
 	return tpbrt_param_as_vec3s_of_size(param, desired_size, out_vals);
 }
 
@@ -880,7 +868,7 @@ tpbrt_error_t tpbrt_param_as_points(const tpbrt_param_t* const param, tpbrt_poin
 }
 
 tpbrt_error_t tpbrt_param_as_points_of_size(const tpbrt_param_t* const param, const tpbrt_size_t desired_size,
-  tpbrt_point_array_t* const out_vals) {
+											tpbrt_point_array_t* const out_vals) {
 	return tpbrt_param_as_vec3s_of_size(param, desired_size, out_vals);
 }
 
@@ -893,7 +881,7 @@ tpbrt_error_t tpbrt_param_as_normal3s(const tpbrt_param_t* const param, tpbrt_no
 }
 
 tpbrt_error_t tpbrt_param_as_normal3s_of_size(const tpbrt_param_t* const param, const tpbrt_size_t desired_size,
-  tpbrt_normal3_array_t* const out_vals) {
+											  tpbrt_normal3_array_t* const out_vals) {
 	return tpbrt_param_as_vec3s_of_size(param, desired_size, out_vals);
 }
 
@@ -906,7 +894,7 @@ tpbrt_error_t tpbrt_param_as_normals(const tpbrt_param_t* const param, tpbrt_nor
 }
 
 tpbrt_error_t tpbrt_param_as_normals_of_size(const tpbrt_param_t* const param, const tpbrt_size_t desired_size,
-  tpbrt_normal_array_t* const out_vals) {
+											 tpbrt_normal_array_t* const out_vals) {
 	return tpbrt_param_as_vec3s_of_size(param, desired_size, out_vals);
 }
 
@@ -919,7 +907,7 @@ tpbrt_error_t tpbrt_param_as_normal(const tpbrt_param_t* const param, tpbrt_norm
 #pragma region TEXTURE
 
 tpbrt_error_t tpbrt_param_as_texture(const tpbrt_param_t* const param, const tpbrt_textures_list_t* const textures_list,
-  tpbrt_texture_handle_t* const out_val) {
+									 tpbrt_texture_handle_t* const out_val) {
 		if (param == TPBRT_NULL || out_val == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 		switch (param->type) {
@@ -960,7 +948,7 @@ tpbrt_error_t tpbrt_param_as_texture(const tpbrt_param_t* const param, const tpb
 }
 
 tpbrt_error_t tpbrt_param_as_texture_of_type(const tpbrt_param_t* const param, const tpbrt_textures_list_t* const textures_list,
-  const tpbrt_texture_type_t texture_type, tpbrt_texture_handle_t* out_val) {
+											 const tpbrt_texture_type_t texture_type, tpbrt_texture_handle_t* out_val) {
 		if (param == TPBRT_NULL || out_val == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 		switch (param->type) {
@@ -1055,7 +1043,7 @@ tpbrt_error_t tpbrt_params_list_append(tpbrt_params_list_t* const params_list, c
 }
 
 tpbrt_error_t tpbrt_params_list_extend(tpbrt_params_list_t* const dst_params_list,
-  const tpbrt_params_list_t* const src_params_list) {
+									   const tpbrt_params_list_t* const src_params_list) {
 		if (dst_params_list == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	const tpbrt_error_t reserve_err = tpbrt_params_list_reserve(dst_params_list, dst_params_list->count + src_params_list->count);
@@ -1075,7 +1063,7 @@ tpbrt_error_t tpbrt_params_list_extend(tpbrt_params_list_t* const dst_params_lis
 }
 
 tpbrt_error_t tpbrt_params_list_extend_missing(tpbrt_params_list_t* const dst_params_list,
-  const tpbrt_params_list_t* const src_params_list) {
+											   const tpbrt_params_list_t* const src_params_list) {
 		if (dst_params_list == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	const tpbrt_error_t reserve_err = tpbrt_params_list_reserve(dst_params_list, dst_params_list->count + src_params_list->count);
@@ -1094,7 +1082,7 @@ tpbrt_error_t tpbrt_params_list_extend_missing(tpbrt_params_list_t* const dst_pa
 }
 
 tpbrt_error_t tpbrt_params_list_get(const tpbrt_params_list_t* const params_list, const tpbrt_string_t param_name,
-  tpbrt_param_t** const param) {
+									tpbrt_param_t** const param) {
 		if (param == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 		if (tpbrt_string_empty(param_name) == TPBRT_TRUE) { return TPBRT_ERROR_INVALID_PARAM_NAME; }
@@ -1110,7 +1098,7 @@ tpbrt_error_t tpbrt_params_list_get(const tpbrt_params_list_t* const params_list
 }
 
 tpbrt_error_t tpbrt_params_list_get_const(const tpbrt_params_list_t* const params_list, const tpbrt_string_t param_name,
-  const tpbrt_param_t** const param) {
+										  const tpbrt_param_t** const param) {
 	tpbrt_param_t* non_const_param = TPBRT_NULL;
 	const tpbrt_error_t err		   = tpbrt_params_list_get(params_list, param_name, &non_const_param);
 	*param						   = (const tpbrt_param_t*)non_const_param;
@@ -1157,7 +1145,7 @@ enum {
 	TPBRT_PARAM_TYPES_WAVELENGTHS = TPBRT_PARAM_BIT(TPBRT_PARAM_TYPE_SPECTRUM),
 	/// @brief Spectrum types bitmask.
 	TPBRT_PARAM_TYPES_SPECTRUM	  = TPBRT_PARAM_BIT(TPBRT_PARAM_TYPE_SPECTRUM) | TPBRT_PARAM_TYPES_RGB |
-	  TPBRT_PARAM_BIT(TPBRT_PARAM_TYPE_BLACKBODY) | TPBRT_PARAM_TYPES_FLOAT,
+									TPBRT_PARAM_BIT(TPBRT_PARAM_TYPE_BLACKBODY) | TPBRT_PARAM_TYPES_FLOAT,
 	/// @brief Texture types bitmask.
 	TPBRT_PARAM_TYPES_TEXTURE = TPBRT_PARAM_TYPES_SPECTRUM | TPBRT_PARAM_BIT(TPBRT_PARAM_TYPE_TEXTURE) | TPBRT_PARAM_TYPES_STRING,
 };
@@ -1168,13 +1156,13 @@ enum {
  * @brief Finds parameter of accepted type in parameters list.
  * @param params_list Parameters list.
  * @param param_name Parameter name.
- * @param accepted_types Accepted types bitmask.
+ * @param accepted_types Accepted types' bitmask.
  * @param param Output parameter.
  * @return Error code (possible errors TPBRT_ERROR_PARAM_TYPE_MISMATCH, TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
  * @ingroup param-private
  */
 static tpbrt_error_t tpbrt_params_list_find(const tpbrt_params_list_t* const params_list, const tpbrt_string_t param_name,
-  const tpbrt_uint_t accepted_types, const tpbrt_param_t** const param) {
+											const tpbrt_uint_t accepted_types, const tpbrt_param_t** const param) {
 	const tpbrt_error_t err = tpbrt_params_list_get_const(params_list, param_name, param);
 		if (err != TPBRT_ERROR_NONE) { return err; }
 
@@ -1195,7 +1183,7 @@ static tpbrt_error_t tpbrt_params_list_find(const tpbrt_params_list_t* const par
  * @ingroup param-private
  */
 static tpbrt_error_t tpbrt_params_list_get_vec3s_typed(const tpbrt_params_list_t* params_list, tpbrt_string_t param_name,
-  tpbrt_uint_t accepted_types, tpbrt_vec3_array_t* out_vals);
+													   tpbrt_uint_t accepted_types, tpbrt_vec3_array_t* out_vals);
 /**
  * @brief Returns parameter from list as vec3s array of desired size with type check.
  * @param params_list Parameters list.
@@ -1207,7 +1195,8 @@ static tpbrt_error_t tpbrt_params_list_get_vec3s_typed(const tpbrt_params_list_t
  * @ingroup param-private
  */
 static tpbrt_error_t tpbrt_params_list_get_vec3s_of_size_typed(const tpbrt_params_list_t* params_list, tpbrt_string_t param_name,
-  tpbrt_uint_t accepted_types, tpbrt_size_t desired_size, tpbrt_vec3_array_t* out_vals);
+															   tpbrt_uint_t accepted_types, tpbrt_size_t desired_size,
+															   tpbrt_vec3_array_t* out_vals);
 /**
  * @brief Returns parameter from list as single vec3 with type check.
  * @param params_list Parameters list.
@@ -1219,7 +1208,8 @@ static tpbrt_error_t tpbrt_params_list_get_vec3s_of_size_typed(const tpbrt_param
  * @ingroup param-private
  */
 static tpbrt_error_t tpbrt_params_list_get_vec3_typed(const tpbrt_params_list_t* params_list, tpbrt_string_t param_name,
-  tpbrt_uint_t accepted_types, tpbrt_vec3_t default_val, tpbrt_vec3_t* out_val);
+													  tpbrt_uint_t accepted_types, tpbrt_vec3_t default_val,
+													  tpbrt_vec3_t* out_val);
 
 void tpbrt_params_list_free(tpbrt_params_list_t* const params_list) {
 		if (params_list == TPBRT_NULL || params_list->params == TPBRT_NULL) { return; }
@@ -1235,7 +1225,7 @@ tpbrt_bool_t tpbrt_params_list_empty(const tpbrt_params_list_t* const params_lis
 #pragma region STRING
 
 tpbrt_error_t tpbrt_params_list_get_strings(const tpbrt_params_list_t* const params_list, const tpbrt_string_t param_name,
-  tpbrt_string_array_t* const out_vals) {
+											tpbrt_string_array_t* const out_vals) {
 		if (out_vals == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	const tpbrt_param_t* param;
@@ -1250,7 +1240,7 @@ tpbrt_error_t tpbrt_params_list_get_strings(const tpbrt_params_list_t* const par
 }
 
 tpbrt_error_t tpbrt_params_list_get_strings_of_size(const tpbrt_params_list_t* const params_list, const tpbrt_string_t param_name,
-  const tpbrt_size_t desired_size, tpbrt_string_array_t* const out_vals) {
+													const tpbrt_size_t desired_size, tpbrt_string_array_t* const out_vals) {
 		if (out_vals == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	const tpbrt_param_t* param;
@@ -1265,7 +1255,7 @@ tpbrt_error_t tpbrt_params_list_get_strings_of_size(const tpbrt_params_list_t* c
 }
 
 tpbrt_error_t tpbrt_params_list_get_string(const tpbrt_params_list_t* const params_list, const tpbrt_string_t param_name,
-  const tpbrt_string_t default_val, tpbrt_string_t* const out_val) {
+										   const tpbrt_string_t default_val, tpbrt_string_t* const out_val) {
 		if (out_val == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	const tpbrt_param_t* param;
@@ -1282,7 +1272,7 @@ tpbrt_error_t tpbrt_params_list_get_string(const tpbrt_params_list_t* const para
 }
 
 tpbrt_error_t tpbrt_params_list_get_string_required(const tpbrt_params_list_t* const params_list, const tpbrt_string_t param_name,
-  tpbrt_string_t* const out_val) {
+													tpbrt_string_t* const out_val) {
 		if (out_val == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	const tpbrt_param_t* param;
@@ -1301,7 +1291,7 @@ tpbrt_error_t tpbrt_params_list_get_string_required(const tpbrt_params_list_t* c
 #pragma region BOOL
 
 tpbrt_error_t tpbrt_params_list_get_bools(const tpbrt_params_list_t* const params_list, const tpbrt_string_t param_name,
-  tpbrt_bool_array_t* const out_vals) {
+										  tpbrt_bool_array_t* const out_vals) {
 		if (out_vals == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	const tpbrt_param_t* param;
@@ -1316,7 +1306,7 @@ tpbrt_error_t tpbrt_params_list_get_bools(const tpbrt_params_list_t* const param
 }
 
 tpbrt_error_t tpbrt_params_list_get_bools_of_size(const tpbrt_params_list_t* const params_list, const tpbrt_string_t param_name,
-  const tpbrt_size_t desired_size, tpbrt_bool_array_t* const out_vals) {
+												  const tpbrt_size_t desired_size, tpbrt_bool_array_t* const out_vals) {
 		if (out_vals == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	const tpbrt_param_t* param;
@@ -1331,7 +1321,7 @@ tpbrt_error_t tpbrt_params_list_get_bools_of_size(const tpbrt_params_list_t* con
 }
 
 tpbrt_error_t tpbrt_params_list_get_bool(const tpbrt_params_list_t* const params_list, const tpbrt_string_t param_name,
-  const tpbrt_bool_t default_val, tpbrt_bool_t* const out_val) {
+										 const tpbrt_bool_t default_val, tpbrt_bool_t* const out_val) {
 		if (out_val == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	const tpbrt_param_t* param;
@@ -1355,7 +1345,7 @@ tpbrt_error_t tpbrt_params_list_get_bool(const tpbrt_params_list_t* const params
 #pragma region FLOAT
 
 tpbrt_error_t tpbrt_params_list_get_floats(const tpbrt_params_list_t* const params_list, const tpbrt_string_t param_name,
-  tpbrt_float_array_t* const out_vals) {
+										   tpbrt_float_array_t* const out_vals) {
 		if (out_vals == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	const tpbrt_param_t* param;
@@ -1370,7 +1360,7 @@ tpbrt_error_t tpbrt_params_list_get_floats(const tpbrt_params_list_t* const para
 }
 
 tpbrt_error_t tpbrt_params_list_get_floats_of_size(const tpbrt_params_list_t* const params_list, const tpbrt_string_t param_name,
-  const tpbrt_size_t desired_size, tpbrt_float_array_t* const out_vals) {
+												   const tpbrt_size_t desired_size, tpbrt_float_array_t* const out_vals) {
 		if (out_vals == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	const tpbrt_param_t* param;
@@ -1385,7 +1375,7 @@ tpbrt_error_t tpbrt_params_list_get_floats_of_size(const tpbrt_params_list_t* co
 }
 
 tpbrt_error_t tpbrt_params_list_get_float(const tpbrt_params_list_t* const params_list, const tpbrt_string_t param_name,
-  const tpbrt_float_t default_val, tpbrt_float_t* const out_val) {
+										  const tpbrt_float_t default_val, tpbrt_float_t* const out_val) {
 		if (out_val == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	const tpbrt_param_t* param;
@@ -1405,7 +1395,7 @@ tpbrt_error_t tpbrt_params_list_get_float(const tpbrt_params_list_t* const param
 }
 
 tpbrt_error_t tpbrt_params_list_get_opt_float(const tpbrt_params_list_t* const params_list, const tpbrt_string_t param_name,
-  tpbrt_opt_float_t* const out_val) {
+											  tpbrt_opt_float_t* const out_val) {
 		if (out_val == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	const tpbrt_param_t* param;
@@ -1431,7 +1421,7 @@ tpbrt_error_t tpbrt_params_list_get_opt_float(const tpbrt_params_list_t* const p
 #pragma region INT
 
 tpbrt_error_t tpbrt_params_list_get_ints(const tpbrt_params_list_t* const params_list, const tpbrt_string_t param_name,
-  tpbrt_int_array_t* const out_vals) {
+										 tpbrt_int_array_t* const out_vals) {
 		if (out_vals == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	const tpbrt_param_t* param;
@@ -1446,7 +1436,7 @@ tpbrt_error_t tpbrt_params_list_get_ints(const tpbrt_params_list_t* const params
 }
 
 tpbrt_error_t tpbrt_params_list_get_ints_of_size(const tpbrt_params_list_t* const params_list, const tpbrt_string_t param_name,
-  const tpbrt_size_t desired_size, tpbrt_int_array_t* const out_vals) {
+												 const tpbrt_size_t desired_size, tpbrt_int_array_t* const out_vals) {
 		if (out_vals == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	const tpbrt_param_t* param;
@@ -1461,7 +1451,7 @@ tpbrt_error_t tpbrt_params_list_get_ints_of_size(const tpbrt_params_list_t* cons
 }
 
 tpbrt_error_t tpbrt_params_list_get_int(const tpbrt_params_list_t* const params_list, const tpbrt_string_t param_name,
-  const tpbrt_int_t default_val, tpbrt_int_t* const out_val) {
+										const tpbrt_int_t default_val, tpbrt_int_t* const out_val) {
 		if (out_val == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	const tpbrt_param_t* param;
@@ -1485,7 +1475,7 @@ tpbrt_error_t tpbrt_params_list_get_int(const tpbrt_params_list_t* const params_
 #pragma region UINT
 
 tpbrt_error_t tpbrt_params_list_get_uints(const tpbrt_params_list_t* const params_list, const tpbrt_string_t param_name,
-  tpbrt_uint_array_t* const out_vals) {
+										  tpbrt_uint_array_t* const out_vals) {
 		if (out_vals == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	const tpbrt_param_t* param;
@@ -1500,7 +1490,7 @@ tpbrt_error_t tpbrt_params_list_get_uints(const tpbrt_params_list_t* const param
 }
 
 tpbrt_error_t tpbrt_params_list_get_uints_of_size(const tpbrt_params_list_t* const params_list, const tpbrt_string_t param_name,
-  const tpbrt_size_t desired_size, tpbrt_uint_array_t* const out_vals) {
+												  const tpbrt_size_t desired_size, tpbrt_uint_array_t* const out_vals) {
 		if (out_vals == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	const tpbrt_param_t* param;
@@ -1515,7 +1505,7 @@ tpbrt_error_t tpbrt_params_list_get_uints_of_size(const tpbrt_params_list_t* con
 }
 
 tpbrt_error_t tpbrt_params_list_get_uint(const tpbrt_params_list_t* const params_list, const tpbrt_string_t param_name,
-  const tpbrt_uint_t default_val, tpbrt_uint_t* const out_val) {
+										 const tpbrt_uint_t default_val, tpbrt_uint_t* const out_val) {
 		if (out_val == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	const tpbrt_param_t* param;
@@ -1539,17 +1529,17 @@ tpbrt_error_t tpbrt_params_list_get_uint(const tpbrt_params_list_t* const params
 #pragma region RGB
 
 tpbrt_error_t tpbrt_params_list_get_rgbs(const tpbrt_params_list_t* const params_list, const tpbrt_string_t param_name,
-  tpbrt_rgb_array_t* const out_vals) {
+										 tpbrt_rgb_array_t* const out_vals) {
 	return tpbrt_params_list_get_vec3s_typed(params_list, param_name, TPBRT_PARAM_TYPES_RGB, out_vals);
 }
 
 tpbrt_error_t tpbrt_params_list_get_rgbs_of_size(const tpbrt_params_list_t* const params_list, const tpbrt_string_t param_name,
-  const tpbrt_size_t desired_size, tpbrt_rgb_array_t* const out_vals) {
+												 const tpbrt_size_t desired_size, tpbrt_rgb_array_t* const out_vals) {
 	return tpbrt_params_list_get_vec3s_of_size_typed(params_list, param_name, TPBRT_PARAM_TYPES_RGB, desired_size, out_vals);
 }
 
 tpbrt_error_t tpbrt_params_list_get_rgb(const tpbrt_params_list_t* const params_list, const tpbrt_string_t param_name,
-  const tpbrt_rgb_t default_val, tpbrt_rgb_t* const out_val) {
+										const tpbrt_rgb_t default_val, tpbrt_rgb_t* const out_val) {
 	return tpbrt_params_list_get_vec3_typed(params_list, param_name, TPBRT_PARAM_TYPES_RGB, default_val, out_val);
 }
 
@@ -1558,7 +1548,7 @@ tpbrt_error_t tpbrt_params_list_get_rgb(const tpbrt_params_list_t* const params_
 #pragma region WAVELENGTH
 
 tpbrt_error_t tpbrt_params_list_get_wavelengths(const tpbrt_params_list_t* const params_list, const tpbrt_string_t param_name,
-  tpbrt_wavelength_array_t* const out_vals) {
+												tpbrt_wavelength_array_t* const out_vals) {
 		if (out_vals == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	const tpbrt_param_t* param;
@@ -1573,7 +1563,8 @@ tpbrt_error_t tpbrt_params_list_get_wavelengths(const tpbrt_params_list_t* const
 }
 
 tpbrt_error_t tpbrt_params_list_get_wavelengths_of_size(const tpbrt_params_list_t* const params_list,
-  const tpbrt_string_t param_name, const tpbrt_size_t desired_size, tpbrt_wavelength_array_t* const out_vals) {
+														const tpbrt_string_t param_name, const tpbrt_size_t desired_size,
+														tpbrt_wavelength_array_t* const out_vals) {
 		if (out_vals == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	const tpbrt_param_t* param;
@@ -1592,7 +1583,7 @@ tpbrt_error_t tpbrt_params_list_get_wavelengths_of_size(const tpbrt_params_list_
 #pragma region SPECTRUM
 
 tpbrt_error_t tpbrt_params_list_get_spectrum(const tpbrt_params_list_t* const params_list, const tpbrt_string_t param_name,
-  const tpbrt_spectrum_t* const default_val, tpbrt_spectrum_t* const out_val) {
+											 const tpbrt_spectrum_t* const default_val, tpbrt_spectrum_t* const out_val) {
 		if (out_val == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	const tpbrt_param_t* param;
@@ -1612,7 +1603,7 @@ tpbrt_error_t tpbrt_params_list_get_spectrum(const tpbrt_params_list_t* const pa
 }
 
 tpbrt_error_t tpbrt_params_list_get_spectrum_required(const tpbrt_params_list_t* const params_list,
-  const tpbrt_string_t param_name, tpbrt_spectrum_t* const out_val) {
+													  const tpbrt_string_t param_name, tpbrt_spectrum_t* const out_val) {
 		if (out_val == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	const tpbrt_param_t* param;
@@ -1639,7 +1630,8 @@ tpbrt_error_t tpbrt_params_list_get_spectrum_required(const tpbrt_params_list_t*
  * @return Error code (possible errors TPBRT_ERROR_PARAM_TYPE_MISMATCH, TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
  */
 static tpbrt_error_t tpbrt_params_list_get_vec2s_typed(const tpbrt_params_list_t* const params_list,
-  const tpbrt_string_t param_name, const tpbrt_uint_t accepted_types, tpbrt_vec2_array_t* const out_vals) {
+													   const tpbrt_string_t param_name, const tpbrt_uint_t accepted_types,
+													   tpbrt_vec2_array_t* const out_vals) {
 		if (out_vals == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	const tpbrt_param_t* param;
@@ -1654,7 +1646,7 @@ static tpbrt_error_t tpbrt_params_list_get_vec2s_typed(const tpbrt_params_list_t
 }
 
 tpbrt_error_t tpbrt_params_list_get_vec2s(const tpbrt_params_list_t* const params_list, const tpbrt_string_t param_name,
-  tpbrt_vec2_array_t* const out_vals) {
+										  tpbrt_vec2_array_t* const out_vals) {
 	return tpbrt_params_list_get_vec2s_typed(params_list, param_name, TPBRT_PARAM_TYPES_VEC2, out_vals);
 }
 
@@ -1668,8 +1660,9 @@ tpbrt_error_t tpbrt_params_list_get_vec2s(const tpbrt_params_list_t* const param
  * @return Error code (possible errors TPBRT_ERROR_PARAM_TYPE_MISMATCH, TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
  */
 static tpbrt_error_t tpbrt_params_list_get_vec2s_of_size_typed(const tpbrt_params_list_t* const params_list,
-  const tpbrt_string_t param_name, const tpbrt_uint_t accepted_types, const tpbrt_size_t desired_size,
-  tpbrt_vec2_array_t* const out_vals) {
+															   const tpbrt_string_t param_name, const tpbrt_uint_t accepted_types,
+															   const tpbrt_size_t desired_size,
+															   tpbrt_vec2_array_t* const out_vals) {
 		if (out_vals == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	const tpbrt_param_t* param;
@@ -1684,7 +1677,7 @@ static tpbrt_error_t tpbrt_params_list_get_vec2s_of_size_typed(const tpbrt_param
 }
 
 tpbrt_error_t tpbrt_params_list_get_vec2s_of_size(const tpbrt_params_list_t* const params_list, const tpbrt_string_t param_name,
-  const tpbrt_size_t desired_size, tpbrt_vec2_array_t* const out_vals) {
+												  const tpbrt_size_t desired_size, tpbrt_vec2_array_t* const out_vals) {
 	return tpbrt_params_list_get_vec2s_of_size_typed(params_list, param_name, TPBRT_PARAM_TYPES_VEC2, desired_size, out_vals);
 }
 
@@ -1698,8 +1691,8 @@ tpbrt_error_t tpbrt_params_list_get_vec2s_of_size(const tpbrt_params_list_t* con
  * @return Error code (possible errors TPBRT_ERROR_PARAM_TYPE_MISMATCH, TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
  */
 static tpbrt_error_t tpbrt_params_list_get_vec2_typed(const tpbrt_params_list_t* const params_list,
-  const tpbrt_string_t param_name, const tpbrt_uint_t accepted_types, const tpbrt_vec2_t default_val,
-  tpbrt_vec2_t* const out_val) {
+													  const tpbrt_string_t param_name, const tpbrt_uint_t accepted_types,
+													  const tpbrt_vec2_t default_val, tpbrt_vec2_t* const out_val) {
 		if (out_val == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	const tpbrt_param_t* param;
@@ -1719,22 +1712,22 @@ static tpbrt_error_t tpbrt_params_list_get_vec2_typed(const tpbrt_params_list_t*
 }
 
 tpbrt_error_t tpbrt_params_list_get_vec2(const tpbrt_params_list_t* const params_list, const tpbrt_string_t param_name,
-  const tpbrt_vec2_t default_val, tpbrt_vec2_t* const out_val) {
+										 const tpbrt_vec2_t default_val, tpbrt_vec2_t* const out_val) {
 	return tpbrt_params_list_get_vec2_typed(params_list, param_name, TPBRT_PARAM_TYPES_VEC2, default_val, out_val);
 }
 
 tpbrt_error_t tpbrt_params_list_get_point2s(const tpbrt_params_list_t* const params_list, const tpbrt_string_t param_name,
-  tpbrt_point2_array_t* const out_vals) {
+											tpbrt_point2_array_t* const out_vals) {
 	return tpbrt_params_list_get_vec2s_typed(params_list, param_name, TPBRT_PARAM_TYPES_POINT2, out_vals);
 }
 
 tpbrt_error_t tpbrt_params_list_get_point2s_of_size(const tpbrt_params_list_t* const params_list, const tpbrt_string_t param_name,
-  const tpbrt_size_t desired_size, tpbrt_point2_array_t* const out_vals) {
+													const tpbrt_size_t desired_size, tpbrt_point2_array_t* const out_vals) {
 	return tpbrt_params_list_get_vec2s_of_size_typed(params_list, param_name, TPBRT_PARAM_TYPES_POINT2, desired_size, out_vals);
 }
 
 tpbrt_error_t tpbrt_params_list_get_point2(const tpbrt_params_list_t* const params_list, const tpbrt_string_t param_name,
-  const tpbrt_point2_t default_val, tpbrt_point2_t* const out_val) {
+										   const tpbrt_point2_t default_val, tpbrt_point2_t* const out_val) {
 	return tpbrt_params_list_get_vec2_typed(params_list, param_name, TPBRT_PARAM_TYPES_POINT2, default_val, out_val);
 }
 
@@ -1743,7 +1736,8 @@ tpbrt_error_t tpbrt_params_list_get_point2(const tpbrt_params_list_t* const para
 #pragma region VEC3
 
 static tpbrt_error_t tpbrt_params_list_get_vec3s_typed(const tpbrt_params_list_t* const params_list,
-  const tpbrt_string_t param_name, const tpbrt_uint_t accepted_types, tpbrt_vec3_array_t* const out_vals) {
+													   const tpbrt_string_t param_name, const tpbrt_uint_t accepted_types,
+													   tpbrt_vec3_array_t* const out_vals) {
 		if (out_vals == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	const tpbrt_param_t* param;
@@ -1758,13 +1752,14 @@ static tpbrt_error_t tpbrt_params_list_get_vec3s_typed(const tpbrt_params_list_t
 }
 
 tpbrt_error_t tpbrt_params_list_get_vec3s(const tpbrt_params_list_t* const params_list, const tpbrt_string_t param_name,
-  tpbrt_vec3_array_t* const out_vals) {
+										  tpbrt_vec3_array_t* const out_vals) {
 	return tpbrt_params_list_get_vec3s_typed(params_list, param_name, TPBRT_PARAM_TYPES_VEC3, out_vals);
 }
 
 static tpbrt_error_t tpbrt_params_list_get_vec3s_of_size_typed(const tpbrt_params_list_t* const params_list,
-  const tpbrt_string_t param_name, const tpbrt_uint_t accepted_types, const tpbrt_size_t desired_size,
-  tpbrt_vec3_array_t* const out_vals) {
+															   const tpbrt_string_t param_name, const tpbrt_uint_t accepted_types,
+															   const tpbrt_size_t desired_size,
+															   tpbrt_vec3_array_t* const out_vals) {
 		if (out_vals == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	const tpbrt_param_t* param;
@@ -1779,13 +1774,13 @@ static tpbrt_error_t tpbrt_params_list_get_vec3s_of_size_typed(const tpbrt_param
 }
 
 tpbrt_error_t tpbrt_params_list_get_vec3s_of_size(const tpbrt_params_list_t* const params_list, const tpbrt_string_t param_name,
-  const tpbrt_size_t desired_size, tpbrt_vec3_array_t* const out_vals) {
+												  const tpbrt_size_t desired_size, tpbrt_vec3_array_t* const out_vals) {
 	return tpbrt_params_list_get_vec3s_of_size_typed(params_list, param_name, TPBRT_PARAM_TYPES_VEC3, desired_size, out_vals);
 }
 
 static tpbrt_error_t tpbrt_params_list_get_vec3_typed(const tpbrt_params_list_t* const params_list,
-  const tpbrt_string_t param_name, const tpbrt_uint_t accepted_types, const tpbrt_vec3_t default_val,
-  tpbrt_vec3_t* const out_val) {
+													  const tpbrt_string_t param_name, const tpbrt_uint_t accepted_types,
+													  const tpbrt_vec3_t default_val, tpbrt_vec3_t* const out_val) {
 		if (out_val == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	const tpbrt_param_t* param;
@@ -1805,82 +1800,83 @@ static tpbrt_error_t tpbrt_params_list_get_vec3_typed(const tpbrt_params_list_t*
 }
 
 tpbrt_error_t tpbrt_params_list_get_vec3(const tpbrt_params_list_t* const params_list, const tpbrt_string_t param_name,
-  const tpbrt_vec3_t default_val, tpbrt_vec3_t* const out_val) {
+										 const tpbrt_vec3_t default_val, tpbrt_vec3_t* const out_val) {
 	return tpbrt_params_list_get_vec3_typed(params_list, param_name, TPBRT_PARAM_TYPES_VEC3, default_val, out_val);
 }
 
 tpbrt_error_t tpbrt_params_list_get_vecs(const tpbrt_params_list_t* const params_list, const tpbrt_string_t param_name,
-  tpbrt_vec_array_t* const out_vals) {
+										 tpbrt_vec_array_t* const out_vals) {
 	return tpbrt_params_list_get_vec3s_typed(params_list, param_name, TPBRT_PARAM_TYPES_VECTOR3, out_vals);
 }
 
 tpbrt_error_t tpbrt_params_list_get_vecs_of_size(const tpbrt_params_list_t* const params_list, const tpbrt_string_t param_name,
-  const tpbrt_size_t desired_size, tpbrt_vec_array_t* const out_vals) {
+												 const tpbrt_size_t desired_size, tpbrt_vec_array_t* const out_vals) {
 	return tpbrt_params_list_get_vec3s_of_size_typed(params_list, param_name, TPBRT_PARAM_TYPES_VECTOR3, desired_size, out_vals);
 }
 
 tpbrt_error_t tpbrt_params_list_get_vec(const tpbrt_params_list_t* const params_list, const tpbrt_string_t param_name,
-  const tpbrt_vec_t default_val, tpbrt_vec_t* const out_val) {
+										const tpbrt_vec_t default_val, tpbrt_vec_t* const out_val) {
 	return tpbrt_params_list_get_vec3_typed(params_list, param_name, TPBRT_PARAM_TYPES_VECTOR3, default_val, out_val);
 }
 
 tpbrt_error_t tpbrt_params_list_get_point3s(const tpbrt_params_list_t* const params_list, const tpbrt_string_t param_name,
-  tpbrt_point3_array_t* const out_vals) {
+											tpbrt_point3_array_t* const out_vals) {
 	return tpbrt_params_list_get_vec3s_typed(params_list, param_name, TPBRT_PARAM_TYPES_POINT3, out_vals);
 }
 
 tpbrt_error_t tpbrt_params_list_get_point3s_of_size(const tpbrt_params_list_t* const params_list, const tpbrt_string_t param_name,
-  const tpbrt_size_t desired_size, tpbrt_point3_array_t* const out_vals) {
+													const tpbrt_size_t desired_size, tpbrt_point3_array_t* const out_vals) {
 	return tpbrt_params_list_get_vec3s_of_size_typed(params_list, param_name, TPBRT_PARAM_TYPES_POINT3, desired_size, out_vals);
 }
 
 tpbrt_error_t tpbrt_params_list_get_point3(const tpbrt_params_list_t* const params_list, const tpbrt_string_t param_name,
-  const tpbrt_point3_t default_val, tpbrt_point3_t* const out_val) {
+										   const tpbrt_point3_t default_val, tpbrt_point3_t* const out_val) {
 	return tpbrt_params_list_get_vec3_typed(params_list, param_name, TPBRT_PARAM_TYPES_POINT3, default_val, out_val);
 }
 
 tpbrt_error_t tpbrt_params_list_get_points(const tpbrt_params_list_t* const params_list, const tpbrt_string_t param_name,
-  tpbrt_point_array_t* const out_vals) {
+										   tpbrt_point_array_t* const out_vals) {
 	return tpbrt_params_list_get_vec3s_typed(params_list, param_name, TPBRT_PARAM_TYPES_POINT3, out_vals);
 }
 
 tpbrt_error_t tpbrt_params_list_get_points_of_size(const tpbrt_params_list_t* const params_list, const tpbrt_string_t param_name,
-  const tpbrt_size_t desired_size, tpbrt_point_array_t* const out_vals) {
+												   const tpbrt_size_t desired_size, tpbrt_point_array_t* const out_vals) {
 	return tpbrt_params_list_get_vec3s_of_size_typed(params_list, param_name, TPBRT_PARAM_TYPES_POINT3, desired_size, out_vals);
 }
 
 tpbrt_error_t tpbrt_params_list_get_point(const tpbrt_params_list_t* const params_list, const tpbrt_string_t param_name,
-  const tpbrt_point_t default_val, tpbrt_point_t* const out_val) {
+										  const tpbrt_point_t default_val, tpbrt_point_t* const out_val) {
 	return tpbrt_params_list_get_vec3_typed(params_list, param_name, TPBRT_PARAM_TYPES_POINT3, default_val, out_val);
 }
 
 tpbrt_error_t tpbrt_params_list_get_normal3s(const tpbrt_params_list_t* const params_list, const tpbrt_string_t param_name,
-  tpbrt_normal3_array_t* const out_vals) {
+											 tpbrt_normal3_array_t* const out_vals) {
 	return tpbrt_params_list_get_vec3s_typed(params_list, param_name, TPBRT_PARAM_TYPES_NORMAL3, out_vals);
 }
 
 tpbrt_error_t tpbrt_params_list_get_normal3s_of_size(const tpbrt_params_list_t* const params_list,
-  const tpbrt_string_t param_name, const tpbrt_size_t desired_size, tpbrt_normal3_array_t* const out_vals) {
+													 const tpbrt_string_t param_name, const tpbrt_size_t desired_size,
+													 tpbrt_normal3_array_t* const out_vals) {
 	return tpbrt_params_list_get_vec3s_of_size_typed(params_list, param_name, TPBRT_PARAM_TYPES_NORMAL3, desired_size, out_vals);
 }
 
 tpbrt_error_t tpbrt_params_list_get_normal3(const tpbrt_params_list_t* const params_list, const tpbrt_string_t param_name,
-  const tpbrt_normal3_t default_val, tpbrt_normal3_t* const out_val) {
+											const tpbrt_normal3_t default_val, tpbrt_normal3_t* const out_val) {
 	return tpbrt_params_list_get_vec3_typed(params_list, param_name, TPBRT_PARAM_TYPES_NORMAL3, default_val, out_val);
 }
 
 tpbrt_error_t tpbrt_params_list_get_normals(const tpbrt_params_list_t* const params_list, const tpbrt_string_t param_name,
-  tpbrt_normal_array_t* const out_vals) {
+											tpbrt_normal_array_t* const out_vals) {
 	return tpbrt_params_list_get_vec3s_typed(params_list, param_name, TPBRT_PARAM_TYPES_NORMAL3, out_vals);
 }
 
 tpbrt_error_t tpbrt_params_list_get_normals_of_size(const tpbrt_params_list_t* const params_list, const tpbrt_string_t param_name,
-  const tpbrt_size_t desired_size, tpbrt_normal_array_t* const out_vals) {
+													const tpbrt_size_t desired_size, tpbrt_normal_array_t* const out_vals) {
 	return tpbrt_params_list_get_vec3s_of_size_typed(params_list, param_name, TPBRT_PARAM_TYPES_NORMAL3, desired_size, out_vals);
 }
 
 tpbrt_error_t tpbrt_params_list_get_normal(const tpbrt_params_list_t* const params_list, const tpbrt_string_t param_name,
-  const tpbrt_normal_t default_val, tpbrt_normal_t* const out_val) {
+										   const tpbrt_normal_t default_val, tpbrt_normal_t* const out_val) {
 	return tpbrt_params_list_get_vec3_typed(params_list, param_name, TPBRT_PARAM_TYPES_NORMAL3, default_val, out_val);
 }
 
@@ -1889,8 +1885,9 @@ tpbrt_error_t tpbrt_params_list_get_normal(const tpbrt_params_list_t* const para
 #pragma region TEXTURE
 
 tpbrt_error_t tpbrt_params_list_get_texture(const tpbrt_params_list_t* const params_list, const tpbrt_string_t param_name,
-  const tpbrt_textures_list_t* const textures_list, const tpbrt_texture_handle_t* const default_val,
-  tpbrt_texture_handle_t* const out_val) {
+											const tpbrt_textures_list_t* const textures_list,
+											const tpbrt_texture_handle_t* const default_val,
+											tpbrt_texture_handle_t* const out_val) {
 		if (out_val == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	const tpbrt_param_t* param;
@@ -1910,8 +1907,10 @@ tpbrt_error_t tpbrt_params_list_get_texture(const tpbrt_params_list_t* const par
 }
 
 tpbrt_error_t tpbrt_params_list_get_texture_of_type(const tpbrt_params_list_t* const params_list, const tpbrt_string_t param_name,
-  const tpbrt_textures_list_t* const textures_list, const tpbrt_texture_type_t texture_type,
-  const tpbrt_texture_handle_t* const default_val, tpbrt_texture_handle_t* const out_val) {
+													const tpbrt_textures_list_t* const textures_list,
+													const tpbrt_texture_type_t texture_type,
+													const tpbrt_texture_handle_t* const default_val,
+													tpbrt_texture_handle_t* const out_val) {
 		if (out_val == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	const tpbrt_param_t* param;

@@ -10,7 +10,7 @@
 #pragma region OBJECT_INSTANCE
 
 tpbrt_error_t tpbrt_object_instance_init(const tpbrt_string_t object_name, const tpbrt_objects_list_t* const objects,
-  const tpbrt_transform_animated_t transform, tpbrt_object_instance_t* const instance) {
+										 const tpbrt_transform_animated_t transform, tpbrt_object_instance_t* const instance) {
 		if (instance == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 		if (memset(instance, 0, sizeof(tpbrt_object_instance_t)) == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
@@ -45,7 +45,7 @@ tpbrt_error_t tpbrt_objects_instances_list_init(tpbrt_objects_instances_list_t* 
 }
 
 tpbrt_error_t tpbrt_objects_instances_list_append(tpbrt_objects_instances_list_t* const instances_list,
-  const tpbrt_object_instance_t* const instance) {
+												  const tpbrt_object_instance_t* const instance) {
 		if (instances_list == TPBRT_NULL || instance == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	tpbrt_object_instance_t* const new_list =

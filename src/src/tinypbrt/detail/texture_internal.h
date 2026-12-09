@@ -197,7 +197,7 @@ extern "C" {
 	 * @ingroup texture-private
 	 */
 	tpbrt_error_t tpbrt_texture_encoding_from_string(tpbrt_string_t encoding_str, tpbrt_texture_encoding_t* encoding_out,
-	  tpbrt_opt_float_t* gamma_val_out);
+													 tpbrt_opt_float_t* gamma_val_out);
 
 	/**
 	 * @brief Returns texture mapping based on string value.
@@ -221,8 +221,8 @@ extern "C" {
 	 * @ingroup texture-private
 	 */
 	tpbrt_error_t tpbrt_texture_init(tpbrt_string_t name, tpbrt_string_t type_str, tpbrt_string_t class_str,
-	  const tpbrt_params_list_t* params, const tpbrt_textures_list_t* textures, tpbrt_transform_handle_t transform,
-	  tpbrt_texture_t* texture);
+									 const tpbrt_params_list_t* params, const tpbrt_textures_list_t* textures,
+									 tpbrt_transform_handle_t transform, tpbrt_texture_t* texture);
 	/**
 	 * @brief Frees all texture resources.
 	 * @param texture Texture data containing resources to free.
@@ -257,7 +257,7 @@ extern "C" {
 	 * @ingroup texture-private
 	 */
 	tpbrt_error_t tpbrt_textures_list_get(const tpbrt_textures_list_t* textures_list, tpbrt_string_t texture_name,
-	  const tpbrt_texture_t** texture);
+										  const tpbrt_texture_t** texture);
 	/**
 	 * @brief Returns texture handle to texture with given name.
 	 * @param textures_list Textures list data.
@@ -267,7 +267,7 @@ extern "C" {
 	 * @ingroup texture-private
 	 */
 	tpbrt_error_t tpbrt_textures_list_get_handle(const tpbrt_textures_list_t* textures_list, tpbrt_string_t texture_name,
-	  tpbrt_texture_handle_t* texture_handle);
+												 tpbrt_texture_handle_t* texture_handle);
 	/**
 	 * @brief Returns texture handle to texture of given type with given name.
 	 * @param textures_list Textures list data.
@@ -278,7 +278,8 @@ extern "C" {
 	 * @ingroup texture-private
 	 */
 	tpbrt_error_t tpbrt_textures_list_get_handle_with_type(const tpbrt_textures_list_t* textures_list,
-	  tpbrt_string_t texture_name, tpbrt_texture_type_t type, tpbrt_texture_handle_t* texture_handle);
+														   tpbrt_string_t texture_name, tpbrt_texture_type_t type,
+														   tpbrt_texture_handle_t* texture_handle);
 	/**
 	 * @brief Checks if texture of given type with given name is in list.
 	 * @param textures_list Textures list data.
@@ -288,7 +289,7 @@ extern "C" {
 	 * @ingroup texture-private
 	 */
 	tpbrt_bool_t tpbrt_textures_list_contains(const tpbrt_textures_list_t* textures_list, tpbrt_string_t texture_name,
-	  tpbrt_texture_type_t type);
+											  tpbrt_texture_type_t type);
 	/**
 	 * @brief Shrinks textures list data size to minimal required.
 	 * @param textures_list Textures list data.

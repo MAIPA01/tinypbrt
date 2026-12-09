@@ -27,7 +27,7 @@ extern "C" {
 	 * @ingroup object-instance-private
 	 */
 	tpbrt_error_t tpbrt_object_instance_init(tpbrt_string_t object_name, const tpbrt_objects_list_t* objects,
-	  tpbrt_transform_animated_t transform, tpbrt_object_instance_t* instance);
+											 tpbrt_transform_animated_t transform, tpbrt_object_instance_t* instance);
 	/**
 	 * @brief Frees object instance data.
 	 * @param instance Object instance data to free.
@@ -53,7 +53,7 @@ extern "C" {
 	 * @ingroup object-instance-private
 	 */
 	tpbrt_error_t tpbrt_objects_instances_list_append(tpbrt_objects_instances_list_t* instances_list,
-	  const tpbrt_object_instance_t* instance);
+													  const tpbrt_object_instance_t* instance);
 	/**
 	 * @brief Shrinks objects instances list to minimum size.
 	 * @param instances_list Objects instances list to shrink.

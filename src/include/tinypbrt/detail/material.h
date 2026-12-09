@@ -431,7 +431,7 @@ extern "C" {
 	 * @ingroup material-public
 	 */
 	TPBRT_API tpbrt_error_t tpbrt_get_material_by_name(const tpbrt_materials_list_t* materials, tpbrt_string_t name,
-	  const tpbrt_material_t** material);
+													   const tpbrt_material_t** material);
 	/**
 	 * @brief Returns pointer to material to which handle is provided.
 	 * @param materials List of materials in which material given by handle should be.
@@ -441,7 +441,7 @@ extern "C" {
 	 * @ingroup material-public
 	 */
 	TPBRT_API tpbrt_error_t tpbrt_get_material_by_handle(const tpbrt_materials_list_t* materials, tpbrt_material_handle_t handle,
-	  const tpbrt_material_t** material);
+														 const tpbrt_material_t** material);
 
 #ifdef __cplusplus
 }

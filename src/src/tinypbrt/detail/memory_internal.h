@@ -26,7 +26,7 @@ extern "C" {
 	 * @defgroup memory-private Memory
 	 * @ingroup tinypbrt-private
 	 * @brief Every allocation of the library. The public entry points (loading) open a scope with the allocator of the
-	 * scene, every block allocated inside the scope comes from it. Outside of a scope malloc is used.
+	 * scene, every block allocated inside the scope comes from it. Outside a scope malloc is used.
 	 * @details The scope is thread local, so loading scenes on many threads at once works, every thread with its own
 	 * allocator. Every block starts with a small header that keeps its size (a custom allocator gets the exact size of
 	 * every block) and its allocator, so freeing and resizing never depend on a scope or on the data of the scene: a

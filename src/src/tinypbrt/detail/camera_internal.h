@@ -51,7 +51,7 @@ extern "C" {
 	 * @ingroup camera-private
 	 */
 	tpbrt_error_t tpbrt_camera_spherical_mapping_from_string(tpbrt_string_t mapping_str,
-	  tpbrt_camera_spherical_mapping_t* mapping);
+															 tpbrt_camera_spherical_mapping_t* mapping);
 
 	/**
 	 * @brief Returns camera realistic aperture builtin based on string value.
@@ -61,7 +61,7 @@ extern "C" {
 	 * @ingroup camera-private
 	 */
 	tpbrt_error_t tpbrt_camera_realistic_aperture_builtin_from_string(tpbrt_string_t builtin_str,
-	  tpbrt_camera_realistic_aperture_builtin_t* builtin);
+																	  tpbrt_camera_realistic_aperture_builtin_t* builtin);
 
 	/**
 	 * @brief Initializes default camera create info.
@@ -83,8 +83,8 @@ extern "C" {
 	 * @ingroup camera-private
 	 */
 	tpbrt_error_t tpbrt_camera_create_info_init(tpbrt_string_t type_str, const tpbrt_params_list_t* params,
-	  tpbrt_transform_animated_t transform, tpbrt_media_handle_t interior_media_handle,
-	  tpbrt_media_handle_t exterior_media_handle, tpbrt_camera_create_info_t* info);
+												tpbrt_transform_animated_t transform, tpbrt_media_handle_t interior_media_handle,
+												tpbrt_media_handle_t exterior_media_handle, tpbrt_camera_create_info_t* info);
 
 	/**
 	 * @brief Frees all camera create info resources.

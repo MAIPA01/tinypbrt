@@ -67,19 +67,19 @@ static tpbrt_bool_t tpbrt_image_request_equals(const tpbrt_image_request_t* cons
  * @brief Finds an equal request or appends a new one.
  * @param requests Requests.
  * @param request Request.
- * @param out_idx Index of the image (TPBRT_IMAGE_IDX_INVALID for an empty file name).
+ * @param out_handle Handle of the image (TPBRT_IMAGE_IDX_INVALID for an empty file name).
  * @return Error code (possible errors TPBRT_ERROR_OUT_OF_MEMORY, TPBRT_ERROR_NONE).
  * @ingroup image-private
  */
 static tpbrt_error_t tpbrt_image_request_add(tpbrt_image_requests_t* const requests, const tpbrt_image_request_t request,
-  tpbrt_idx_t* const out_idx) {
+											 tpbrt_image_handle_t* const out_handle) {
 	static const tpbrt_size_t InitialCapacity = 8u;
-	*out_idx								  = TPBRT_IMAGE_IDX_INVALID;
+	out_handle->image_idx					  = TPBRT_IMAGE_IDX_INVALID;
 		if (tpbrt_string_empty(request.file_name) == TPBRT_TRUE) { return TPBRT_ERROR_NONE; }
 
 		for (tpbrt_size_t i = 0u; i < requests->count; ++i) {
 				if (tpbrt_image_request_equals(&requests->data[i], &request) == TPBRT_TRUE) {
-					*out_idx = (tpbrt_idx_t)i;
+					out_handle->image_idx = (tpbrt_idx_t)i;
 					return TPBRT_ERROR_NONE;
 				}
 		}
@@ -91,7 +91,7 @@ static tpbrt_error_t tpbrt_image_request_add(tpbrt_image_requests_t* const reque
 			requests->data	   = grown;
 			requests->capacity = capacity;
 		}
-	*out_idx						  = (tpbrt_idx_t)requests->count;
+	out_handle->image_idx			  = (tpbrt_image_idx_t)requests->count;
 	requests->data[requests->count++] = request;
 	return TPBRT_ERROR_NONE;
 }
@@ -101,10 +101,9 @@ static tpbrt_error_t tpbrt_image_request_add(tpbrt_image_requests_t* const reque
  * @ingroup image-private
  */
 static tpbrt_image_request_t tpbrt_image_plain_request(const tpbrt_string_t file_name, const tpbrt_bool_t convert,
-  const tpbrt_texture_encoding_t encoding) {
-	tpbrt_image_request_t request;
-	memset(&request, 0, sizeof(request));
-	request.file_name = file_name;
+													   const tpbrt_texture_encoding_t encoding) {
+	tpbrt_image_request_t request = { 0 };
+	request.file_name			  = file_name;
 		if (convert == TPBRT_TRUE) {
 			request.conversion.convert	= TPBRT_TRUE;
 			request.conversion.encoding = encoding;
@@ -122,8 +121,7 @@ tpbrt_float_t tpbrt_image_map_gamma(const tpbrt_texture_image_map_params_t* cons
  * @ingroup image-private
  */
 static tpbrt_image_request_t tpbrt_image_texture_request(const tpbrt_texture_t* const texture, const tpbrt_bool_t convert) {
-	tpbrt_image_request_t request;
-	memset(&request, 0, sizeof(request));
+	tpbrt_image_request_t request = { 0 };
 		if (texture->tex_class != TPBRT_TEXTURE_CLASS_IMAGE_MAP) { return request; }
 
 	const tpbrt_texture_image_map_params_t* const map = &texture->as.image_map;
@@ -141,7 +139,7 @@ static tpbrt_image_request_t tpbrt_image_texture_request(const tpbrt_texture_t* 
  * @ingroup image-private
  */
 static tpbrt_string_t tpbrt_image_material_normal_map(const tpbrt_material_t* const material) {
-	const tpbrt_material_bump_map_params_t* bump_map = TPBRT_NULL;
+	const tpbrt_material_bump_map_params_t* bump_map;
 		switch (material->type) {
 		case TPBRT_MATERIAL_TYPE_COATED_DIFFUSE:	   bump_map = &material->as.coated_diffuse.bump_map; break;
 		case TPBRT_MATERIAL_TYPE_COATED_CONDUCTOR:	   bump_map = &material->as.coated_conductor.bump_map; break;
@@ -172,52 +170,52 @@ static tpbrt_string_t tpbrt_image_light_source_file(const tpbrt_light_source_t* 
 }
 
 /**
- * @brief Allocates the index array of a list (TPBRT_NULL for an empty list).
+ * @brief Allocates the handle array of a list (TPBRT_NULL for an empty list).
  * @ingroup image-private
  */
-static tpbrt_error_t tpbrt_image_alloc_indices(const tpbrt_size_t count, tpbrt_idx_t** const out_indices) {
-	*out_indices = TPBRT_NULL;
+static tpbrt_error_t tpbrt_image_alloc_image_handles(const tpbrt_size_t count, tpbrt_image_handle_t** const out_handles) {
+	*out_handles = TPBRT_NULL;
 		if (count == 0u) { return TPBRT_ERROR_NONE; }
-	*out_indices = tpbrt_malloc(count * sizeof(tpbrt_idx_t));
-	return *out_indices == TPBRT_NULL ? TPBRT_ERROR_OUT_OF_MEMORY : TPBRT_ERROR_NONE;
+	*out_handles = tpbrt_malloc(count * sizeof(tpbrt_image_handle_t));
+	return *out_handles == TPBRT_NULL ? TPBRT_ERROR_OUT_OF_MEMORY : TPBRT_ERROR_NONE;
 }
 
 /**
- * @brief Collects the requests of every object and fills the index arrays of the extension.
+ * @brief Collects the requests of every object and fills the handle arrays of the extension.
  * @ingroup image-private
  */
 static tpbrt_error_t tpbrt_image_collect(const tpbrt_scene_t* const scene, const tpbrt_bool_t convert,
-  tpbrt_scene_images_t* const images, tpbrt_image_requests_t* const requests) {
+										 tpbrt_scene_images_t* const images, tpbrt_image_requests_t* const requests) {
 	const tpbrt_size_t textures	 = scene->textures.count;
 	const tpbrt_size_t materials = scene->materials.count;
 	const tpbrt_size_t sources	 = scene->lights.lights_sources.count;
 	const tpbrt_size_t areas	 = scene->lights.area_lights.count;
 
-	tpbrt_error_t err			 = tpbrt_image_alloc_indices(textures, &images->textures);
-		if (err == TPBRT_ERROR_NONE) { err = tpbrt_image_alloc_indices(materials, &images->materials); }
-		if (err == TPBRT_ERROR_NONE) { err = tpbrt_image_alloc_indices(sources, &images->light_sources); }
-		if (err == TPBRT_ERROR_NONE) { err = tpbrt_image_alloc_indices(areas, &images->area_lights); }
+	tpbrt_error_t err			 = tpbrt_image_alloc_image_handles(textures, &images->textures);
+		if (err == TPBRT_ERROR_NONE) { err = tpbrt_image_alloc_image_handles(materials, &images->materials); }
+		if (err == TPBRT_ERROR_NONE) { err = tpbrt_image_alloc_image_handles(sources, &images->light_sources); }
+		if (err == TPBRT_ERROR_NONE) { err = tpbrt_image_alloc_image_handles(areas, &images->area_lights); }
 
 		for (tpbrt_size_t i = 0u; i < textures && err == TPBRT_ERROR_NONE; ++i) {
 			err = tpbrt_image_request_add(requests, tpbrt_image_texture_request(&scene->textures.textures[i], convert),
-			  &images->textures[i]);
+										  &images->textures[i]);
 		}
 		for (tpbrt_size_t i = 0u; i < materials && err == TPBRT_ERROR_NONE; ++i) {
 			const tpbrt_string_t file = tpbrt_image_material_normal_map(&scene->materials.materials[i]);
 			err = tpbrt_image_request_add(requests, tpbrt_image_plain_request(file, convert, TPBRT_TEXTURE_ENCODING_LINEAR),
-			  &images->materials[i]);
+										  &images->materials[i]);
 		}
 		for (tpbrt_size_t i = 0u; i < sources && err == TPBRT_ERROR_NONE; ++i) {
 			const tpbrt_string_t file = tpbrt_image_light_source_file(&scene->lights.lights_sources.lights[i]);
 			err = tpbrt_image_request_add(requests, tpbrt_image_plain_request(file, convert, TPBRT_TEXTURE_ENCODING_SRGB),
-			  &images->light_sources[i]);
+										  &images->light_sources[i]);
 		}
 		for (tpbrt_size_t i = 0u; i < areas && err == TPBRT_ERROR_NONE; ++i) {
 			const tpbrt_area_light_t* const light = &scene->lights.area_lights.lights[i];
 			const tpbrt_string_t file =
 			  light->type == TPBRT_AREA_LIGHT_TYPE_DIFFUSE ? light->as.diffuse.file_name : TPBRT_EMPTY_STRING;
 			err = tpbrt_image_request_add(requests, tpbrt_image_plain_request(file, convert, TPBRT_TEXTURE_ENCODING_SRGB),
-			  &images->area_lights[i]);
+										  &images->area_lights[i]);
 		}
 	return err;
 }
@@ -256,11 +254,9 @@ static tpbrt_float_t tpbrt_image_to_linear(const tpbrt_float_t value, const tpbr
  * @brief Number of color channels (the alpha channel of 2 and 4 channel images is not a color).
  * @ingroup image-private
  */
-static tpbrt_uint_t tpbrt_image_color_channels(const tpbrt_uint_t channels) {
-	static const tpbrt_uint_t Rgba = 4u;
-	static const tpbrt_uint_t Rgb  = 3u;
-		if (channels == Rgba) { return Rgb; }
-	return channels == 2u ? 1u : channels;
+static tpbrt_uint_t tpbrt_image_color_channels(const tpbrt_image_channels_t channels) {
+		if (channels == TPBRT_IMAGE_CHANNELS_RGB_ALPHA) { return TPBRT_IMAGE_CHANNELS_RGB; }
+	return channels == TPBRT_IMAGE_CHANNELS_GRAY_ALPHA ? TPBRT_IMAGE_CHANNELS_GRAY : channels;
 }
 
 /**
@@ -273,19 +269,19 @@ static tpbrt_uint_t tpbrt_image_color_channels(const tpbrt_uint_t channels) {
  * @ingroup image-private
  */
 static tpbrt_float_t tpbrt_image_fetch(const tpbrt_image_t* const raw, const tpbrt_size_t i, const tpbrt_bool_t color,
-  const tpbrt_image_conversion_t* const conversion, const tpbrt_float_t* const lut) {
+									   const tpbrt_image_conversion_t* const conversion, const tpbrt_float_t* const lut) {
 	static const tpbrt_float_t U8Max  = 255.0f;
 	static const tpbrt_float_t U16Max = 65535.0f;
 		switch (raw->format) {
 			case TPBRT_IMAGE_FORMAT_U8: {
-				const uint8_t value = ((const uint8_t*)raw->pixels)[i];
+				const uint8_t value = raw->u8_pixels[i];
 				return color == TPBRT_TRUE ? lut[value] : (tpbrt_float_t)value / U8Max;
 			}
 			case TPBRT_IMAGE_FORMAT_U16: {
-				const tpbrt_float_t value = (tpbrt_float_t)((const uint16_t*)raw->pixels)[i] / U16Max;
+				const tpbrt_float_t value = (tpbrt_float_t)raw->u16_pixels[i] / U16Max;
 				return color == TPBRT_TRUE ? tpbrt_image_to_linear(value, conversion) : value;
 			}
-		default: return ((const tpbrt_float_t*)raw->pixels)[i];
+		default: return raw->f32_pixels[i];
 		}
 }
 
@@ -299,7 +295,7 @@ static tpbrt_float_t tpbrt_image_fetch(const tpbrt_image_t* const raw, const tpb
  * @ingroup image-private
  */
 static tpbrt_error_t tpbrt_image_convert(const tpbrt_image_t* const raw, const tpbrt_image_conversion_t* const conversion,
-  tpbrt_image_t* const out_image) {
+										 tpbrt_image_t* const out_image) {
 	static const tpbrt_float_t U8Max = 255.0f;
 	const tpbrt_size_t values		 = (tpbrt_size_t)raw->width * raw->height * raw->channels;
 		if (values > SIZE_MAX / sizeof(tpbrt_float_t)) { return TPBRT_ERROR_OUT_OF_MEMORY; }
@@ -317,19 +313,23 @@ static tpbrt_error_t tpbrt_image_convert(const tpbrt_image_t* const raw, const t
 			pixels[i]				 = tpbrt_image_fetch(raw, i, color, conversion, lut);
 		}
 
-	out_image->pixels	= pixels;
-	out_image->width	= raw->width;
-	out_image->height	= raw->height;
-	out_image->channels = raw->channels;
-	out_image->format	= TPBRT_IMAGE_FORMAT_F32;
-	out_image->linear	= TPBRT_TRUE;
+	out_image->f32_pixels = pixels;
+	out_image->width	  = raw->width;
+	out_image->height	  = raw->height;
+	out_image->channels	  = raw->channels;
+	out_image->format	  = TPBRT_IMAGE_FORMAT_F32;
+	out_image->linear	  = TPBRT_TRUE;
 	return TPBRT_ERROR_NONE;
 }
 
 tpbrt_error_t tpbrt_image_convert_to_linear(const tpbrt_image_t* const raw, const tpbrt_texture_encoding_t encoding,
-  const tpbrt_float_t gamma, tpbrt_image_t* const out_image) {
+											const tpbrt_float_t gamma, tpbrt_image_t* const out_image) {
 		if (raw == TPBRT_NULL || out_image == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
-	const tpbrt_image_conversion_t conversion = { .convert = TPBRT_TRUE, .encoding = encoding, .gamma = gamma };
+	const tpbrt_image_conversion_t conversion = {
+		.convert  = TPBRT_TRUE,
+		.encoding = encoding,
+		.gamma	  = gamma,
+	};
 	return tpbrt_image_convert(raw, &conversion, out_image);
 }
 
@@ -346,7 +346,7 @@ tpbrt_error_t tpbrt_image_convert_to_linear(const tpbrt_image_t* const raw, cons
  * @ingroup image-private
  */
 static tpbrt_error_t tpbrt_image_read(const tpbrt_string_t file_name, const tpbrt_string_t base_directory,
-  tpbrt_image_t* const out_raw) {
+									  tpbrt_image_t* const out_raw) {
 	tpbrt_string_t path;
 	tpbrt_error_t err = tpbrt_path_resolve(base_directory, file_name, &path);
 		if (err != TPBRT_ERROR_NONE) { return err; }
@@ -357,7 +357,7 @@ static tpbrt_error_t tpbrt_image_read(const tpbrt_string_t file_name, const tpbr
 		if (err != TPBRT_ERROR_NONE) { return err; }
 
 	memset(out_raw, 0, sizeof(*out_raw));
-	err = tpbrt_image_decode((const unsigned char*)data.data, data.size, out_raw);
+	err = tpbrt_image_decode((const tpbrt_byte_t*)data.data, data.size, out_raw);
 	tpbrt_string_free(&data);
 	return err;
 }
@@ -372,7 +372,7 @@ static tpbrt_error_t tpbrt_image_read(const tpbrt_string_t file_name, const tpbr
  * @ingroup image-private
  */
 static tpbrt_error_t tpbrt_image_make_file(const tpbrt_image_requests_t* const requests, const tpbrt_size_t first,
-  const tpbrt_load_settings_t* const settings, tpbrt_image_t* const images) {
+										   const tpbrt_load_settings_t* const settings, tpbrt_image_t* const images) {
 	tpbrt_image_t raw;
 	tpbrt_error_t err = tpbrt_image_read(requests->data[first].file_name, settings->base_directory, &raw);
 		if (err != TPBRT_ERROR_NONE) { return err; }
@@ -380,7 +380,9 @@ static tpbrt_error_t tpbrt_image_make_file(const tpbrt_image_requests_t* const r
 	tpbrt_bool_t raw_taken = TPBRT_FALSE;
 		for (tpbrt_size_t i = first; i < requests->count && err == TPBRT_ERROR_NONE; ++i) {
 			const tpbrt_image_request_t* const request = &requests->data[i];
-				if (images[i].pixels != TPBRT_NULL ||
+				if ((images[i].format == TPBRT_IMAGE_FORMAT_U8 && images[i].u8_pixels != TPBRT_NULL) ||
+					(images[i].format == TPBRT_IMAGE_FORMAT_U8 && images[i].u8_pixels != TPBRT_NULL) ||
+					(images[i].format == TPBRT_IMAGE_FORMAT_U8 && images[i].u8_pixels != TPBRT_NULL) ||
 					tpbrt_string_equals(request->file_name, requests->data[first].file_name) == TPBRT_FALSE) {
 					continue;
 				}
@@ -397,7 +399,14 @@ static tpbrt_error_t tpbrt_image_make_file(const tpbrt_image_requests_t* const r
 				else { err = tpbrt_image_convert(&raw, &request->conversion, &images[i]); }
 		}
 
-		if (raw_taken == TPBRT_FALSE) { tpbrt_free(raw.pixels); }
+		if (raw_taken == TPBRT_FALSE) {
+				switch (raw.format) {
+				case TPBRT_IMAGE_FORMAT_U8:	 tpbrt_free(raw.u8_pixels); break;
+				case TPBRT_IMAGE_FORMAT_U16: tpbrt_free(raw.u16_pixels); break;
+				case TPBRT_IMAGE_FORMAT_F32: tpbrt_free(raw.f32_pixels); break;
+				default:					 break;
+				}
+		}
 	return err;
 }
 
@@ -414,8 +423,12 @@ tpbrt_error_t tpbrt_scene_load_images(const tpbrt_load_settings_t* const setting
 	tpbrt_scene_append_extension(scene, &images->header);
 
 	const tpbrt_bool_t convert		= tpbrt_load_settings_has(settings, TPBRT_LOAD_OPTION_FLAG_CONVERT_IMAGES_TO_LINEAR);
-	tpbrt_image_requests_t requests = { .data = TPBRT_NULL, .count = 0u, .capacity = 0u };
-	tpbrt_error_t err				= tpbrt_image_collect(scene, convert, images, &requests);
+	tpbrt_image_requests_t requests = {
+		.data	  = TPBRT_NULL,
+		.count	  = 0u,
+		.capacity = 0u,
+	};
+	tpbrt_error_t err = tpbrt_image_collect(scene, convert, images, &requests);
 
 		if (err == TPBRT_ERROR_NONE && requests.count > 0u) {
 			images->images = tpbrt_calloc(requests.count, sizeof(tpbrt_image_t));
@@ -423,7 +436,9 @@ tpbrt_error_t tpbrt_scene_load_images(const tpbrt_load_settings_t* const setting
 				if (err == TPBRT_ERROR_NONE) { images->images_count = requests.count; }
 		}
 		for (tpbrt_size_t i = 0u; i < requests.count && err == TPBRT_ERROR_NONE; ++i) {
-				if (images->images[i].pixels == TPBRT_NULL) {
+				if ((images->images[i].format == TPBRT_IMAGE_FORMAT_U8 && images->images[i].u8_pixels == TPBRT_NULL) ||
+					(images->images[i].format == TPBRT_IMAGE_FORMAT_U16 && images->images[i].u16_pixels == TPBRT_NULL) ||
+					(images->images[i].format == TPBRT_IMAGE_FORMAT_F32 && images->images[i].f32_pixels == TPBRT_NULL)) {
 					err = tpbrt_image_make_file(&requests, i, settings, images->images);
 				}
 		}
@@ -435,8 +450,21 @@ tpbrt_error_t tpbrt_scene_load_images(const tpbrt_load_settings_t* const setting
 void tpbrt_image_free(tpbrt_image_t* const image) {
 		if (image == TPBRT_NULL) { return; }
 	tpbrt_string_free(&image->file_name);
-	tpbrt_free(image->pixels);
-	image->pixels = TPBRT_NULL;
+		switch (image->format) {
+		case TPBRT_IMAGE_FORMAT_U8:
+			tpbrt_free(image->u8_pixels);
+			image->u8_pixels = TPBRT_NULL;
+			break;
+		case TPBRT_IMAGE_FORMAT_U16:
+			tpbrt_free(image->u16_pixels);
+			image->u16_pixels = TPBRT_NULL;
+			break;
+		case TPBRT_IMAGE_FORMAT_F32:
+			tpbrt_free(image->f32_pixels);
+			image->f32_pixels = TPBRT_NULL;
+			break;
+		default: break;
+		}
 }
 
 void tpbrt_scene_images_free(tpbrt_scene_images_t* const images) {

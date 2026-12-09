@@ -63,7 +63,7 @@ extern "C" {
 	 */
 	typedef struct tpbrt_color_space_data_t {
 		/// @brief Matrix converting XYZ to RGB of the color space.
-		double rgb_from_xyz[3][3];
+		tpbrt_double_t rgb_from_xyz[3][3];
 		/// @brief Illuminant (white) of the color space.
 		tpbrt_spectrum_builtin_t illuminant;
 	} tpbrt_color_space_data_t;

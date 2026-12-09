@@ -99,7 +99,7 @@ extern "C" {
 	 * @ingroup scene-public
 	 */
 	TPBRT_API tpbrt_error_t tpbrt_scene_load_from_memory(const tpbrt_char_t* data, const tpbrt_char_t* working_directory,
-	  tpbrt_scene_t* out_scene);
+														 tpbrt_scene_t* out_scene);
 	/**
 	 * @brief Loads scene from given file with load options.
 	 * @param filepath Filepath to scene file.
@@ -110,7 +110,7 @@ extern "C" {
 	 * @ingroup scene-public
 	 */
 	TPBRT_API tpbrt_error_t tpbrt_scene_load_from_file_ex(const tpbrt_char_t* filepath, const tpbrt_load_options_t* options,
-	  tpbrt_scene_t* out_scene);
+														  tpbrt_scene_t* out_scene);
 	/**
 	 * @brief Loads scene from memory (provided string) with load options.
 	 * @param data Scene string (must end with '\0').
@@ -122,7 +122,7 @@ extern "C" {
 	 * @ingroup scene-public
 	 */
 	TPBRT_API tpbrt_error_t tpbrt_scene_load_from_memory_ex(const tpbrt_char_t* data, const tpbrt_char_t* working_directory,
-	  const tpbrt_load_options_t* options, tpbrt_scene_t* out_scene);
+															const tpbrt_load_options_t* options, tpbrt_scene_t* out_scene);
 	/**
 	 * @brief Free all scene resources. Nothing happens if TPBRT_NULL is provided.
 	 * @param scene Scene resources to free.
@@ -138,7 +138,7 @@ extern "C" {
 	 * @ingroup scene-public
 	 */
 	TPBRT_API const tpbrt_scene_extension_t* tpbrt_scene_find_extension(const tpbrt_scene_t* scene,
-	  tpbrt_scene_extension_type_t type);
+																		tpbrt_scene_extension_type_t type);
 
 #ifdef __cplusplus
 }

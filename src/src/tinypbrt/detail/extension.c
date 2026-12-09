@@ -7,8 +7,8 @@
 #include <tinypbrt/detail/texture_image_internal.h>
 
 const tpbrt_scene_extension_t* tpbrt_scene_find_extension(const tpbrt_scene_t* const scene,
-  const tpbrt_scene_extension_type_t type) {
-		if (scene == TPBRT_NULL) { return TPBRT_NULL; }
+														  const tpbrt_scene_extension_type_t type) {
+		if (scene == TPBRT_NULL || type == TPBRT_SCENE_EXTENSION_TYPE_NONE) { return TPBRT_NULL; }
 		for (const tpbrt_scene_extension_t* extension = scene->extensions; extension != TPBRT_NULL; extension = extension->next) {
 				if (extension->type == type) { return extension; }
 		}
@@ -33,11 +33,17 @@ void tpbrt_scene_extensions_free(tpbrt_scene_t* const scene) {
 		while (extension != TPBRT_NULL) {
 			tpbrt_scene_extension_t* const next = (tpbrt_scene_extension_t*)extension->next;
 				switch (extension->type) {
-				case TPBRT_SCENE_EXTENSION_TYPE_IMAGES: tpbrt_scene_images_free((tpbrt_scene_images_t*)extension); break;
-				case TPBRT_SCENE_EXTENSION_TYPE_TEXTURE_IMAGES:
-					tpbrt_scene_texture_images_free((tpbrt_scene_texture_images_t*)extension);
-					break;
-				default:								break;
+					case TPBRT_SCENE_EXTENSION_TYPE_IMAGES: {
+						tpbrt_scene_images_free((tpbrt_scene_images_t*)extension);
+						break;
+					}
+					case TPBRT_SCENE_EXTENSION_TYPE_TEXTURE_IMAGES: {
+						tpbrt_scene_texture_images_free((tpbrt_scene_texture_images_t*)extension);
+						break;
+					}
+					default: {
+						break;
+					}
 				}
 			tpbrt_free(extension);
 			extension = next;

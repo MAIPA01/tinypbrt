@@ -22,9 +22,8 @@ tpbrt_size_t tpbrt_get_error_message(const tpbrt_error_t error, tpbrt_char_t* co
 		TPBRT_STRING_INIT("Duplicated WorldBegin statement"), // TPBRT_ERROR_WORLD_ALREADY_STARTED
 		TPBRT_STRING_INIT("Too many AttributeEnd"),			  // TPBRT_ERROR_TOO_MANY_END_ATTRIBUTES
 		TPBRT_STRING_INIT(
-		  "Parameter value has a wrong form (e.g. a quoted string where numbers are expected)"
-		),														   // TPBRT_ERROR_INVALID_OBJECT_TYPE
-		TPBRT_STRING_INIT("Unexpected token received"),			   // TPBRT_ERROR_UNEXPECTED_TOKEN
+		  "Parameter value has a wrong form (e.g. a quoted string where numbers are expected)"), // TPBRT_ERROR_INVALID_OBJECT_TYPE
+		TPBRT_STRING_INIT("Unexpected token received"),											 // TPBRT_ERROR_UNEXPECTED_TOKEN
 		TPBRT_STRING_INIT("Required param is missing"),			   // TPBRT_ERROR_MISSING_REQUIRED_PARAMETER
 		TPBRT_STRING_INIT("Not found"),							   // TPBRT_ERROR_NOT_FOUND
 		TPBRT_STRING_INIT("Out of memory"),						   // TPBRT_ERROR_OUT_OF_MEMORY
@@ -38,8 +37,7 @@ tpbrt_size_t tpbrt_get_error_message(const tpbrt_error_t error, tpbrt_char_t* co
 		TPBRT_STRING_INIT("Unsupported camera type"),			   // TPBRT_ERROR_INVALID_CAMERA_TYPE
 		TPBRT_STRING_INIT("Unsupported spherical camera mapping"), // TPBRT_ERROR_INVALID_CAMERA_SPHERICAL_MAPPING
 		TPBRT_STRING_INIT(
-		  "Unsupported realistic camera aperture builtin"
-		),															   // TPBRT_ERROR_INVALID_CAMERA_REALISTIC_APERTURE_BUILTIN
+		  "Unsupported realistic camera aperture builtin"),			   // TPBRT_ERROR_INVALID_CAMERA_REALISTIC_APERTURE_BUILTIN
 		TPBRT_STRING_INIT("Unsupported integrator type"),			   // TPBRT_ERROR_INVALID_INTEGRATOR_TYPE
 		TPBRT_STRING_INIT("Unsupported integrator light sampler"),	   // TPBRT_ERROR_INVALID_INTEGRATOR_LIGHT_SAMPLER
 		TPBRT_STRING_INIT("Unsupported accelerator type"),			   // TPBRT_ERROR_INVALID_ACCELERATOR_TYPE
@@ -71,8 +69,7 @@ tpbrt_size_t tpbrt_get_error_message(const tpbrt_error_t error, tpbrt_char_t* co
 		TPBRT_STRING_INIT("Index was out of range"),				   // TPBRT_INDEX_OUT_OF_RANGE
 		TPBRT_STRING_INIT("Includes depth was greater than maximum depth"), // TPBRT_ERROR_INCLUDES_STACK_OVERFLOW
 		TPBRT_STRING_INIT(
-		  "Parameter is declared with a different type than expected (e.g. \"string radius\" instead of \"float radius\")"
-		),													 // TPBRT_ERROR_PARAM_TYPE_MISMATCH
+		  "Parameter is declared with a different type than expected (e.g. \"string radius\" instead of \"float radius\")"), // TPBRT_ERROR_PARAM_TYPE_MISMATCH
 		TPBRT_STRING_INIT("Named material redefined"),		 // TPBRT_ERROR_DUPLICATE_MATERIAL_NAME
 		TPBRT_STRING_INIT("Named medium redefined"),		 // TPBRT_ERROR_DUPLICATE_MEDIUM_NAME
 		TPBRT_STRING_INIT("Unsupported scattering builtin"), // TPBRT_ERROR_INVALID_SCATTERING_BUILTIN

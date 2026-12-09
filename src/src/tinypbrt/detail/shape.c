@@ -15,14 +15,9 @@
 
 tpbrt_error_t tpbrt_shape_type_from_string(const tpbrt_string_t type_str, tpbrt_shape_type_t* const type) {
 	static const tpbrt_string_t TypesStrs[TPBRT_SHAPE_TYPE_MAX_NUM] = {
-		TPBRT_STRING_INIT("bilinearmesh"),
-		TPBRT_STRING_INIT("curve"),
-		TPBRT_STRING_INIT("cylinder"),
-		TPBRT_STRING_INIT("disk"),
-		TPBRT_STRING_INIT("sphere"),
-		TPBRT_STRING_INIT("trianglemesh"),
-		TPBRT_STRING_INIT("plymesh"),
-		TPBRT_STRING_INIT("loopsubdiv"),
+		TPBRT_STRING_INIT("bilinearmesh"), TPBRT_STRING_INIT("curve"),		TPBRT_STRING_INIT("cylinder"),
+		TPBRT_STRING_INIT("disk"),		   TPBRT_STRING_INIT("sphere"),		TPBRT_STRING_INIT("trianglemesh"),
+		TPBRT_STRING_INIT("plymesh"),	   TPBRT_STRING_INIT("loopsubdiv"),
 	};
 
 		if (type == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
@@ -88,7 +83,7 @@ tpbrt_error_t tpbrt_shape_curve_type_from_string(const tpbrt_string_t type_str, 
  * @ingroup shape-private
  */
 static tpbrt_error_t tpbrt_shape_read_bilinear_mesh(tpbrt_shape_bilinear_mesh_params_t* const bilinear_mesh,
-  const tpbrt_params_list_t* const params) {
+													const tpbrt_params_list_t* const params) {
 		if (bilinear_mesh == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	static const tpbrt_string_t IndicesStr = TPBRT_STRING_INIT("indices");
@@ -133,7 +128,7 @@ static tpbrt_error_t tpbrt_shape_read_bilinear_mesh(tpbrt_shape_bilinear_mesh_pa
  * @ingroup shape-private
  */
 static tpbrt_error_t tpbrt_shape_read_curve_kind(tpbrt_shape_curve_params_t* const curve,
-  const tpbrt_params_list_t* const params) {
+												 const tpbrt_params_list_t* const params) {
 	static const tpbrt_string_t BasisStr	 = TPBRT_STRING_INIT("basis");
 	static const tpbrt_string_t DegreeStr	 = TPBRT_STRING_INIT("degree");
 	static const tpbrt_string_t TypeStr		 = TPBRT_STRING_INIT("type");
@@ -222,7 +217,7 @@ static tpbrt_error_t tpbrt_shape_read_curve(tpbrt_shape_curve_params_t* const cu
  * @ingroup shape-private
  */
 static tpbrt_error_t tpbrt_shape_read_cylinder(tpbrt_shape_cylinder_params_t* const cylinder,
-  const tpbrt_params_list_t* const params) {
+											   const tpbrt_params_list_t* const params) {
 		if (cylinder == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	static const tpbrt_string_t RadiusStr	 = TPBRT_STRING_INIT("radius");
@@ -317,7 +312,7 @@ static tpbrt_error_t tpbrt_shape_read_sphere(tpbrt_shape_sphere_params_t* const 
  * @ingroup shape-private
  */
 static tpbrt_error_t tpbrt_shape_read_triangle_mesh(tpbrt_shape_triangle_mesh_params_t* const triangle_mesh,
-  const tpbrt_params_list_t* const params) {
+													const tpbrt_params_list_t* const params) {
 		if (triangle_mesh == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	static const tpbrt_string_t IndicesStr = TPBRT_STRING_INIT("indices");
@@ -369,7 +364,8 @@ static tpbrt_error_t tpbrt_shape_read_triangle_mesh(tpbrt_shape_triangle_mesh_pa
  * @ingroup shape-private
  */
 static tpbrt_error_t tpbrt_shape_read_ply_mesh(tpbrt_shape_ply_mesh_params_t* const ply_mesh,
-  const tpbrt_params_list_t* const params, const tpbrt_textures_list_t* const textures) {
+											   const tpbrt_params_list_t* const params,
+											   const tpbrt_textures_list_t* const textures) {
 		if (ply_mesh == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	static const tpbrt_string_t FileNameStr					= TPBRT_STRING_INIT("filename");
@@ -383,7 +379,7 @@ static tpbrt_error_t tpbrt_shape_read_ply_mesh(tpbrt_shape_ply_mesh_params_t* co
 		if (err != TPBRT_ERROR_NONE) { return err; }
 
 	err = tpbrt_params_list_get_texture_of_type(params, DisplacementStr, textures, TPBRT_TEXTURE_TYPE_FLOAT, &DisplacementDefault,
-	  &ply_mesh->displacement);
+												&ply_mesh->displacement);
 		if (err != TPBRT_ERROR_NONE) { return err; }
 
 	return tpbrt_params_list_get_float(params, EdgeLengthStr, EdgeLengthDefault, &ply_mesh->edge_length);
@@ -397,7 +393,7 @@ static tpbrt_error_t tpbrt_shape_read_ply_mesh(tpbrt_shape_ply_mesh_params_t* co
  * @ingroup shape-private
  */
 static tpbrt_error_t tpbrt_shape_read_loop_subdiv(tpbrt_shape_loop_subdiv_params_t* const loop_subdiv,
-  const tpbrt_params_list_t* const params) {
+												  const tpbrt_params_list_t* const params) {
 		if (loop_subdiv == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	static const tpbrt_string_t LevelsStr	= TPBRT_STRING_INIT("levels");
@@ -416,10 +412,10 @@ static tpbrt_error_t tpbrt_shape_read_loop_subdiv(tpbrt_shape_loop_subdiv_params
 }
 
 tpbrt_error_t tpbrt_shape_init(const tpbrt_string_t type_str, const tpbrt_params_list_t* const params,
-  const tpbrt_textures_list_t* const textures, const tpbrt_transform_animated_t transform,
-  const tpbrt_material_handle_t material_handle, const tpbrt_area_light_handle_t area_light_handle,
-  const tpbrt_media_handle_t interior_media_handle, const tpbrt_media_handle_t exterior_media_handle,
-  const tpbrt_bool_t reverse_orientation, tpbrt_shape_t* const shape) {
+							   const tpbrt_textures_list_t* const textures, const tpbrt_transform_animated_t transform,
+							   const tpbrt_material_handle_t material_handle, const tpbrt_area_light_handle_t area_light_handle,
+							   const tpbrt_media_handle_t interior_media_handle, const tpbrt_media_handle_t exterior_media_handle,
+							   const tpbrt_bool_t reverse_orientation, tpbrt_shape_t* const shape) {
 		if (shape == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 		if (memset(shape, 0, sizeof(tpbrt_shape_t)) == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
@@ -523,10 +519,10 @@ static void* tpbrt_shape_dup_items(const void* const src, const tpbrt_size_t cou
  */
 #define TPBRT_SHAPE_COPY_ARRAY(dst_array, src_array)                                                                \
 	((((dst_array).data = tpbrt_shape_dup_items((src_array).data, (src_array).count, sizeof(*(src_array).data))) == \
-		 TPBRT_NULL &&                                                                                              \
-	   (src_array).count > 0u) ?                                                                                    \
-		TPBRT_ERROR_OUT_OF_MEMORY :                                                                                 \
-		TPBRT_ERROR_NONE)
+		TPBRT_NULL &&                                                                                               \
+	  (src_array).count > 0u) ?                                                                                     \
+	   TPBRT_ERROR_OUT_OF_MEMORY :                                                                                  \
+	   TPBRT_ERROR_NONE)
 
 /**
  * @brief Copies a texture handle (a constant spectrum may own memory).
@@ -543,7 +539,7 @@ static tpbrt_error_t tpbrt_shape_copy_texture_handle(tpbrt_texture_handle_t* con
  * @ingroup shape-private
  */
 static tpbrt_error_t tpbrt_shape_copy_bilinear_mesh(tpbrt_shape_bilinear_mesh_params_t* const d,
-  const tpbrt_shape_bilinear_mesh_params_t* const s) {
+													const tpbrt_shape_bilinear_mesh_params_t* const s) {
 	memset(d, 0, sizeof(*d));
 	tpbrt_error_t err = TPBRT_SHAPE_COPY_ARRAY(d->indices, s->indices);
 		if (err == TPBRT_ERROR_NONE) { err = TPBRT_SHAPE_COPY_ARRAY(d->p, s->p); }
@@ -563,7 +559,7 @@ static tpbrt_error_t tpbrt_shape_copy_bilinear_mesh(tpbrt_shape_bilinear_mesh_pa
  * @ingroup shape-private
  */
 static tpbrt_error_t tpbrt_shape_copy_triangle_mesh(tpbrt_shape_triangle_mesh_params_t* const d,
-  const tpbrt_shape_triangle_mesh_params_t* const s) {
+													const tpbrt_shape_triangle_mesh_params_t* const s) {
 	memset(d, 0, sizeof(*d));
 	tpbrt_error_t err = TPBRT_SHAPE_COPY_ARRAY(d->indices, s->indices);
 		if (err == TPBRT_ERROR_NONE) { err = TPBRT_SHAPE_COPY_ARRAY(d->p, s->p); }
@@ -585,7 +581,7 @@ static tpbrt_error_t tpbrt_shape_copy_triangle_mesh(tpbrt_shape_triangle_mesh_pa
  * @ingroup shape-private
  */
 static tpbrt_error_t tpbrt_shape_copy_loop_subdiv(tpbrt_shape_loop_subdiv_params_t* const d,
-  const tpbrt_shape_loop_subdiv_params_t* const s) {
+												  const tpbrt_shape_loop_subdiv_params_t* const s) {
 	*d				  = *s;
 	d->indices		  = (tpbrt_uint_array_t) { .data = TPBRT_NULL, .count = 0u };
 	d->p			  = (tpbrt_vec3_array_t) { .data = TPBRT_NULL, .count = 0u };
@@ -620,7 +616,7 @@ static tpbrt_error_t tpbrt_shape_copy_curve(tpbrt_shape_curve_params_t* const d,
  * @ingroup shape-private
  */
 static tpbrt_error_t tpbrt_shape_copy_ply_mesh(tpbrt_shape_ply_mesh_params_t* const d,
-  const tpbrt_shape_ply_mesh_params_t* const s) {
+											   const tpbrt_shape_ply_mesh_params_t* const s) {
 	*d				  = *s;
 	d->file_name	  = TPBRT_EMPTY_STRING;
 	d->displacement	  = TPBRT_TEXTURE_HANDLE_INVALID;
@@ -747,7 +743,7 @@ static tpbrt_point3_t tpbrt_shape_curve_lerp(const tpbrt_float_t t, const tpbrt_
  * @ingroup shape-private
  */
 static void tpbrt_shape_curve_elevate(const tpbrt_point3_t p0, const tpbrt_point3_t p1, const tpbrt_point3_t p2,
-  tpbrt_point3_t out[4]) {
+									  tpbrt_point3_t out[4]) {
 	static const tpbrt_float_t OneThird	 = 1.0f / 3.0f;
 	static const tpbrt_float_t TwoThirds = 2.0f / 3.0f;
 	out[0]								 = p0;
@@ -775,7 +771,7 @@ static void tpbrt_shape_curve_cubic_bspline(const tpbrt_point3_t* const cp, tpbr
 }
 
 tpbrt_error_t tpbrt_shape_curve_get_bezier_segment(const tpbrt_shape_curve_params_t* const curve, const tpbrt_size_t segment,
-  tpbrt_point3_t out_points[4]) {
+												   tpbrt_point3_t out_points[4]) {
 	static const tpbrt_float_t Half = 0.5f;
 		if (curve == TPBRT_NULL || out_points == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 		if (segment >= tpbrt_shape_curve_segments_count(curve)) { return TPBRT_ERROR_INDEX_OUT_OF_RANGE; }
@@ -793,7 +789,7 @@ tpbrt_error_t tpbrt_shape_curve_get_bezier_segment(const tpbrt_shape_curve_param
 		if (quadratic == TPBRT_TRUE) {
 			// pbrt-v4 QuadraticBSplineToBezier(), then elevated
 			tpbrt_shape_curve_elevate(tpbrt_shape_curve_lerp(Half, cp[0], cp[1]), cp[1],
-			  tpbrt_shape_curve_lerp(Half, cp[1], cp[2]), out_points);
+									  tpbrt_shape_curve_lerp(Half, cp[1], cp[2]), out_points);
 		}
 		else { tpbrt_shape_curve_cubic_bspline(cp, out_points); }
 	return TPBRT_ERROR_NONE;

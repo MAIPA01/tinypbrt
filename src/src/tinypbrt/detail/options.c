@@ -26,7 +26,7 @@ tpbrt_error_t tpbrt_options_init(tpbrt_options_t* const options) {
 }
 
 /**
- * @brief Applies disable pixel jitter option.
+ * @brief Applies to disable pixel jitter option.
  * @param options Options data.
  * @param param Parameters list.
  * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
@@ -42,7 +42,7 @@ static tpbrt_error_t tpbrt_options_apply_disable_pixel_jitter(tpbrt_options_t* c
 }
 
 /**
- * @brief Applies disable texture filtering option.
+ * @brief Applies to disable texture filtering option.
  * @param options Options data.
  * @param param Parameters list.
  * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
@@ -58,7 +58,7 @@ static tpbrt_error_t tpbrt_options_apply_disable_texture_filtering(tpbrt_options
 }
 
 /**
- * @brief Applies disable wave length jitter option.
+ * @brief Applies to disable wave length jitter option.
  * @param options Options data.
  * @param param Parameters list.
  * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).

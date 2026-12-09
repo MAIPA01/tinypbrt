@@ -34,17 +34,35 @@ extern "C" {
 	} tpbrt_image_format_t;
 
 	/**
+	 * @brief Channels of image pixel.
+	 * @ingroup image-public
+	 */
+	typedef enum tpbrt_image_channels_t {
+		/// @brief No channels (this is an invalid value).
+		TPBRT_IMAGE_CHANNELS_NONE		= 0,
+		/// @brief Only gray channel.
+		TPBRT_IMAGE_CHANNELS_GRAY		= 1,
+		/// @brief Gray and alpha channel.
+		TPBRT_IMAGE_CHANNELS_GRAY_ALPHA = 2,
+		/// @brief RGB channels.
+		TPBRT_IMAGE_CHANNELS_RGB		= 3,
+		/// @brief RGB and alpha channels.
+		TPBRT_IMAGE_CHANNELS_RGB_ALPHA	= 4,
+		/// @brief Count of available channels variants.
+		TPBRT_IMAGE_CHANNELS_MAX_NUM	= 5,
+	} tpbrt_image_channels_t;
+
+	/**
 	 * @brief Decoded image.
 	 * @ingroup image-public
 	 */
 	typedef struct tpbrt_image_t {
 		/// @brief File name as it is written in the scene parameter.
 		tpbrt_string_t file_name;
+
 		/// @brief Pixels: rows from the top to the bottom, channels of a pixel next to each other (width * height *
 		/// channels values of format). Read the member that matches format.
 		union {
-			/// @brief Pixels of any format.
-			void* pixels;
 			/// @brief Pixels of TPBRT_IMAGE_FORMAT_U8.
 			tpbrt_uchar_t* u8_pixels;
 			/// @brief Pixels of TPBRT_IMAGE_FORMAT_U16.
@@ -52,12 +70,13 @@ extern "C" {
 			/// @brief Pixels of TPBRT_IMAGE_FORMAT_F32.
 			tpbrt_float_t* f32_pixels;
 		};
+
 		/// @brief Width in pixels.
 		tpbrt_uint_t width;
 		/// @brief Height in pixels.
 		tpbrt_uint_t height;
 		/// @brief Channels of a pixel: 1 (gray), 2 (gray, alpha), 3 (RGB) or 4 (RGBA).
-		tpbrt_uint_t channels;
+		tpbrt_image_channels_t channels;
 		/// @brief Type of the values.
 		tpbrt_image_format_t format;
 		/// @brief TPBRT_TRUE when the values are linear (floats from TPBRT_LOAD_OPTION_FLAG_CONVERT_IMAGES_TO_LINEAR,
@@ -65,11 +84,14 @@ extern "C" {
 		tpbrt_bool_t linear;
 	} tpbrt_image_t;
 
-/**
- * @brief Image index of an object without an image.
- * @ingroup image-public
- */
-#define TPBRT_IMAGE_IDX_INVALID TPBRT_IDX_INVALID
+	/**
+	 * @brief Image handle.
+	 * @ingroup image-public
+	 */
+	typedef struct tpbrt_image_handle_t {
+		/// @brief Image index.
+		tpbrt_image_idx_t image_idx;
+	} tpbrt_image_handle_t;
 
 	/**
 	 * @brief TPBRT_SCENE_EXTENSION_TYPE_IMAGES extension: every image of the scene and which object uses it.
@@ -85,14 +107,23 @@ extern "C" {
 		/// @brief Number of images.
 		tpbrt_size_t images_count;
 		/// @brief Image of every texture (image map) of tpbrt_scene_t::textures.
-		tpbrt_idx_t* textures;
+		tpbrt_image_handle_t* textures;
 		/// @brief Normal map of every material of tpbrt_scene_t::materials.
-		tpbrt_idx_t* materials;
+		tpbrt_image_handle_t* materials;
 		/// @brief Image of every light source (goniometric, infinite, projection) of tpbrt_lights_list_t::lights_sources.
-		tpbrt_idx_t* light_sources;
+		tpbrt_image_handle_t* light_sources;
 		/// @brief Image of every area light of tpbrt_lights_list_t::area_lights.
-		tpbrt_idx_t* area_lights;
+		tpbrt_image_handle_t* area_lights;
 	} tpbrt_scene_images_t;
+
+	/**
+	 * @brief Texture image handle.
+	 * @ingroup image-public
+	 */
+	typedef struct tpbrt_texture_image_handle_t {
+		/// @brief Image index.
+		tpbrt_image_idx_t image_idx;
+	} tpbrt_texture_image_handle_t;
 
 	/**
 	 * @brief TPBRT_SCENE_EXTENSION_TYPE_TEXTURE_IMAGES extension: the values of textures as images.
@@ -101,7 +132,7 @@ extern "C" {
 	 * tpbrt_texture_t::color_space) for spectrum textures. The image covers u and v from 0 to 1 with the texture
 	 * mapping ("uscale", "vscale", "udelta", "vdelta") already applied, row 0 is v = 1 and pixel (x, y) is the value at
 	 * u = (x + 0.5) / width, v = 1 - (y + 0.5) / height, the same layout as an image file of an image map. Sample it with
-	 * the plain (u, v) of the surface; outside of [0, 1] repeating the image matches pbrt-v4 only for periodic patterns
+	 * the plain (u, v) of the surface; outside [0, 1] repeating the image matches pbrt-v4 only for periodic patterns
 	 * (e.g. a checkerboard with an even "uscale"). Spectrum values are not clamped to [0, 1] (pbrt-v4 clamps albedo
 	 * where the texture is used). Image map textures keep the file name in tpbrt_image_t::file_name, generated images
 	 * have an empty one.
@@ -115,7 +146,7 @@ extern "C" {
 		/// @brief Number of images.
 		tpbrt_size_t images_count;
 		/// @brief Image of every texture of tpbrt_scene_t::textures, TPBRT_IMAGE_IDX_INVALID when it has none.
-		tpbrt_idx_t* textures;
+		tpbrt_texture_image_handle_t* textures;
 	} tpbrt_scene_texture_images_t;
 
 #ifdef __cplusplus

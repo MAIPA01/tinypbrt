@@ -102,7 +102,7 @@ extern "C" {
 	} tpbrt_light_source_projection_params_t;
 
 	/**
-	 * @brief Spot light source parameters.
+	 * @brief Spotlight source parameters.
 	 * @ingroup light-public
 	 */
 	typedef struct tpbrt_light_source_spot_params_t {
@@ -146,7 +146,7 @@ extern "C" {
 			tpbrt_light_source_point_params_t point;
 			/// @brief Projection light source parameters.
 			tpbrt_light_source_projection_params_t projection;
-			/// @brief Spot light source parameters.
+			/// @brief Spotlight source parameters.
 			tpbrt_light_source_spot_params_t spot;
 		} as;
 
@@ -251,7 +251,8 @@ extern "C" {
 	 * @ingroup light-public
 	 */
 	TPBRT_API tpbrt_error_t tpbrt_get_area_light_by_handle(const tpbrt_area_lights_list_t* area_lights_list,
-	  tpbrt_area_light_handle_t handle, const tpbrt_area_light_t** area_light);
+														   tpbrt_area_light_handle_t handle,
+														   const tpbrt_area_light_t** area_light);
 
 #ifdef __cplusplus
 }

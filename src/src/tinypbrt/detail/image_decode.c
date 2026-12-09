@@ -14,7 +14,7 @@
  */
 typedef struct tpbrt_pfm_reader_t {
 	/// @brief File contents.
-	const unsigned char* data;
+	const tpbrt_byte_t* data;
 	/// @brief File size.
 	tpbrt_size_t size;
 	/// @brief Current position.
@@ -40,7 +40,7 @@ static tpbrt_string_t tpbrt_pfm_read_word(tpbrt_pfm_reader_t* const reader) {
  * @ingroup image-private
  */
 static tpbrt_error_t tpbrt_pfm_read_header(tpbrt_pfm_reader_t* const reader, tpbrt_image_t* const out_image,
-  tpbrt_bool_t* const out_little_endian) {
+										   tpbrt_bool_t* const out_little_endian) {
 	static const tpbrt_string_t RgbMagic  = TPBRT_STRING_INIT("PF");
 	static const tpbrt_string_t GrayMagic = TPBRT_STRING_INIT("Pf");
 
@@ -72,49 +72,53 @@ static tpbrt_error_t tpbrt_pfm_read_header(tpbrt_pfm_reader_t* const reader, tpb
 }
 
 /**
- * @brief Reads a 32 bit float with the given byte order.
+ * @brief Reads a 32-bit float with the given byte order.
  * @ingroup image-private
  */
-static tpbrt_float_t tpbrt_pfm_read_float(const unsigned char* const bytes, const tpbrt_bool_t little_endian) {
+static tpbrt_float_t tpbrt_pfm_read_float(const tpbrt_byte_t* const bytes, const tpbrt_bool_t little_endian) {
 	static const tpbrt_uint_t BitsPerByte = 8u;
 	uint32_t bits						  = 0u;
 		for (tpbrt_size_t i = 0u; i < sizeof(bits); ++i) {
 			const tpbrt_size_t byte = little_endian == TPBRT_TRUE ? sizeof(bits) - 1u - i : i;
 			bits					= (bits << BitsPerByte) | bytes[byte];
 		}
-	float value;
+	tpbrt_float_t value;
 	memcpy(&value, &bits, sizeof(value));
-	return (tpbrt_float_t)value;
+	return value;
 }
 
-tpbrt_error_t tpbrt_image_decode_pfm(const unsigned char* const data, const tpbrt_size_t size, tpbrt_image_t* const out_image) {
+tpbrt_error_t tpbrt_image_decode_pfm(const tpbrt_byte_t* const data, const tpbrt_size_t size, tpbrt_image_t* const out_image) {
 		if (data == TPBRT_NULL || out_image == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	tpbrt_pfm_reader_t reader  = { .data = data, .size = size, .pos = 0u };
+	tpbrt_pfm_reader_t reader = {
+		.data = data,
+		.size = size,
+		.pos  = 0u,
+	};
 	tpbrt_bool_t little_endian = TPBRT_TRUE;
 	const tpbrt_error_t err	   = tpbrt_pfm_read_header(&reader, out_image, &little_endian);
 		if (err != TPBRT_ERROR_NONE) { return err; }
 
 	const tpbrt_size_t row_values = (tpbrt_size_t)out_image->width * out_image->channels;
-		if (row_values > SIZE_MAX / out_image->height / sizeof(float)) { return TPBRT_ERROR_INVALID_IMAGE; }
+		if (row_values > SIZE_MAX / out_image->height / sizeof(tpbrt_float_t)) { return TPBRT_ERROR_INVALID_IMAGE; }
 	const tpbrt_size_t values = row_values * out_image->height;
-		if (size - reader.pos < values * sizeof(float)) { return TPBRT_ERROR_INVALID_IMAGE; }
+		if (size - reader.pos < values * sizeof(tpbrt_float_t)) { return TPBRT_ERROR_INVALID_IMAGE; }
 
 	tpbrt_float_t* const pixels = tpbrt_malloc(values * sizeof(tpbrt_float_t));
 		if (pixels == TPBRT_NULL) { return TPBRT_ERROR_OUT_OF_MEMORY; }
 
 	// PFM stores rows from the bottom to the top
-	const unsigned char* src = data + reader.pos;
+	const tpbrt_byte_t* src = data + reader.pos;
 		for (tpbrt_size_t row = out_image->height; row-- > 0u;) {
 			tpbrt_float_t* const dst = pixels + row * row_values;
-				for (tpbrt_size_t i = 0u; i < row_values; ++i, src += sizeof(float)) {
+				for (tpbrt_size_t i = 0u; i < row_values; ++i, src += sizeof(tpbrt_float_t)) {
 					dst[i] = tpbrt_pfm_read_float(src, little_endian);
 				}
 		}
 
-	out_image->pixels = pixels;
-	out_image->format = TPBRT_IMAGE_FORMAT_F32;
-	out_image->linear = TPBRT_TRUE;
+	out_image->f32_pixels = pixels;
+	out_image->format	  = TPBRT_IMAGE_FORMAT_F32;
+	out_image->linear	  = TPBRT_TRUE;
 	return TPBRT_ERROR_NONE;
 }
 
@@ -125,8 +129,8 @@ tpbrt_error_t tpbrt_image_decode_pfm(const unsigned char* const data, const tpbr
  * @brief Checks the magic number of OpenEXR (0x76, 0x2f, 0x31, 0x01).
  * @ingroup image-private
  */
-static tpbrt_bool_t tpbrt_image_is_exr(const unsigned char* const data, const tpbrt_size_t size) {
-	static const unsigned char Magic[] = { 0x76u, 0x2Fu, 0x31u, 0x01u };
+static tpbrt_bool_t tpbrt_image_is_exr(const tpbrt_byte_t* const data, const tpbrt_size_t size) {
+	static const tpbrt_byte_t Magic[] = { 0x76u, 0x2Fu, 0x31u, 0x01u };
 	return size >= sizeof(Magic) && memcmp(data, Magic, sizeof(Magic)) == 0 ? TPBRT_TRUE : TPBRT_FALSE;
 }
 #endif
@@ -135,13 +139,13 @@ static tpbrt_bool_t tpbrt_image_is_exr(const unsigned char* const data, const tp
  * @brief Checks the magic number of PFM ("PF" or "Pf" followed by whitespace).
  * @ingroup image-private
  */
-static tpbrt_bool_t tpbrt_image_is_pfm(const unsigned char* const data, const tpbrt_size_t size) {
+static tpbrt_bool_t tpbrt_image_is_pfm(const tpbrt_byte_t* const data, const tpbrt_size_t size) {
 	static const tpbrt_size_t MagicSize = 3u;
 	return size >= MagicSize && data[0] == 'P' && (data[1] == 'F' || data[1] == 'f') && isspace(data[2]) != 0 ? TPBRT_TRUE :
 																												TPBRT_FALSE;
 }
 
-tpbrt_error_t tpbrt_image_decode(const unsigned char* const data, const tpbrt_size_t size, tpbrt_image_t* const out_image) {
+tpbrt_error_t tpbrt_image_decode(const tpbrt_byte_t* const data, const tpbrt_size_t size, tpbrt_image_t* const out_image) {
 		if (data == TPBRT_NULL || out_image == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 		if (tpbrt_image_is_pfm(data, size) == TPBRT_TRUE) { return tpbrt_image_decode_pfm(data, size, out_image); }
 #if defined(TINYPBRT_LOAD_IMAGES)

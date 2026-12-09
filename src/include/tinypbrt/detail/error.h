@@ -14,12 +14,14 @@ extern "C" {
 	 */
 
 	/**
-	 * @brief Error type (used as result type where success = TPBRT_ERROR_NONE = 0).
+	 * @brief Error type (used as result type where success = TPBRT_ERROR_NONE = 0, since v2.0.0 there is TPBRT_ERROR_SUCCESS and TPRT_SUCCESS which is the same as TPBRT_ERROR_NONE).
 	 * @ingroup error-public
 	 */
 	typedef enum tpbrt_error_t {
 		/// @brief No error -> Success.
 		TPBRT_ERROR_NONE									  = 0,
+		/// @brief Success (alias for TPBRT_ERROR_NONE)
+		TPBRT_SUCCESS										  = TPBRT_ERROR_NONE,
 		/// @brief End of file.
 		TPBRT_ERROR_END_OF_FILE								  = 1,
 		/// @brief Invalid token.

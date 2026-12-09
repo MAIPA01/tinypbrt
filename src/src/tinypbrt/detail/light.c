@@ -14,12 +14,8 @@
 
 tpbrt_error_t tpbrt_light_source_type_from_string(const tpbrt_string_t type_str, tpbrt_light_source_type_t* const type) {
 	static const tpbrt_string_t TypesStrs[TPBRT_LIGHT_SOURCE_TYPE_MAX_NUM] = {
-		TPBRT_STRING_INIT("distant"),
-		TPBRT_STRING_INIT("goniometric"),
-		TPBRT_STRING_INIT("infinite"),
-		TPBRT_STRING_INIT("point"),
-		TPBRT_STRING_INIT("projection"),
-		TPBRT_STRING_INIT("spot"),
+		TPBRT_STRING_INIT("distant"), TPBRT_STRING_INIT("goniometric"), TPBRT_STRING_INIT("infinite"),
+		TPBRT_STRING_INIT("point"),	  TPBRT_STRING_INIT("projection"),	TPBRT_STRING_INIT("spot"),
 	};
 
 		if (type == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
@@ -45,7 +41,8 @@ tpbrt_error_t tpbrt_light_source_type_from_string(const tpbrt_string_t type_str,
  * @ingroup light-private
  */
 static tpbrt_error_t tpbrt_light_source_read_distant(tpbrt_light_source_distant_params_t* const distant,
-  const tpbrt_params_list_t* const params, const tpbrt_spectrum_builtin_t current_color_space_illuminant) {
+													 const tpbrt_params_list_t* const params,
+													 const tpbrt_spectrum_builtin_t current_color_space_illuminant) {
 		if (distant == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	static const tpbrt_string_t LStr	  = TPBRT_STRING_INIT("L");
@@ -74,7 +71,8 @@ static tpbrt_error_t tpbrt_light_source_read_distant(tpbrt_light_source_distant_
  * @ingroup light-private
  */
 static tpbrt_error_t tpbrt_light_source_read_goniometric(tpbrt_light_source_goniometric_params_t* const goniometric,
-  const tpbrt_params_list_t* const params, const tpbrt_spectrum_builtin_t current_color_space_illuminant) {
+														 const tpbrt_params_list_t* const params,
+														 const tpbrt_spectrum_builtin_t current_color_space_illuminant) {
 		if (goniometric == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	static const tpbrt_string_t FileNameStr = TPBRT_STRING_INIT("filename");
@@ -97,7 +95,8 @@ static tpbrt_error_t tpbrt_light_source_read_goniometric(tpbrt_light_source_goni
  * @ingroup light-private
  */
 static tpbrt_error_t tpbrt_light_source_read_infinite(tpbrt_light_source_infinite_params_t* const infinite,
-  const tpbrt_params_list_t* const params, const tpbrt_spectrum_builtin_t current_color_space_illuminant) {
+													  const tpbrt_params_list_t* const params,
+													  const tpbrt_spectrum_builtin_t current_color_space_illuminant) {
 		if (infinite == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	static const tpbrt_string_t FileNameStr		= TPBRT_STRING_INIT("filename");
@@ -131,7 +130,8 @@ static tpbrt_error_t tpbrt_light_source_read_infinite(tpbrt_light_source_infinit
  * @ingroup light-private
  */
 static tpbrt_error_t tpbrt_light_source_read_point(tpbrt_light_source_point_params_t* const point,
-  const tpbrt_params_list_t* const params, const tpbrt_spectrum_builtin_t current_color_space_illuminant) {
+												   const tpbrt_params_list_t* const params,
+												   const tpbrt_spectrum_builtin_t current_color_space_illuminant) {
 		if (point == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	static const tpbrt_string_t IStr	  = TPBRT_STRING_INIT("I");
@@ -155,7 +155,8 @@ static tpbrt_error_t tpbrt_light_source_read_point(tpbrt_light_source_point_para
  * @ingroup light-private
  */
 static tpbrt_error_t tpbrt_light_source_read_projection(tpbrt_light_source_projection_params_t* const projection,
-  const tpbrt_params_list_t* const params, const tpbrt_spectrum_builtin_t current_color_space_illuminant) {
+														const tpbrt_params_list_t* const params,
+														const tpbrt_spectrum_builtin_t current_color_space_illuminant) {
 		if (projection == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	static const tpbrt_string_t IStr		= TPBRT_STRING_INIT("I");
@@ -183,7 +184,8 @@ static tpbrt_error_t tpbrt_light_source_read_projection(tpbrt_light_source_proje
  * @ingroup light-private
  */
 static tpbrt_error_t tpbrt_light_source_read_spot(tpbrt_light_source_spot_params_t* const spot,
-  const tpbrt_params_list_t* const params, const tpbrt_spectrum_builtin_t current_color_space_illuminant) {
+												  const tpbrt_params_list_t* const params,
+												  const tpbrt_spectrum_builtin_t current_color_space_illuminant) {
 		if (spot == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	static const tpbrt_string_t IStr				 = TPBRT_STRING_INIT("I");
@@ -214,9 +216,10 @@ static tpbrt_error_t tpbrt_light_source_read_spot(tpbrt_light_source_spot_params
 }
 
 tpbrt_error_t tpbrt_light_source_init(const tpbrt_string_t type_str, const tpbrt_params_list_t* const params,
-  const tpbrt_color_space_t color_space, const tpbrt_transform_handle_t transform,
-  const tpbrt_media_handle_t interior_media_handle, const tpbrt_media_handle_t exterior_media_handle,
-  tpbrt_light_source_t* const light_source) {
+									  const tpbrt_color_space_t color_space, const tpbrt_transform_handle_t transform,
+									  const tpbrt_media_handle_t interior_media_handle,
+									  const tpbrt_media_handle_t exterior_media_handle,
+									  tpbrt_light_source_t* const light_source) {
 		if (light_source == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 		if (memset(light_source, 0, sizeof(tpbrt_light_source_t)) == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
@@ -391,7 +394,8 @@ tpbrt_error_t tpbrt_area_light_type_from_string(const tpbrt_string_t type_str, t
  * @ingroup light-private
  */
 static tpbrt_error_t tpbrt_area_light_read_diffuse(tpbrt_area_light_diffuse_params_t* const diffuse,
-  const tpbrt_params_list_t* const params, const tpbrt_spectrum_builtin_t current_color_space_illuminant) {
+												   const tpbrt_params_list_t* const params,
+												   const tpbrt_spectrum_builtin_t current_color_space_illuminant) {
 		if (diffuse == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	static const tpbrt_string_t FileNameStr		= TPBRT_STRING_INIT("filename");
@@ -416,7 +420,7 @@ static tpbrt_error_t tpbrt_area_light_read_diffuse(tpbrt_area_light_diffuse_para
 }
 
 tpbrt_error_t tpbrt_area_light_init(const tpbrt_string_t type_str, const tpbrt_params_list_t* const params,
-  const tpbrt_color_space_t color_space, tpbrt_area_light_t* const area_light) {
+									const tpbrt_color_space_t color_space, tpbrt_area_light_t* const area_light) {
 		if (area_light == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 		if (memset(area_light, 0, sizeof(tpbrt_area_light_t)) == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
@@ -517,7 +521,7 @@ tpbrt_error_t tpbrt_lights_list_init(tpbrt_lights_list_t* const lights_list) {
 }
 
 tpbrt_error_t tpbrt_lights_list_append_light_source(tpbrt_lights_list_t* const lights_list,
-  const tpbrt_light_source_t* const light_source) {
+													const tpbrt_light_source_t* const light_source) {
 		if (light_source == TPBRT_NULL || lights_list == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	tpbrt_lights_sources_list_t* const lights_sources = &lights_list->lights_sources;
@@ -533,7 +537,7 @@ tpbrt_error_t tpbrt_lights_list_append_light_source(tpbrt_lights_list_t* const l
 }
 
 tpbrt_error_t tpbrt_lights_list_append_area_light(tpbrt_lights_list_t* const lights_list, tpbrt_area_light_handle_t* const handle,
-  const tpbrt_area_light_t* const area_light) {
+												  const tpbrt_area_light_t* const area_light) {
 		if (area_light == TPBRT_NULL || lights_list == TPBRT_NULL || handle == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	tpbrt_area_lights_list_t* const area_lights = &lights_list->area_lights;
@@ -557,8 +561,8 @@ tpbrt_error_t tpbrt_lights_list_append_area_light(tpbrt_lights_list_t* const lig
 
 void tpbrt_lights_list_shrink_to_fit(tpbrt_lights_list_t* const lights_list) {
 		if (lights_list == TPBRT_NULL) { return; }
-	lights_list->lights_sources.lights = tpbrt_array_shrink_to_fit(lights_list->lights_sources.lights,
-	  lights_list->lights_sources.count, sizeof(tpbrt_light_source_t));
+	lights_list->lights_sources.lights = tpbrt_array_shrink_to_fit(
+	  lights_list->lights_sources.lights, lights_list->lights_sources.count, sizeof(tpbrt_light_source_t));
 	lights_list->area_lights.lights =
 	  tpbrt_array_shrink_to_fit(lights_list->area_lights.lights, lights_list->area_lights.count, sizeof(tpbrt_area_light_t));
 }
@@ -616,7 +620,8 @@ tpbrt_bool_t tpbrt_lights_list_empty(const tpbrt_lights_list_t* const lights_lis
 #pragma region API
 
 tpbrt_error_t tpbrt_get_area_light_by_handle(const tpbrt_area_lights_list_t* const area_lights_list,
-  const tpbrt_area_light_handle_t handle, const tpbrt_area_light_t** const area_light) {
+											 const tpbrt_area_light_handle_t handle,
+											 const tpbrt_area_light_t** const area_light) {
 		if (area_light == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 		if (handle.area_light_idx == TPBRT_AREA_LIGHT_IDX_INVALID || handle.area_light_idx >= area_lights_list->count) {

@@ -519,7 +519,7 @@ static tpbrt_error_t tpbrt_parser_read_medium_interface(tpbrt_parser_t* const pa
 }
 
 static tpbrt_error_t tpbrt_parser_read_directive(tpbrt_parser_t* parser, const tpbrt_token_t* token_ptr,
-  tpbrt_element_t* out_element);
+												 tpbrt_element_t* out_element);
 
 /**
  * @brief Skips an unknown directive: everything up to the next known directive or the end of the file.
@@ -545,7 +545,7 @@ static tpbrt_error_t tpbrt_parser_skip_unknown_directive(tpbrt_parser_t* const p
  * @ingroup parser-private
  */
 static tpbrt_error_t tpbrt_parser_next_element(tpbrt_parser_t* const parser, tpbrt_element_t* const out_element,
-  tpbrt_bool_t* const out_skipped) {
+											   tpbrt_bool_t* const out_skipped) {
 	*out_skipped = TPBRT_FALSE;
 
 	tpbrt_token_t token;
@@ -595,7 +595,7 @@ tpbrt_error_t tpbrt_parser_next(tpbrt_parser_t* const parser, tpbrt_element_t* c
  * @ingroup parser-private
  */
 static tpbrt_error_t tpbrt_parser_read_directive(tpbrt_parser_t* const parser, const tpbrt_token_t* const token_ptr,
-  tpbrt_element_t* const out_element) {
+												 tpbrt_element_t* const out_element) {
 	const tpbrt_token_t token = *token_ptr;
 
 	out_element->type		  = token.directive;
