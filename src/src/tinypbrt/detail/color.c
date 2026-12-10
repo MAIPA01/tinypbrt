@@ -115,8 +115,8 @@ tpbrt_result_t tpbrt_spectrum_copy(tpbrt_spectrum_t* const dst, const tpbrt_spec
 
 		switch (src->type) {
 			case TPBRT_SPECTRUM_TYPE_WAVELENGTHS: {
-				const tpbrt_result_t err = tpbrt_wavelengths_array_copy(&dst->as.wavelengths, src->as.wavelengths);
-					if (err != TPBRT_SUCCESS) { return err; }
+				const tpbrt_result_t res = tpbrt_wavelengths_array_copy(&dst->as.wavelengths, src->as.wavelengths);
+					if (res != TPBRT_SUCCESS) { return res; }
 				break;
 			}
 			case TPBRT_SPECTRUM_TYPE_RGB: {
@@ -128,8 +128,8 @@ tpbrt_result_t tpbrt_spectrum_copy(tpbrt_spectrum_t* const dst, const tpbrt_spec
 				break;
 			}
 			case TPBRT_SPECTRUM_TYPE_FILE: {
-				const tpbrt_result_t err = tpbrt_string_copy(&dst->as.file_name, src->as.file_name);
-					if (err != TPBRT_SUCCESS) { return err; }
+				const tpbrt_result_t res = tpbrt_string_copy(&dst->as.file_name, src->as.file_name);
+					if (res != TPBRT_SUCCESS) { return res; }
 				break;
 			}
 			case TPBRT_SPECTRUM_TYPE_BUILTIN: {

@@ -3,9 +3,12 @@
 include(CMakeFindDependencyMacro)
 
 find_dependency(tinypbrt @PROJECT_VERSION@ EXACT CONFIG HINTS "${CMAKE_CURRENT_LIST_DIR}")
+# mstd::flags and the asserts of the wrapper (mstd finds fmt itself)
+find_dependency(mstd @TINYPBRT_MSTD_VERSION@ CONFIG)
 
 if(NOT TARGET @PROJECT_NAME@::@PROJECT_NAME@_cpp)
     include(${CMAKE_CURRENT_LIST_DIR}/@PROJECT_NAME@_cppTargets.cmake)
+    target_link_libraries(@PROJECT_NAME@::@PROJECT_NAME@_cpp INTERFACE mstd::mstd)
 endif()
 
 check_required_components(@PROJECT_NAME@_cpp)

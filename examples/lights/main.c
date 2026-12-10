@@ -4,7 +4,7 @@
 
 #include <example_utils.h>
 
-static void print_world_point(const char* const label, const tpbrt_mat4_t* const m, const tpbrt_point_t p) {
+static void print_world_point(const tpbrt_char_t* const label, const tpbrt_mat4_t* const m, const tpbrt_point_t p) {
 	const tpbrt_vec3_t w = example_transform_point(m, p);
 	printf(" %s=(%g %g %g)", label, w.x, w.y, w.z);
 }
@@ -62,24 +62,24 @@ static void print_light(const tpbrt_scene_t* const scene, const tpbrt_light_sour
 
 int main(const int argc, char** argv) {
 		if (argc < 2) {
-			fprintf(stderr, "usage: %s scene.pbrt\n", argv[0]);
+			example_fprintf(stderr, "usage: %s scene.pbrt\n", argv[0]);
 			return 1;
 		}
 
 	tpbrt_scene_t scene;
-	const tpbrt_result_t err = tpbrt_scene_load_from_file(argv[1], &scene);
-		if (err != TPBRT_SUCCESS) {
-			example_print_error(argv[1], err);
+	const tpbrt_result_t res = tpbrt_scene_load_from_file(argv[1], &scene);
+		if (res != TPBRT_SUCCESS) {
+			example_print_error(argv[1], res);
 			return 1;
 		}
 
 	printf("light sources (%zu):\n", scene.lights.lights_sources.count);
-		for (size_t i = 0; i < scene.lights.lights_sources.count; ++i) {
+		for (tpbrt_size_t i = 0; i < scene.lights.lights_sources.count; ++i) {
 			print_light(&scene, &scene.lights.lights_sources.lights[i]);
 		}
 
 	printf("area lights (%zu):\n", scene.lights.area_lights.count);
-		for (size_t i = 0; i < scene.shapes.count; ++i) {
+		for (tpbrt_size_t i = 0; i < scene.shapes.count; ++i) {
 			const tpbrt_shape_t* const shape = &scene.shapes.shapes[i];
 			const tpbrt_area_light_t* area	 = TPBRT_NULL;
 				if (tpbrt_get_area_light_by_handle(&scene.lights.area_lights, shape->area_light, &area) != TPBRT_SUCCESS) {

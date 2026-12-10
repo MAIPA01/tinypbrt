@@ -397,21 +397,6 @@ namespace tpbrt {
 	};
 
 	/**
-	 * @brief C++ wrapper for tpbrt_area_light_handle_t.
-	 * @ingroup light-cpp-public
-	 */
-	struct area_light_handle : detail::wrapper<area_light_handle, tpbrt_area_light_handle_t> {
-		/// @brief Default wrapper constructor.
-		using wrapper::wrapper;
-
-		/// @brief Returns area_light_idx value.
-		[[nodiscard]] constexpr area_light_idx_t area_light_idx() const noexcept { return _native->area_light_idx; }
-
-		/// @brief Conversion to tuple.
-		[[nodiscard]] constexpr auto reflect() const noexcept { return std::make_tuple(area_light_idx()); }
-	};
-
-	/**
 	 * @brief C++ wrapper for tpbrt_lights_sources_list_t.
 	 * @ingroup light-cpp-public
 	 */

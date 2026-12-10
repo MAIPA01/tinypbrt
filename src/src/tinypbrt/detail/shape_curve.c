@@ -439,9 +439,9 @@ tpbrt_result_t tpbrt_shape_convert_curve(tpbrt_shape_t* const shape, const tpbrt
 		if (rows > SIZE_MAX / row || desc.along > SIZE_MAX / desc.across / desc.count / 2u) { return TPBRT_ERROR_OUT_OF_MEMORY; }
 
 	tpbrt_shape_triangle_mesh_params_t mesh;
-	const tpbrt_result_t err =
+	const tpbrt_result_t res =
 	  tpbrt_triangle_mesh_alloc(&mesh, rows * row, desc.count * desc.along * desc.across * 2u, TPBRT_TRUE, TPBRT_TRUE);
-		if (err != TPBRT_SUCCESS) { return err; }
+		if (res != TPBRT_SUCCESS) { return res; }
 
 	tpbrt_curve_write_vertices(&desc, &mesh);
 	tpbrt_curve_write_indices(&desc, &mesh);

@@ -58,37 +58,37 @@ static tpbrt_result_t tpbrt_load_settings_init_segments(const tpbrt_load_options
 	static const tpbrt_uint_t SPHERE_V_DEFAULT	= 16u;
 	static const tpbrt_uint_t SPHERE_V_MIN		= 2u;
 
-	tpbrt_result_t err = tpbrt_load_settings_segments(TPBRT_LOAD_OPTIONS_GET(src, curve_segments), PER_CURVE_DEFAULT, CURVE_MIN,
+	tpbrt_result_t res = tpbrt_load_settings_segments(TPBRT_LOAD_OPTIONS_GET(src, curve_segments), PER_CURVE_DEFAULT, CURVE_MIN,
 	  &settings->curve_segments);
-		if (err == TPBRT_SUCCESS) {
-			err = tpbrt_load_settings_segments(TPBRT_LOAD_OPTIONS_GET(src, curve_width_segments), PER_CURVE_DEFAULT, CURVE_MIN,
+		if (res == TPBRT_SUCCESS) {
+			res = tpbrt_load_settings_segments(TPBRT_LOAD_OPTIONS_GET(src, curve_width_segments), PER_CURVE_DEFAULT, CURVE_MIN,
 			  &settings->curve_width_segments);
 		}
-		if (err == TPBRT_SUCCESS) {
-			err = tpbrt_load_settings_segments(TPBRT_LOAD_OPTIONS_GET(src, cylinder_u_segments), AROUND_DEFAULT, AROUND_MIN,
+		if (res == TPBRT_SUCCESS) {
+			res = tpbrt_load_settings_segments(TPBRT_LOAD_OPTIONS_GET(src, cylinder_u_segments), AROUND_DEFAULT, AROUND_MIN,
 			  &settings->cylinder_u_segments);
 		}
-		if (err == TPBRT_SUCCESS) {
-			err = tpbrt_load_settings_segments(TPBRT_LOAD_OPTIONS_GET(src, cylinder_v_segments), ALONG_DEFAULT, ALONG_MIN,
+		if (res == TPBRT_SUCCESS) {
+			res = tpbrt_load_settings_segments(TPBRT_LOAD_OPTIONS_GET(src, cylinder_v_segments), ALONG_DEFAULT, ALONG_MIN,
 			  &settings->cylinder_v_segments);
 		}
-		if (err == TPBRT_SUCCESS) {
-			err = tpbrt_load_settings_segments(TPBRT_LOAD_OPTIONS_GET(src, disk_u_segments), AROUND_DEFAULT, AROUND_MIN,
+		if (res == TPBRT_SUCCESS) {
+			res = tpbrt_load_settings_segments(TPBRT_LOAD_OPTIONS_GET(src, disk_u_segments), AROUND_DEFAULT, AROUND_MIN,
 			  &settings->disk_u_segments);
 		}
-		if (err == TPBRT_SUCCESS) {
-			err = tpbrt_load_settings_segments(TPBRT_LOAD_OPTIONS_GET(src, disk_v_segments), ALONG_DEFAULT, ALONG_MIN,
+		if (res == TPBRT_SUCCESS) {
+			res = tpbrt_load_settings_segments(TPBRT_LOAD_OPTIONS_GET(src, disk_v_segments), ALONG_DEFAULT, ALONG_MIN,
 			  &settings->disk_v_segments);
 		}
-		if (err == TPBRT_SUCCESS) {
-			err = tpbrt_load_settings_segments(TPBRT_LOAD_OPTIONS_GET(src, sphere_u_segments), AROUND_DEFAULT, AROUND_MIN,
+		if (res == TPBRT_SUCCESS) {
+			res = tpbrt_load_settings_segments(TPBRT_LOAD_OPTIONS_GET(src, sphere_u_segments), AROUND_DEFAULT, AROUND_MIN,
 			  &settings->sphere_u_segments);
 		}
-		if (err == TPBRT_SUCCESS) {
-			err = tpbrt_load_settings_segments(TPBRT_LOAD_OPTIONS_GET(src, sphere_v_segments), SPHERE_V_DEFAULT, SPHERE_V_MIN,
+		if (res == TPBRT_SUCCESS) {
+			res = tpbrt_load_settings_segments(TPBRT_LOAD_OPTIONS_GET(src, sphere_v_segments), SPHERE_V_DEFAULT, SPHERE_V_MIN,
 			  &settings->sphere_v_segments);
 		}
-	return err;
+	return res;
 }
 
 /**
@@ -170,7 +170,7 @@ tpbrt_result_t tpbrt_load_settings_init(const tpbrt_load_options_t* const option
 	// set by the loader, it knows the working directory
 	settings->base_directory = (tpbrt_string_t) { .data = TPBRT_NULL, .size = 0u };
 
-	const tpbrt_result_t err = tpbrt_load_settings_init_texture_images(src, settings);
-		if (err != TPBRT_SUCCESS) { return err; }
+	const tpbrt_result_t res = tpbrt_load_settings_init_texture_images(src, settings);
+		if (res != TPBRT_SUCCESS) { return res; }
 	return tpbrt_load_settings_init_segments(src, settings);
 }

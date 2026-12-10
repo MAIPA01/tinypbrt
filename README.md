@@ -110,7 +110,9 @@ if (const auto scene = tpbrt::load_scene_from_file("scene.pbrt")) {
   presets use Clang)
 - CMake 3.30 or newer
 - no runtime dependencies (only the C standard library; `libm` is linked automatically where needed)
-- for the optional C++ wrapper: a C++20 compiler (tested with GCC 13 and Clang 18)
+- for the optional C++ wrapper: a C++20 compiler (tested with GCC 13 and Clang 18) and
+  [mstd](https://github.com/MAIPA01/mstd) 1.5.6 with [{fmt}](https://github.com/fmtlib/fmt) 12.1.0 (header-only for the
+  wrapper, downloaded with CPM; an installed `tinypbrt_cpp` looks them up with `find_dependency(mstd)`)
 
 ## Adding tinypbrt to your project
 
@@ -600,17 +602,20 @@ int main(int argc, char** argv) {
 }
 ```
 
-| C                                             | C++                                                                                       |
-|-----------------------------------------------|-------------------------------------------------------------------------------------------|
-| `tpbrt_scene_t` + `tpbrt_scene_free`          | `tpbrt::scene` (RAII, move-only) or `tpbrt::scene_view` over a scene you own              |
-| `tpbrt_scene_find_extension`                  | `scene.find_extension(type)`, `scene.images()`, `scene.texture_images()`                  |
-| `tpbrt_result_t` + output parameter           | `tpbrt::expected<T>` (`if (r)`, `*r`, `r->`, `get_error()`, `value_or()`, `visit()`)      |
-| `tpbrt_string_t`                              | `tpbrt::string` (`std::string_view`-like, comparable with strings)                        |
-| `{ data, count }` arrays and lists            | `tpbrt::array<...>`: `size()`, `[]`, `at()`, iterators, `std::ranges` algorithms/views    |
-| `type` + `as` union                           | `type()`, `is_xxx()`, `as_xxx()` → `std::optional`, `visit()`, `as<T>()`, `holds<T>()`    |
-| `tpbrt_get_material_by_handle` / `_by_name`   | `scene.materials().at(handle)` / `.at("name")` (also textures, media, objects, ...)       |
-| `tpbrt_result_t`, `TPBRT_ERROR_OUT_OF_MEMORY` | `tpbrt::result`, `tpbrt::result::OutOfMemory` (the error type of `tpbrt::expected<T>`)    |
-| `TPBRT_SHAPE_TYPE_SPHERE`, ...                | `enum class` with CamelCase values (`tpbrt::shape_type::Sphere`), `tpbrt::to_string(...)` |
+| C                                                 | C++                                                                                                                                         |
+|---------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------|
+| `tpbrt_scene_t` + `tpbrt_scene_free`              | `tpbrt::scene` (RAII, move-only) or `tpbrt::scene_view` over a scene you own                                                                |
+| `tpbrt_load_options_t`, `TPBRT_LOAD_OPTIONS_INIT` | `tpbrt::load_options` (defaults in the constructor, setters checked by asserts)                                                             |
+| `tpbrt_scene_find_extension`                      | `find_extension(type)`, `find_extension<type>()`, `find_extension<tpbrt::scene_images>()`, `images()`, `texture_images()` → `std::optional` |
+| `tpbrt_material_handle_t`, ...                    | `tpbrt::material_handle` = `tpbrt::handle<...>`: `idx()`, `is_valid()`                                                                      |
+| `tpbrt_result_t` + output parameter               | `tpbrt::expected<T>` (`if (r)`, `*r`, `r->`, `get_error()`, `value_or()`, `visit()`)                                                        |
+| `tpbrt_string_t`                                  | `tpbrt::string` (`std::string_view`-like, comparable with strings)                                                                          |
+| `{ data, count }` arrays and lists                | `tpbrt::array<...>`: `size()`, `[]`, `at()`, iterators, `std::ranges`                                             |
+| `tpbrt_byte_t`, `tpbrt_int_t`, ...                | `tpbrt::byte_t` (= `std::byte`), `tpbrt::int_t`, ...                                                                                        |
+| `type` + `as` union                               | `type()`, `is_xxx()`, `as_xxx()` → `std::optional`, `visit()`, `as<T>()`, `holds<T>()`                                                      |
+| `tpbrt_get_material_by_handle` / `_by_name`       | `scene.materials().at(handle)` / `.at("name")` (also textures, media, objects, ...)                                                         |
+| `tpbrt_result_t`, `TPBRT_ERROR_OUT_OF_MEMORY`     | `tpbrt::result`, `tpbrt::result::OutOfMemory` (the error type of `tpbrt::expected<T>`)                                                      |
+| `TPBRT_SHAPE_TYPE_SPHERE`, ...                    | `enum class` with CamelCase values (`tpbrt::shape_type::Sphere`), `tpbrt::to_string(...)`                                                   |
 
 Things worth knowing:
 
@@ -622,33 +627,55 @@ Things worth knowing:
   their own parameter types. `visit` returns `std::optional` with the visitor's result (empty for an unknown type), or
   nothing for a `void` visitor.
 - **No exceptions, no allocations.** Errors are values (`tpbrt::expected<T>` holds a value or a `tpbrt::result`
-  error code); `operator[]` and `*expected` are unchecked like in
+  error code); `operator[]` is checked only by an assert and `*expected` is unchecked like in
   the standard library, `at()` and `get_value()` check. Only `get_value()` on an error throws
   (`std::bad_variant_access`).
 - **Comparison.** Views compare by value (`==` and `<=>` compare the contents, not the addresses).
+- **Load options.** `tpbrt::load_options` starts with the defaults (no `TPBRT_LOAD_OPTIONS_INIT`), converts from flags
+  and is a structural type, so it can be a template argument checked at compile time or a function argument checked at
+  run time; both forms keep the name of the function and the options are optional in both:
+
+  ```cpp
+  using enum tpbrt::load_option_flag;
+  auto a = tpbrt::load_scene_from_file("scene.pbrt");                                        // defaults
+  auto b = tpbrt::load_scene_from_file<LoadImages | GenerateTextureImages>("scene.pbrt");    // static_assert(validate())
+  auto c = tpbrt::load_scene_from_file("scene.pbrt", tpbrt::load_options(ConvertSphereToTriangleMesh).set_sphere_segments(64, 32));
+
+  if (const auto images = b->find_extension<tpbrt::scene_images>()) {                         // or b->images()
+      for (const tpbrt::image_handle handle : images->textures()) {                            // one per texture
+          if (const auto image = images->at(handle)) { std::printf("%u x %u\n", image->width(), image->height()); }
+      }
+  }
+  ```
+
+- **Asserts.** Mistakes of the program (an index out of range in `operator[]`, invalid load options) stop it with a
+  message from `TPBRT_ASSERT` (an assert of [mstd](https://github.com/MAIPA01/mstd)); in a constant expression they are
+  compile errors. With `TINYPBRT_DISABLE_ASSERT_ON_RELEASE` they are removed from release builds (`NDEBUG`). The C
+  library has no asserts: everything it checks comes from files or the caller and is returned as a `tpbrt_result_t`.
 
 ## CMake options
 
-| Option                            | Default             | Description                                                                            |
-|-----------------------------------|---------------------|----------------------------------------------------------------------------------------|
-| `TINYPBRT_BUILD_SHARED`           | `BUILD_SHARED_LIBS` | build tinypbrt as a shared library ([details](#static-or-shared-library))              |
-| `TINYPBRT_BUILD_CPP_WRAPPER`      | `ON`                | provide the C++20 wrapper `tinypbrt::tinypbrt_cpp` ([details](#c-wrapper))             |
-| `BUILD_SHARED_LIBS`               | `OFF`               | CMake's global default for all libraries (also GoogleTest in this repository)          |
-| `TINYPBRT_BUILD_TESTS`            | top-level only      | build the GoogleTest suites (C library and C++ wrapper) and the C API test             |
-| `TINYPBRT_BUILD_BENCHMARK`        | top-level only      | build benchmarks (C and C++)                                                           |
-| `TINYPBRT_BUILD_EXAMPLES`         | top-level only      | build examples                                                                         |
-| `TINYPBRT_BUILD_DOCUMENTATION`    | top-level only      | Doxygen documentation: `docs` target ([details](#documentation))                       |
-| `TINYPBRT_BUILD_COVERAGE`         | top-level only      | LLVM coverage instrumentation and the `coverage` target (Clang) ([details](#coverage)) |
-| `TINYPBRT_ENABLE_CLANG_TIDY`      | top-level only      | `clang_tidy_*` targets ([details](#clang-tidy))                                        |
-| `TINYPBRT_WARNINGS_AS_ERRORS`     | top-level only      | treat compiler warnings as errors when building tinypbrt                               |
-| `TINYPBRT_ENABLE_PEDANTIC`        | `ON`                | build tinypbrt with `-Wpedantic` (GCC/Clang): only ISO C11, no compiler extensions     |
-| `TINYPBRT_ENABLE_SANITIZERS`      | `OFF`               | build the library and tests with sanitizers                                            |
-| `TINYPBRT_SANITIZERS`             | `address;undefined` | sanitizers to use (`address`, `undefined`, `leak`, `memory`, `thread`)                 |
-| `TINYPBRT_INSTALL`                | top-level only      | generate install rules                                                                 |
-| `TINYPBRT_SYNC_VERSION`           | top-level only      | write the version into README.md and `examples/cpm_project` ([details](#versioning))   |
-| `TINYPBRT_ENABLE_LOAD_IMAGES`     | `OFF`               | build image loading with stb_image and tinyexr ([details](#images))                    |
-| `TINYPBRT_USE_EXTERNAL_STB_IMAGE` | `OFF`               | use `stb_image.h` of your project (`TINYPBRT_STB_IMAGE_INCLUDE_DIR`) instead of CPM    |
-| `TINYPBRT_USE_EXTERNAL_TINYEXR`   | `OFF`               | link a tinyexr 3.x target of your project (`TINYPBRT_TINYEXR_TARGET`) instead of CPM   |
+| Option                               | Default             | Description                                                                            |
+|--------------------------------------|---------------------|----------------------------------------------------------------------------------------|
+| `TINYPBRT_BUILD_SHARED`              | `BUILD_SHARED_LIBS` | build tinypbrt as a shared library ([details](#static-or-shared-library))              |
+| `TINYPBRT_BUILD_CPP_WRAPPER`         | `ON`                | provide the C++20 wrapper `tinypbrt::tinypbrt_cpp` ([details](#c-wrapper))             |
+| `TINYPBRT_DISABLE_ASSERT_ON_RELEASE` | `OFF`               | remove the asserts of the C++ wrapper from release builds (`NDEBUG`)                   |
+| `BUILD_SHARED_LIBS`                  | `OFF`               | CMake's global default for all libraries (also GoogleTest in this repository)          |
+| `TINYPBRT_BUILD_TESTS`               | top-level only      | build the GoogleTest suites (C library and C++ wrapper) and the C API test             |
+| `TINYPBRT_BUILD_BENCHMARK`           | top-level only      | build benchmarks (C and C++)                                                           |
+| `TINYPBRT_BUILD_EXAMPLES`            | top-level only      | build examples                                                                         |
+| `TINYPBRT_BUILD_DOCUMENTATION`       | top-level only      | Doxygen documentation: `docs` target ([details](#documentation))                       |
+| `TINYPBRT_BUILD_COVERAGE`            | top-level only      | LLVM coverage instrumentation and the `coverage` target (Clang) ([details](#coverage)) |
+| `TINYPBRT_ENABLE_CLANG_TIDY`         | top-level only      | `clang_tidy_*` targets ([details](#clang-tidy))                                        |
+| `TINYPBRT_WARNINGS_AS_ERRORS`        | top-level only      | treat compiler warnings as errors when building tinypbrt                               |
+| `TINYPBRT_ENABLE_PEDANTIC`           | `ON`                | build tinypbrt with `-Wpedantic` (GCC/Clang): only ISO C11, no compiler extensions     |
+| `TINYPBRT_ENABLE_SANITIZERS`         | `OFF`               | build the library and tests with sanitizers                                            |
+| `TINYPBRT_SANITIZERS`                | `address;undefined` | sanitizers to use (`address`, `undefined`, `leak`, `memory`, `thread`)                 |
+| `TINYPBRT_INSTALL`                   | top-level only      | generate install rules                                                                 |
+| `TINYPBRT_SYNC_VERSION`              | top-level only      | write the version into README.md and `examples/cpm_project` ([details](#versioning))   |
+| `TINYPBRT_ENABLE_LOAD_IMAGES`        | `OFF`               | build image loading with stb_image and tinyexr ([details](#images))                    |
+| `TINYPBRT_USE_EXTERNAL_STB_IMAGE`    | `OFF`               | use `stb_image.h` of your project (`TINYPBRT_STB_IMAGE_INCLUDE_DIR`) instead of CPM    |
+| `TINYPBRT_USE_EXTERNAL_TINYEXR`      | `OFF`               | link a tinyexr 3.x target of your project (`TINYPBRT_TINYEXR_TARGET`) instead of CPM   |
 
 Compiler warnings and optimization flags used to build tinypbrt are private to the library: they are not added to your
 targets. Link-time optimization and static linking are left to your project (e.g. `CMAKE_INTERPROCEDURAL_OPTIMIZATION`).
@@ -806,9 +833,11 @@ The C and the C++ code have their own naming rules: the [`.clang-tidy`](.clang-t
 and global variables and constants, enum values and macros in `UPPER_CASE`), the C++ directories
 (`src/include/tinypbrt/detail/cpp`, `tests`, `examples/cpp`, `benchmark`) have a `.clang-tidy` with
 `InheritParentConfig: true` that switches them to `CamelCase`; pass the config of the directory as `CONFIG`. The
-clang static analyzer (`clang-analyzer-*`) is on: the library does not call `memcpy`/`memset`/`memmove` (its
-`insecureAPI` check asks for the optional C11 Annex K functions, which most C libraries do not have), copies and zeroing
-go through `tpbrt_memory_copy`/`tpbrt_memory_zero`, loops that compilers turn into the same `memcpy`/`memset`.
+clang static analyzer (`clang-analyzer-*`) is on. Its `insecureAPI` check asks for the C11 Annex K functions
+(`memcpy_s`, `memset_s`, `fprintf_s`), which are optional: only C libraries that define `__STDC_LIB_EXT1__` have them
+(not glibc, musl or macOS; MSVC has `memcpy_s` and `vfprintf_s` but no `memset_s`). So copies and zeroing go through
+`tpbrt_memory_copy`/`tpbrt_memory_zero`, which call `memcpy_s`/`memset_s` where they exist and otherwise loops that
+compilers turn into the same `memcpy`/`memset`; the examples print with `vfprintf_s` or `vfprintf` the same way.
 
 The first target of a group sets `CONFIG`, `CXX_STANDARD` and the header filters; later targets may omit them or must
 pass the same values (a different value is a configuration error). clang-tidy reads the compile flags from

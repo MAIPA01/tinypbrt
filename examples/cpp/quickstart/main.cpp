@@ -51,9 +51,11 @@ int main(const int argc, const char* const* const argv) {
 
 			// handles are resolved by the lists, a missing element is an error code, not a crash
 			const auto material				= scene.materials().at(shape.material());
-			const std::string material_name = !material				   ? "<none>" :
-											  material->name().empty() ? std::string(tpbrt::to_string(material->type())) :
-																		 std::string(material->name().to_string_view());
+			std::string material_name		= "<none>";
+				if (material) {
+					material_name = material->name().empty() ? std::string(tpbrt::to_string(material->type())) :
+															   std::string(material->name().to_string_view());
+				}
 
 			std::printf("  %-28s material: %s%s\n", geometry.c_str(), material_name.c_str(),
 			  scene.lights().area_lights().at(shape.area_light()) ? " (emissive)" : "");

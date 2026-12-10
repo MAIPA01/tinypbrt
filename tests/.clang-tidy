@@ -2,7 +2,13 @@
 # C++ code: static and global variables and constants, constexpr variables and enum values are CamelCase (the C code
 # uses UPPER_CASE, see the .clang-tidy of the repository). Digits next to digits keep an underscore (Aces2065_1).
 InheritParentConfig: true
+# The tests cast values outside of the enums on purpose (to_string of an unknown value gives "UNKNOWN"), the enums of
+# the C++ wrapper have a fixed underlying type, so every such value is valid there.
+Checks: >
+  -clang-analyzer-optin.core.EnumCastOutOfRange
 CheckOptions:
+    # every EXPECT_* and ASSERT_* of gtest is a branch, only the code of the test itself counts
+    readability-function-cognitive-complexity.IgnoreMacros: true
     readability-identifier-naming.EnumConstantCase:          CamelCase
     readability-identifier-naming.EnumConstantIgnoredRegexp: '^[A-Z][a-zA-Z0-9]*[0-9]_[0-9][a-zA-Z0-9]*$'
     readability-identifier-naming.StaticConstantCase:        CamelCase

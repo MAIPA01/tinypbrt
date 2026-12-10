@@ -129,10 +129,10 @@ tpbrt_result_t tpbrt_film_init_default(tpbrt_film_t* film) {
 		.type				 = TPBRT_FILM_TYPE_RGB,
 	};
 
-	const tpbrt_result_t err = tpbrt_string_copy(&film->file_name, TPBRT_FILM_FILE_NAME_DEFAULT);
-		if (err != TPBRT_SUCCESS) {
+	const tpbrt_result_t res = tpbrt_string_copy(&film->file_name, TPBRT_FILM_FILE_NAME_DEFAULT);
+		if (res != TPBRT_SUCCESS) {
 			tpbrt_film_free(film);
-			return err;
+			return res;
 		}
 
 	return TPBRT_SUCCESS;
@@ -155,8 +155,8 @@ static tpbrt_result_t tpbrt_film_read_gbuffer(tpbrt_film_gbuffer_params_t* const
 	static const tpbrt_coord_system_type_t COORD_SYS_DEFAULT = TPBRT_COORD_SYSTEM_TYPE_CAMERA;
 
 	tpbrt_string_t coordinate_system_str;
-	tpbrt_result_t err = tpbrt_params_list_get_string(params, COORD_SYS_STR, COORD_SYS_DEFAULT_STR, &coordinate_system_str);
-		if (err != TPBRT_SUCCESS) { return err; }
+	tpbrt_result_t res = tpbrt_params_list_get_string(params, COORD_SYS_STR, COORD_SYS_DEFAULT_STR, &coordinate_system_str);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 		if (tpbrt_string_empty(coordinate_system_str) == TPBRT_TRUE) {
 			gbuffer->coordinate_system = COORD_SYS_DEFAULT;
@@ -164,11 +164,11 @@ static tpbrt_result_t tpbrt_film_read_gbuffer(tpbrt_film_gbuffer_params_t* const
 		}
 
 	tpbrt_coord_system_type_t coordinate_system = TPBRT_COORD_SYSTEM_TYPE_MAX_NUM;
-	err											= tpbrt_coord_system_type_from_string(coordinate_system_str, &coordinate_system);
+	res											= tpbrt_coord_system_type_from_string(coordinate_system_str, &coordinate_system);
 	tpbrt_string_free(&coordinate_system_str);
 	gbuffer->coordinate_system = coordinate_system;
 
-	return err;
+	return res;
 }
 
 /**
@@ -190,11 +190,11 @@ static tpbrt_result_t tpbrt_film_read_spectral(tpbrt_film_spectral_params_t* con
 	static const tpbrt_float_t LAMBDA_MIN_DEFAULT = 360.0f;
 	static const tpbrt_float_t LAMBDA_MAX_DEFAULT = 830.0f;
 
-	tpbrt_result_t err = tpbrt_params_list_get_uint(params, N_BUCKETS_STR, N_BUCKETS_DEFAULT, &spectral->nbuckets);
-		if (err != TPBRT_SUCCESS) { return err; }
+	tpbrt_result_t res = tpbrt_params_list_get_uint(params, N_BUCKETS_STR, N_BUCKETS_DEFAULT, &spectral->nbuckets);
+		if (res != TPBRT_SUCCESS) { return res; }
 
-	err = tpbrt_params_list_get_float(params, LAMBDA_MIN_STR, LAMBDA_MIN_DEFAULT, &spectral->lambda_min);
-		if (err != TPBRT_SUCCESS) { return err; }
+	res = tpbrt_params_list_get_float(params, LAMBDA_MIN_STR, LAMBDA_MIN_DEFAULT, &spectral->lambda_min);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 	return tpbrt_params_list_get_float(params, LAMBDA_MAX_STR, LAMBDA_MAX_DEFAULT, &spectral->lambda_max);
 }
@@ -217,143 +217,143 @@ tpbrt_result_t tpbrt_film_init(const tpbrt_string_t type_str, const tpbrt_params
 	static const tpbrt_string_t SENSOR_STR				= TPBRT_STRING_INIT("sensor");
 	static const tpbrt_string_t MAX_COMPONENT_VALUE_STR = TPBRT_STRING_INIT("maxcomponentvalue");
 
-	tpbrt_result_t err									= TPBRT_SUCCESS;
+	tpbrt_result_t res									= TPBRT_SUCCESS;
 	film->type											= TPBRT_FILM_TYPE_RGB;
 		if (tpbrt_string_empty(type_str) == TPBRT_FALSE) {
 			tpbrt_film_type_t type = TPBRT_FILM_TYPE_MAX_NUM;
-			err					   = tpbrt_film_type_from_string(type_str, &type);
+			res					   = tpbrt_film_type_from_string(type_str, &type);
 			film->type			   = type;
 		}
-		if (err != TPBRT_SUCCESS) {
+		if (res != TPBRT_SUCCESS) {
 			tpbrt_film_free(film);
-			return err;
+			return res;
 		}
 
 		switch (film->type) {
 		default:
 			case TPBRT_FILM_TYPE_RGB: {
-				err = TPBRT_SUCCESS;
+				res = TPBRT_SUCCESS;
 				break;
 			}
 			case TPBRT_FILM_TYPE_GBUFFER: {
-				err = tpbrt_film_read_gbuffer(&film->as.gbuffer, params);
+				res = tpbrt_film_read_gbuffer(&film->as.gbuffer, params);
 				break;
 			}
 			case TPBRT_FILM_TYPE_SPECTRAL: {
-				err = tpbrt_film_read_spectral(&film->as.spectral, params);
+				res = tpbrt_film_read_spectral(&film->as.spectral, params);
 				break;
 			}
 		}
 
-		if (err != TPBRT_SUCCESS) {
+		if (res != TPBRT_SUCCESS) {
 			tpbrt_film_free(film);
-			return err;
+			return res;
 		}
 
-	err = tpbrt_params_list_get_uint(params, X_RESOLUTION_STR, TPBRT_FILM_X_RES_DEFAULT, &film->x_resolution);
-		if (err != TPBRT_SUCCESS) {
+	res = tpbrt_params_list_get_uint(params, X_RESOLUTION_STR, TPBRT_FILM_X_RES_DEFAULT, &film->x_resolution);
+		if (res != TPBRT_SUCCESS) {
 			tpbrt_film_free(film);
-			return err;
+			return res;
 		}
 
-	err = tpbrt_params_list_get_uint(params, Y_RESOLUTION_STR, TPBRT_FILM_Y_RES_DEFAULT, &film->y_resolution);
-		if (err != TPBRT_SUCCESS) {
+	res = tpbrt_params_list_get_uint(params, Y_RESOLUTION_STR, TPBRT_FILM_Y_RES_DEFAULT, &film->y_resolution);
+		if (res != TPBRT_SUCCESS) {
 			tpbrt_film_free(film);
-			return err;
+			return res;
 		}
 
 	tpbrt_float_array_t crop_window;
-	err = tpbrt_params_list_get_floats_of_size(params, CROP_WINDOW_STR, 4u, &crop_window);
+	res = tpbrt_params_list_get_floats_of_size(params, CROP_WINDOW_STR, 4u, &crop_window);
 
-		if (err == TPBRT_ERROR_NOT_FOUND) {
+		if (res == TPBRT_ERROR_NOT_FOUND) {
 			film->crop_window[0] = 0.0f;
 			film->crop_window[1] = 1.0f;
 			film->crop_window[2] = 0.0f;
 			film->crop_window[3] = 1.0f;
 		}
-		else if (err == TPBRT_SUCCESS) {
+		else if (res == TPBRT_SUCCESS) {
 			tpbrt_memory_copy(film->crop_window, crop_window.data, sizeof(tpbrt_float_t) * 4u);
 			tpbrt_float_array_free(&crop_window);
 		}
 		else {
 			tpbrt_film_free(film);
-			return err;
+			return res;
 		}
 
 	tpbrt_uint_array_t pixel_bounds;
-	err = tpbrt_params_list_get_uints_of_size(params, PIXEL_BOUNDS_STR, 4u, &pixel_bounds);
+	res = tpbrt_params_list_get_uints_of_size(params, PIXEL_BOUNDS_STR, 4u, &pixel_bounds);
 
-		if (err == TPBRT_ERROR_NOT_FOUND) {
+		if (res == TPBRT_ERROR_NOT_FOUND) {
 			film->pixel_bounds[0] = 0.0f;
 			film->pixel_bounds[1] = film->x_resolution;
 			film->pixel_bounds[2] = 0.0f;
 			film->pixel_bounds[3] = film->y_resolution;
 		}
-		else if (err == TPBRT_SUCCESS) {
+		else if (res == TPBRT_SUCCESS) {
 			tpbrt_memory_copy(film->pixel_bounds, pixel_bounds.data, sizeof(tpbrt_uint_t) * 4u);
 			tpbrt_uint_array_free(&pixel_bounds);
 		}
 		else {
 			tpbrt_film_free(film);
-			return err;
+			return res;
 		}
 
-	err = tpbrt_params_list_get_float(params, DIAGONAL_STR, TPBRT_FILM_DIAGONAL_DEFAULT, &film->diagonal);
-		if (err != TPBRT_SUCCESS) {
+	res = tpbrt_params_list_get_float(params, DIAGONAL_STR, TPBRT_FILM_DIAGONAL_DEFAULT, &film->diagonal);
+		if (res != TPBRT_SUCCESS) {
 			tpbrt_film_free(film);
-			return err;
+			return res;
 		}
 
-	err = tpbrt_params_list_get_string(params, FILE_NAME_STR, TPBRT_EMPTY_STRING, &film->file_name);
-		if (err == TPBRT_SUCCESS && tpbrt_string_empty(film->file_name) == TPBRT_TRUE) {
-			err = tpbrt_string_copy(&film->file_name, TPBRT_FILM_FILE_NAME_DEFAULT);
+	res = tpbrt_params_list_get_string(params, FILE_NAME_STR, TPBRT_EMPTY_STRING, &film->file_name);
+		if (res == TPBRT_SUCCESS && tpbrt_string_empty(film->file_name) == TPBRT_TRUE) {
+			res = tpbrt_string_copy(&film->file_name, TPBRT_FILM_FILE_NAME_DEFAULT);
 		}
 
-		if (err != TPBRT_SUCCESS) {
+		if (res != TPBRT_SUCCESS) {
 			tpbrt_film_free(film);
-			return err;
+			return res;
 		}
 
 	tpbrt_bool_t save_fp16;
-	err = tpbrt_params_list_get_bool(params, SAVE_FP16_STR, TPBRT_FILM_SAVE_FP16_DEFAULT, &save_fp16);
-		if (err != TPBRT_SUCCESS) {
+	res = tpbrt_params_list_get_bool(params, SAVE_FP16_STR, TPBRT_FILM_SAVE_FP16_DEFAULT, &save_fp16);
+		if (res != TPBRT_SUCCESS) {
 			tpbrt_film_free(film);
-			return err;
+			return res;
 		}
 	film->save_fp16 = save_fp16;
 
-	err				= tpbrt_params_list_get_float(params, ISO_STR, TPBRT_FILM_ISO_DEFAULT, &film->iso);
-		if (err != TPBRT_SUCCESS) {
+	res				= tpbrt_params_list_get_float(params, ISO_STR, TPBRT_FILM_ISO_DEFAULT, &film->iso);
+		if (res != TPBRT_SUCCESS) {
 			tpbrt_film_free(film);
-			return err;
+			return res;
 		}
 
-	err = tpbrt_params_list_get_float(params, WHITE_BALANCE_STR, TPBRT_FILM_WHITE_BALANCE_DEFAULT, &film->white_balance);
-		if (err != TPBRT_SUCCESS) {
+	res = tpbrt_params_list_get_float(params, WHITE_BALANCE_STR, TPBRT_FILM_WHITE_BALANCE_DEFAULT, &film->white_balance);
+		if (res != TPBRT_SUCCESS) {
 			tpbrt_film_free(film);
-			return err;
+			return res;
 		}
 
 	tpbrt_string_t sensor_str;
-	err = tpbrt_params_list_get_string(params, SENSOR_STR, TPBRT_EMPTY_STRING, &sensor_str);
+	res = tpbrt_params_list_get_string(params, SENSOR_STR, TPBRT_EMPTY_STRING, &sensor_str);
 		if (tpbrt_string_empty(sensor_str) == TPBRT_TRUE) { film->sensor = TPBRT_FILM_SENSOR_DEFAULT; }
-		else if (err == TPBRT_SUCCESS) {
+		else if (res == TPBRT_SUCCESS) {
 			tpbrt_film_sensor_t sensor = TPBRT_FILM_SENSOR_MAX_NUM;
-			err						   = tpbrt_film_sensor_from_string(sensor_str, &sensor);
+			res						   = tpbrt_film_sensor_from_string(sensor_str, &sensor);
 			tpbrt_string_free(&sensor_str);
 			film->sensor = sensor;
 		}
 
-		if (err != TPBRT_SUCCESS) {
+		if (res != TPBRT_SUCCESS) {
 			tpbrt_film_free(film);
-			return err;
+			return res;
 		}
 
-	err = tpbrt_params_list_get_float(params, MAX_COMPONENT_VALUE_STR, TPBRT_FILM_MAX_COMPONENT_VALUE_DEFAULT,
+	res = tpbrt_params_list_get_float(params, MAX_COMPONENT_VALUE_STR, TPBRT_FILM_MAX_COMPONENT_VALUE_DEFAULT,
 	  &film->max_component_value);
-		if (err != TPBRT_SUCCESS) {
+		if (res != TPBRT_SUCCESS) {
 			tpbrt_film_free(film);
-			return err;
+			return res;
 		}
 	return TPBRT_SUCCESS;
 }

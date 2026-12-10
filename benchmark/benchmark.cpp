@@ -13,84 +13,84 @@
 
 namespace {
 
-	void fail(benchmark::State& state, const tpbrt_result_t err) {
-		static constexpr uint8_t MessageSize = 128u;
+	void fail(benchmark::State& state, const tpbrt_result_t res) {
+		static constexpr tpbrt_uchar_t MessageSize = 128u;
 
-		char message[MessageSize]			  = {};
-		tpbrt_get_result_message(err, message, sizeof(message));
+		tpbrt_char_t message[MessageSize]		   = {};
+		tpbrt_get_result_message(res, message, sizeof(message));
 		state.SkipWithError(message);
 	}
 
-	void run_load(benchmark::State& state, const std::string& source, const std::int64_t items) {
+	void run_load(benchmark::State& state, const std::string& source, const tpbrt_longlong_t items) {
 			for (auto _ : state) {
 				tpbrt_scene_t scene;
-				const tpbrt_result_t err = tpbrt_scene_load_from_memory(source.c_str(), ".", &scene);
-					if (err != TPBRT_SUCCESS) {
-						fail(state, err);
+				const tpbrt_result_t res = tpbrt_scene_load_from_memory(source.c_str(), ".", &scene);
+					if (res != TPBRT_SUCCESS) {
+						fail(state, res);
 						return;
 					}
 				benchmark::DoNotOptimize(scene.shapes.count);
 				tpbrt_scene_free(&scene);
 			}
 
-		static constexpr double OneKb = 1024.0;
+		static constexpr tpbrt_double_t OneKb = 1024.0;
 
-		state.SetBytesProcessed(state.iterations() * static_cast<std::int64_t>(source.size()));
+		state.SetBytesProcessed(state.iterations() * static_cast<tpbrt_longlong_t>(source.size()));
 		state.SetItemsProcessed(state.iterations() * items);
-		state.counters["scene_MiB"] = static_cast<double>(source.size()) / (OneKb * OneKb);
+		state.counters["scene_MiB"] = static_cast<tpbrt_double_t>(source.size()) / (OneKb * OneKb);
 	}
 
 	void bm_load_spheres(benchmark::State& state) {
-		const std::size_t n = static_cast<std::size_t>(state.range(0));
+		const tpbrt_size_t n = static_cast<tpbrt_size_t>(state.range(0));
 		run_load(state, tpbrt_bench::spheres(n), state.range(0));
 	}
 
 	BENCHMARK(bm_load_spheres)->RangeMultiplier(10)->Range(100, 100'000)->Unit(benchmark::kMillisecond);
 
 	void bm_load_triangle_mesh(benchmark::State& state) {
-		const std::size_t n = static_cast<std::size_t>(state.range(0));
+		const tpbrt_size_t n = static_cast<tpbrt_size_t>(state.range(0));
 		run_load(state, tpbrt_bench::triangle_mesh(n), state.range(0));
 	}
 
 	BENCHMARK(bm_load_triangle_mesh)->RangeMultiplier(10)->Range(1000, 1'000'000)->Unit(benchmark::kMillisecond);
 
 	void bm_load_named_materials(benchmark::State& state) {
-		const std::size_t n = static_cast<std::size_t>(state.range(0));
+		const tpbrt_size_t n = static_cast<tpbrt_size_t>(state.range(0));
 		run_load(state, tpbrt_bench::named_materials(n), state.range(0));
 	}
 
 	BENCHMARK(bm_load_named_materials)->RangeMultiplier(10)->Range(10, 10000)->Unit(benchmark::kMillisecond);
 
 	void bm_load_instances(benchmark::State& state) {
-		const std::size_t n = static_cast<std::size_t>(state.range(0));
+		const tpbrt_size_t n = static_cast<tpbrt_size_t>(state.range(0));
 		run_load(state, tpbrt_bench::instances(n), state.range(0));
 	}
 
 	BENCHMARK(bm_load_instances)->RangeMultiplier(10)->Range(100, 100'000)->Unit(benchmark::kMillisecond);
 
 	void bm_load_shared_transforms(benchmark::State& state) {
-		const std::size_t n = static_cast<std::size_t>(state.range(0));
+		const tpbrt_size_t n = static_cast<tpbrt_size_t>(state.range(0));
 		run_load(state, tpbrt_bench::shared_transforms(n), state.range(0));
 	}
 
 	BENCHMARK(bm_load_shared_transforms)->RangeMultiplier(10)->Range(100, 100'000)->Unit(benchmark::kMillisecond);
 
 	void bm_load_nested_attributes(benchmark::State& state) {
-		const std::size_t n = static_cast<std::size_t>(state.range(0));
+		const tpbrt_size_t n = static_cast<tpbrt_size_t>(state.range(0));
 		run_load(state, tpbrt_bench::nested_attributes(n), state.range(0));
 	}
 
 	BENCHMARK(bm_load_nested_attributes)->RangeMultiplier(10)->Range(10, 10000)->Unit(benchmark::kMillisecond);
 
 	void bm_load_mixed(benchmark::State& state) {
-		const std::size_t n = static_cast<std::size_t>(state.range(0));
+		const tpbrt_size_t n = static_cast<tpbrt_size_t>(state.range(0));
 		run_load(state, tpbrt_bench::mixed(n), state.range(0));
 	}
 
 	BENCHMARK(bm_load_mixed)->Arg(100)->Arg(1000)->Arg(10000)->Unit(benchmark::kMillisecond);
 
 	void bm_load_from_file(benchmark::State& state) {
-		const std::string source = tpbrt_bench::spheres(static_cast<std::size_t>(state.range(0)));
+		const std::string source = tpbrt_bench::spheres(static_cast<tpbrt_size_t>(state.range(0)));
 		const std::string path	 = "tinypbrt_benchmark_scene.pbrt";
 		{
 			std::ofstream out(path, std::ios::binary);
@@ -105,7 +105,7 @@ namespace {
 				tpbrt_scene_free(&scene);
 			}
 		std::remove(path.c_str());
-		state.SetBytesProcessed(state.iterations() * static_cast<std::int64_t>(source.size()));
+		state.SetBytesProcessed(state.iterations() * static_cast<tpbrt_longlong_t>(source.size()));
 	}
 
 	BENCHMARK(bm_load_from_file)->Arg(10000)->Unit(benchmark::kMillisecond);
@@ -113,7 +113,7 @@ namespace {
 	class loaded_scene : public benchmark::Fixture {
 	public:
 		void SetUp(benchmark::State& state) override {
-			_source = tpbrt_bench::named_materials(static_cast<std::size_t>(state.range(0)));
+			_source = tpbrt_bench::named_materials(static_cast<tpbrt_size_t>(state.range(0)));
 			_err	= tpbrt_scene_load_from_memory(_source.c_str(), ".", &_scene);
 		}
 
@@ -133,7 +133,7 @@ namespace {
 				return;
 			}
 			for (auto _ : state) {
-					for (std::size_t i = 0; i < _scene.shapes.count; ++i) {
+					for (tpbrt_size_t i = 0; i < _scene.shapes.count; ++i) {
 						const tpbrt_shape_t& shape		 = _scene.shapes.shapes[i];
 						const tpbrt_material_t* material = nullptr;
 						const tpbrt_mat4_t* transform	 = nullptr;
@@ -143,7 +143,7 @@ namespace {
 						benchmark::DoNotOptimize(transform);
 					}
 			}
-		state.SetItemsProcessed(state.iterations() * static_cast<std::int64_t>(_scene.shapes.count));
+		state.SetItemsProcessed(state.iterations() * static_cast<tpbrt_longlong_t>(_scene.shapes.count));
 	}
 
 	BENCHMARK_REGISTER_F(loaded_scene, resolve_shape_handles)->Arg(1000)->Arg(10000);
@@ -154,8 +154,8 @@ namespace {
 				return;
 			}
 		std::vector<std::string> names;
-			for (std::int64_t i = 0; i < state.range(0); ++i) { names.push_back("mat" + std::to_string(i)); }
-		std::size_t next = 0;
+			for (tpbrt_longlong_t i = 0; i < state.range(0); ++i) { names.push_back("mat" + std::to_string(i)); }
+		tpbrt_size_t next = 0;
 			for (auto _ : state) {
 				const std::string& name = names[next];
 				next					= (next + 1u) % names.size();
@@ -176,15 +176,15 @@ namespace {
 			const std::ifstream in(path, std::ios::binary);
 			std::stringstream ss;
 			ss << in.rdbuf();
-			const std::int64_t size = static_cast<std::int64_t>(ss.str().size());
+			const tpbrt_longlong_t size = static_cast<tpbrt_longlong_t>(ss.str().size());
 				for (auto _ : state) {
 					tpbrt_scene_t scene;
-					const tpbrt_result_t err = tpbrt_scene_load_from_file(path.c_str(), &scene);
-						if (err != TPBRT_SUCCESS) {
-							fail(state, err);
+					const tpbrt_result_t res = tpbrt_scene_load_from_file(path.c_str(), &scene);
+						if (res != TPBRT_SUCCESS) {
+							fail(state, res);
 							break;
 						}
-					state.counters["shapes"] = static_cast<double>(scene.shapes.count);
+					state.counters["shapes"] = static_cast<tpbrt_double_t>(scene.shapes.count);
 					tpbrt_scene_free(&scene);
 				}
 			state.SetBytesProcessed(state.iterations() * size);
@@ -195,7 +195,7 @@ namespace {
 
 int main(int argc, char** argv) {
 	benchmark::Initialize(&argc, argv);
-		for (int i = 1; i < argc; ++i) { register_scene_file(argv[i]); }
+		for (tpbrt_int_t i = 1; i < argc; ++i) { register_scene_file(argv[i]); }
 	benchmark::RunSpecifiedBenchmarks();
 	benchmark::Shutdown();
 	return 0;

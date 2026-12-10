@@ -79,7 +79,7 @@ static tpbrt_float_t tpbrt_pfm_read_float(const tpbrt_byte_t* const bytes, const
 
 	// reading another member of a union reinterprets the bits in C
 	union {
-		uint32_t bits;
+		tpbrt_uint_t bits;
 		tpbrt_float_t value;
 	} pun = { .bits = 0u };
 
@@ -99,8 +99,8 @@ tpbrt_result_t tpbrt_image_decode_pfm(const tpbrt_byte_t* const data, const tpbr
 		.pos  = 0u,
 	};
 	tpbrt_bool_t little_endian = TPBRT_TRUE;
-	const tpbrt_result_t err   = tpbrt_pfm_read_header(&reader, out_image, &little_endian);
-		if (err != TPBRT_SUCCESS) { return err; }
+	const tpbrt_result_t res   = tpbrt_pfm_read_header(&reader, out_image, &little_endian);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 	const tpbrt_size_t row_values = (tpbrt_size_t)out_image->width * out_image->channels;
 		if (row_values > SIZE_MAX / out_image->height / sizeof(tpbrt_float_t)) { return TPBRT_ERROR_INVALID_IMAGE; }

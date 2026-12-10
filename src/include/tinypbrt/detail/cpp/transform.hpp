@@ -18,21 +18,6 @@ namespace tpbrt {
 	 */
 
 	/**
-	 * @brief C++ wrapper for tpbrt_transform_handle_t.
-	 * @ingroup transform-cpp-public
-	 */
-	struct transform_handle : detail::wrapper<transform_handle, tpbrt_transform_handle_t> {
-		/// @brief Default wrapper constructor.
-		using wrapper::wrapper;
-
-		/// @brief Returns transform_idx value.
-		[[nodiscard]] constexpr transform_idx_t transform_idx() const noexcept { return _native->transform_idx; }
-
-		/// @brief Conversion to tuple.
-		[[nodiscard]] constexpr auto reflect() const noexcept { return std::make_tuple(transform_idx()); }
-	};
-
-	/**
 	 * @brief C++ wrapper for tpbrt_transform_animated_t.
 	 * @ingroup transform-cpp-public
 	 */

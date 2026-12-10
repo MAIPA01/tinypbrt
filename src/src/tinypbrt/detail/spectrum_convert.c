@@ -85,7 +85,7 @@ static tpbrt_rgb_t tpbrt_spectrum_rgb(const tpbrt_spectrum_t* const spectrum, co
 			// Wien's displacement law gives the peak (in meters, converted to nanometers)
 			static const tpbrt_double_t WIEN_CONSTANT		 = 2.8977721e-3;
 			static const tpbrt_double_t NANOMETERS_PER_METER = 1e9;
-			const double lambda_max = WIEN_CONSTANT / (tpbrt_double_t)spectrum->as.blackbody * NANOMETERS_PER_METER;
+			const tpbrt_double_t lambda_max = WIEN_CONSTANT / (tpbrt_double_t)spectrum->as.blackbody * NANOMETERS_PER_METER;
 			blackbody_norm			= 1.0 / tpbrt_blackbody(lambda_max, (tpbrt_double_t)spectrum->as.blackbody);
 		}
 
@@ -198,24 +198,24 @@ static tpbrt_result_t tpbrt_spectrum_parse_file(const tpbrt_string_t text, tpbrt
 	tpbrt_size_t pos		  = 0u;
 	tpbrt_wavelength_t sample = { .wavelength = 0.0f, .value = 0.0f };
 	tpbrt_string_t token;
-	tpbrt_result_t err = TPBRT_SUCCESS;
-		while (err == TPBRT_SUCCESS && tpbrt_spectrum_file_next_token(text, &pos, &token) == TPBRT_TRUE) {
+	tpbrt_result_t res = TPBRT_SUCCESS;
+		while (res == TPBRT_SUCCESS && tpbrt_spectrum_file_next_token(text, &pos, &token) == TPBRT_TRUE) {
 			tpbrt_float_t value;
 				if (tpbrt_read_float_value(token, &value) == TPBRT_FALSE) {
-					err = TPBRT_ERROR_PARSE_FLOAT;
+					res = TPBRT_ERROR_PARSE_FLOAT;
 					break;
 				}
 				if (values++ % 2u == 0u) { sample.wavelength = value; }
 				else {
 					sample.value = value;
-					err			 = tpbrt_spectrum_file_append(out, &capacity, sample);
+					res			 = tpbrt_spectrum_file_append(out, &capacity, sample);
 				}
 		}
 
 		// an odd number of values or nothing at all is not a spectrum
-		if (err == TPBRT_SUCCESS && (values % 2u != 0u || out->count == 0u)) { err = TPBRT_ERROR_INVALID_PARAM_VALUE; }
-		if (err != TPBRT_SUCCESS) { tpbrt_wavelength_array_free(out); }
-	return err;
+		if (res == TPBRT_SUCCESS && (values % 2u != 0u || out->count == 0u)) { res = TPBRT_ERROR_INVALID_PARAM_VALUE; }
+		if (res != TPBRT_SUCCESS) { tpbrt_wavelength_array_free(out); }
+	return res;
 }
 
 /**
@@ -225,17 +225,17 @@ static tpbrt_result_t tpbrt_spectrum_parse_file(const tpbrt_string_t text, tpbrt
 static tpbrt_result_t tpbrt_spectrum_read_file(const tpbrt_string_t file_name, const tpbrt_string_t base_directory,
   tpbrt_wavelength_array_t* const out) {
 	tpbrt_string_t path;
-	tpbrt_result_t err = tpbrt_path_resolve(base_directory, file_name, &path);
-		if (err != TPBRT_SUCCESS) { return err; }
+	tpbrt_result_t res = tpbrt_path_resolve(base_directory, file_name, &path);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 	tpbrt_string_t text;
-	err = tpbrt_file_read(path.data, &text);
+	res = tpbrt_file_read(path.data, &text);
 	tpbrt_string_free(&path);
-		if (err != TPBRT_SUCCESS) { return err; }
+		if (res != TPBRT_SUCCESS) { return res; }
 
-	err = tpbrt_spectrum_parse_file(text, out);
+	res = tpbrt_spectrum_parse_file(text, out);
 	tpbrt_string_free(&text);
-	return err;
+	return res;
 }
 
 #pragma endregion
@@ -249,9 +249,9 @@ tpbrt_result_t tpbrt_spectrum_apply_load_settings(tpbrt_spectrum_t* const spectr
 			spectrum->as.builtin < TPBRT_SPECTRUM_BUILTIN_MAX_NUM) {
 			const tpbrt_builtin_spectrum_data_t* const data = &TPBRT_BUILTIN_SPECTRA[spectrum->as.builtin];
 			tpbrt_wavelength_array_t samples;
-			const tpbrt_result_t err = tpbrt_wavelengths_array_copy(&samples,
+			const tpbrt_result_t res = tpbrt_wavelengths_array_copy(&samples,
 			  (tpbrt_wavelength_array_t) { .data = (tpbrt_wavelength_t*)data->samples, .count = data->count });
-				if (err != TPBRT_SUCCESS) { return err; }
+				if (res != TPBRT_SUCCESS) { return res; }
 			spectrum->type			 = TPBRT_SPECTRUM_TYPE_WAVELENGTHS;
 			spectrum->as.wavelengths = samples;
 		}
@@ -259,8 +259,8 @@ tpbrt_result_t tpbrt_spectrum_apply_load_settings(tpbrt_spectrum_t* const spectr
 		if (spectrum->type == TPBRT_SPECTRUM_TYPE_FILE &&
 			tpbrt_load_settings_has(settings, TPBRT_LOAD_OPTION_FLAG_LOAD_WAVELENGTHS_FILES) == TPBRT_TRUE) {
 			tpbrt_wavelength_array_t samples;
-			const tpbrt_result_t err = tpbrt_spectrum_read_file(spectrum->as.file_name, settings->base_directory, &samples);
-				if (err != TPBRT_SUCCESS) { return err; }
+			const tpbrt_result_t res = tpbrt_spectrum_read_file(spectrum->as.file_name, settings->base_directory, &samples);
+				if (res != TPBRT_SUCCESS) { return res; }
 			tpbrt_spectrum_free(spectrum);
 			spectrum->type			 = TPBRT_SPECTRUM_TYPE_WAVELENGTHS;
 			spectrum->as.wavelengths = samples;
@@ -300,9 +300,9 @@ tpbrt_result_t tpbrt_spectrum_to_rgb(const tpbrt_spectrum_t* const spectrum, con
 			case TPBRT_SPECTRUM_TYPE_FILE: {
 				tpbrt_spectrum_t samples;
 				samples.type = TPBRT_SPECTRUM_TYPE_WAVELENGTHS;
-				const tpbrt_result_t err =
+				const tpbrt_result_t res =
 				  tpbrt_spectrum_read_file(spectrum->as.file_name, base_directory, &samples.as.wavelengths);
-					if (err != TPBRT_SUCCESS) { return err; }
+					if (res != TPBRT_SUCCESS) { return res; }
 				*out_rgb = tpbrt_spectrum_rgb(&samples, color_space, usage);
 				tpbrt_spectrum_free(&samples);
 				return TPBRT_SUCCESS;
@@ -330,8 +330,8 @@ static tpbrt_result_t tpbrt_handle_apply(tpbrt_texture_handle_t* const handle, c
 static tpbrt_result_t tpbrt_handles_apply(tpbrt_texture_handle_t* const* const handles, const tpbrt_size_t count,
   const tpbrt_load_settings_t* const settings, const tpbrt_color_space_t color_space) {
 		for (tpbrt_size_t i = 0u; i < count; ++i) {
-			const tpbrt_result_t err = tpbrt_handle_apply(handles[i], settings, color_space);
-				if (err != TPBRT_SUCCESS) { return err; }
+			const tpbrt_result_t res = tpbrt_handle_apply(handles[i], settings, color_space);
+				if (res != TPBRT_SUCCESS) { return res; }
 		}
 	return TPBRT_SUCCESS;
 }
@@ -348,8 +348,8 @@ static tpbrt_result_t tpbrt_handles_apply(tpbrt_texture_handle_t* const* const h
  */
 static tpbrt_result_t tpbrt_media_sigma_apply(tpbrt_spectrum_t* const a, tpbrt_spectrum_t* const s,
   const tpbrt_load_settings_t* const settings, const tpbrt_color_space_t color_space) {
-	const tpbrt_result_t err = tpbrt_spectrum_apply_load_settings(a, settings, color_space, TPBRT_SPECTRUM_USAGE_REFLECTANCE);
-		if (err != TPBRT_SUCCESS) { return err; }
+	const tpbrt_result_t res = tpbrt_spectrum_apply_load_settings(a, settings, color_space, TPBRT_SPECTRUM_USAGE_REFLECTANCE);
+		if (res != TPBRT_SUCCESS) { return res; }
 	return tpbrt_spectrum_apply_load_settings(s, settings, color_space, TPBRT_SPECTRUM_USAGE_REFLECTANCE);
 }
 
@@ -475,15 +475,15 @@ tpbrt_result_t tpbrt_material_apply_spectrum_settings(tpbrt_material_t* const ma
 			}
 			case TPBRT_MATERIAL_TYPE_COATED_CONDUCTOR: {
 				tpbrt_material_coated_conductor_params_t* const m = &material->as.coated_conductor;
-				tpbrt_result_t err								  = tpbrt_handle_apply(&m->albedo, settings, color_space);
-					if (err != TPBRT_SUCCESS) { return err; }
+				tpbrt_result_t res								  = tpbrt_handle_apply(&m->albedo, settings, color_space);
+					if (res != TPBRT_SUCCESS) { return res; }
 					if (m->value_type == TPBRT_MATERIAL_CONDUCTOR_VALUE_TYPE_REFLECTANCE) {
 						return tpbrt_spectrum_apply_load_settings(&m->as.reflectance, settings, color_space,
 						  TPBRT_SPECTRUM_USAGE_REFLECTANCE);
 					}
-				err = tpbrt_spectrum_apply_load_settings(&m->as.conductor.eta, settings, color_space,
+				res = tpbrt_spectrum_apply_load_settings(&m->as.conductor.eta, settings, color_space,
 				  TPBRT_SPECTRUM_USAGE_REFLECTANCE);
-					if (err != TPBRT_SUCCESS) { return err; }
+					if (res != TPBRT_SUCCESS) { return res; }
 				return tpbrt_spectrum_apply_load_settings(&m->as.conductor.k, settings, color_space,
 				  TPBRT_SPECTRUM_USAGE_REFLECTANCE);
 			}
@@ -513,8 +513,8 @@ tpbrt_result_t tpbrt_material_apply_spectrum_settings(tpbrt_material_t* const ma
 			case TPBRT_MATERIAL_TYPE_SUBSURFACE: {
 				tpbrt_material_subsurface_params_t* const m = &material->as.subsurface;
 				tpbrt_texture_handle_t* const handles[]		= { &m->eta, &m->mfp, &m->reflectance };
-				const tpbrt_result_t err = tpbrt_handles_apply(handles, TPBRT_COUNT_OF(handles), settings, color_space);
-				return err != TPBRT_SUCCESS ? err : tpbrt_subsurface_scattering_apply(m, settings, color_space);
+				const tpbrt_result_t res = tpbrt_handles_apply(handles, TPBRT_COUNT_OF(handles), settings, color_space);
+				return res != TPBRT_SUCCESS ? res : tpbrt_subsurface_scattering_apply(m, settings, color_space);
 			}
 		default: return TPBRT_SUCCESS;
 		}
@@ -603,8 +603,8 @@ tpbrt_result_t tpbrt_media_apply_spectrum_settings(tpbrt_media_t* const media, c
 		default: return TPBRT_SUCCESS;
 		}
 
-	const tpbrt_result_t err = tpbrt_media_scattering_apply(scattering, settings, color_space);
-		if (err != TPBRT_SUCCESS) { return err; }
+	const tpbrt_result_t res = tpbrt_media_scattering_apply(scattering, settings, color_space);
+		if (res != TPBRT_SUCCESS) { return res; }
 	return tpbrt_spectrum_apply_load_settings(le, settings, color_space, TPBRT_SPECTRUM_USAGE_EMISSION);
 }
 

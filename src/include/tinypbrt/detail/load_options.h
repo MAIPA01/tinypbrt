@@ -140,8 +140,6 @@ extern "C" {
 		TPBRT_LOAD_OPTION_FLAG_ALL						  = (1u << 26) - 1u,
 	} tpbrt_load_option_flag_t;
 
-	typedef tpbrt_uint_t tpbrt_load_option_flags_t;
-
 	/**
 	 * @brief Custom memory allocator.
 	 * @details The loader copies the structure into the scene and uses it for every allocation of the scene and of the

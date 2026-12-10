@@ -75,21 +75,6 @@ namespace tpbrt {
 	}
 
 	/**
-	 * @brief C++ wrapper for tpbrt_material_handle_t.
-	 * @ingroup material-cpp-public
-	 */
-	struct material_handle : detail::wrapper<material_handle, tpbrt_material_handle_t> {
-		/// @brief Default wrapper constructor.
-		using wrapper::wrapper;
-
-		/// @brief Returns material_idx value.
-		[[nodiscard]] constexpr material_idx_t material_idx() const noexcept { return _native->material_idx; }
-
-		/// @brief Conversion to tuple.
-		[[nodiscard]] constexpr auto reflect() const noexcept { return std::make_tuple(material_idx()); }
-	};
-
-	/**
 	 * @copybrief tpbrt_material_bump_map_type_t
 	 * @ingroup material-cpp-public
 	 */

@@ -48,3 +48,18 @@ original licenses.
 - Copyright (c) Meta Platforms, Inc. and affiliates
 - License: BSD 3-Clause License - [licenses/zstd-LICENSE.txt](licenses/zstd-LICENSE.txt)
 - Used in: the built-in tinyexr, for the ZSTD compression of OpenEXR files
+
+## mstd
+
+- Project: https://github.com/MAIPA01/mstd (v1.5.6, header-only; downloaded by CMake or found with `find_package(mstd)`)
+- Copyright (c) 2025, Patryk Antosik (MAIPA01)
+- License: BSD 3-Clause License with Attribution Requirement - [licenses/mstd-LICENSE.txt](licenses/mstd-LICENSE.txt)
+- Used in: the C++ wrapper (`src/include/tinypbrt/detail/cpp/mstd.hpp`): `mstd::flags` (load option flags) and the
+  assert macros (`TPBRT_ASSERT`). Nothing of mstd is compiled into the C library.
+
+## {fmt}
+
+- Project: https://github.com/fmtlib/fmt (v12.1.0, the dependency of mstd; downloaded by CMake)
+- Copyright (c) 2012 - present, Victor Zverovich and {fmt} contributors
+- License: MIT License with an exception for compiled code - [licenses/fmt-LICENSE.txt](licenses/fmt-LICENSE.txt)
+- Used in: the messages of the asserts of the C++ wrapper (through mstd)

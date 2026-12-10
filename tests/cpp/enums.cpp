@@ -23,12 +23,12 @@ extern "C" {
 namespace {
 	template<class CppEnum, class CEnum, class Parse>
 	void expect_round_trip(const Parse parse) {
-			for (int i = 0; i < static_cast<int>(CppEnum::MaxNum); ++i) {
+			for (tpbrt::int_t i = 0; i < static_cast<tpbrt::int_t>(CppEnum::MaxNum); ++i) {
 				const auto value			= static_cast<CppEnum>(i);
 				const std::string_view name = tpbrt::to_string(value);
 				CEnum parsed {};
 				EXPECT_EQ(parse(tpbrt_string_t { .data = name.data(), .size = name.size() }, &parsed), TPBRT_SUCCESS) << name;
-				EXPECT_EQ(static_cast<int>(parsed), i) << name;
+				EXPECT_EQ(static_cast<tpbrt::int_t>(parsed), i) << name;
 			}
 		EXPECT_EQ(tpbrt::to_string(CppEnum::MaxNum), "maxnum");
 	}

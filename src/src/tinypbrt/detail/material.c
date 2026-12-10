@@ -60,9 +60,9 @@ static tpbrt_result_t tpbrt_material_read_bump_map(tpbrt_material_bump_map_param
 	static const tpbrt_texture_handle_t DISPLACEMENT_DEFAULT = TPBRT_TEXTURE_HANDLE_INVALID_INIT;
 	static const tpbrt_string_t NORMAL_MAP_DEFAULT			 = TPBRT_EMPTY_STRING_INIT;
 
-	tpbrt_result_t err = tpbrt_params_list_get_texture_of_type(params, DISPLACEMENT_STR, textures, TPBRT_TEXTURE_TYPE_FLOAT,
+	tpbrt_result_t res = tpbrt_params_list_get_texture_of_type(params, DISPLACEMENT_STR, textures, TPBRT_TEXTURE_TYPE_FLOAT,
 	  &DISPLACEMENT_DEFAULT, &bump_map->as.displacement);
-		if (err != TPBRT_SUCCESS) { return err; }
+		if (res != TPBRT_SUCCESS) { return res; }
 
 		if (bump_map->as.displacement.value_type != TPBRT_TEXTURE_HANDLE_VALUE_TYPE_TEXTURE_IDX ||
 			(bump_map->as.displacement.value_type == TPBRT_TEXTURE_HANDLE_VALUE_TYPE_TEXTURE_IDX &&
@@ -71,8 +71,8 @@ static tpbrt_result_t tpbrt_material_read_bump_map(tpbrt_material_bump_map_param
 			return TPBRT_SUCCESS;
 		}
 
-	err = tpbrt_params_list_get_string(params, NORMAL_MAP_STR, NORMAL_MAP_DEFAULT, &bump_map->as.normal_map);
-		if (err != TPBRT_SUCCESS) { return err; }
+	res = tpbrt_params_list_get_string(params, NORMAL_MAP_STR, NORMAL_MAP_DEFAULT, &bump_map->as.normal_map);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 		if (tpbrt_string_empty(bump_map->as.normal_map) == TPBRT_FALSE) {
 			bump_map->type = TPBRT_MATERIAL_BUMP_MAP_TYPE_NORMAL_MAP;
@@ -103,21 +103,21 @@ static tpbrt_result_t tpbrt_material_read_roughness_named(tpbrt_material_roughne
 	static const tpbrt_texture_handle_t ROUGHNESS_DEFAULT = TPBRT_TEXTURE_HANDLE_SPECTRUM_CONSTANT_INIT(0.0f);
 	static const tpbrt_bool_t REMAP_DEFAULT				  = TPBRT_TRUE;
 
-	tpbrt_result_t err = tpbrt_params_list_get_texture_of_type(params, roughness_str, textures, TPBRT_TEXTURE_TYPE_FLOAT,
+	tpbrt_result_t res = tpbrt_params_list_get_texture_of_type(params, roughness_str, textures, TPBRT_TEXTURE_TYPE_FLOAT,
 	  &ROUGHNESS_DEFAULT, &roughness_params->roughness);
-		if (err != TPBRT_SUCCESS) { return err; }
+		if (res != TPBRT_SUCCESS) { return res; }
 
-	err = tpbrt_params_list_get_texture_of_type(params, u_str, textures, TPBRT_TEXTURE_TYPE_FLOAT, &roughness_params->roughness,
+	res = tpbrt_params_list_get_texture_of_type(params, u_str, textures, TPBRT_TEXTURE_TYPE_FLOAT, &roughness_params->roughness,
 	  &roughness_params->u_roughness);
-		if (err != TPBRT_SUCCESS) { return err; }
+		if (res != TPBRT_SUCCESS) { return res; }
 
-	err = tpbrt_params_list_get_texture_of_type(params, v_str, textures, TPBRT_TEXTURE_TYPE_FLOAT, &roughness_params->roughness,
+	res = tpbrt_params_list_get_texture_of_type(params, v_str, textures, TPBRT_TEXTURE_TYPE_FLOAT, &roughness_params->roughness,
 	  &roughness_params->v_roughness);
-		if (err != TPBRT_SUCCESS) { return err; }
+		if (res != TPBRT_SUCCESS) { return res; }
 
 	tpbrt_bool_t remap_roughness;
-	err = tpbrt_params_list_get_bool(params, remap_str, REMAP_DEFAULT, &remap_roughness);
-		if (err != TPBRT_SUCCESS) { return err; }
+	res = tpbrt_params_list_get_bool(params, remap_str, REMAP_DEFAULT, &remap_roughness);
+		if (res != TPBRT_SUCCESS) { return res; }
 	roughness_params->remap_roughness = remap_roughness;
 
 	return TPBRT_SUCCESS;
@@ -172,31 +172,31 @@ static tpbrt_result_t tpbrt_material_read_coated_diffuse(tpbrt_material_coated_d
 	static const tpbrt_float_t THICKNESS_DEFAULT			= 0.01f;
 	static const tpbrt_texture_handle_t REFLECTANCE_DEFAULT = TPBRT_TEXTURE_HANDLE_SPECTRUM_CONSTANT_INIT(0.5f);
 
-	tpbrt_result_t err = tpbrt_material_read_bump_map(&coated_diffuse->bump_map, params, textures);
-		if (err != TPBRT_SUCCESS) { return err; }
+	tpbrt_result_t res = tpbrt_material_read_bump_map(&coated_diffuse->bump_map, params, textures);
+		if (res != TPBRT_SUCCESS) { return res; }
 
-	err = tpbrt_params_list_get_texture_of_type(params, ALBEDO_STR, textures, TPBRT_TEXTURE_TYPE_SPECTRUM, &ALBEDO_DEFAULT,
+	res = tpbrt_params_list_get_texture_of_type(params, ALBEDO_STR, textures, TPBRT_TEXTURE_TYPE_SPECTRUM, &ALBEDO_DEFAULT,
 	  &coated_diffuse->albedo);
-		if (err != TPBRT_SUCCESS) { return err; }
+		if (res != TPBRT_SUCCESS) { return res; }
 
-	err =
+	res =
 	  tpbrt_params_list_get_texture_of_type(params, G_STR, textures, TPBRT_TEXTURE_TYPE_FLOAT, &G_DEFAULT, &coated_diffuse->g);
-		if (err != TPBRT_SUCCESS) { return err; }
+		if (res != TPBRT_SUCCESS) { return res; }
 
-	err = tpbrt_params_list_get_texture(params, ETA_STR, textures, &ETA_DEFAULT, &coated_diffuse->eta);
-		if (err != TPBRT_SUCCESS) { return err; }
+	res = tpbrt_params_list_get_texture(params, ETA_STR, textures, &ETA_DEFAULT, &coated_diffuse->eta);
+		if (res != TPBRT_SUCCESS) { return res; }
 
-	err = tpbrt_params_list_get_uint(params, MAX_DEPTH_STR, MAX_DEPTH_DEFAULT, &coated_diffuse->max_depth);
-		if (err != TPBRT_SUCCESS) { return err; }
+	res = tpbrt_params_list_get_uint(params, MAX_DEPTH_STR, MAX_DEPTH_DEFAULT, &coated_diffuse->max_depth);
+		if (res != TPBRT_SUCCESS) { return res; }
 
-	err = tpbrt_params_list_get_uint(params, N_SAMPLES_STR, N_SAMPLES_DEFAULT, &coated_diffuse->n_samples);
-		if (err != TPBRT_SUCCESS) { return err; }
+	res = tpbrt_params_list_get_uint(params, N_SAMPLES_STR, N_SAMPLES_DEFAULT, &coated_diffuse->n_samples);
+		if (res != TPBRT_SUCCESS) { return res; }
 
-	err = tpbrt_params_list_get_float(params, THICKNESS_STR, THICKNESS_DEFAULT, &coated_diffuse->thickness);
-		if (err != TPBRT_SUCCESS) { return err; }
+	res = tpbrt_params_list_get_float(params, THICKNESS_STR, THICKNESS_DEFAULT, &coated_diffuse->thickness);
+		if (res != TPBRT_SUCCESS) { return res; }
 
-	err = tpbrt_params_list_get_texture(params, REFLECTANCE_STR, textures, &REFLECTANCE_DEFAULT, &coated_diffuse->reflectance);
-		if (err != TPBRT_SUCCESS) { return err; }
+	res = tpbrt_params_list_get_texture(params, REFLECTANCE_STR, textures, &REFLECTANCE_DEFAULT, &coated_diffuse->reflectance);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 	return tpbrt_material_read_roughness(&coated_diffuse->roughness_params, params, textures);
 }
@@ -241,45 +241,45 @@ static tpbrt_result_t tpbrt_material_read_coated_conductor(tpbrt_material_coated
 	static const tpbrt_spectrum_t CONDUCTOR_ETA_DEFAULT		  = TPBRT_SPECTRUM_BUILTIN_INIT(TPBRT_SPECTRUM_BUILTIN_METAL_CU_ETA);
 	static const tpbrt_spectrum_t CONDUCTOR_K_DEFAULT		  = TPBRT_SPECTRUM_BUILTIN_INIT(TPBRT_SPECTRUM_BUILTIN_METAL_CU_K);
 
-	tpbrt_result_t err = tpbrt_material_read_bump_map(&coated_conductor->bump_map, params, textures);
-		if (err != TPBRT_SUCCESS) { return err; }
+	tpbrt_result_t res = tpbrt_material_read_bump_map(&coated_conductor->bump_map, params, textures);
+		if (res != TPBRT_SUCCESS) { return res; }
 
-	err = tpbrt_params_list_get_texture_of_type(params, ALBEDO_STR, textures, TPBRT_TEXTURE_TYPE_SPECTRUM, &ALBEDO_DEFAULT,
+	res = tpbrt_params_list_get_texture_of_type(params, ALBEDO_STR, textures, TPBRT_TEXTURE_TYPE_SPECTRUM, &ALBEDO_DEFAULT,
 	  &coated_conductor->albedo);
-		if (err != TPBRT_SUCCESS) { return err; }
+		if (res != TPBRT_SUCCESS) { return res; }
 
-	err =
+	res =
 	  tpbrt_params_list_get_texture_of_type(params, G_STR, textures, TPBRT_TEXTURE_TYPE_FLOAT, &G_DEFAULT, &coated_conductor->g);
-		if (err != TPBRT_SUCCESS) { return err; }
+		if (res != TPBRT_SUCCESS) { return res; }
 
-	err = tpbrt_params_list_get_uint(params, MAX_DEPTH_STR, MAX_DEPTH_DEFAULT, &coated_conductor->max_depth);
-		if (err != TPBRT_SUCCESS) { return err; }
+	res = tpbrt_params_list_get_uint(params, MAX_DEPTH_STR, MAX_DEPTH_DEFAULT, &coated_conductor->max_depth);
+		if (res != TPBRT_SUCCESS) { return res; }
 
-	err = tpbrt_params_list_get_uint(params, N_SAMPLES_STR, N_SAMPLES_DEFAULT, &coated_conductor->n_samples);
-		if (err != TPBRT_SUCCESS) { return err; }
+	res = tpbrt_params_list_get_uint(params, N_SAMPLES_STR, N_SAMPLES_DEFAULT, &coated_conductor->n_samples);
+		if (res != TPBRT_SUCCESS) { return res; }
 
-	err = tpbrt_params_list_get_float(params, THICKNESS_STR, THICKNESS_DEFAULT, &coated_conductor->thickness);
-		if (err != TPBRT_SUCCESS) { return err; }
+	res = tpbrt_params_list_get_float(params, THICKNESS_STR, THICKNESS_DEFAULT, &coated_conductor->thickness);
+		if (res != TPBRT_SUCCESS) { return res; }
 
-	err = tpbrt_params_list_get_spectrum_required(params, REFLECTANCE_STR, &coated_conductor->as.reflectance);
-		if (err != TPBRT_SUCCESS && err != TPBRT_ERROR_NOT_FOUND) { return err; }
+	res = tpbrt_params_list_get_spectrum_required(params, REFLECTANCE_STR, &coated_conductor->as.reflectance);
+		if (res != TPBRT_SUCCESS && res != TPBRT_ERROR_NOT_FOUND) { return res; }
 
-		if (err == TPBRT_ERROR_NOT_FOUND) {
+		if (res == TPBRT_ERROR_NOT_FOUND) {
 			coated_conductor->value_type = TPBRT_MATERIAL_CONDUCTOR_VALUE_TYPE_ETA_K;
 
-			err							 = tpbrt_params_list_get_spectrum(params, CONDUCTOR_ETA_STR, &CONDUCTOR_ETA_DEFAULT,
+			res							 = tpbrt_params_list_get_spectrum(params, CONDUCTOR_ETA_STR, &CONDUCTOR_ETA_DEFAULT,
 			  &coated_conductor->as.conductor.eta);
-				if (err != TPBRT_SUCCESS) { return err; }
+				if (res != TPBRT_SUCCESS) { return res; }
 
-			err =
+			res =
 			  tpbrt_params_list_get_spectrum(params, CONDUCTOR_K_STR, &CONDUCTOR_K_DEFAULT, &coated_conductor->as.conductor.k);
-				if (err != TPBRT_SUCCESS) { return err; }
+				if (res != TPBRT_SUCCESS) { return res; }
 		}
 		else { coated_conductor->value_type = TPBRT_MATERIAL_CONDUCTOR_VALUE_TYPE_REFLECTANCE; }
 
-	err = tpbrt_material_read_roughness_named(&coated_conductor->conductor_roughness_params, params, textures,
+	res = tpbrt_material_read_roughness_named(&coated_conductor->conductor_roughness_params, params, textures,
 	  CONDUCTOR_ROUGHNESS_STR, CONDUCTOR_U_ROUGHNESS_STR, CONDUCTOR_V_ROUGHNESS_STR, CONDUCTOR_REMAP_ROUGHNESS_STR);
-		if (err != TPBRT_SUCCESS) { return err; }
+		if (res != TPBRT_SUCCESS) { return res; }
 
 	return tpbrt_material_read_roughness_named(&coated_conductor->interface_roughness_params, params, textures,
 	  INTERFACE_ROUGHNESS_STR, INTERFACE_U_ROUGHNESS_STR, INTERFACE_V_ROUGHNESS_STR, INTERFACE_REMAP_ROUGHNESS_STR);
@@ -306,24 +306,24 @@ static tpbrt_result_t tpbrt_material_read_conductor(tpbrt_material_conductor_par
 	  TPBRT_TEXTURE_HANDLE_SPECTRUM_BUILTIN_INIT(TPBRT_SPECTRUM_BUILTIN_METAL_CU_ETA);
 	static const tpbrt_texture_handle_t K_DEFAULT = TPBRT_TEXTURE_HANDLE_SPECTRUM_BUILTIN_INIT(TPBRT_SPECTRUM_BUILTIN_METAL_CU_K);
 
-	tpbrt_result_t err							  = tpbrt_material_read_bump_map(&conductor->bump_map, params, textures);
-		if (err != TPBRT_SUCCESS) { return err; }
+	tpbrt_result_t res							  = tpbrt_material_read_bump_map(&conductor->bump_map, params, textures);
+		if (res != TPBRT_SUCCESS) { return res; }
 
-	err = tpbrt_params_list_get_texture_of_type(params, REFLECTANCE_STR, textures, TPBRT_TEXTURE_TYPE_SPECTRUM,
+	res = tpbrt_params_list_get_texture_of_type(params, REFLECTANCE_STR, textures, TPBRT_TEXTURE_TYPE_SPECTRUM,
 	  &REFLECTANCE_DEFAULT, &conductor->as.reflectance);
-		if (err != TPBRT_SUCCESS) { return err; }
+		if (res != TPBRT_SUCCESS) { return res; }
 
 		if (conductor->as.reflectance.value_type == TPBRT_TEXTURE_HANDLE_VALUE_TYPE_TEXTURE_IDX &&
 			conductor->as.reflectance.as.texture_idx == TPBRT_TEXTURE_IDX_INVALID) {
 			conductor->value_type = TPBRT_MATERIAL_CONDUCTOR_VALUE_TYPE_ETA_K;
 
-			err = tpbrt_params_list_get_texture_of_type(params, ETA_STR, textures, TPBRT_TEXTURE_TYPE_SPECTRUM, &ETA_DEFAULT,
+			res = tpbrt_params_list_get_texture_of_type(params, ETA_STR, textures, TPBRT_TEXTURE_TYPE_SPECTRUM, &ETA_DEFAULT,
 			  &conductor->as.conductor.eta);
-				if (err != TPBRT_SUCCESS) { return err; }
+				if (res != TPBRT_SUCCESS) { return res; }
 
-			err = tpbrt_params_list_get_texture_of_type(params, K_STR, textures, TPBRT_TEXTURE_TYPE_SPECTRUM, &K_DEFAULT,
+			res = tpbrt_params_list_get_texture_of_type(params, K_STR, textures, TPBRT_TEXTURE_TYPE_SPECTRUM, &K_DEFAULT,
 			  &conductor->as.conductor.k);
-				if (err != TPBRT_SUCCESS) { return err; }
+				if (res != TPBRT_SUCCESS) { return res; }
 		}
 		else { conductor->value_type = TPBRT_MATERIAL_CONDUCTOR_VALUE_TYPE_REFLECTANCE; }
 
@@ -346,11 +346,11 @@ static tpbrt_result_t tpbrt_material_read_dielectric(tpbrt_material_dielectric_p
 
 	static const tpbrt_texture_handle_t ETA_DEFAULT = TPBRT_TEXTURE_HANDLE_SPECTRUM_CONSTANT_INIT(1.5f);
 
-	tpbrt_result_t err								= tpbrt_material_read_bump_map(&dielectric->bump_map, params, textures);
-		if (err != TPBRT_SUCCESS) { return err; }
+	tpbrt_result_t res								= tpbrt_material_read_bump_map(&dielectric->bump_map, params, textures);
+		if (res != TPBRT_SUCCESS) { return res; }
 
-	err = tpbrt_params_list_get_texture(params, ETA_STR, textures, &ETA_DEFAULT, &dielectric->eta);
-		if (err != TPBRT_SUCCESS) { return err; }
+	res = tpbrt_params_list_get_texture(params, ETA_STR, textures, &ETA_DEFAULT, &dielectric->eta);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 	return tpbrt_material_read_roughness(&dielectric->roughness_params, params, textures);
 }
@@ -371,12 +371,12 @@ static tpbrt_result_t tpbrt_material_read_diffuse(tpbrt_material_diffuse_params_
 
 	static const tpbrt_texture_handle_t REFLECTANCE_DEFAULT = TPBRT_TEXTURE_HANDLE_SPECTRUM_CONSTANT_INIT(0.5f);
 
-	tpbrt_result_t err										= tpbrt_material_read_bump_map(&diffuse->bump_map, params, textures);
-		if (err != TPBRT_SUCCESS) { return err; }
+	tpbrt_result_t res										= tpbrt_material_read_bump_map(&diffuse->bump_map, params, textures);
+		if (res != TPBRT_SUCCESS) { return res; }
 
-	err = tpbrt_params_list_get_texture_of_type(params, REFLECTANCE_STR, textures, TPBRT_TEXTURE_TYPE_SPECTRUM,
+	res = tpbrt_params_list_get_texture_of_type(params, REFLECTANCE_STR, textures, TPBRT_TEXTURE_TYPE_SPECTRUM,
 	  &REFLECTANCE_DEFAULT, &diffuse->reflectance);
-		if (err != TPBRT_SUCCESS) { return err; }
+		if (res != TPBRT_SUCCESS) { return res; }
 
 	return TPBRT_SUCCESS;
 }
@@ -403,16 +403,16 @@ static tpbrt_result_t tpbrt_material_read_diffuse_transmission(
 	static const tpbrt_texture_handle_t TRANSMITTANCE_DEFAULT = TPBRT_TEXTURE_HANDLE_SPECTRUM_CONSTANT_INIT(0.25f);
 	static const tpbrt_texture_handle_t SCALE_DEFAULT		  = TPBRT_TEXTURE_HANDLE_SPECTRUM_CONSTANT_INIT(1.0f);
 
-	tpbrt_result_t err = tpbrt_material_read_bump_map(&diffuse_transmission->bump_map, params, textures);
-		if (err != TPBRT_SUCCESS) { return err; }
+	tpbrt_result_t res = tpbrt_material_read_bump_map(&diffuse_transmission->bump_map, params, textures);
+		if (res != TPBRT_SUCCESS) { return res; }
 
-	err = tpbrt_params_list_get_texture_of_type(params, REFLECTANCE_STR, textures, TPBRT_TEXTURE_TYPE_SPECTRUM,
+	res = tpbrt_params_list_get_texture_of_type(params, REFLECTANCE_STR, textures, TPBRT_TEXTURE_TYPE_SPECTRUM,
 	  &REFLECTANCE_DEFAULT, &diffuse_transmission->reflectance);
-		if (err != TPBRT_SUCCESS) { return err; }
+		if (res != TPBRT_SUCCESS) { return res; }
 
-	err = tpbrt_params_list_get_texture_of_type(params, TRANSMITTANCE_STR, textures, TPBRT_TEXTURE_TYPE_SPECTRUM,
+	res = tpbrt_params_list_get_texture_of_type(params, TRANSMITTANCE_STR, textures, TPBRT_TEXTURE_TYPE_SPECTRUM,
 	  &TRANSMITTANCE_DEFAULT, &diffuse_transmission->transmittance);
-		if (err != TPBRT_SUCCESS) { return err; }
+		if (res != TPBRT_SUCCESS) { return res; }
 
 	return tpbrt_params_list_get_texture_of_type(params, SCALE_STR, textures, TPBRT_TEXTURE_TYPE_FLOAT, &SCALE_DEFAULT,
 	  &diffuse_transmission->scale);
@@ -448,35 +448,35 @@ static tpbrt_result_t tpbrt_material_read_hair(tpbrt_material_hair_params_t* con
 	static const tpbrt_texture_handle_t BETA_N_DEFAULT		= TPBRT_TEXTURE_HANDLE_SPECTRUM_CONSTANT_INIT(0.3f);
 	static const tpbrt_texture_handle_t ALPHA_DEFAULT		= TPBRT_TEXTURE_HANDLE_SPECTRUM_CONSTANT_INIT(2.0f);
 
-	tpbrt_result_t err										= tpbrt_material_read_bump_map(&hair->bump_map, params, textures);
-		if (err != TPBRT_SUCCESS) { return err; }
+	tpbrt_result_t res										= tpbrt_material_read_bump_map(&hair->bump_map, params, textures);
+		if (res != TPBRT_SUCCESS) { return res; }
 
-	err = tpbrt_params_list_get_texture_of_type(params, SIGMA_A_STR, textures, TPBRT_TEXTURE_TYPE_SPECTRUM, &SIGMA_A_DEFAULT,
+	res = tpbrt_params_list_get_texture_of_type(params, SIGMA_A_STR, textures, TPBRT_TEXTURE_TYPE_SPECTRUM, &SIGMA_A_DEFAULT,
 	  &hair->sigma_a);
-		if (err != TPBRT_SUCCESS) { return err; }
+		if (res != TPBRT_SUCCESS) { return res; }
 
-	err = tpbrt_params_list_get_texture_of_type(params, REFLECTANCE_STR, textures, TPBRT_TEXTURE_TYPE_SPECTRUM,
+	res = tpbrt_params_list_get_texture_of_type(params, REFLECTANCE_STR, textures, TPBRT_TEXTURE_TYPE_SPECTRUM,
 	  &REFLECTANCE_DEFAULT, &hair->reflectance);
-		if (err != TPBRT_SUCCESS) { return err; }
+		if (res != TPBRT_SUCCESS) { return res; }
 
-	err = tpbrt_params_list_get_texture_of_type(params, EUMELANIN_STR, textures, TPBRT_TEXTURE_TYPE_FLOAT, &EUMELANIN_DEFAULT,
+	res = tpbrt_params_list_get_texture_of_type(params, EUMELANIN_STR, textures, TPBRT_TEXTURE_TYPE_FLOAT, &EUMELANIN_DEFAULT,
 	  &hair->eumelanin);
-		if (err != TPBRT_SUCCESS) { return err; }
+		if (res != TPBRT_SUCCESS) { return res; }
 
-	err = tpbrt_params_list_get_texture_of_type(params, PHEOMELANIN_STR, textures, TPBRT_TEXTURE_TYPE_FLOAT, &PHEOMELANIN_DEFAULT,
+	res = tpbrt_params_list_get_texture_of_type(params, PHEOMELANIN_STR, textures, TPBRT_TEXTURE_TYPE_FLOAT, &PHEOMELANIN_DEFAULT,
 	  &hair->pheomelanin);
-		if (err != TPBRT_SUCCESS) { return err; }
+		if (res != TPBRT_SUCCESS) { return res; }
 
-	err = tpbrt_params_list_get_texture_of_type(params, ETA_STR, textures, TPBRT_TEXTURE_TYPE_FLOAT, &ETA_DEFAULT, &hair->eta);
-		if (err != TPBRT_SUCCESS) { return err; }
+	res = tpbrt_params_list_get_texture_of_type(params, ETA_STR, textures, TPBRT_TEXTURE_TYPE_FLOAT, &ETA_DEFAULT, &hair->eta);
+		if (res != TPBRT_SUCCESS) { return res; }
 
-	err = tpbrt_params_list_get_texture_of_type(params, BETA_M_STR, textures, TPBRT_TEXTURE_TYPE_FLOAT, &BETA_M_DEFAULT,
+	res = tpbrt_params_list_get_texture_of_type(params, BETA_M_STR, textures, TPBRT_TEXTURE_TYPE_FLOAT, &BETA_M_DEFAULT,
 	  &hair->beta_m);
-		if (err != TPBRT_SUCCESS) { return err; }
+		if (res != TPBRT_SUCCESS) { return res; }
 
-	err = tpbrt_params_list_get_texture_of_type(params, BETA_N_STR, textures, TPBRT_TEXTURE_TYPE_FLOAT, &BETA_N_DEFAULT,
+	res = tpbrt_params_list_get_texture_of_type(params, BETA_N_STR, textures, TPBRT_TEXTURE_TYPE_FLOAT, &BETA_N_DEFAULT,
 	  &hair->beta_n);
-		if (err != TPBRT_SUCCESS) { return err; }
+		if (res != TPBRT_SUCCESS) { return res; }
 
 	return tpbrt_params_list_get_texture_of_type(params, ALPHA_STR, textures, TPBRT_TEXTURE_TYPE_FLOAT, &ALPHA_DEFAULT,
 	  &hair->alpha);
@@ -496,8 +496,8 @@ static tpbrt_result_t tpbrt_material_read_measured(tpbrt_material_measured_param
 
 	static const tpbrt_string_t FILE_NAME_STR = TPBRT_STRING_INIT("filename");
 
-	const tpbrt_result_t err				  = tpbrt_material_read_bump_map(&measured->bump_map, params, textures);
-		if (err != TPBRT_SUCCESS) { return err; }
+	const tpbrt_result_t res				  = tpbrt_material_read_bump_map(&measured->bump_map, params, textures);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 	return tpbrt_params_list_get_string_required(params, FILE_NAME_STR, &measured->file_name);
 }
@@ -521,14 +521,14 @@ static tpbrt_result_t tpbrt_material_read_mix(tpbrt_material_mix_params_t* const
 	static const tpbrt_texture_handle_t AMOUNT_DEFAULT = TPBRT_TEXTURE_HANDLE_SPECTRUM_CONSTANT_INIT(0.5f);
 
 	tpbrt_string_array_t temp_strings;
-	tpbrt_result_t err = tpbrt_params_list_get_strings_of_size(params, MATERIALS_STR, 2u, &temp_strings);
-		if (err != TPBRT_SUCCESS) { return err; }
+	tpbrt_result_t res = tpbrt_params_list_get_strings_of_size(params, MATERIALS_STR, 2u, &temp_strings);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 		for (tpbrt_size_t i = 0; i < temp_strings.count; ++i) {
-			err = tpbrt_materials_list_get_handle(materials, temp_strings.data[i], &mix->materials[i]);
-				if (err != TPBRT_SUCCESS) {
+			res = tpbrt_materials_list_get_handle(materials, temp_strings.data[i], &mix->materials[i]);
+				if (res != TPBRT_SUCCESS) {
 					tpbrt_string_array_free(&temp_strings);
-					return err;
+					return res;
 				}
 		}
 	tpbrt_string_array_free(&temp_strings);
@@ -560,23 +560,23 @@ static tpbrt_result_t tpbrt_material_read_subsurface_scattering(tpbrt_material_s
 	// get_string returns the default ("") with TPBRT_SUCCESS when "name" is missing - like pbrt-v4,
 	// an empty name means "no builtin", so sigma_a / sigma_s are read instead
 	tpbrt_string_t name_str;
-	tpbrt_result_t err = tpbrt_params_list_get_string(params, NAME_STR, NAME_DEFAULT, &name_str);
-		if (err != TPBRT_SUCCESS) { return err; }
+	tpbrt_result_t res = tpbrt_params_list_get_string(params, NAME_STR, NAME_DEFAULT, &name_str);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 		if (tpbrt_string_empty(name_str) == TPBRT_FALSE) {
 			scattering->type = TPBRT_MATERIAL_SUBSURFACE_SCATTERING_VALUE_BUILTIN;
 
-			err				 = tpbrt_scattering_builtin_from_string(name_str, &scattering->as.builtin);
+			res				 = tpbrt_scattering_builtin_from_string(name_str, &scattering->as.builtin);
 			tpbrt_string_free(&name_str);
-			return err;
+			return res;
 		}
 	tpbrt_string_free(&name_str);
 
 	scattering->type = TPBRT_MATERIAL_SUBSURFACE_SCATTERING_VALUE_SIGMA;
 
-	err = tpbrt_params_list_get_texture_of_type(params, SIGMA_A_STR, textures, TPBRT_TEXTURE_TYPE_SPECTRUM, &SIGMA_A_DEFAULT,
+	res = tpbrt_params_list_get_texture_of_type(params, SIGMA_A_STR, textures, TPBRT_TEXTURE_TYPE_SPECTRUM, &SIGMA_A_DEFAULT,
 	  &scattering->as.sigma.a);
-		if (err != TPBRT_SUCCESS) { return err; }
+		if (res != TPBRT_SUCCESS) { return res; }
 
 	return tpbrt_params_list_get_texture_of_type(params, SIGMA_S_STR, textures, TPBRT_TEXTURE_TYPE_SPECTRUM, &SIGMA_S_DEFAULT,
 	  &scattering->as.sigma.s);
@@ -606,29 +606,29 @@ static tpbrt_result_t tpbrt_material_read_subsurface(tpbrt_material_subsurface_p
 	static const tpbrt_texture_handle_t REFLECTANCE_DEFAULT = TPBRT_TEXTURE_HANDLE_INVALID_INIT;
 	static const tpbrt_float_t SCALE_DEFAULT				= 1.0f;
 
-	tpbrt_result_t err = tpbrt_material_read_bump_map(&subsurface->bump_map, params, textures);
-		if (err != TPBRT_SUCCESS) { return err; }
+	tpbrt_result_t res = tpbrt_material_read_bump_map(&subsurface->bump_map, params, textures);
+		if (res != TPBRT_SUCCESS) { return res; }
 
-	err =
+	res =
 	  tpbrt_params_list_get_texture_of_type(params, ETA_STR, textures, TPBRT_TEXTURE_TYPE_FLOAT, &ETA_DEFAULT, &subsurface->eta);
-		if (err != TPBRT_SUCCESS) { return err; }
+		if (res != TPBRT_SUCCESS) { return res; }
 
-	err = tpbrt_params_list_get_texture_of_type(params, G_STR, textures, TPBRT_TEXTURE_TYPE_FLOAT, &G_DEFAULT, &subsurface->g);
-		if (err != TPBRT_SUCCESS) { return err; }
+	res = tpbrt_params_list_get_texture_of_type(params, G_STR, textures, TPBRT_TEXTURE_TYPE_FLOAT, &G_DEFAULT, &subsurface->g);
+		if (res != TPBRT_SUCCESS) { return res; }
 
-	err =
+	res =
 	  tpbrt_params_list_get_texture_of_type(params, MFP_STR, textures, TPBRT_TEXTURE_TYPE_FLOAT, &MFP_DEFAULT, &subsurface->mfp);
-		if (err != TPBRT_SUCCESS) { return err; }
+		if (res != TPBRT_SUCCESS) { return res; }
 
-	err = tpbrt_params_list_get_texture_of_type(params, REFLECTANCE_STR, textures, TPBRT_TEXTURE_TYPE_SPECTRUM,
+	res = tpbrt_params_list_get_texture_of_type(params, REFLECTANCE_STR, textures, TPBRT_TEXTURE_TYPE_SPECTRUM,
 	  &REFLECTANCE_DEFAULT, &subsurface->reflectance);
-		if (err != TPBRT_SUCCESS) { return err; }
+		if (res != TPBRT_SUCCESS) { return res; }
 
-	err = tpbrt_material_read_subsurface_scattering(&subsurface->scattering, params, textures);
-		if (err != TPBRT_SUCCESS) { return err; }
+	res = tpbrt_material_read_subsurface_scattering(&subsurface->scattering, params, textures);
+		if (res != TPBRT_SUCCESS) { return res; }
 
-	err = tpbrt_params_list_get_float(params, SCALE_STR, SCALE_DEFAULT, &subsurface->scale);
-		if (err != TPBRT_SUCCESS) { return err; }
+	res = tpbrt_params_list_get_float(params, SCALE_STR, SCALE_DEFAULT, &subsurface->scale);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 	return tpbrt_material_read_roughness(&subsurface->roughness_params, params, textures);
 }
@@ -649,8 +649,8 @@ static tpbrt_result_t tpbrt_material_read_thin_dielectric(tpbrt_material_thin_di
 
 	static const tpbrt_texture_handle_t ETA_DEFAULT = TPBRT_TEXTURE_HANDLE_SPECTRUM_CONSTANT_INIT(1.5f);
 
-	const tpbrt_result_t err						= tpbrt_material_read_bump_map(&thin_dielectric->bump_map, params, textures);
-		if (err != TPBRT_SUCCESS) { return err; }
+	const tpbrt_result_t res						= tpbrt_material_read_bump_map(&thin_dielectric->bump_map, params, textures);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 	return tpbrt_params_list_get_texture(params, ETA_STR, textures, &ETA_DEFAULT, &thin_dielectric->eta);
 }
@@ -665,68 +665,68 @@ tpbrt_result_t tpbrt_material_init(const tpbrt_string_t type_str, const tpbrt_pa
 	material->idx = TPBRT_MATERIAL_IDX_INVALID;
 
 	tpbrt_material_type_t type;
-	tpbrt_result_t err = tpbrt_material_type_from_string(type_str, &type);
-		if (err != TPBRT_SUCCESS) {
+	tpbrt_result_t res = tpbrt_material_type_from_string(type_str, &type);
+		if (res != TPBRT_SUCCESS) {
 			tpbrt_material_free(material);
-			return err;
+			return res;
 		}
 	material->type = type;
 
 		switch (material->type) {
 		default:
 			case TPBRT_MATERIAL_TYPE_COATED_DIFFUSE: {
-				err = tpbrt_material_read_coated_diffuse(&material->as.coated_diffuse, params, textures);
+				res = tpbrt_material_read_coated_diffuse(&material->as.coated_diffuse, params, textures);
 				break;
 			}
 			case TPBRT_MATERIAL_TYPE_COATED_CONDUCTOR: {
-				err = tpbrt_material_read_coated_conductor(&material->as.coated_conductor, params, textures);
+				res = tpbrt_material_read_coated_conductor(&material->as.coated_conductor, params, textures);
 				break;
 			}
 			case TPBRT_MATERIAL_TYPE_CONDUCTOR: {
-				err = tpbrt_material_read_conductor(&material->as.conductor, params, textures);
+				res = tpbrt_material_read_conductor(&material->as.conductor, params, textures);
 				break;
 			}
 			case TPBRT_MATERIAL_TYPE_DIELECTRIC: {
-				err = tpbrt_material_read_dielectric(&material->as.dielectric, params, textures);
+				res = tpbrt_material_read_dielectric(&material->as.dielectric, params, textures);
 				break;
 			}
 			case TPBRT_MATERIAL_TYPE_DIFFUSE: {
-				err = tpbrt_material_read_diffuse(&material->as.diffuse, params, textures);
+				res = tpbrt_material_read_diffuse(&material->as.diffuse, params, textures);
 				break;
 			}
 			case TPBRT_MATERIAL_TYPE_DIFFUSE_TRANSMISSION: {
-				err = tpbrt_material_read_diffuse_transmission(&material->as.diffuse_transmission, params, textures);
+				res = tpbrt_material_read_diffuse_transmission(&material->as.diffuse_transmission, params, textures);
 				break;
 			}
 			case TPBRT_MATERIAL_TYPE_HAIR: {
-				err = tpbrt_material_read_hair(&material->as.hair, params, textures);
+				res = tpbrt_material_read_hair(&material->as.hair, params, textures);
 				break;
 			}
 			case TPBRT_MATERIAL_TYPE_INTERFACE: {
-				err = TPBRT_SUCCESS;
+				res = TPBRT_SUCCESS;
 				break;
 			}
 			case TPBRT_MATERIAL_TYPE_MEASURED: {
-				err = tpbrt_material_read_measured(&material->as.measured, params, textures);
+				res = tpbrt_material_read_measured(&material->as.measured, params, textures);
 				break;
 			}
 			case TPBRT_MATERIAL_TYPE_MIX: {
-				err = tpbrt_material_read_mix(&material->as.mix, params, textures, materials);
+				res = tpbrt_material_read_mix(&material->as.mix, params, textures, materials);
 				break;
 			}
 			case TPBRT_MATERIAL_TYPE_SUBSURFACE: {
-				err = tpbrt_material_read_subsurface(&material->as.subsurface, params, textures);
+				res = tpbrt_material_read_subsurface(&material->as.subsurface, params, textures);
 				break;
 			}
 			case TPBRT_MATERIAL_TYPE_THIN_DIELECTRIC: {
-				err = tpbrt_material_read_thin_dielectric(&material->as.thin_dielectric, params, textures);
+				res = tpbrt_material_read_thin_dielectric(&material->as.thin_dielectric, params, textures);
 				break;
 			}
 		}
 
-		if (err != TPBRT_SUCCESS) {
+		if (res != TPBRT_SUCCESS) {
 			tpbrt_material_free(material);
-			return err;
+			return res;
 		}
 
 	return TPBRT_SUCCESS;
@@ -744,17 +744,17 @@ tpbrt_result_t tpbrt_material_init_named(const tpbrt_string_t name, const tpbrt_
 	static const tpbrt_string_t TYPE_STR = TPBRT_STRING_INIT("type");
 
 	tpbrt_string_t type_str;
-	tpbrt_result_t err = tpbrt_params_list_get_string_required(params, TYPE_STR, &type_str);
-		if (err != TPBRT_SUCCESS) { return err; }
+	tpbrt_result_t res = tpbrt_params_list_get_string_required(params, TYPE_STR, &type_str);
+		if (res != TPBRT_SUCCESS) { return res; }
 
-	err = tpbrt_material_init(type_str, params, textures, materials, material);
+	res = tpbrt_material_init(type_str, params, textures, materials, material);
 	tpbrt_string_free(&type_str);
-		if (err != TPBRT_SUCCESS) { return err; }
+		if (res != TPBRT_SUCCESS) { return res; }
 
-	err = tpbrt_string_copy(&material->name, name);
-		if (err != TPBRT_SUCCESS) {
+	res = tpbrt_string_copy(&material->name, name);
+		if (res != TPBRT_SUCCESS) {
 			tpbrt_material_free(material);
-			return err;
+			return res;
 		}
 
 	return TPBRT_SUCCESS;
@@ -904,12 +904,12 @@ tpbrt_result_t tpbrt_materials_list_append(tpbrt_materials_list_t* const materia
 	materials_list->materials = new_list;
 	materials_list->count	  = idx + 1u;
 
-	const tpbrt_result_t err  = tpbrt_name_index_insert(&materials_list->names,
+	const tpbrt_result_t res  = tpbrt_name_index_insert(&materials_list->names,
 	  &(TPBRT_NAME_INDEX_VIEW(new_list, idx + 1u, tpbrt_material_t)), (tpbrt_idx_t)idx);
 		// the list owns the element only when it is fully registered
-		if (err != TPBRT_SUCCESS) {
+		if (res != TPBRT_SUCCESS) {
 			materials_list->count = idx;
-			return err;
+			return res;
 		}
 
 	handle->material_idx = (tpbrt_material_idx_t)idx;
@@ -946,9 +946,9 @@ tpbrt_result_t tpbrt_materials_list_get_handle(const tpbrt_materials_list_t* con
 		if (material_handle == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	const tpbrt_material_t* material;
-	const tpbrt_result_t err = tpbrt_materials_list_get(materials_list, material_name, &material);
+	const tpbrt_result_t res = tpbrt_materials_list_get(materials_list, material_name, &material);
 
-		if (err != TPBRT_SUCCESS) { return err; }
+		if (res != TPBRT_SUCCESS) { return res; }
 
 	material_handle->material_idx = material->idx;
 	return TPBRT_SUCCESS;

@@ -205,9 +205,9 @@ static tpbrt_result_t tpbrt_texgen_resolve_input(const tpbrt_texgen_t* const gen
 	// like TPBRT_LOAD_OPTION_FLAG_CONVERT_SPECTRA_TO_RGB converts texture values
 	const tpbrt_texture_t* const texture = &gen->textures->textures[idx];
 	tpbrt_rgb_t rgb;
-	const tpbrt_result_t err = tpbrt_spectrum_to_rgb(&handle->as.spectrum, gen->settings->base_directory, texture->color_space,
+	const tpbrt_result_t res = tpbrt_spectrum_to_rgb(&handle->as.spectrum, gen->settings->base_directory, texture->color_space,
 	  TPBRT_SPECTRUM_USAGE_REFLECTANCE, &rgb);
-		if (err != TPBRT_SUCCESS) { return err; }
+		if (res != TPBRT_SUCCESS) { return res; }
 	out_input->value.c[0] = rgb.r;
 	out_input->value.c[1] = rgb.g;
 	out_input->value.c[2] = rgb.b;
@@ -278,8 +278,8 @@ static tpbrt_result_t tpbrt_texgen_prepare_inputs(const tpbrt_texgen_t* const ge
 	tpbrt_bool_t renderable = TPBRT_TRUE;
 	node->depth				= 1u;
 		for (tpbrt_uint_t i = 0u; i < node->inputs_count && renderable == TPBRT_TRUE; ++i) {
-			const tpbrt_result_t err = tpbrt_texgen_resolve_input(gen, idx, handles[i], &node->inputs[i], &renderable);
-				if (err != TPBRT_SUCCESS) { return err; }
+			const tpbrt_result_t res = tpbrt_texgen_resolve_input(gen, idx, handles[i], &node->inputs[i], &renderable);
+				if (res != TPBRT_SUCCESS) { return res; }
 			const tpbrt_texture_idx_t input = node->inputs[i].texture;
 				if (renderable == TPBRT_TRUE && input != TPBRT_TEXTURE_IDX_INVALID &&
 					gen->nodes[input].depth + 1u > node->depth) {
@@ -395,9 +395,9 @@ static tpbrt_result_t tpbrt_texgen_make_source(tpbrt_texgen_node_t* const node) 
 			source->owned  = TPBRT_FALSE;
 		}
 		else {
-			const tpbrt_result_t err =
+			const tpbrt_result_t res =
 			  tpbrt_image_convert_to_linear(image, map->encoding, tpbrt_image_map_gamma(map), &source->linear);
-				if (err != TPBRT_SUCCESS) { return err; }
+				if (res != TPBRT_SUCCESS) { return res; }
 			source->owned = TPBRT_TRUE;
 		}
 
@@ -750,8 +750,8 @@ static tpbrt_result_t tpbrt_texgen_plan(const tpbrt_texgen_t* const gen, tpbrt_s
 	const tpbrt_size_t count = gen->textures->count;
 	*out_count				 = 0u;
 		for (tpbrt_size_t i = 0u; i < count; ++i) {
-			const tpbrt_result_t err = tpbrt_texgen_prepare(gen, i);
-				if (err != TPBRT_SUCCESS) { return err; }
+			const tpbrt_result_t res = tpbrt_texgen_prepare(gen, i);
+				if (res != TPBRT_SUCCESS) { return res; }
 		}
 		// the index of the image is set now, the image itself later
 		for (tpbrt_size_t i = 0u; i < count; ++i) {
@@ -768,8 +768,8 @@ static tpbrt_result_t tpbrt_texgen_plan(const tpbrt_texgen_t* const gen, tpbrt_s
 		for (tpbrt_size_t i = 0u; i < count; ++i) {
 			tpbrt_texgen_node_t* const node = &gen->nodes[i];
 				if (node->needed == TPBRT_TRUE && node->texture->tex_class == TPBRT_TEXTURE_CLASS_IMAGE_MAP) {
-					const tpbrt_result_t err = tpbrt_texgen_make_source(node);
-						if (err != TPBRT_SUCCESS) { return err; }
+					const tpbrt_result_t res = tpbrt_texgen_make_source(node);
+						if (res != TPBRT_SUCCESS) { return res; }
 				}
 		}
 	return TPBRT_SUCCESS;
@@ -787,13 +787,13 @@ static tpbrt_result_t tpbrt_texgen_render_all(const tpbrt_texgen_t* const gen, t
 		if (ext->images == TPBRT_NULL) { return TPBRT_ERROR_OUT_OF_MEMORY; }
 	ext->images_count  = images_count;
 
-	tpbrt_result_t err = TPBRT_SUCCESS;
-		for (tpbrt_size_t i = 0u; i < gen->textures->count && err == TPBRT_SUCCESS; ++i) {
+	tpbrt_result_t res = TPBRT_SUCCESS;
+		for (tpbrt_size_t i = 0u; i < gen->textures->count && res == TPBRT_SUCCESS; ++i) {
 			const tpbrt_texture_image_handle_t image_handle = ext->textures[i];
 				if (image_handle.image_idx == TPBRT_IMAGE_IDX_INVALID) { continue; }
-			err = tpbrt_texgen_render(gen, i, gen->nodes[i].width, gen->nodes[i].height, &ext->images[image_handle.image_idx]);
+			res = tpbrt_texgen_render(gen, i, gen->nodes[i].width, gen->nodes[i].height, &ext->images[image_handle.image_idx]);
 		}
-	return err;
+	return res;
 }
 
 tpbrt_result_t tpbrt_scene_make_texture_images(const tpbrt_load_settings_t* const settings, tpbrt_scene_t* const scene) {
@@ -822,14 +822,14 @@ tpbrt_result_t tpbrt_scene_make_texture_images(const tpbrt_load_settings_t* cons
 		for (tpbrt_size_t i = 0u; i < count; ++i) { ext->textures[i].image_idx = TPBRT_IMAGE_IDX_INVALID; }
 
 	tpbrt_size_t images_count = 0u;
-	tpbrt_result_t err		  = tpbrt_texgen_plan(&gen, ext, &images_count);
-		if (err == TPBRT_SUCCESS) { err = tpbrt_texgen_render_all(&gen, ext, images_count); }
+	tpbrt_result_t res		  = tpbrt_texgen_plan(&gen, ext, &images_count);
+		if (res == TPBRT_SUCCESS) { res = tpbrt_texgen_render_all(&gen, ext, images_count); }
 
 		for (tpbrt_size_t i = 0u; i < count; ++i) {
 				if (gen.nodes[i].source.owned == TPBRT_TRUE) { tpbrt_image_free(&gen.nodes[i].source.linear); }
 		}
 	tpbrt_free(gen.nodes);
-	return err;
+	return res;
 }
 
 void tpbrt_scene_texture_images_free(tpbrt_scene_texture_images_t* const images) {

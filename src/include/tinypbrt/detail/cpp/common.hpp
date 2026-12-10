@@ -7,6 +7,7 @@
 #include <tinypbrt/detail/common.h>
 
 #include <algorithm>
+#include <array>
 #include <compare>
 #include <cstddef>
 #include <iterator>
@@ -19,6 +20,7 @@
 #include <utility>
 #include <variant>
 
+#include <tinypbrt/detail/cpp/assert.hpp>
 #include <tinypbrt/detail/cpp/result.hpp>
 
 namespace tpbrt {
@@ -92,7 +94,7 @@ namespace tpbrt {
 			}
 
 			/// @brief Equality operator (compares the values, not the addresses).
-			[[nodiscard]] constexpr bool_t operator==(const wrapper& rhs) const noexcept
+			[[nodiscard]] constexpr bool operator==(const wrapper& rhs) const noexcept
 			  requires requires (const Derived& d) { d.reflect(); }
 			{
 				static_assert(std::is_base_of_v<wrapper, Derived>, "Derived must be the type which inherits this wrapper (CRTP)");
@@ -421,7 +423,7 @@ namespace tpbrt {
 		}
 
 		/// @brief Equality operator (compares characters).
-		[[nodiscard]] constexpr bool_t operator==(const string& rhs) const noexcept {
+		[[nodiscard]] constexpr bool operator==(const string& rhs) const noexcept {
 			return to_string_view() == rhs.to_string_view();
 		}
 
@@ -431,13 +433,138 @@ namespace tpbrt {
 		}
 
 		/// @brief Equality operator (compares characters).
-		[[nodiscard]] constexpr bool_t operator==(const std::string_view rhs) const noexcept { return to_string_view() == rhs; }
+		[[nodiscard]] constexpr bool operator==(const std::string_view rhs) const noexcept { return to_string_view() == rhs; }
 	};
 
 	/**
-	 * @brief Generic C++ array view with type conversion (a non owning view on memory owned by the C library).
-	 * @details Behaves like std::span: operator[] is unchecked, at() returns tpbrt::result with INDEX_OUT_OF_RANGE.
-	 * Iterators stay valid after the array object itself is destroyed (borrowed range), as long as the scene lives.
+	 * @brief C++ wrapper for the handles of the C library (a structure with one index: material, media, object, area
+	 * light, transform and image handles). The texture handle has its own wrapper (tpbrt::texture_handle).
+	 * @tparam Native C handle structure.
+	 * @ingroup common-cpp-public
+	 */
+	template<class Native>
+	struct handle : detail::wrapper<handle<Native>, Native> {
+		/// @brief Default wrapper constructor.
+		using detail::wrapper<handle, Native>::wrapper;
+
+		/// @brief Returns the index of the element (InvalidIdx when the handle points to nothing).
+		[[nodiscard]] constexpr idx_t idx() const noexcept {
+			const auto& [idx] = *this->_native;
+			return idx;
+		}
+
+		/// @brief Returns true when the handle points to an element.
+		[[nodiscard]] constexpr bool_t is_valid() const noexcept { return idx() != InvalidIdx; }
+
+		/// @brief Conversion to tuple.
+		[[nodiscard]] constexpr auto reflect() const noexcept { return std::make_tuple(idx()); }
+	};
+
+	namespace detail {
+		/**
+		 * @brief Members of every kind of tpbrt::array: size, iterators, element access and comparisons over the span
+		 * Derived::_raw_span() returns.
+		 * @details Behaves like std::span: operator[] is unchecked (TPBRT_ASSERT in debug), at() returns
+		 * result::IndexOutOfRange. Iterators of views stay valid after the array object itself is destroyed (borrowed
+		 * range), as long as the scene lives; iterators and converted elements of an owning array live as long as it.
+		 * @tparam Derived Array type (CRTP).
+		 * @tparam NativeElement Native C library element type.
+		 * @tparam Element Desired element type (void keeps the native type, otherwise every element is converted).
+		 * @tparam ArrayExtent Static size or std::dynamic_extent.
+		 * @ingroup common-cpp-public
+		 */
+		template<class Derived, class NativeElement, class Element, size_t ArrayExtent>
+		struct array_methods : array_base {
+			/// @brief Native C library array element type.
+			using native_element_type		   = NativeElement;
+
+			/// @brief C++ array view element type.
+			using element_type				   = std::conditional_t<std::is_void_v<Element>, native_element_type, Element>;
+
+			/// @brief Value type (as in std::span).
+			using value_type				   = element_type;
+
+			/// @brief std::span type of this array.
+			using span_type					   = std::span<const native_element_type, ArrayExtent>;
+
+			/// @brief Array static size.
+			static constexpr size_t Extent	   = ArrayExtent;
+
+			/// @brief True when elements are returned without conversion (as references to the C data).
+			static constexpr bool_t IsIdentity = std::is_same_v<native_element_type, element_type>;
+
+			/// @brief True when the array is a view on memory it does not own (a borrowed range).
+			static constexpr bool_t IsView	   = true;
+
+			/// @brief Iterator type.
+			using iterator					   = std::conditional_t<IsIdentity, typename span_type::iterator,
+			  converting_iterator<native_element_type, element_type>>;
+
+			/// @brief Type returned by operator[] (a reference for identity arrays, a converted value otherwise).
+			using reference					   = std::conditional_t<IsIdentity, const native_element_type&, element_type>;
+
+			/// @brief Returns size of this array.
+			[[nodiscard]] constexpr size_t size() const noexcept { return _span().size(); }
+
+			/// @brief Returns true if array is empty.
+			[[nodiscard]] constexpr bool_t empty() const noexcept { return _span().empty(); }
+
+			/// @brief Returns pointer to the C data.
+			[[nodiscard]] constexpr const native_element_type* data() const noexcept { return _span().data(); }
+
+			/// @brief Returns std::span over the C data.
+			[[nodiscard]] constexpr span_type to_span() const noexcept { return _span(); }
+
+			/// @brief Returns begin iterator.
+			[[nodiscard]] constexpr iterator begin() const noexcept {
+					if constexpr (IsIdentity) { return _span().begin(); }
+					else { return iterator(_span().data()); }
+			}
+
+			/// @brief Returns end iterator.
+			[[nodiscard]] constexpr iterator end() const noexcept {
+					if constexpr (IsIdentity) { return _span().end(); }
+					else { return iterator(_span().data() + _span().size()); }
+			}
+
+			/// @brief Returns element on given index (unchecked like std::span, asserted).
+			[[nodiscard]] constexpr reference operator[](const size_t index) const noexcept {
+				TPBRT_ASSERT(index < size(), "index {} of an array of {} elements", index, size());
+					if constexpr (IsIdentity) { return _span()[index]; }
+					else { return static_cast<element_type>(_span()[index]); }
+			}
+
+			/// @brief Returns element on given index or result::IndexOutOfRange.
+			[[nodiscard]] constexpr expected<element_type> at(const size_t index) const noexcept {
+					if (index >= size()) { return result::IndexOutOfRange; }
+				return element_type((*this)[index]);
+			}
+
+			/// @brief Returns first element (unchecked, asserted).
+			[[nodiscard]] constexpr reference front() const noexcept { return (*this)[0]; }
+
+			/// @brief Returns last element (unchecked, asserted).
+			[[nodiscard]] constexpr reference back() const noexcept { return (*this)[size() - 1]; }
+
+			/// @brief Three-way comparison operator (compares elements).
+			[[nodiscard]] friend constexpr auto operator<=>(const Derived& lhs, const Derived& rhs) noexcept {
+				return std::lexicographical_compare_three_way(lhs.begin(), lhs.end(), rhs.begin(), rhs.end());
+			}
+
+			/// @brief Equality operator (compares elements).
+			[[nodiscard]] friend constexpr bool operator==(const Derived& lhs, const Derived& rhs) noexcept {
+				return std::ranges::equal(lhs.begin(), lhs.end(), rhs.begin(), rhs.end());
+			}
+
+		private:
+			/// @brief Span of the derived array.
+			[[nodiscard]] constexpr span_type _span() const noexcept { return static_cast<const Derived&>(*this)._raw_span(); }
+		};
+	} // namespace detail
+
+	/**
+	 * @brief Generic C++ array view with type conversion over a C array structure (a non owning view on memory owned
+	 * by the C library). See detail::array_methods for the members.
 	 * @tparam Native Type of C library native array type.
 	 * @tparam Element Desired array element type (if different from the native element type, every element is converted).
 	 * @tparam DataField Pointer to field with data.
@@ -445,97 +572,95 @@ namespace tpbrt {
 	 */
 	template<class Native, class Element, auto DataField>
 	struct array : detail::wrapper<array<Native, Element, DataField>, Native>,
-				   detail::array_base {
+				   detail::array_methods<array<Native, Element, DataField>,
+					 typename detail::array_traits<Native, DataField>::native_element_type, Element,
+					 detail::array_traits<Native, DataField>::Extent> {
 		/// @brief Default wrapper constructor.
 		using detail::wrapper<array, Native>::wrapper;
 
 		/// @brief Array traits.
-		using traits					   = detail::array_traits<Native, DataField>;
+		using traits  = detail::array_traits<Native, DataField>;
 
-		/// @brief Native C library array element type.
-		using native_element_type		   = traits::native_element_type;
+		/// @brief Array members.
+		using methods = detail::array_methods<array, typename traits::native_element_type, Element, traits::Extent>;
 
-		/// @brief C++ array view element type.
-		using element_type				   = std::conditional_t<std::is_void_v<Element>, native_element_type, Element>;
-
-		/// @brief Value type (as in std::span).
-		using value_type				   = element_type;
-
-		/// @brief std::span type of this array.
-		using span_type					   = traits::span_type;
-
-		/// @brief Array static size.
-		static constexpr size_t Extent	   = traits::Extent;
-
-		/// @brief True when elements are returned without conversion (as references to the C data).
-		static constexpr bool_t IsIdentity = std::is_same_v<native_element_type, element_type>;
-
-		/// @brief Iterator type.
-		using iterator					   = std::conditional_t<IsIdentity, typename span_type::iterator,
-		  detail::converting_iterator<native_element_type, element_type>>;
-
-		/// @brief Type returned by operator[] (a reference for identity arrays, a converted value otherwise).
-		using reference					   = std::conditional_t<IsIdentity, const native_element_type&, element_type>;
-
-	protected:
-		/// @brief C native struct.
-		using detail::wrapper<array, Native>::_native;
+	private:
+		friend methods;
 
 		/// @brief Returns std::span over the C data.
-		[[nodiscard]] constexpr span_type _raw_span() const noexcept { return traits::get_span(*_native); }
+		[[nodiscard]] constexpr methods::span_type _raw_span() const noexcept { return traits::get_span(*this->_native); }
+	};
 
-	public:
-		/// @brief Returns size of this array.
-		[[nodiscard]] constexpr size_t size() const noexcept { return _raw_span().size(); }
+	/**
+	 * @brief Array view on a pointer and a count that are not a C array structure (e.g. the arrays of the scene
+	 * extensions, whose length is the count of a list of the scene). The elements stay in the scene.
+	 * @tparam NativeElement Native C library element type.
+	 * @tparam Element Desired array element type (if different from the native element type, every element is converted).
+	 * @ingroup common-cpp-public
+	 */
+	template<class NativeElement, class Element>
+	struct array<std::span<const NativeElement>, Element, nullptr>
+		: detail::array_methods<array<std::span<const NativeElement>, Element>, NativeElement, Element, std::dynamic_extent> {
+		/// @brief Array members.
+		using methods			   = detail::array_methods<array, NativeElement, Element, std::dynamic_extent>;
 
-		/// @brief Returns true if array is empty.
-		[[nodiscard]] constexpr bool_t empty() const noexcept { return _raw_span().empty(); }
+		/// @brief Empty array.
+		constexpr array() noexcept = default;
 
-		/// @brief Returns pointer to the C data.
-		[[nodiscard]] constexpr const native_element_type* data() const noexcept { return _raw_span().data(); }
+		/// @brief Array over count elements starting at data (an empty array when data is nullptr).
+		constexpr array(const NativeElement* const data, const size_t count) noexcept
+			: _data(data == nullptr ? typename methods::span_type {} : typename methods::span_type { data, count }) {}
+
+	private:
+		friend methods;
 
 		/// @brief Returns std::span over the C data.
-		[[nodiscard]] constexpr span_type to_span() const noexcept { return _raw_span(); }
+		[[nodiscard]] constexpr methods::span_type _raw_span() const noexcept { return _data; }
 
-		/// @brief Returns begin iterator.
-		[[nodiscard]] constexpr iterator begin() const noexcept {
-				if constexpr (IsIdentity) { return _raw_span().begin(); }
-				else { return iterator(_raw_span().data()); }
+		/// @brief Elements.
+		methods::span_type _data;
+	};
+
+	/**
+	 * @brief Array that owns up to Capacity native elements made on the fly (e.g. computed by a function of the C
+	 * library) and returns them as Element. Converted elements are views into this array, so they must not outlive it.
+	 * @tparam NativeElement Native C library element type.
+	 * @tparam Capacity Maximal number of elements.
+	 * @tparam Element Desired array element type (if different from the native element type, every element is converted).
+	 * @ingroup common-cpp-public
+	 */
+	template<class NativeElement, size_t Capacity, class Element>
+	struct array<std::array<NativeElement, Capacity>, Element, nullptr>
+		: detail::array_methods<array<std::array<NativeElement, Capacity>, Element>, NativeElement, Element,
+			std::dynamic_extent> {
+		/// @brief Array members.
+		using methods				   = detail::array_methods<array, NativeElement, Element, std::dynamic_extent>;
+
+		/// @brief Native storage type.
+		using storage_type			   = std::array<NativeElement, Capacity>;
+
+		/// @brief The array owns its elements, so it is not a borrowed range.
+		static constexpr bool_t IsView = false;
+
+		/// @brief Empty array.
+		constexpr array() noexcept	   = default;
+
+		/// @brief Array with the first count elements of data.
+		constexpr array(const storage_type& data, const size_t count = Capacity) noexcept : _data(data), _count(count) {
+			TPBRT_ASSERT(count <= Capacity, "{} elements in an array of capacity {}", count, Capacity);
 		}
 
-		/// @brief Returns end iterator.
-		[[nodiscard]] constexpr iterator end() const noexcept {
-				if constexpr (IsIdentity) { return _raw_span().end(); }
-				else { return iterator(_raw_span().data() + _raw_span().size()); }
-		}
+	private:
+		friend methods;
 
-		/// @brief Returns element on given index (unchecked, like std::span).
-		[[nodiscard]] constexpr reference operator[](const size_t index) const noexcept {
-				if constexpr (IsIdentity) { return _raw_span()[index]; }
-				else { return static_cast<element_type>(_raw_span()[index]); }
-		}
+		/// @brief Returns std::span over the owned elements.
+		[[nodiscard]] constexpr methods::span_type _raw_span() const noexcept { return { _data.data(), _count }; }
 
-		/// @brief Returns element on given index or result::IndexOutOfRange.
-		[[nodiscard]] constexpr expected<element_type> at(const size_t index) const noexcept {
-				if (index >= size()) { return result::IndexOutOfRange; }
-			return element_type((*this)[index]);
-		}
+		/// @brief Elements.
+		storage_type _data {};
 
-		/// @brief Returns first element (unchecked).
-		[[nodiscard]] constexpr reference front() const noexcept { return (*this)[0]; }
-
-		/// @brief Returns last element (unchecked).
-		[[nodiscard]] constexpr reference back() const noexcept { return (*this)[size() - 1]; }
-
-		/// @brief Three-way comparison operator (compares elements).
-		[[nodiscard]] constexpr auto operator<=>(const array& rhs) const noexcept {
-			return std::lexicographical_compare_three_way(begin(), end(), rhs.begin(), rhs.end());
-		}
-
-		/// @brief Equality operator (compares elements).
-		[[nodiscard]] constexpr bool_t operator==(const array& rhs) const noexcept {
-			return std::ranges::equal(begin(), end(), rhs.begin(), rhs.end());
-		}
+		/// @brief Number of used elements.
+		size_t _count = 0;
 	};
 
 	/**
@@ -548,11 +673,11 @@ namespace tpbrt {
 	};
 } // namespace tpbrt
 
-// Every tpbrt::array (and every type derived from it) is a view whose iterators do not depend on the view object.
+// Every view tpbrt::array (and every type derived from it) has iterators that do not depend on the view object.
 /// @cond
 template<class T>
 requires std::derived_from<T, tpbrt::detail::array_base>
-inline constexpr bool std::ranges::enable_borrowed_range<T> = true; // NOLINT
+inline constexpr bool std::ranges::enable_borrowed_range<T> = T::IsView; // NOLINT
 /// @endcond
 
 #endif // _TINYPBRT_COMMON_HPP_

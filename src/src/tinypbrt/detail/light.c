@@ -55,11 +55,11 @@ static tpbrt_result_t tpbrt_light_source_read_distant(tpbrt_light_source_distant
 	static const tpbrt_vec3_t FROM_DEFAULT = TPBRT_VEC3_INIT(0.0f, 0.0f, 0.0f);
 	static const tpbrt_vec3_t TO_DEFAULT   = TPBRT_VEC3_INIT(0.0f, 0.0f, 1.0f);
 
-	tpbrt_result_t err					   = tpbrt_params_list_get_spectrum(params, L_STR, &l_default, &distant->l);
-		if (err != TPBRT_SUCCESS) { return err; }
+	tpbrt_result_t res					   = tpbrt_params_list_get_spectrum(params, L_STR, &l_default, &distant->l);
+		if (res != TPBRT_SUCCESS) { return res; }
 
-	err = tpbrt_params_list_get_point(params, FROM_STR, FROM_DEFAULT, &distant->from);
-		if (err != TPBRT_SUCCESS) { return err; }
+	res = tpbrt_params_list_get_point(params, FROM_STR, FROM_DEFAULT, &distant->from);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 	return tpbrt_params_list_get_point(params, TO_STR, TO_DEFAULT, &distant->to);
 }
@@ -81,8 +81,8 @@ static tpbrt_result_t tpbrt_light_source_read_goniometric(tpbrt_light_source_gon
 
 	const tpbrt_spectrum_t i_default		  = TPBRT_SPECTRUM_BUILTIN_INIT(current_color_space_illuminant);
 
-	const tpbrt_result_t err = tpbrt_params_list_get_string_required(params, FILE_NAME_STR, &goniometric->file_name);
-		if (err != TPBRT_SUCCESS) { return err; }
+	const tpbrt_result_t res = tpbrt_params_list_get_string_required(params, FILE_NAME_STR, &goniometric->file_name);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 	return tpbrt_params_list_get_spectrum(params, I_STR, &i_default, &goniometric->i);
 }
@@ -106,14 +106,14 @@ static tpbrt_result_t tpbrt_light_source_read_infinite(tpbrt_light_source_infini
 	static const tpbrt_string_t FILE_NAME_DEFAULT = TPBRT_EMPTY_STRING_INIT;
 	const tpbrt_spectrum_t l_default			  = TPBRT_SPECTRUM_BUILTIN_INIT(current_color_space_illuminant);
 
-	tpbrt_result_t err = tpbrt_params_list_get_string(params, FILE_NAME_STR, FILE_NAME_DEFAULT, &infinite->file_name);
-		if (err != TPBRT_SUCCESS) { return err; }
+	tpbrt_result_t res = tpbrt_params_list_get_string(params, FILE_NAME_STR, FILE_NAME_DEFAULT, &infinite->file_name);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 	tpbrt_point3_array_t points;
-	err = tpbrt_params_list_get_point3s_of_size(params, PORTAL_STR, 4u, &points);
-		if (err != TPBRT_SUCCESS && err != TPBRT_ERROR_NOT_FOUND) { return err; }
+	res = tpbrt_params_list_get_point3s_of_size(params, PORTAL_STR, 4u, &points);
+		if (res != TPBRT_SUCCESS && res != TPBRT_ERROR_NOT_FOUND) { return res; }
 
-		if (err == TPBRT_SUCCESS) {
+		if (res == TPBRT_SUCCESS) {
 			tpbrt_memory_copy(infinite->portal, points.data, sizeof(tpbrt_point3_t) * 4u);
 			tpbrt_vec3_array_free(&points);
 		}
@@ -139,8 +139,8 @@ static tpbrt_result_t tpbrt_light_source_read_point(tpbrt_light_source_point_par
 	const tpbrt_spectrum_t i_default	   = TPBRT_SPECTRUM_BUILTIN_INIT(current_color_space_illuminant);
 	static const tpbrt_vec3_t FROM_DEFAULT = TPBRT_VEC3_INIT(0.0f, 0.0f, 0.0f);
 
-	const tpbrt_result_t err			   = tpbrt_params_list_get_spectrum(params, I_STR, &i_default, &point->i);
-		if (err != TPBRT_SUCCESS) { return err; }
+	const tpbrt_result_t res			   = tpbrt_params_list_get_spectrum(params, I_STR, &i_default, &point->i);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 	return tpbrt_params_list_get_point(params, FROM_STR, FROM_DEFAULT, &point->from);
 }
@@ -164,11 +164,11 @@ static tpbrt_result_t tpbrt_light_source_read_projection(tpbrt_light_source_proj
 	const tpbrt_spectrum_t i_default		  = TPBRT_SPECTRUM_BUILTIN_INIT(current_color_space_illuminant);
 	static const tpbrt_float_t FOV_DEFAULT	  = 90.0f;
 
-	tpbrt_result_t err						  = tpbrt_params_list_get_spectrum(params, I_STR, &i_default, &projection->i);
-		if (err != TPBRT_SUCCESS) { return err; }
+	tpbrt_result_t res						  = tpbrt_params_list_get_spectrum(params, I_STR, &i_default, &projection->i);
+		if (res != TPBRT_SUCCESS) { return res; }
 
-	err = tpbrt_params_list_get_float(params, FOV_STR, FOV_DEFAULT, &projection->fov);
-		if (err != TPBRT_SUCCESS) { return err; }
+	res = tpbrt_params_list_get_float(params, FOV_STR, FOV_DEFAULT, &projection->fov);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 	return tpbrt_params_list_get_string_required(params, FILE_NAME_STR, &projection->file_name);
 }
@@ -197,17 +197,17 @@ static tpbrt_result_t tpbrt_light_source_read_spot(tpbrt_light_source_spot_param
 	static const tpbrt_float_t CONE_ANGLE_DEFAULT		= 30.0f;
 	static const tpbrt_float_t CONE_DELTA_ANGLE_DEFAULT = 5.0f;
 
-	tpbrt_result_t err									= tpbrt_params_list_get_spectrum(params, I_STR, &i_default, &spot->i);
-		if (err != TPBRT_SUCCESS) { return err; }
+	tpbrt_result_t res									= tpbrt_params_list_get_spectrum(params, I_STR, &i_default, &spot->i);
+		if (res != TPBRT_SUCCESS) { return res; }
 
-	err = tpbrt_params_list_get_point(params, FROM_STR, FROM_DEFAULT, &spot->from);
-		if (err != TPBRT_SUCCESS) { return err; }
+	res = tpbrt_params_list_get_point(params, FROM_STR, FROM_DEFAULT, &spot->from);
+		if (res != TPBRT_SUCCESS) { return res; }
 
-	err = tpbrt_params_list_get_point(params, TO_STR, TO_DEFAULT, &spot->to);
-		if (err != TPBRT_SUCCESS) { return err; }
+	res = tpbrt_params_list_get_point(params, TO_STR, TO_DEFAULT, &spot->to);
+		if (res != TPBRT_SUCCESS) { return res; }
 
-	err = tpbrt_params_list_get_float(params, CONE_ANGLE_STR, CONE_ANGLE_DEFAULT, &spot->cone_angle);
-		if (err != TPBRT_SUCCESS) { return err; }
+	res = tpbrt_params_list_get_float(params, CONE_ANGLE_STR, CONE_ANGLE_DEFAULT, &spot->cone_angle);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 	return tpbrt_params_list_get_float(params, CONE_DELTA_ANGLE_STR, CONE_DELTA_ANGLE_DEFAULT, &spot->cone_delta_angle);
 }
@@ -226,10 +226,10 @@ tpbrt_result_t tpbrt_light_source_init(const tpbrt_string_t type_str, const tpbr
 	light_source->exterior_media_handle = exterior_media_handle;
 
 	tpbrt_light_source_type_t light_type;
-	tpbrt_result_t err = tpbrt_light_source_type_from_string(type_str, &light_type);
-		if (err != TPBRT_SUCCESS) {
+	tpbrt_result_t res = tpbrt_light_source_type_from_string(type_str, &light_type);
+		if (res != TPBRT_SUCCESS) {
 			tpbrt_light_source_free(light_source);
-			return err;
+			return res;
 		}
 	light_source->type							= light_type;
 
@@ -239,24 +239,24 @@ tpbrt_result_t tpbrt_light_source_init(const tpbrt_string_t type_str, const tpbr
 
 	static const tpbrt_float_t SCALE_DEFAULT	= 1.0f;
 
-	err = tpbrt_params_list_get_opt_float(params, POWER_STR, &light_source->power_illuminance);
-		if (err != TPBRT_SUCCESS) {
+	res = tpbrt_params_list_get_opt_float(params, POWER_STR, &light_source->power_illuminance);
+		if (res != TPBRT_SUCCESS) {
 			tpbrt_light_source_free(light_source);
-			return err;
+			return res;
 		}
 
 		if (light_source->power_illuminance.has_value == TPBRT_FALSE) {
-			err = tpbrt_params_list_get_opt_float(params, ILLUMINANCE_STR, &light_source->power_illuminance);
-				if (err != TPBRT_SUCCESS) {
+			res = tpbrt_params_list_get_opt_float(params, ILLUMINANCE_STR, &light_source->power_illuminance);
+				if (res != TPBRT_SUCCESS) {
 					tpbrt_light_source_free(light_source);
-					return err;
+					return res;
 				}
 		}
 
-	err = tpbrt_params_list_get_float(params, SCALE_STR, SCALE_DEFAULT, &light_source->scale);
-		if (err != TPBRT_SUCCESS) {
+	res = tpbrt_params_list_get_float(params, SCALE_STR, SCALE_DEFAULT, &light_source->scale);
+		if (res != TPBRT_SUCCESS) {
 			tpbrt_light_source_free(light_source);
-			return err;
+			return res;
 		}
 
 	tpbrt_spectrum_builtin_t current_color_space_illuminant;
@@ -277,34 +277,34 @@ tpbrt_result_t tpbrt_light_source_init(const tpbrt_string_t type_str, const tpbr
 		switch (light_source->type) {
 		default:
 			case TPBRT_LIGHT_SOURCE_TYPE_DISTANT: {
-				err = tpbrt_light_source_read_distant(&light_source->as.distant, params, current_color_space_illuminant);
+				res = tpbrt_light_source_read_distant(&light_source->as.distant, params, current_color_space_illuminant);
 				break;
 			}
 			case TPBRT_LIGHT_SOURCE_TYPE_GONIOMETRIC: {
-				err = tpbrt_light_source_read_goniometric(&light_source->as.goniometric, params, current_color_space_illuminant);
+				res = tpbrt_light_source_read_goniometric(&light_source->as.goniometric, params, current_color_space_illuminant);
 				break;
 			}
 			case TPBRT_LIGHT_SOURCE_TYPE_INFINITE: {
-				err = tpbrt_light_source_read_infinite(&light_source->as.infinite, params, current_color_space_illuminant);
+				res = tpbrt_light_source_read_infinite(&light_source->as.infinite, params, current_color_space_illuminant);
 				break;
 			}
 			case TPBRT_LIGHT_SOURCE_TYPE_POINT: {
-				err = tpbrt_light_source_read_point(&light_source->as.point, params, current_color_space_illuminant);
+				res = tpbrt_light_source_read_point(&light_source->as.point, params, current_color_space_illuminant);
 				break;
 			}
 			case TPBRT_LIGHT_SOURCE_TYPE_PROJECTION: {
-				err = tpbrt_light_source_read_projection(&light_source->as.projection, params, current_color_space_illuminant);
+				res = tpbrt_light_source_read_projection(&light_source->as.projection, params, current_color_space_illuminant);
 				break;
 			}
 			case TPBRT_LIGHT_SOURCE_TYPE_SPOT: {
-				err = tpbrt_light_source_read_spot(&light_source->as.spot, params, current_color_space_illuminant);
+				res = tpbrt_light_source_read_spot(&light_source->as.spot, params, current_color_space_illuminant);
 				break;
 			}
 		}
 
-		if (err != TPBRT_SUCCESS) {
+		if (res != TPBRT_SUCCESS) {
 			tpbrt_light_source_free(light_source);
-			return err;
+			return res;
 		}
 
 	return TPBRT_SUCCESS;
@@ -402,17 +402,17 @@ static tpbrt_result_t tpbrt_area_light_read_diffuse(tpbrt_area_light_diffuse_par
 	const tpbrt_spectrum_t l_default			  = TPBRT_SPECTRUM_BUILTIN_INIT(current_color_space_illuminant);
 	static const tpbrt_bool_t TWO_SIDED_DEFAULT	  = TPBRT_FALSE;
 
-	tpbrt_result_t err = tpbrt_params_list_get_string(params, FILE_NAME_STR, FILE_NAME_DEFAULT, &diffuse->file_name);
-		if (err != TPBRT_SUCCESS) { return err; }
+	tpbrt_result_t res = tpbrt_params_list_get_string(params, FILE_NAME_STR, FILE_NAME_DEFAULT, &diffuse->file_name);
+		if (res != TPBRT_SUCCESS) { return res; }
 
-	err = tpbrt_params_list_get_spectrum(params, L_STR, &l_default, &diffuse->l);
-		if (err != TPBRT_SUCCESS) { return err; }
+	res = tpbrt_params_list_get_spectrum(params, L_STR, &l_default, &diffuse->l);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 	tpbrt_bool_t two_sided = TWO_SIDED_DEFAULT;
-	err					   = tpbrt_params_list_get_bool(params, TWO_SIDED_STR, TWO_SIDED_DEFAULT, &two_sided);
+	res					   = tpbrt_params_list_get_bool(params, TWO_SIDED_STR, TWO_SIDED_DEFAULT, &two_sided);
 	diffuse->two_sided	   = two_sided;
 
-	return err;
+	return res;
 }
 
 tpbrt_result_t tpbrt_area_light_init(const tpbrt_string_t type_str, const tpbrt_params_list_t* const params,
@@ -423,10 +423,10 @@ tpbrt_result_t tpbrt_area_light_init(const tpbrt_string_t type_str, const tpbrt_
 	tpbrt_memory_zero(area_light, sizeof(tpbrt_area_light_t));
 
 	tpbrt_area_light_type_t area_light_type;
-	tpbrt_result_t err = tpbrt_area_light_type_from_string(type_str, &area_light_type);
-		if (err != TPBRT_SUCCESS) {
+	tpbrt_result_t res = tpbrt_area_light_type_from_string(type_str, &area_light_type);
+		if (res != TPBRT_SUCCESS) {
 			tpbrt_area_light_free(area_light);
-			return err;
+			return res;
 		}
 	area_light->type						 = area_light_type;
 
@@ -435,16 +435,16 @@ tpbrt_result_t tpbrt_area_light_init(const tpbrt_string_t type_str, const tpbrt_
 
 	static const tpbrt_float_t SCALE_DEFAULT = 1.0f;
 
-	err										 = tpbrt_params_list_get_opt_float(params, POWER_STR, &area_light->power);
-		if (err != TPBRT_SUCCESS) {
+	res										 = tpbrt_params_list_get_opt_float(params, POWER_STR, &area_light->power);
+		if (res != TPBRT_SUCCESS) {
 			tpbrt_area_light_free(area_light);
-			return err;
+			return res;
 		}
 
-	err = tpbrt_params_list_get_float(params, SCALE_STR, SCALE_DEFAULT, &area_light->scale);
-		if (err != TPBRT_SUCCESS) {
+	res = tpbrt_params_list_get_float(params, SCALE_STR, SCALE_DEFAULT, &area_light->scale);
+		if (res != TPBRT_SUCCESS) {
 			tpbrt_area_light_free(area_light);
-			return err;
+			return res;
 		}
 
 	tpbrt_spectrum_builtin_t current_color_space_illuminant;
@@ -465,14 +465,14 @@ tpbrt_result_t tpbrt_area_light_init(const tpbrt_string_t type_str, const tpbrt_
 		switch (area_light->type) {
 		default:
 			case TPBRT_AREA_LIGHT_TYPE_DIFFUSE: {
-				err = tpbrt_area_light_read_diffuse(&area_light->as.diffuse, params, current_color_space_illuminant);
+				res = tpbrt_area_light_read_diffuse(&area_light->as.diffuse, params, current_color_space_illuminant);
 				break;
 			}
 		}
 
-		if (err != TPBRT_SUCCESS) {
+		if (res != TPBRT_SUCCESS) {
 			tpbrt_area_light_free(area_light);
-			return err;
+			return res;
 		}
 
 	return TPBRT_SUCCESS;

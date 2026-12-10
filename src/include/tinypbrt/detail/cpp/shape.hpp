@@ -182,8 +182,11 @@ namespace tpbrt {
 	 * @ingroup shape-cpp-public
 	 */
 	struct shape_curve_params : detail::wrapper<shape_curve_params, tpbrt_shape_curve_params_t> {
-		/// @brief Control points of one cubic Bezier segment (see bezier_segment()).
-		using bezier_points_type = std::array<tpbrt_point3_t, 4>;
+		/// @brief Number of control points of a cubic Bezier segment.
+		static constexpr size_t BezierPointsCount = 4;
+
+		/// @brief Control points of one cubic Bezier segment (see bezier_segment()), owned by the array.
+		using bezier_points_type				  = array<std::array<tpbrt_point3_t, BezierPointsCount>, point3>;
 
 		/// @brief Default wrapper constructor.
 		using wrapper::wrapper;
@@ -199,12 +202,12 @@ namespace tpbrt {
 
 		/// @brief Returns the control points of a segment as a cubic Bezier (tpbrt_shape_curve_get_bezier_segment()).
 		[[nodiscard]] expected<bezier_points_type> bezier_segment(const size_t segment) const noexcept {
-			bezier_points_type points {};
-				if (const auto err = static_cast<result>(tpbrt_shape_curve_get_bezier_segment(_native, segment, points.data()));
-				  err != result::Success) {
-					return err;
+			bezier_points_type::storage_type points {};
+				if (const auto res = static_cast<result>(tpbrt_shape_curve_get_bezier_segment(_native, segment, points.data()));
+				  res != result::Success) {
+					return res;
 				}
-			return points;
+			return bezier_points_type(points);
 		}
 
 		/// @brief Returns width value.

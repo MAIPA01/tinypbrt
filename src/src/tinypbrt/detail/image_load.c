@@ -180,31 +180,31 @@ static tpbrt_result_t tpbrt_image_collect(const tpbrt_scene_t* const scene, cons
 	const tpbrt_size_t sources	 = scene->lights.lights_sources.count;
 	const tpbrt_size_t areas	 = scene->lights.area_lights.count;
 
-	tpbrt_result_t err			 = tpbrt_image_alloc_handles(textures, &images->textures);
-		if (err == TPBRT_SUCCESS) { err = tpbrt_image_alloc_handles(materials, &images->materials); }
-		if (err == TPBRT_SUCCESS) { err = tpbrt_image_alloc_handles(sources, &images->light_sources); }
-		if (err == TPBRT_SUCCESS) { err = tpbrt_image_alloc_handles(areas, &images->area_lights); }
+	tpbrt_result_t res			 = tpbrt_image_alloc_handles(textures, &images->textures);
+		if (res == TPBRT_SUCCESS) { res = tpbrt_image_alloc_handles(materials, &images->materials); }
+		if (res == TPBRT_SUCCESS) { res = tpbrt_image_alloc_handles(sources, &images->light_sources); }
+		if (res == TPBRT_SUCCESS) { res = tpbrt_image_alloc_handles(areas, &images->area_lights); }
 
-		for (tpbrt_size_t i = 0u; i < textures && err == TPBRT_SUCCESS; ++i) {
-			err = tpbrt_image_request_add(requests, tpbrt_image_texture_request(&scene->textures.textures[i], convert),
+		for (tpbrt_size_t i = 0u; i < textures && res == TPBRT_SUCCESS; ++i) {
+			res = tpbrt_image_request_add(requests, tpbrt_image_texture_request(&scene->textures.textures[i], convert),
 			  &images->textures[i]);
 		}
-		for (tpbrt_size_t i = 0u; i < materials && err == TPBRT_SUCCESS; ++i) {
+		for (tpbrt_size_t i = 0u; i < materials && res == TPBRT_SUCCESS; ++i) {
 			const tpbrt_string_t file = tpbrt_image_material_normal_map(&scene->materials.materials[i]);
-			err = tpbrt_image_request_add(requests, tpbrt_image_request(file, convert, TPBRT_TEXTURE_ENCODING_LINEAR, 1.0f),
+			res = tpbrt_image_request_add(requests, tpbrt_image_request(file, convert, TPBRT_TEXTURE_ENCODING_LINEAR, 1.0f),
 			  &images->materials[i]);
 		}
-		for (tpbrt_size_t i = 0u; i < sources && err == TPBRT_SUCCESS; ++i) {
+		for (tpbrt_size_t i = 0u; i < sources && res == TPBRT_SUCCESS; ++i) {
 			const tpbrt_string_t file = tpbrt_image_light_source_file(&scene->lights.lights_sources.lights[i]);
-			err = tpbrt_image_request_add(requests, tpbrt_image_request(file, convert, TPBRT_TEXTURE_ENCODING_SRGB, 1.0f),
+			res = tpbrt_image_request_add(requests, tpbrt_image_request(file, convert, TPBRT_TEXTURE_ENCODING_SRGB, 1.0f),
 			  &images->light_sources[i]);
 		}
-		for (tpbrt_size_t i = 0u; i < areas && err == TPBRT_SUCCESS; ++i) {
+		for (tpbrt_size_t i = 0u; i < areas && res == TPBRT_SUCCESS; ++i) {
 			const tpbrt_string_t file = tpbrt_image_area_light_file(&scene->lights.area_lights.lights[i]);
-			err = tpbrt_image_request_add(requests, tpbrt_image_request(file, convert, TPBRT_TEXTURE_ENCODING_SRGB, 1.0f),
+			res = tpbrt_image_request_add(requests, tpbrt_image_request(file, convert, TPBRT_TEXTURE_ENCODING_SRGB, 1.0f),
 			  &images->area_lights[i]);
 		}
-	return err;
+	return res;
 }
 
 #pragma endregion
@@ -222,17 +222,17 @@ static tpbrt_result_t tpbrt_image_collect(const tpbrt_scene_t* const scene, cons
 static tpbrt_result_t tpbrt_image_read(const tpbrt_string_t file_name, const tpbrt_string_t base_directory,
   tpbrt_image_t* const out_raw) {
 	tpbrt_string_t path;
-	tpbrt_result_t err = tpbrt_path_resolve(base_directory, file_name, &path);
-		if (err != TPBRT_SUCCESS) { return err; }
+	tpbrt_result_t res = tpbrt_path_resolve(base_directory, file_name, &path);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 	tpbrt_string_t data;
-	err = tpbrt_file_read(path.data, &data);
+	res = tpbrt_file_read(path.data, &data);
 	tpbrt_string_free(&path);
-		if (err != TPBRT_SUCCESS) { return err; }
+		if (res != TPBRT_SUCCESS) { return res; }
 
-	err = tpbrt_image_decode((const tpbrt_byte_t*)data.data, data.size, out_raw);
+	res = tpbrt_image_decode((const tpbrt_byte_t*)data.data, data.size, out_raw);
 	tpbrt_string_free(&data);
-	return err;
+	return res;
 }
 
 /**
@@ -249,9 +249,9 @@ static tpbrt_result_t tpbrt_image_make_file(const tpbrt_image_requests_t* const 
   const tpbrt_load_settings_t* const settings, tpbrt_image_t* const images) {
 	const tpbrt_string_t file_name = requests->data[first].file_name;
 	tpbrt_image_t raw			   = { .file_name = TPBRT_EMPTY_STRING, .f32_pixels = TPBRT_NULL };
-	tpbrt_result_t err			   = tpbrt_image_read(file_name, settings->base_directory, &raw);
+	tpbrt_result_t res			   = tpbrt_image_read(file_name, settings->base_directory, &raw);
 
-		for (tpbrt_size_t i = first; i < requests->count && err == TPBRT_SUCCESS; ++i) {
+		for (tpbrt_size_t i = first; i < requests->count && res == TPBRT_SUCCESS; ++i) {
 			const tpbrt_image_request_t* const request = &requests->data[i];
 				if (tpbrt_string_equals(request->file_name, file_name) == TPBRT_FALSE) { continue; }
 
@@ -260,11 +260,11 @@ static tpbrt_result_t tpbrt_image_make_file(const tpbrt_image_requests_t* const 
 					images[i]	  = raw;
 					raw.u8_pixels = TPBRT_NULL;
 				}
-				else { err = tpbrt_image_convert_to_linear(&raw, request->encoding, request->gamma, &images[i]); }
-				if (err == TPBRT_SUCCESS) { err = tpbrt_string_copy(&images[i].file_name, file_name); }
+				else { res = tpbrt_image_convert_to_linear(&raw, request->encoding, request->gamma, &images[i]); }
+				if (res == TPBRT_SUCCESS) { res = tpbrt_string_copy(&images[i].file_name, file_name); }
 		}
 	tpbrt_image_free(&raw);
-	return err;
+	return res;
 }
 
 #pragma endregion
@@ -281,19 +281,19 @@ tpbrt_result_t tpbrt_scene_load_images(const tpbrt_load_settings_t* const settin
 
 	const tpbrt_bool_t convert		= tpbrt_load_settings_has(settings, TPBRT_LOAD_OPTION_FLAG_CONVERT_IMAGES_TO_LINEAR);
 	tpbrt_image_requests_t requests = { .data = TPBRT_NULL, .count = 0u, .capacity = 0u };
-	tpbrt_result_t err				= tpbrt_image_collect(scene, convert, images, &requests);
+	tpbrt_result_t res				= tpbrt_image_collect(scene, convert, images, &requests);
 
-		if (err == TPBRT_SUCCESS && requests.count > 0u) {
+		if (res == TPBRT_SUCCESS && requests.count > 0u) {
 			images->images = tpbrt_calloc(requests.count, sizeof(tpbrt_image_t));
-			err			   = images->images == TPBRT_NULL ? TPBRT_ERROR_OUT_OF_MEMORY : TPBRT_SUCCESS;
-				if (err == TPBRT_SUCCESS) { images->images_count = requests.count; }
+			res			   = images->images == TPBRT_NULL ? TPBRT_ERROR_OUT_OF_MEMORY : TPBRT_SUCCESS;
+				if (res == TPBRT_SUCCESS) { images->images_count = requests.count; }
 		}
-		for (tpbrt_size_t i = 0u; i < requests.count && err == TPBRT_SUCCESS; ++i) {
+		for (tpbrt_size_t i = 0u; i < requests.count && res == TPBRT_SUCCESS; ++i) {
 				if (images->images[i].file_name.data == TPBRT_NULL) {
-					err = tpbrt_image_make_file(&requests, i, settings, images->images);
+					res = tpbrt_image_make_file(&requests, i, settings, images->images);
 				}
 		}
 
 	tpbrt_free(requests.data);
-	return err;
+	return res;
 }

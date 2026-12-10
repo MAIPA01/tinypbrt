@@ -62,7 +62,7 @@ static void print_material(const tpbrt_scene_t* const scene, const tpbrt_materia
 			printf("\n");
 			break;
 		case TPBRT_MATERIAL_TYPE_MIX:
-				for (int i = 0; i < 2; ++i) {
+				for (tpbrt_int_t i = 0; i < 2; ++i) {
 					const tpbrt_material_t* inner = TPBRT_NULL;
 						if (tpbrt_get_material_by_handle(&scene->materials, material->as.mix.materials[i], &inner) ==
 							TPBRT_SUCCESS) {
@@ -76,18 +76,18 @@ static void print_material(const tpbrt_scene_t* const scene, const tpbrt_materia
 
 int main(const int argc, char** argv) {
 		if (argc < 2) {
-			fprintf_s(stderr, "usage: %s scene.pbrt [material_name]\n", argv[0]);
+			example_fprintf(stderr, "usage: %s scene.pbrt [material_name]\n", argv[0]);
 			return 1;
 		}
 
 	tpbrt_scene_t scene;
-	const tpbrt_result_t err = tpbrt_scene_load_from_file(argv[1], &scene);
-		if (err != TPBRT_SUCCESS) {
-			example_print_error(argv[1], err);
+	const tpbrt_result_t res = tpbrt_scene_load_from_file(argv[1], &scene);
+		if (res != TPBRT_SUCCESS) {
+			example_print_error(argv[1], res);
 			return 1;
 		}
 
-		for (size_t i = 0; i < scene.shapes.count; ++i) {
+		for (tpbrt_size_t i = 0; i < scene.shapes.count; ++i) {
 			const tpbrt_shape_t* const shape = &scene.shapes.shapes[i];
 			printf("shape %zu: %s\n", i, EXAMPLE_NAME(EXAMPLE_SHAPE_NAMES, shape->type));
 
@@ -105,7 +105,7 @@ int main(const int argc, char** argv) {
 				}
 		}
 
-	const char* const wanted = argc > 2 ? argv[2] : "gold";
+	const tpbrt_char_t* const wanted = argc > 2 ? argv[2] : "gold";
 	tpbrt_string_t name;
 	name.data					  = wanted;
 	name.size					  = strlen(wanted);
@@ -118,7 +118,7 @@ int main(const int argc, char** argv) {
 		else { printf("\nmaterial \"%s\" not found\n", wanted); }
 
 	printf("\ntextures:\n");
-		for (size_t i = 0; i < scene.textures.count; ++i) {
+		for (tpbrt_size_t i = 0; i < scene.textures.count; ++i) {
 			const tpbrt_texture_t* const texture = &scene.textures.textures[i];
 			printf("  \"" EXAMPLE_STR_FMT "\": %s %s\n", EXAMPLE_STR_ARG(texture->name),
 			  texture->type == TPBRT_TEXTURE_TYPE_FLOAT ? "float" : "spectrum",

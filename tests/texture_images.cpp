@@ -18,7 +18,7 @@ namespace {
 
 	/* clang-format off */
 	// "dots" with uscale = vscale = 4 at 32 x 32 pixels, '#' inside a dot
-	const char* const PbrtDots[32] = {
+	const tpbrt_char_t* const PbrtDots[32] = {
 		".............######..######.....",
 		".............#####....#####.....",
 		"..............###.....####......",
@@ -54,7 +54,7 @@ namespace {
 	};
 
 	// weight of tex2 of a 2D "checkerboard" with uscale 3, vscale 2, udelta 0.25 at 8 x 8 pixels (filter width of a pixel)
-	const float PbrtCheckerboard[64] = {
+	const tpbrt_float_t PbrtCheckerboard[64] = {
 		0.764060378, 0.654321015, 0.345678985, 0.235939622, 0.441700965, 0.722908139, 0.722908139, 0.441700965,
 		0.975308657, 0.777777791, 0.222222209, 0.0246913433, 0.395061731, 0.901234567, 0.901234567, 0.395061731,
 		0.975308657, 0.777777791, 0.222222209, 0.0246913433, 0.395061731, 0.901234567, 0.901234567, 0.395061731,
@@ -67,15 +67,15 @@ namespace {
 	/* clang-format on */
 
 	constexpr tpbrt_uint_t Generate = TPBRT_LOAD_OPTION_FLAG_GENERATE_TEXTURE_IMAGES;
-	constexpr float Eps				= 1e-6f;
+	constexpr tpbrt_float_t Eps		= 1e-6f;
 
-	Scene load(const std::string& world, const tpbrt_uint_t width = 0u, const tpbrt_uint_t height = 0u,
+	test_scene load(const std::string& world, const tpbrt_uint_t width = 0u, const tpbrt_uint_t height = 0u,
 	  const tpbrt_uint_t flags = Generate) {
 		tpbrt_load_options_t options = TPBRT_LOAD_OPTIONS_INIT;
 		options.flags				 = flags;
 		options.texture_image_width	 = width;
 		options.texture_image_height = height;
-		return Scene("WorldBegin\n" + world, &options);
+		return test_scene("WorldBegin\n" + world, &options);
 	}
 
 	const tpbrt_scene_texture_images_t* texture_images_of(const tpbrt_scene_t& scene) {
@@ -90,14 +90,14 @@ namespace {
 		return &images->images[images->textures[texture].image_idx];
 	}
 
-	std::vector<float> values_of(const tpbrt_image_t& image) {
-		return std::vector<float>(image.f32_pixels,
-		  image.f32_pixels + static_cast<std::size_t>(image.width) * image.height * image.channels);
+	std::vector<tpbrt_float_t> values_of(const tpbrt_image_t& image) {
+		return std::vector<tpbrt_float_t>(image.f32_pixels,
+		  image.f32_pixels + static_cast<tpbrt_size_t>(image.width) * image.height * image.channels);
 	}
 } // namespace
 
 TEST(texture_images, scene_without_the_flags_has_none) {
-	const Scene scene = load("Texture \"c\" \"float\" \"checkerboard\"\n", 0u, 0u, 0u);
+	const test_scene scene = load("Texture \"c\" \"float\" \"checkerboard\"\n", 0u, 0u, 0u);
 	ASSERT_TRUE(scene.ok()) << scene.error();
 	EXPECT_EQ(texture_images_of(*scene), nullptr);
 }
@@ -112,7 +112,7 @@ TEST(texture_images, noise_is_the_noise_of_pbrt) {
 }
 
 TEST(texture_images, dots_are_the_dots_of_pbrt) {
-	const Scene scene = load("Texture \"d\" \"float\" \"dots\" \"float uscale\" 4 \"float vscale\" 4\n", 32u, 32u);
+	const test_scene scene = load("Texture \"d\" \"float\" \"dots\" \"float uscale\" 4 \"float vscale\" 4\n", 32u, 32u);
 	ASSERT_TRUE(scene.ok()) << scene.error();
 	const tpbrt_image_t* const image = image_of(*scene, 0);
 	ASSERT_NE(image, nullptr);
@@ -132,17 +132,17 @@ TEST(texture_images, dots_are_the_dots_of_pbrt) {
 }
 
 TEST(texture_images, checkerboard_is_antialiased_like_pbrt) {
-	const Scene scene = load("Texture \"c\" \"spectrum\" \"checkerboard\" \"float uscale\" 3 \"float vscale\" 2 "
-							 "\"float udelta\" 0.25 \"rgb tex1\" [ 1 0.5 0 ] \"rgb tex2\" [ 0 0.25 1 ]\n",
+	const test_scene scene = load("Texture \"c\" \"spectrum\" \"checkerboard\" \"float uscale\" 3 \"float vscale\" 2 "
+								  "\"float udelta\" 0.25 \"rgb tex1\" [ 1 0.5 0 ] \"rgb tex2\" [ 0 0.25 1 ]\n",
 	  8u, 8u);
 	ASSERT_TRUE(scene.ok()) << scene.error();
 	const tpbrt_image_t* const image = image_of(*scene, 0);
 	ASSERT_NE(image, nullptr);
 	ASSERT_EQ(image->channels, 3u);
-	const std::vector<float> values = values_of(*image);
+	const std::vector<tpbrt_float_t> values = values_of(*image);
 	ASSERT_EQ(values.size(), 64u * 3u);
-		for (std::size_t i = 0; i < 64u; ++i) {
-			const float w = PbrtCheckerboard[i];
+		for (tpbrt_size_t i = 0; i < 64u; ++i) {
+			const tpbrt_float_t w = PbrtCheckerboard[i];
 			EXPECT_NEAR(values[i * 3u + 0u], 1.0f - w, Eps) << i;
 			EXPECT_NEAR(values[i * 3u + 1u], (1.0f - w) * 0.5f + w * 0.25f, Eps) << i;
 			EXPECT_NEAR(values[i * 3u + 2u], w, Eps) << i;
@@ -151,8 +151,8 @@ TEST(texture_images, checkerboard_is_antialiased_like_pbrt) {
 
 TEST(texture_images, sharp_checkerboard_far_from_the_edges) {
 	// 2 x 2 checks of 64 x 64 pixels: pixel centers away from the edges are exactly tex1 or tex2
-	const Scene scene = load("Texture \"c\" \"float\" \"checkerboard\" \"float uscale\" 2 \"float vscale\" 2 "
-							 "\"float tex1\" 0.25 \"float tex2\" 0.75\n",
+	const test_scene scene = load("Texture \"c\" \"float\" \"checkerboard\" \"float uscale\" 2 \"float vscale\" 2 "
+								  "\"float tex1\" 0.25 \"float tex2\" 0.75\n",
 	  128u, 128u);
 	ASSERT_TRUE(scene.ok()) << scene.error();
 	const tpbrt_image_t* const image = image_of(*scene, 0);
@@ -165,7 +165,7 @@ TEST(texture_images, sharp_checkerboard_far_from_the_edges) {
 }
 
 TEST(texture_images, bilerp_constant_mix_and_scale) {
-	const Scene scene = load(
+	const test_scene scene = load(
 	  // 0: (1 - s)(1 - t) v00 + s (1 - t) v10 + (1 - s) t v01 + s t v11
 	  "Texture \"b\" \"float\" \"bilerp\" \"float v00\" 0 \"float v10\" 1 \"float v01\" 2 \"float v11\" 4\n"
 	  // 1, 2: constants are 1 x 1
@@ -185,13 +185,13 @@ TEST(texture_images, bilerp_constant_mix_and_scale) {
 	ASSERT_NE(bilerp, nullptr);
 	ASSERT_EQ(bilerp->width, 4u);
 	ASSERT_EQ(bilerp->height, 2u);
-	const auto bilerp_at = [](const float s, const float t) {
+	const auto bilerp_at = [](const tpbrt_float_t s, const tpbrt_float_t t) {
 		return (1 - s) * (1 - t) * 0.0f + s * (1 - t) * 1.0f + (1 - s) * t * 2.0f + s * t * 4.0f;
 	};
 		for (tpbrt_uint_t y = 0u; y < 2u; ++y) {
 				for (tpbrt_uint_t x = 0u; x < 4u; ++x) {
-					const float u = (static_cast<float>(x) + 0.5f) / 4.0f;
-					const float v = 1.0f - (static_cast<float>(y) + 0.5f) / 2.0f;
+					const tpbrt_float_t u = (static_cast<tpbrt_float_t>(x) + 0.5f) / 4.0f;
+					const tpbrt_float_t v = 1.0f - (static_cast<tpbrt_float_t>(y) + 0.5f) / 2.0f;
 					EXPECT_NEAR(bilerp->f32_pixels[y * 4u + x], bilerp_at(u, v), Eps) << x << ", " << y;
 				}
 		}
@@ -200,20 +200,20 @@ TEST(texture_images, bilerp_constant_mix_and_scale) {
 	ASSERT_NE(constant, nullptr);
 	EXPECT_EQ(constant->width, 1u);
 	EXPECT_EQ(constant->height, 1u);
-	const std::vector<float> constant_rgb { 0.1f, 0.2f, 0.3f };
+	const std::vector<tpbrt_float_t> constant_rgb { 0.1f, 0.2f, 0.3f };
 	EXPECT_EQ(values_of(*constant), constant_rgb);
-	EXPECT_EQ(values_of(*image_of(*scene, 2)), std::vector<float> { 0.5f });
+	EXPECT_EQ(values_of(*image_of(*scene, 2)), std::vector<tpbrt_float_t> { 0.5f });
 
 	const tpbrt_image_t* const mix = image_of(*scene, 3);
 	ASSERT_NE(mix, nullptr);
 	EXPECT_EQ(mix->width, 4u);
 	EXPECT_EQ(mix->height, 2u);
-		for (std::size_t i = 0; i < 8u; ++i) { EXPECT_NEAR(mix->f32_pixels[i], 0.75f * bilerp->f32_pixels[i] + 2.5f, Eps); }
+		for (tpbrt_size_t i = 0; i < 8u; ++i) { EXPECT_NEAR(mix->f32_pixels[i], 0.75f * bilerp->f32_pixels[i] + 2.5f, Eps); }
 
 	const tpbrt_image_t* const scaled = image_of(*scene, 4);
 	ASSERT_NE(scaled, nullptr);
 	EXPECT_EQ(scaled->width, 1u) << "every input is constant";
-	const std::vector<float> scaled_values = values_of(*scaled);
+	const std::vector<tpbrt_float_t> scaled_values = values_of(*scaled);
 	ASSERT_EQ(scaled_values.size(), 3u);
 	EXPECT_NEAR(scaled_values[0], 0.05f, Eps);
 	EXPECT_NEAR(scaled_values[1], 0.1f, Eps);
@@ -221,40 +221,40 @@ TEST(texture_images, bilerp_constant_mix_and_scale) {
 
 	const tpbrt_image_t* const amount = image_of(*scene, 5);
 	ASSERT_NE(amount, nullptr);
-		for (std::size_t i = 0; i < 8u; ++i) { EXPECT_NEAR(amount->f32_pixels[i], bilerp->f32_pixels[i], Eps); }
+		for (tpbrt_size_t i = 0; i < 8u; ++i) { EXPECT_NEAR(amount->f32_pixels[i], bilerp->f32_pixels[i], Eps); }
 }
 
 TEST(texture_images, spectra_become_rgb_like_convert_spectra_to_rgb) {
 	const std::string world = "ColorSpace \"rec2020\"\n"
 							  "Texture \"k\" \"spectrum\" \"constant\" \"blackbody value\" 3000\n";
-	const Scene generated	= load(world);
+	const test_scene generated = load(world);
 	ASSERT_TRUE(generated.ok()) << generated.error();
 	EXPECT_EQ(generated->textures.textures[0].color_space, TPBRT_COLOR_SPACE_REC_2020);
 	const tpbrt_image_t* const image = image_of(*generated, 0);
 	ASSERT_NE(image, nullptr);
 
-	const Scene converted = load(world, 0u, 0u, TPBRT_LOAD_OPTION_FLAG_CONVERT_SPECTRA_TO_RGB);
+	const test_scene converted = load(world, 0u, 0u, TPBRT_LOAD_OPTION_FLAG_CONVERT_SPECTRA_TO_RGB);
 	ASSERT_TRUE(converted.ok()) << converted.error();
 	const tpbrt_spectrum_t& rgb = converted->textures.textures[0].as.constant.value.as.spectrum;
 	ASSERT_EQ(rgb.type, TPBRT_SPECTRUM_TYPE_RGB);
-	const std::vector<float> converted_rgb { rgb.as.rgb.r, rgb.as.rgb.g, rgb.as.rgb.b };
+	const std::vector<tpbrt_float_t> converted_rgb { rgb.as.rgb.r, rgb.as.rgb.g, rgb.as.rgb.b };
 	EXPECT_EQ(values_of(*image), converted_rgb);
 	EXPECT_EQ(generated->textures.textures[0].as.constant.value.as.spectrum.type, TPBRT_SPECTRUM_TYPE_BLACKBODY)
 	  << "the texture itself is not changed";
 }
 
 TEST(texture_images, textures_that_need_the_surface_get_none) {
-	const Scene scene = load("Texture \"fbm\" \"float\" \"fbm\"\n"
-							 "Texture \"wrinkled\" \"float\" \"wrinkled\"\n"
-							 "Texture \"windy\" \"float\" \"windy\"\n"
-							 "Texture \"marble\" \"spectrum\" \"marble\"\n"
-							 "Texture \"checks3d\" \"float\" \"checkerboard\" \"integer dimension\" 3\n"
-							 "Texture \"dir\" \"float\" \"directionmix\"\n"
-							 "Texture \"sphere\" \"float\" \"checkerboard\" \"string mapping\" \"spherical\"\n"
-							 "Texture \"planar\" \"float\" \"dots\" \"string mapping\" \"planar\"\n"
-							 "Texture \"mixfbm\" \"float\" \"mix\" \"texture tex1\" \"fbm\"\n"
-							 // the mapping of a mix is not used
-							 "Texture \"ok\" \"float\" \"mix\" \"string mapping\" \"spherical\"\n",
+	const test_scene scene = load("Texture \"fbm\" \"float\" \"fbm\"\n"
+								  "Texture \"wrinkled\" \"float\" \"wrinkled\"\n"
+								  "Texture \"windy\" \"float\" \"windy\"\n"
+								  "Texture \"marble\" \"spectrum\" \"marble\"\n"
+								  "Texture \"checks3d\" \"float\" \"checkerboard\" \"integer dimension\" 3\n"
+								  "Texture \"dir\" \"float\" \"directionmix\"\n"
+								  "Texture \"sphere\" \"float\" \"checkerboard\" \"string mapping\" \"spherical\"\n"
+								  "Texture \"planar\" \"float\" \"dots\" \"string mapping\" \"planar\"\n"
+								  "Texture \"mixfbm\" \"float\" \"mix\" \"texture tex1\" \"fbm\"\n"
+								  // the mapping of a mix is not used
+								  "Texture \"ok\" \"float\" \"mix\" \"string mapping\" \"spherical\"\n",
 	  4u, 4u);
 	ASSERT_TRUE(scene.ok()) << scene.error();
 		for (tpbrt_size_t i = 0u; i < 9u; ++i) {
@@ -291,12 +291,12 @@ TEST(texture_images, resolution_from_the_rules_and_the_callback) {
 	options.texture_image_height	 = 3u;
 	options.texture_image_resolution = choose_resolution;
 	options.texture_image_user_data	 = &log;
-	const Scene scene("WorldBegin\n"
-					  "Texture \"dots\" \"float\" \"dots\"\n"
-					  "Texture \"skipped\" \"float\" \"checkerboard\"\n"
-					  "Texture \"zero\" \"float\" \"bilerp\"\n"
-					  "Texture \"fbm\" \"float\" \"fbm\"\n"
-					  "Texture \"k\" \"float\" \"constant\"\n",
+	const test_scene scene("WorldBegin\n"
+						   "Texture \"dots\" \"float\" \"dots\"\n"
+						   "Texture \"skipped\" \"float\" \"checkerboard\"\n"
+						   "Texture \"zero\" \"float\" \"bilerp\"\n"
+						   "Texture \"fbm\" \"float\" \"fbm\"\n"
+						   "Texture \"k\" \"float\" \"constant\"\n",
 	  &options);
 	ASSERT_TRUE(scene.ok()) << scene.error();
 	const std::vector<tpbrt_size_t> asked { 0u, 1u, 2u, 4u };
@@ -311,7 +311,7 @@ TEST(texture_images, resolution_from_the_rules_and_the_callback) {
 	EXPECT_EQ(image_of(*scene, 4)->width, 1u);
 
 	// the default resolution
-	const Scene defaults = load("Texture \"c\" \"float\" \"checkerboard\"\n");
+	const test_scene defaults = load("Texture \"c\" \"float\" \"checkerboard\"\n");
 	ASSERT_TRUE(defaults.ok()) << defaults.error();
 	EXPECT_EQ(image_of(*defaults, 0)->width, 512u);
 	EXPECT_EQ(image_of(*defaults, 0)->height, 512u);
@@ -327,14 +327,14 @@ TEST(texture_images, out_of_memory_leaks_nothing) {
 							   "Texture \"m\" \"spectrum\" \"mix\" \"texture tex1\" \"d\" \"texture amount\" \"c\"\n"
 							   "Texture \"k\" \"float\" \"constant\" \"float value\" 2\n";
 	bool loaded				 = false;
-		for (long long fail_after = 0; fail_after < 100'000 && !loaded; ++fail_after) {
+		for (tpbrt_longlong_t fail_after = 0; fail_after < 100'000 && !loaded; ++fail_after) {
 			counting_allocator counter;
 			counter.fail_after			 = fail_after;
 			tpbrt_load_options_t options = options_with_allocator(&counter.native, Generate);
 			options.texture_image_width	 = 4u;
 			options.texture_image_height = 4u;
 			{
-				const Scene scene(source, &options);
+				const test_scene scene(source, &options);
 				loaded = scene.ok();
 					if (!loaded) { ASSERT_EQ(scene.error(), TPBRT_ERROR_OUT_OF_MEMORY) << "failing call " << fail_after; }
 			}

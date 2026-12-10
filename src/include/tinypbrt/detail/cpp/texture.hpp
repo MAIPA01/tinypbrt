@@ -296,49 +296,67 @@ namespace tpbrt {
 	};
 
 	/**
-	 * @brief C++ wrapper for the parameters of the fbm, wrinkled and windy textures (the same fields).
-	 * @tparam Class Texture class (Fbm, Wrinkled or Windy).
-	 * @tparam Native C parameters of the texture class.
+	 * @brief C++ wrapper for tpbrt_texture_fbm_params_t.
 	 * @ingroup texture-cpp-public
 	 */
-	template<texture_class Class, class Native>
-	struct texture_noise_params : detail::wrapper<texture_noise_params<Class, Native>, Native> {
-		/// @brief Texture class described by these parameters.
-		static constexpr texture_class TextureClass = Class;
-
+	struct texture_fbm_params : detail::wrapper<texture_fbm_params, tpbrt_texture_fbm_params_t> {
 		/// @brief Default wrapper constructor.
-		using detail::wrapper<texture_noise_params, Native>::wrapper;
+		using wrapper::wrapper;
 
 		/// @brief Returns octaves value.
-		[[nodiscard]] constexpr uint_t octaves() const noexcept { return this->_native->octaves; }
+		[[nodiscard]] constexpr uint_t octaves() const noexcept { return _native->octaves; }
 
 		/// @brief Returns roughness value.
-		[[nodiscard]] constexpr float_t roughness() const noexcept { return this->_native->roughness; }
+		[[nodiscard]] constexpr float_t roughness() const noexcept { return _native->roughness; }
 
 		/// @brief Returns transform value.
-		[[nodiscard]] constexpr transform_handle transform() const noexcept { return this->_native->transform; }
+		[[nodiscard]] constexpr transform_handle transform() const noexcept { return _native->transform; }
 
 		/// @brief Conversion to tuple.
 		[[nodiscard]] constexpr auto reflect() const noexcept { return std::make_tuple(octaves(), roughness(), transform()); }
 	};
 
 	/**
-	 * @brief C++ wrapper for tpbrt_texture_fbm_params_t.
-	 * @ingroup texture-cpp-public
-	 */
-	using texture_fbm_params	  = texture_noise_params<texture_class::Fbm, tpbrt_texture_fbm_params_t>;
-
-	/**
 	 * @brief C++ wrapper for tpbrt_texture_wrinkled_params_t.
 	 * @ingroup texture-cpp-public
 	 */
-	using texture_wrinkled_params = texture_noise_params<texture_class::Wrinkled, tpbrt_texture_wrinkled_params_t>;
+	struct texture_wrinkled_params : detail::wrapper<texture_wrinkled_params, tpbrt_texture_wrinkled_params_t> {
+		/// @brief Default wrapper constructor.
+		using wrapper::wrapper;
+
+		/// @brief Returns octaves value.
+		[[nodiscard]] constexpr uint_t octaves() const noexcept { return _native->octaves; }
+
+		/// @brief Returns roughness value.
+		[[nodiscard]] constexpr float_t roughness() const noexcept { return _native->roughness; }
+
+		/// @brief Returns transform value.
+		[[nodiscard]] constexpr transform_handle transform() const noexcept { return _native->transform; }
+
+		/// @brief Conversion to tuple.
+		[[nodiscard]] constexpr auto reflect() const noexcept { return std::make_tuple(octaves(), roughness(), transform()); }
+	};
 
 	/**
 	 * @brief C++ wrapper for tpbrt_texture_windy_params_t.
 	 * @ingroup texture-cpp-public
 	 */
-	using texture_windy_params	  = texture_noise_params<texture_class::Windy, tpbrt_texture_windy_params_t>;
+	struct texture_windy_params : detail::wrapper<texture_windy_params, tpbrt_texture_windy_params_t> {
+		/// @brief Default wrapper constructor.
+		using wrapper::wrapper;
+
+		/// @brief Returns octaves value.
+		[[nodiscard]] constexpr uint_t octaves() const noexcept { return _native->octaves; }
+
+		/// @brief Returns roughness value.
+		[[nodiscard]] constexpr float_t roughness() const noexcept { return _native->roughness; }
+
+		/// @brief Returns transform value.
+		[[nodiscard]] constexpr transform_handle transform() const noexcept { return _native->transform; }
+
+		/// @brief Conversion to tuple.
+		[[nodiscard]] constexpr auto reflect() const noexcept { return std::make_tuple(octaves(), roughness(), transform()); }
+	};
 
 	/**
 	 * @copybrief tpbrt_texture_wrap_t
@@ -637,18 +655,13 @@ namespace tpbrt {
 	};
 
 	/**
-	 * @brief C++ wrapper for the parameters of the spherical and cylindrical mappings (the same fields).
-	 * @tparam Mapping Texture mapping (Spherical or Cylindrical).
-	 * @tparam Native C parameters of the mapping.
+	 * @brief C++ wrapper for tpbrt_texture_mapping_spherical_params_t.
 	 * @ingroup texture-cpp-public
 	 */
-	template<texture_mapping Mapping, class Native>
-	struct texture_mapping_transform_params : detail::wrapper<texture_mapping_transform_params<Mapping, Native>, Native> {
-		/// @brief Mapping described by these parameters.
-		static constexpr texture_mapping TextureMapping = Mapping;
-
+	struct texture_mapping_spherical_params
+		: detail::wrapper<texture_mapping_spherical_params, tpbrt_texture_mapping_spherical_params_t> {
 		/// @brief Default wrapper constructor.
-		using detail::wrapper<texture_mapping_transform_params, Native>::wrapper;
+		using wrapper::wrapper;
 
 		/// @brief Returns transform value.
 		[[nodiscard]] constexpr transform_handle transform() const noexcept { return this->_native->transform; }
@@ -658,18 +671,20 @@ namespace tpbrt {
 	};
 
 	/**
-	 * @brief C++ wrapper for tpbrt_texture_mapping_spherical_params_t.
-	 * @ingroup texture-cpp-public
-	 */
-	using texture_mapping_spherical_params =
-	  texture_mapping_transform_params<texture_mapping::Spherical, tpbrt_texture_mapping_spherical_params_t>;
-
-	/**
 	 * @brief C++ wrapper for tpbrt_texture_mapping_cylindrical_params_t.
 	 * @ingroup texture-cpp-public
 	 */
-	using texture_mapping_cylindrical_params =
-	  texture_mapping_transform_params<texture_mapping::Cylindrical, tpbrt_texture_mapping_cylindrical_params_t>;
+	struct texture_mapping_cylindrical_params
+		: detail::wrapper<texture_mapping_cylindrical_params, tpbrt_texture_mapping_cylindrical_params_t> {
+		/// @brief Default wrapper constructor.
+		using wrapper::wrapper;
+
+		/// @brief Returns transform value.
+		[[nodiscard]] constexpr transform_handle transform() const noexcept { return this->_native->transform; }
+
+		/// @brief Conversion to tuple.
+		[[nodiscard]] constexpr auto reflect() const noexcept { return std::make_tuple(transform()); }
+	};
 
 	/**
 	 * @brief C++ wrapper for tpbrt_texture_mapping_planar_params_t.

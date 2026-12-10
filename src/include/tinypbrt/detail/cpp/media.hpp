@@ -452,21 +452,6 @@ namespace tpbrt {
 	};
 
 	/**
-	 * @brief C++ wrapper for tpbrt_media_handle_t.
-	 * @ingroup media-cpp-public
-	 */
-	struct media_handle : detail::wrapper<media_handle, tpbrt_media_handle_t> {
-		/// @brief Default wrapper constructor.
-		using wrapper::wrapper;
-
-		/// @brief Returns media_idx value.
-		[[nodiscard]] constexpr media_idx_t media_idx() const noexcept { return _native->media_idx; }
-
-		/// @brief Conversion to tuple.
-		[[nodiscard]] constexpr auto reflect() const noexcept { return std::make_tuple(media_idx()); }
-	};
-
-	/**
 	 * @brief C++ wrapper for tpbrt_medias_list_t.
 	 * @details Index access (operator[], at(size_t), iteration) works as in tpbrt::array, at(handle) and at(name) use
 	 * the C lookups and return result::NotFound (or the C error code) when there is no such media.

@@ -104,14 +104,14 @@ static tpbrt_result_t tpbrt_camera_read_image(tpbrt_float_t* const frame_aspect_
 	const tpbrt_float_t default_aspect_ratio		   = (tpbrt_float_t)film->x_resolution / (tpbrt_float_t)film->y_resolution;
 	static const tpbrt_float_t FOCAL_DISTANCE_DEFAULT  = 1e+30f;
 
-	tpbrt_result_t err = tpbrt_params_list_get_float(params, FRAME_ASPECT_RATIO_STR, default_aspect_ratio, frame_aspect_ratio);
-		if (err != TPBRT_SUCCESS) { return err; }
+	tpbrt_result_t res = tpbrt_params_list_get_float(params, FRAME_ASPECT_RATIO_STR, default_aspect_ratio, frame_aspect_ratio);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 	tpbrt_float_array_t temp_array;
-	err = tpbrt_params_list_get_floats_of_size(params, SCREEN_WINDOW_STR, 4u, &temp_array);
-		if (err != TPBRT_SUCCESS && err != TPBRT_ERROR_NOT_FOUND) { return err; }
+	res = tpbrt_params_list_get_floats_of_size(params, SCREEN_WINDOW_STR, 4u, &temp_array);
+		if (res != TPBRT_SUCCESS && res != TPBRT_ERROR_NOT_FOUND) { return res; }
 
-		if (err == TPBRT_ERROR_NOT_FOUND) {
+		if (res == TPBRT_ERROR_NOT_FOUND) {
 				if (film->x_resolution < film->y_resolution) {
 					const tpbrt_float_t aspect = 1.0f / default_aspect_ratio;
 
@@ -134,8 +134,8 @@ static tpbrt_result_t tpbrt_camera_read_image(tpbrt_float_t* const frame_aspect_
 			tpbrt_float_array_free(&temp_array);
 		}
 
-	err = tpbrt_params_list_get_float(params, LENS_RADIUS_STR, 0.0f, lens_radius);
-		if (err != TPBRT_SUCCESS) { return err; }
+	res = tpbrt_params_list_get_float(params, LENS_RADIUS_STR, 0.0f, lens_radius);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 	return tpbrt_params_list_get_float(params, FOCAL_DISTANCE_STR, FOCAL_DISTANCE_DEFAULT, focal_distance);
 }
@@ -172,9 +172,9 @@ static tpbrt_result_t tpbrt_camera_read_perspective(tpbrt_camera_perspective_par
 
 	static const tpbrt_float_t FOV_DEFAULT = 90.0f;
 
-	const tpbrt_result_t err = tpbrt_camera_read_image(&perspective_params->frame_aspect_ratio, perspective_params->screen_window,
+	const tpbrt_result_t res = tpbrt_camera_read_image(&perspective_params->frame_aspect_ratio, perspective_params->screen_window,
 	  &perspective_params->lens_radius, &perspective_params->focal_distance, film, params);
-		if (err != TPBRT_SUCCESS) { return err; }
+		if (res != TPBRT_SUCCESS) { return res; }
 
 	return tpbrt_params_list_get_float(params, FOV_STR, FOV_DEFAULT, &perspective_params->fov);
 }
@@ -200,19 +200,19 @@ static tpbrt_result_t tpbrt_camera_read_realistic(tpbrt_camera_realistic_params_
 	static const tpbrt_float_t FOCUS_DISTANCE_DEFAULT	 = 10.0f;
 	static const tpbrt_string_t APERTURE_DEFAULT		 = TPBRT_EMPTY_STRING_INIT;
 
-	tpbrt_result_t err = tpbrt_params_list_get_string(params, LENS_FILE_STR, LENS_FILE_DEFAULT, &realistic_params->lens_file);
-		if (err != TPBRT_SUCCESS) { return err; }
+	tpbrt_result_t res = tpbrt_params_list_get_string(params, LENS_FILE_STR, LENS_FILE_DEFAULT, &realistic_params->lens_file);
+		if (res != TPBRT_SUCCESS) { return res; }
 
-	err =
+	res =
 	  tpbrt_params_list_get_float(params, APERTURE_DIAMETER_STR, APERTURE_DIAMETER_DEFAULT, &realistic_params->aperture_diameter);
-		if (err != TPBRT_SUCCESS) { return err; }
+		if (res != TPBRT_SUCCESS) { return res; }
 
-	err = tpbrt_params_list_get_float(params, FOCUS_DISTANCE_STR, FOCUS_DISTANCE_DEFAULT, &realistic_params->focus_distance);
-		if (err != TPBRT_SUCCESS) { return err; }
+	res = tpbrt_params_list_get_float(params, FOCUS_DISTANCE_STR, FOCUS_DISTANCE_DEFAULT, &realistic_params->focus_distance);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 	tpbrt_string_t aperture_val;
-	err = tpbrt_params_list_get_string(params, APERTURE_STR, APERTURE_DEFAULT, &aperture_val);
-		if (err != TPBRT_SUCCESS) { return err; }
+	res = tpbrt_params_list_get_string(params, APERTURE_STR, APERTURE_DEFAULT, &aperture_val);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 		if (tpbrt_string_empty(aperture_val) == TPBRT_TRUE) {
 			realistic_params->aperture.type		  = TPBRT_CAMERA_REALISTIC_APERTURE_TYPE_BUILTIN;
@@ -221,8 +221,8 @@ static tpbrt_result_t tpbrt_camera_read_realistic(tpbrt_camera_realistic_params_
 		}
 
 	tpbrt_camera_realistic_aperture_builtin_t builtin = TPBRT_CAMERA_REALISTIC_APERTURE_BUILTIN_MAX_NUM;
-	err = tpbrt_camera_realistic_aperture_builtin_from_string(aperture_val, &builtin);
-		if (err == TPBRT_SUCCESS) {
+	res = tpbrt_camera_realistic_aperture_builtin_from_string(aperture_val, &builtin);
+		if (res == TPBRT_SUCCESS) {
 			tpbrt_string_free(&aperture_val);
 			realistic_params->aperture.type		  = TPBRT_CAMERA_REALISTIC_APERTURE_TYPE_BUILTIN;
 			realistic_params->aperture.as.builtin = builtin;
@@ -251,8 +251,8 @@ static tpbrt_result_t tpbrt_camera_read_spherical(tpbrt_camera_spherical_params_
 	static const tpbrt_string_t MAPPING_DEFAULT = TPBRT_EMPTY_STRING_INIT;
 
 	tpbrt_string_t mapping_val;
-	tpbrt_result_t err = tpbrt_params_list_get_string(params, MAPPING_STR, MAPPING_DEFAULT, &mapping_val);
-		if (err != TPBRT_SUCCESS) { return err; }
+	tpbrt_result_t res = tpbrt_params_list_get_string(params, MAPPING_STR, MAPPING_DEFAULT, &mapping_val);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 		if (tpbrt_string_empty(mapping_val) == TPBRT_TRUE) {
 			spherical_params->mapping = TPBRT_CAMERA_SPHERICAL_MAPPING_EQUAL_AREA;
@@ -260,9 +260,9 @@ static tpbrt_result_t tpbrt_camera_read_spherical(tpbrt_camera_spherical_params_
 		}
 
 	tpbrt_camera_spherical_mapping_t spherical_mapping;
-	err = tpbrt_camera_spherical_mapping_from_string(mapping_val, &spherical_mapping);
+	res = tpbrt_camera_spherical_mapping_from_string(mapping_val, &spherical_mapping);
 	tpbrt_string_free(&mapping_val);
-		if (err != TPBRT_SUCCESS) { return err; }
+		if (res != TPBRT_SUCCESS) { return res; }
 
 	spherical_params->mapping = spherical_mapping;
 
@@ -277,8 +277,8 @@ tpbrt_result_t tpbrt_camera_create_info_init_default(tpbrt_camera_create_info_t*
 
 	info->type				 = TPBRT_CAMERA_TYPE_PERSPECTIVE;
 
-	const tpbrt_result_t err = tpbrt_params_list_init(&info->params);
-		if (err != TPBRT_SUCCESS) { return err; }
+	const tpbrt_result_t res = tpbrt_params_list_init(&info->params);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 	info->camera_transform.start_transform = TPBRT_TRANSFORM_HANDLE_INVALID;
 	info->camera_transform.end_transform   = TPBRT_TRANSFORM_HANDLE_INVALID;
@@ -296,15 +296,15 @@ tpbrt_result_t tpbrt_camera_create_info_init(const tpbrt_string_t type_str, cons
 		if (info == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 	tpbrt_memory_zero(info, sizeof(tpbrt_camera_create_info_t));
 
-	tpbrt_result_t err = tpbrt_params_list_init(&info->params);
-		if (err != TPBRT_SUCCESS) {
+	tpbrt_result_t res = tpbrt_params_list_init(&info->params);
+		if (res != TPBRT_SUCCESS) {
 			tpbrt_camera_create_info_free(info);
-			return err;
+			return res;
 		}
-	err = tpbrt_params_list_extend(&info->params, params);
-		if (err != TPBRT_SUCCESS) {
+	res = tpbrt_params_list_extend(&info->params, params);
+		if (res != TPBRT_SUCCESS) {
 			tpbrt_camera_create_info_free(info);
-			return err;
+			return res;
 		}
 
 	info->camera_transform		= transform;
@@ -312,10 +312,10 @@ tpbrt_result_t tpbrt_camera_create_info_init(const tpbrt_string_t type_str, cons
 	info->exterior_media_handle = exterior_media_handle;
 
 	tpbrt_camera_type_t type;
-	err = tpbrt_camera_type_from_string(type_str, &type);
-		if (err != TPBRT_SUCCESS) {
+	res = tpbrt_camera_type_from_string(type_str, &type);
+		if (res != TPBRT_SUCCESS) {
 			tpbrt_camera_create_info_free(info);
-			return err;
+			return res;
 		}
 	info->type = type;
 
@@ -341,42 +341,42 @@ tpbrt_result_t tpbrt_camera_init(const tpbrt_camera_create_info_t* const info, c
 	camera->transform							 = info->camera_transform;
 
 	static const tpbrt_string_t SHUTTER_OPEN_STR = TPBRT_STRING_INIT("shutteropen");
-	tpbrt_result_t err = tpbrt_params_list_get_float(&info->params, SHUTTER_OPEN_STR, 0.0f, &camera->shutter_open);
-		if (err != TPBRT_SUCCESS) {
+	tpbrt_result_t res = tpbrt_params_list_get_float(&info->params, SHUTTER_OPEN_STR, 0.0f, &camera->shutter_open);
+		if (res != TPBRT_SUCCESS) {
 			tpbrt_camera_free(camera);
-			return err;
+			return res;
 		}
 
 	static const tpbrt_string_t SHUTTER_CLOSE_STR = TPBRT_STRING_INIT("shutterclose");
-	err = tpbrt_params_list_get_float(&info->params, SHUTTER_CLOSE_STR, 1.0f, &camera->shutter_close);
-		if (err != TPBRT_SUCCESS) {
+	res = tpbrt_params_list_get_float(&info->params, SHUTTER_CLOSE_STR, 1.0f, &camera->shutter_close);
+		if (res != TPBRT_SUCCESS) {
 			tpbrt_camera_free(camera);
-			return err;
+			return res;
 		}
 
 		switch (camera->type) {
 		default:
 			case TPBRT_CAMERA_TYPE_ORTHOGRAPHIC: {
-				err = tpbrt_camera_read_orthographic(&camera->as.orthographic, film, &info->params);
+				res = tpbrt_camera_read_orthographic(&camera->as.orthographic, film, &info->params);
 				break;
 			}
 			case TPBRT_CAMERA_TYPE_PERSPECTIVE: {
-				err = tpbrt_camera_read_perspective(&camera->as.perspective, film, &info->params);
+				res = tpbrt_camera_read_perspective(&camera->as.perspective, film, &info->params);
 				break;
 			}
 			case TPBRT_CAMERA_TYPE_REALISTIC: {
-				err = tpbrt_camera_read_realistic(&camera->as.realistic, &info->params);
+				res = tpbrt_camera_read_realistic(&camera->as.realistic, &info->params);
 				break;
 			}
 			case TPBRT_CAMERA_TYPE_SPHERICAL: {
-				err = tpbrt_camera_read_spherical(&camera->as.spherical, &info->params);
+				res = tpbrt_camera_read_spherical(&camera->as.spherical, &info->params);
 				break;
 			}
 		}
 
-		if (err != TPBRT_SUCCESS) {
+		if (res != TPBRT_SUCCESS) {
 			tpbrt_camera_free(camera);
-			return err;
+			return res;
 		}
 
 	return TPBRT_SUCCESS;

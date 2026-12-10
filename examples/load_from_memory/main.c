@@ -4,13 +4,14 @@
 
 #include <example_utils.h>
 
-static int load_and_report(const char* const title, const char* const source, const char* const working_directory) {
+static tpbrt_int_t load_and_report(const tpbrt_char_t* const title, const tpbrt_char_t* const source,
+  const tpbrt_char_t* const working_directory) {
 	tpbrt_scene_t scene;
-	const tpbrt_result_t err = tpbrt_scene_load_from_memory(source, working_directory, &scene);
-		if (err != TPBRT_SUCCESS) {
-			char message[128]; // NOLINT(readability-magic-numbers)
-			tpbrt_get_result_message(err, message, sizeof(message));
-			printf("%-28s -> error %2d: %s\n", title, (int)err, message);
+	const tpbrt_result_t res = tpbrt_scene_load_from_memory(source, working_directory, &scene);
+		if (res != TPBRT_SUCCESS) {
+			tpbrt_char_t message[128]; // NOLINT(readability-magic-numbers)
+			tpbrt_get_result_message(res, message, sizeof(message));
+			printf("%-28s -> error %2d: %s\n", title, (int)res, message);
 			return 0;
 		}
 
@@ -20,17 +21,17 @@ static int load_and_report(const char* const title, const char* const source, co
 }
 
 int main(const int argc, char** argv) {
-	const char* const scenes_directory = argc > 1 ? argv[1] : ".";
+	const tpbrt_char_t* const scenes_directory = argc > 1 ? argv[1] : ".";
 
 	// clang-format off
-	const char* const inline_scene = "LookAt 0 0 -5  0 0 0  0 1 0\n"
+	const tpbrt_char_t* const inline_scene = "LookAt 0 0 -5  0 0 0  0 1 0\n"
 									 "Camera \"perspective\" \"float fov\" 45\n"
 									 "WorldBegin\n"
 									 "LightSource \"point\" \"point3 from\" [ 0 4 0 ] \"blackbody I\" 3000\n"
 									 "Material \"diffuse\" \"rgb reflectance\" [ .8 .2 .2 ]\n"
 									 "Shape \"sphere\" \"float radius\" 0.5\n";
 
-	const char* const scene_with_include = "WorldBegin\n"
+	const tpbrt_char_t* const scene_with_include = "WorldBegin\n"
 										   "MakeNamedMaterial \"white\" \"string type\" \"diffuse\"\n"
 										   "MakeNamedMaterial \"red\" \"string type\" \"diffuse\"\n"
 										   "MakeNamedMaterial \"green\" \"string type\" \"diffuse\"\n"
@@ -38,7 +39,7 @@ int main(const int argc, char** argv) {
 										   "Include \"geometry/walls.pbrt\"\n";
 	// clang-format on
 
-	int ok							   = 1;
+	tpbrt_int_t ok							   = 1;
 	ok &= load_and_report("inline scene", inline_scene, ".");
 	ok &= load_and_report("scene with Include", scene_with_include, scenes_directory);
 

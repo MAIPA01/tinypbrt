@@ -1,21 +1,40 @@
 // NOLINTBEGIN(readability-function-cognitive-complexity)
+// fprintf_s of C11 Annex K, where the C library has it
+#define __STDC_WANT_LIB_EXT1__ 1 // NOLINT(bugprone-reserved-identifier,readability-identifier-naming)
+#include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
 
 #include <tinypbrt/tinypbrt.h>
 
-static int failures = 0;
+static tpbrt_int_t failures = 0;
 
-#define CHECK(cond)                                                                            \
-		do {                                                                                   \
-				if (!(cond)) {                                                                 \
-					fprintf_s(stderr, "%s:%d: CHECK failed: %s\n", __FILE__, __LINE__, #cond); \
-					++failures;                                                                \
-				}                                                                              \
+/* fprintf_s (C11 Annex K) on stderr where the C library has it (MSVC, __STDC_LIB_EXT1__), fprintf elsewhere (glibc,
+ * musl, macOS do not have Annex K) */
+#if defined(__GNUC__)
+__attribute__((format(printf, 1, 2)))
+#endif
+static void report(const tpbrt_char_t* const format, ...) {
+	va_list args;
+	va_start(args, format);
+#if defined(__STDC_LIB_EXT1__) || defined(_MSC_VER)
+	vreport(format, args);
+#else
+	vfprintf(stderr, format, args);
+#endif
+	va_end(args);
+}
+
+#define CHECK(cond)                                                                 \
+		do {                                                                        \
+				if (!(cond)) {                                                      \
+					report("%s:%d: CHECK failed: %s\n", __FILE__, __LINE__, #cond); \
+					++failures;                                                     \
+				}                                                                   \
 	} while (0)
 
 /* clang-format off */
-static const char* const SCENE_STR = "LookAt 0 0 -5  0 0 0  0 1 0\n"
+static const tpbrt_char_t* const SCENE_STR = "LookAt 0 0 -5  0 0 0  0 1 0\n"
 								 "Camera \"perspective\" \"float fov\" 45\n"
 								 "Film \"rgb\" \"integer xresolution\" 400 \"integer yresolution\" 400\n"
 								 "WorldBegin\n"
@@ -27,18 +46,18 @@ static const char* const SCENE_STR = "LookAt 0 0 -5  0 0 0  0 1 0\n"
 								 "AttributeEnd\n";
 /* clang-format on */
 
-static void print_error(const tpbrt_result_t err) {
+static void print_error(const tpbrt_result_t res) {
 	// NOLINTNEXTLINE(readability-magic-numbers)
-	char message[128];
-	tpbrt_get_result_message(err, message, sizeof(message));
-	fprintf_s(stderr, "tinypbrt error %d: %s\n", (int)err, message);
+	tpbrt_char_t message[128];
+	tpbrt_get_result_message(res, message, sizeof(message));
+	report("tinypbrt error %d: %s\n", (int)res, message);
 }
 
 int main(void) {
 	tpbrt_scene_t scene;
-	const tpbrt_result_t err = tpbrt_scene_load_from_memory(SCENE_STR, ".", &scene);
-		if (err != TPBRT_SUCCESS) {
-			print_error(err);
+	const tpbrt_result_t res = tpbrt_scene_load_from_memory(SCENE_STR, ".", &scene);
+		if (res != TPBRT_SUCCESS) {
+			print_error(res);
 			return 1;
 		}
 
@@ -107,12 +126,12 @@ int main(void) {
 	CHECK(tpbrt_scene_load_from_memory_ex("WorldBegin\n", ".", &options, &broken) == TPBRT_ERROR_INVALID_LOAD_OPTIONS);
 
 	// NOLINTNEXTLINE(readability-magic-numbers)
-	char message[64];
+	tpbrt_char_t message[64];
 	CHECK(tpbrt_get_result_message(TPBRT_ERROR_FILE_NOT_FOUND, message, sizeof(message)) > 0u);
 	CHECK(strcmp(message, "File could not be opened or found") == 0);
 
 		if (failures != 0) {
-			fprintf_s(stderr, "%d check(s) failed\n", failures);
+			report("%d check(s) failed\n", failures);
 			return 1;
 		}
 	printf("c_api_test: OK\n");

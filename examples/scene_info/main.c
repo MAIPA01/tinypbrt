@@ -78,14 +78,14 @@ static void print_integrator(const tpbrt_integrator_t* const integrator) {
 
 int main(const int argc, char** argv) {
 		if (argc < 2) {
-			fprintf_s(stderr, "usage: %s scene.pbrt\n", argv[0]);
+			example_fprintf(stderr, "usage: %s scene.pbrt\n", argv[0]);
 			return 1;
 		}
 
 	tpbrt_scene_t scene;
-	const tpbrt_result_t err = tpbrt_scene_load_from_file(argv[1], &scene);
-		if (err != TPBRT_SUCCESS) {
-			example_print_error(argv[1], err);
+	const tpbrt_result_t res = tpbrt_scene_load_from_file(argv[1], &scene);
+		if (res != TPBRT_SUCCESS) {
+			example_print_error(argv[1], res);
 			return 1;
 		}
 
@@ -98,36 +98,36 @@ int main(const int argc, char** argv) {
 	printf("accelerator: %s\n", EXAMPLE_NAME(EXAMPLE_ACCELERATOR_NAMES, scene.accelerator.type));
 	printf("time:        [%g, %g]\n", scene.start_time, scene.end_time);
 
-	size_t shapes_by_type[TPBRT_SHAPE_TYPE_MAX_NUM] = { 0 };
-		for (size_t i = 0; i < scene.shapes.count; ++i) { ++shapes_by_type[scene.shapes.shapes[i].type]; }
-	size_t object_shapes = 0u;
-		for (size_t o = 0; o < scene.objects.count; ++o) {
+	tpbrt_size_t shapes_by_type[TPBRT_SHAPE_TYPE_MAX_NUM] = { 0 };
+		for (tpbrt_size_t i = 0; i < scene.shapes.count; ++i) { ++shapes_by_type[scene.shapes.shapes[i].type]; }
+	tpbrt_size_t object_shapes = 0u;
+		for (tpbrt_size_t o = 0; o < scene.objects.count; ++o) {
 			const tpbrt_shapes_list_t children = scene.objects.objects[o].children;
-				for (size_t i = 0; i < children.count; ++i) { ++shapes_by_type[children.shapes[i].type]; }
+				for (tpbrt_size_t i = 0; i < children.count; ++i) { ++shapes_by_type[children.shapes[i].type]; }
 			object_shapes += children.count;
 		}
 
 	printf("\nshapes:      %zu (+%zu inside %zu object(s), %zu instance(s))\n", scene.shapes.count, object_shapes,
 	  scene.objects.count, scene.instances.count);
-		for (unsigned t = 0; t < TPBRT_SHAPE_TYPE_MAX_NUM; ++t) {
+		for (tpbrt_uint_t t = 0; t < TPBRT_SHAPE_TYPE_MAX_NUM; ++t) {
 				if (shapes_by_type[t] != 0u) { printf("  %-14s %zu\n", EXAMPLE_NAME(EXAMPLE_SHAPE_NAMES, t), shapes_by_type[t]); }
 		}
 
 	printf("materials:   %zu\n", scene.materials.count);
-		for (size_t i = 0; i < scene.materials.count; ++i) {
+		for (tpbrt_size_t i = 0; i < scene.materials.count; ++i) {
 			const tpbrt_material_t* const m = &scene.materials.materials[i];
 			printf("  %-14s \"" EXAMPLE_STR_FMT "\"\n", EXAMPLE_NAME(EXAMPLE_MATERIAL_NAMES, m->type), EXAMPLE_STR_ARG(m->name));
 		}
 
 	printf("textures:    %zu\n", scene.textures.count);
-		for (size_t i = 0; i < scene.textures.count; ++i) {
+		for (tpbrt_size_t i = 0; i < scene.textures.count; ++i) {
 			const tpbrt_texture_t* const t = &scene.textures.textures[i];
 			printf("  %-14s \"" EXAMPLE_STR_FMT "\" (%s)\n", EXAMPLE_NAME(EXAMPLE_TEXTURE_CLASS_NAMES, t->tex_class),
 			  EXAMPLE_STR_ARG(t->name), t->type == TPBRT_TEXTURE_TYPE_FLOAT ? "float" : "spectrum");
 		}
 
 	printf("media:       %zu\n", scene.medias.count);
-		for (size_t i = 0; i < scene.medias.count; ++i) {
+		for (tpbrt_size_t i = 0; i < scene.medias.count; ++i) {
 			const tpbrt_media_t* const m = &scene.medias.medias[i];
 			printf("  %-14s \"" EXAMPLE_STR_FMT "\"\n", EXAMPLE_NAME(EXAMPLE_MEDIA_NAMES, m->type), EXAMPLE_STR_ARG(m->name));
 		}

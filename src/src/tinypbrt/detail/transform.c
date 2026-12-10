@@ -105,8 +105,8 @@ tpbrt_result_t tpbrt_transforms_list_builder_append(tpbrt_transforms_list_builde
 
 		if ((list->count + 1u) * 2u > builder->buckets_count) {
 			const tpbrt_size_t n	 = builder->buckets_count == 0u ? 64u : builder->buckets_count * 2u;
-			const tpbrt_result_t err = tpbrt_transforms_list_builder_rehash(builder, n);
-				if (err != TPBRT_SUCCESS) { return err; }
+			const tpbrt_result_t res = tpbrt_transforms_list_builder_rehash(builder, n);
+				if (res != TPBRT_SUCCESS) { return res; }
 		}
 
 	const tpbrt_size_t mask = builder->buckets_count - 1u;
@@ -142,8 +142,8 @@ tpbrt_result_t tpbrt_transforms_list_builder_append_animated(tpbrt_transforms_li
 			return TPBRT_ERROR_INVALID_POINTER;
 		}
 
-	const tpbrt_result_t err = tpbrt_transforms_list_builder_append(builder, &transform->start, &out_transform->start_transform);
-		if (err != TPBRT_SUCCESS) { return err; }
+	const tpbrt_result_t res = tpbrt_transforms_list_builder_append(builder, &transform->start, &out_transform->start_transform);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 	return tpbrt_transforms_list_builder_append(builder, &transform->end, &out_transform->end_transform);
 }

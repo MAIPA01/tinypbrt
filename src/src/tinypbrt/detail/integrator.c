@@ -107,17 +107,17 @@ static tpbrt_result_t tpbrt_integrator_read_light_sampler(tpbrt_integrator_light
 	static const tpbrt_string_t LIGHT_SAMPLER_DEFAULT = TPBRT_EMPTY_STRING_INIT;
 
 	tpbrt_string_t sampler_str;
-	tpbrt_result_t err = tpbrt_params_list_get_string(params, LIGHT_SAMPLER_STR, LIGHT_SAMPLER_DEFAULT, &sampler_str);
-		if (err != TPBRT_SUCCESS) { return err; }
+	tpbrt_result_t res = tpbrt_params_list_get_string(params, LIGHT_SAMPLER_STR, LIGHT_SAMPLER_DEFAULT, &sampler_str);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 		if (tpbrt_string_empty(sampler_str) == TPBRT_TRUE) {
 			*light_sampler = TPBRT_INTEGRATOR_LIGHT_SAMPLER_BVH;
 			return TPBRT_SUCCESS;
 		}
 
-	err = tpbrt_integrator_light_sampler_from_string(sampler_str, light_sampler);
+	res = tpbrt_integrator_light_sampler_from_string(sampler_str, light_sampler);
 	tpbrt_string_free(&sampler_str);
-	return err;
+	return res;
 }
 
 /**
@@ -139,8 +139,8 @@ static tpbrt_result_t tpbrt_integrator_read_ambient_occlusion(
 	static const tpbrt_float_t MAX_DISTANCE_DEFAULT = TPBRT_INFINITY;
 
 	tpbrt_bool_t cos_sample;
-	const tpbrt_result_t err = tpbrt_params_list_get_bool(params, COS_SAMPLE_STR, COS_SAMPLE_DEFAULT, &cos_sample);
-		if (err != TPBRT_SUCCESS) { return err; }
+	const tpbrt_result_t res = tpbrt_params_list_get_bool(params, COS_SAMPLE_STR, COS_SAMPLE_DEFAULT, &cos_sample);
+		if (res != TPBRT_SUCCESS) { return res; }
 	ambient_occlusion->cos_sample = cos_sample;
 
 	return tpbrt_params_list_get_float(params, MAX_DISTANCE_STR, MAX_DISTANCE_DEFAULT, &ambient_occlusion->max_distance);
@@ -163,22 +163,22 @@ static tpbrt_result_t tpbrt_integrator_read_bdpt(tpbrt_integrator_bdpt_params_t*
 	static const tpbrt_bool_t VISUALIZE_STRATEGIES_DEFAULT = TPBRT_FALSE;
 	static const tpbrt_bool_t VISUALIZE_WEIGHTS_DEFAULT	   = TPBRT_FALSE;
 
-	tpbrt_result_t err									   = tpbrt_integrator_read_max_depth(&bdpt->max_depth, params);
-		if (err != TPBRT_SUCCESS) { return err; }
+	tpbrt_result_t res									   = tpbrt_integrator_read_max_depth(&bdpt->max_depth, params);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 	tpbrt_bool_t temp;
-	err = tpbrt_integrator_read_regularize(&temp, params);
-		if (err != TPBRT_SUCCESS) { return err; }
+	res = tpbrt_integrator_read_regularize(&temp, params);
+		if (res != TPBRT_SUCCESS) { return res; }
 	bdpt->regularize = temp;
 
-	err				 = tpbrt_params_list_get_bool(params, VISUALIZE_STRATEGIES_STR, VISUALIZE_STRATEGIES_DEFAULT, &temp);
-		if (err != TPBRT_SUCCESS) { return err; }
+	res				 = tpbrt_params_list_get_bool(params, VISUALIZE_STRATEGIES_STR, VISUALIZE_STRATEGIES_DEFAULT, &temp);
+		if (res != TPBRT_SUCCESS) { return res; }
 	bdpt->visualize_strategies = temp;
 
-	err						   = tpbrt_params_list_get_bool(params, VISUALIZE_WEIGHTS_STR, VISUALIZE_WEIGHTS_DEFAULT, &temp);
+	res						   = tpbrt_params_list_get_bool(params, VISUALIZE_WEIGHTS_STR, VISUALIZE_WEIGHTS_DEFAULT, &temp);
 	bdpt->visualize_weights	   = temp;
 
-	return err;
+	return res;
 }
 
 /**
@@ -218,26 +218,26 @@ static tpbrt_result_t tpbrt_integrator_read_mlt(tpbrt_integrator_mlt_params_t* c
 	static const tpbrt_float_t LARGE_STEP_PROBABILITY_DEFAULT = 0.3f;
 	static const tpbrt_float_t SIGMA_DEFAULT				  = 0.01f;
 
-	tpbrt_result_t err										  = tpbrt_integrator_read_max_depth(&mlt->max_depth, params);
-		if (err != TPBRT_SUCCESS) { return err; }
+	tpbrt_result_t res										  = tpbrt_integrator_read_max_depth(&mlt->max_depth, params);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 	tpbrt_bool_t regularize;
-	err = tpbrt_integrator_read_regularize(&regularize, params);
-		if (err != TPBRT_SUCCESS) { return err; }
+	res = tpbrt_integrator_read_regularize(&regularize, params);
+		if (res != TPBRT_SUCCESS) { return res; }
 	mlt->regularize = regularize;
 
-	err = tpbrt_params_list_get_uint(params, BOOTSTRAP_SAMPLES_STR, BOOTSTRAP_SAMPLES_DEFAULT, &mlt->bootstrap_samples);
-		if (err != TPBRT_SUCCESS) { return err; }
+	res = tpbrt_params_list_get_uint(params, BOOTSTRAP_SAMPLES_STR, BOOTSTRAP_SAMPLES_DEFAULT, &mlt->bootstrap_samples);
+		if (res != TPBRT_SUCCESS) { return res; }
 
-	err = tpbrt_params_list_get_uint(params, CHAINS_STR, CHAINS_DEFAULT, &mlt->chains);
-		if (err != TPBRT_SUCCESS) { return err; }
+	res = tpbrt_params_list_get_uint(params, CHAINS_STR, CHAINS_DEFAULT, &mlt->chains);
+		if (res != TPBRT_SUCCESS) { return res; }
 
-	err = tpbrt_params_list_get_uint(params, MUTATIONS_PER_PIXEL_STR, MUTATIONS_PER_PIXEL_DEFAULT, &mlt->mutations_per_pixel);
-		if (err != TPBRT_SUCCESS) { return err; }
+	res = tpbrt_params_list_get_uint(params, MUTATIONS_PER_PIXEL_STR, MUTATIONS_PER_PIXEL_DEFAULT, &mlt->mutations_per_pixel);
+		if (res != TPBRT_SUCCESS) { return res; }
 
-	err = tpbrt_params_list_get_float(params, LARGE_STEP_PROBABILITY_STR, LARGE_STEP_PROBABILITY_DEFAULT,
+	res = tpbrt_params_list_get_float(params, LARGE_STEP_PROBABILITY_STR, LARGE_STEP_PROBABILITY_DEFAULT,
 	  &mlt->large_step_probability);
-		if (err != TPBRT_SUCCESS) { return err; }
+		if (res != TPBRT_SUCCESS) { return res; }
 
 	return tpbrt_params_list_get_float(params, SIGMA_STR, SIGMA_DEFAULT, &mlt->sigma);
 }
@@ -253,17 +253,17 @@ static tpbrt_result_t tpbrt_integrator_read_path(tpbrt_integrator_path_params_t*
   const tpbrt_params_list_t* const params) {
 		if (path == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	tpbrt_result_t err = tpbrt_integrator_read_max_depth(&path->max_depth, params);
-		if (err != TPBRT_SUCCESS) { return err; }
+	tpbrt_result_t res = tpbrt_integrator_read_max_depth(&path->max_depth, params);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 	tpbrt_integrator_light_sampler_t light_sampler;
-	err = tpbrt_integrator_read_light_sampler(&light_sampler, params);
-		if (err != TPBRT_SUCCESS) { return err; }
+	res = tpbrt_integrator_read_light_sampler(&light_sampler, params);
+		if (res != TPBRT_SUCCESS) { return res; }
 	path->light_sampler = light_sampler;
 
 	tpbrt_bool_t regularize;
-	err = tpbrt_integrator_read_regularize(&regularize, params);
-		if (err != TPBRT_SUCCESS) { return err; }
+	res = tpbrt_integrator_read_regularize(&regularize, params);
+		if (res != TPBRT_SUCCESS) { return res; }
 	path->regularize = regularize;
 
 	return TPBRT_SUCCESS;
@@ -300,18 +300,18 @@ static tpbrt_result_t tpbrt_integrator_read_simple_path(tpbrt_integrator_simple_
 	static const tpbrt_bool_t SAMPLE_BSDF_DEFAULT	= TPBRT_TRUE;
 	static const tpbrt_bool_t SAMPLE_LIGHTS_DEFAULT = TPBRT_TRUE;
 
-	tpbrt_result_t err								= tpbrt_integrator_read_max_depth(&simple_path->max_depth, params);
-		if (err != TPBRT_SUCCESS) { return err; }
+	tpbrt_result_t res								= tpbrt_integrator_read_max_depth(&simple_path->max_depth, params);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 	tpbrt_bool_t temp;
-	err = tpbrt_params_list_get_bool(params, SAMPLE_BSDF_STR, SAMPLE_BSDF_DEFAULT, &temp);
-		if (err != TPBRT_SUCCESS) { return err; }
+	res = tpbrt_params_list_get_bool(params, SAMPLE_BSDF_STR, SAMPLE_BSDF_DEFAULT, &temp);
+		if (res != TPBRT_SUCCESS) { return res; }
 	simple_path->sample_bsdf   = temp;
 
-	err						   = tpbrt_params_list_get_bool(params, SAMPLE_LIGHTS_STR, SAMPLE_LIGHTS_DEFAULT, &temp);
+	res						   = tpbrt_params_list_get_bool(params, SAMPLE_LIGHTS_STR, SAMPLE_LIGHTS_DEFAULT, &temp);
 	simple_path->sample_lights = temp;
 
-	return err;
+	return res;
 }
 
 /**
@@ -347,15 +347,15 @@ static tpbrt_result_t tpbrt_integrator_read_sppm(tpbrt_integrator_sppm_params_t*
 	static const tpbrt_float_t RADIUS_DEFAULT			   = 1.0f;
 	static const tpbrt_int_t SEED_DEFAULT				   = 0;
 
-	tpbrt_result_t err									   = tpbrt_integrator_read_max_depth(&sppm->max_depth, params);
-		if (err != TPBRT_SUCCESS) { return err; }
+	tpbrt_result_t res									   = tpbrt_integrator_read_max_depth(&sppm->max_depth, params);
+		if (res != TPBRT_SUCCESS) { return res; }
 
-	err =
+	res =
 	  tpbrt_params_list_get_int(params, PHOTONS_PER_ITERATION_STR, PHOTONS_PER_ITERATION_DEFAULT, &sppm->photons_per_iteration);
-		if (err != TPBRT_SUCCESS) { return err; }
+		if (res != TPBRT_SUCCESS) { return res; }
 
-	err = tpbrt_params_list_get_float(params, RADIUS_STR, RADIUS_DEFAULT, &sppm->radius);
-		if (err != TPBRT_SUCCESS) { return err; }
+	res = tpbrt_params_list_get_float(params, RADIUS_STR, RADIUS_DEFAULT, &sppm->radius);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 	return tpbrt_params_list_get_int(params, SEED_STR, SEED_DEFAULT, &sppm->seed);
 }
@@ -371,19 +371,19 @@ static tpbrt_result_t tpbrt_integrator_read_vol_path(tpbrt_integrator_vol_path_p
   const tpbrt_params_list_t* const params) {
 		if (vol_path == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	tpbrt_result_t err = tpbrt_integrator_read_max_depth(&vol_path->max_depth, params);
-		if (err != TPBRT_SUCCESS) { return err; }
+	tpbrt_result_t res = tpbrt_integrator_read_max_depth(&vol_path->max_depth, params);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 	tpbrt_integrator_light_sampler_t light_sampler;
-	err = tpbrt_integrator_read_light_sampler(&light_sampler, params);
-		if (err != TPBRT_SUCCESS) { return err; }
+	res = tpbrt_integrator_read_light_sampler(&light_sampler, params);
+		if (res != TPBRT_SUCCESS) { return res; }
 	vol_path->light_sampler = light_sampler;
 
 	tpbrt_bool_t regularize = TPBRT_FALSE;
-	err						= tpbrt_integrator_read_regularize(&regularize, params);
+	res						= tpbrt_integrator_read_regularize(&regularize, params);
 	vol_path->regularize	= regularize;
 
-	return err;
+	return res;
 }
 
 tpbrt_result_t tpbrt_integrator_init_default(tpbrt_integrator_t* const integrator) {
@@ -410,53 +410,53 @@ tpbrt_result_t tpbrt_integrator_init(const tpbrt_string_t type_str, const tpbrt_
 	tpbrt_memory_zero(integrator, sizeof(tpbrt_integrator_t));
 
 	tpbrt_integrator_type_t integrator_type;
-	tpbrt_result_t err = tpbrt_integrator_type_from_string(type_str, &integrator_type);
-		if (err != TPBRT_SUCCESS) { return err; }
+	tpbrt_result_t res = tpbrt_integrator_type_from_string(type_str, &integrator_type);
+		if (res != TPBRT_SUCCESS) { return res; }
 	integrator->type = integrator_type;
 
 		switch (integrator->type) {
 		default:
 			case TPBRT_INTEGRATOR_TYPE_AMBIENT_OCCLUSION: {
-				err = tpbrt_integrator_read_ambient_occlusion(&integrator->as.ambient_occlusion, params);
+				res = tpbrt_integrator_read_ambient_occlusion(&integrator->as.ambient_occlusion, params);
 				break;
 			}
 			case TPBRT_INTEGRATOR_TYPE_BDPT: {
-				err = tpbrt_integrator_read_bdpt(&integrator->as.bdpt, params);
+				res = tpbrt_integrator_read_bdpt(&integrator->as.bdpt, params);
 				break;
 			}
 			case TPBRT_INTEGRATOR_TYPE_LIGHT_PATH: {
-				err = tpbrt_integrator_read_light_path(&integrator->as.light_path, params);
+				res = tpbrt_integrator_read_light_path(&integrator->as.light_path, params);
 				break;
 			}
 			case TPBRT_INTEGRATOR_TYPE_MLT: {
-				err = tpbrt_integrator_read_mlt(&integrator->as.mlt, params);
+				res = tpbrt_integrator_read_mlt(&integrator->as.mlt, params);
 				break;
 			}
 			case TPBRT_INTEGRATOR_TYPE_PATH: {
-				err = tpbrt_integrator_read_path(&integrator->as.path, params);
+				res = tpbrt_integrator_read_path(&integrator->as.path, params);
 				break;
 			}
 			case TPBRT_INTEGRATOR_TYPE_RANDOM_WALK: {
-				err = tpbrt_integrator_read_random_walk(&integrator->as.random_walk, params);
+				res = tpbrt_integrator_read_random_walk(&integrator->as.random_walk, params);
 				break;
 			}
 			case TPBRT_INTEGRATOR_TYPE_SIMPLE_PATH: {
-				err = tpbrt_integrator_read_simple_path(&integrator->as.simple_path, params);
+				res = tpbrt_integrator_read_simple_path(&integrator->as.simple_path, params);
 				break;
 			}
 			case TPBRT_INTEGRATOR_TYPE_SIMPLE_VOL_PATH: {
-				err = tpbrt_integrator_read_simple_vol_path(&integrator->as.simple_vol_path, params);
+				res = tpbrt_integrator_read_simple_vol_path(&integrator->as.simple_vol_path, params);
 				break;
 			}
 			case TPBRT_INTEGRATOR_TYPE_SPPM: {
-				err = tpbrt_integrator_read_sppm(&integrator->as.sppm, params);
+				res = tpbrt_integrator_read_sppm(&integrator->as.sppm, params);
 				break;
 			}
 			case TPBRT_INTEGRATOR_TYPE_VOL_PATH: {
-				err = tpbrt_integrator_read_vol_path(&integrator->as.vol_path, params);
+				res = tpbrt_integrator_read_vol_path(&integrator->as.vol_path, params);
 				break;
 			}
 		}
 
-	return err;
+	return res;
 }

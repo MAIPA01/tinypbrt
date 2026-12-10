@@ -160,8 +160,8 @@ static tpbrt_result_t tpbrt_quadric_tessellate(const tpbrt_quadric_t* const q, c
 		if (q->collapsed_v0 == TPBRT_TRUE) { triangles -= nu; }
 		if (q->collapsed_v1 == TPBRT_TRUE) { triangles -= nu; }
 
-	const tpbrt_result_t err = tpbrt_triangle_mesh_alloc(mesh, row * rows, triangles, TPBRT_TRUE, TPBRT_TRUE);
-		if (err != TPBRT_SUCCESS) { return err; }
+	const tpbrt_result_t res = tpbrt_triangle_mesh_alloc(mesh, row * rows, triangles, TPBRT_TRUE, TPBRT_TRUE);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 		for (tpbrt_size_t j = 0u; j < rows; ++j) {
 			const tpbrt_double_t v = (tpbrt_double_t)j / (tpbrt_double_t)nv;
@@ -259,8 +259,8 @@ static tpbrt_result_t tpbrt_shape_convert_quadric(tpbrt_shape_t* const shape, co
 		}
 
 	tpbrt_shape_triangle_mesh_params_t mesh;
-	const tpbrt_result_t err = tpbrt_quadric_tessellate(&q, nu, nv, &mesh);
-		if (err != TPBRT_SUCCESS) { return err; }
+	const tpbrt_result_t res = tpbrt_quadric_tessellate(&q, nu, nv, &mesh);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 	tpbrt_shape_replace_with_triangle_mesh(shape, &mesh);
 	return TPBRT_SUCCESS;
@@ -345,8 +345,8 @@ static tpbrt_result_t tpbrt_shape_convert_bilinear_mesh(tpbrt_shape_t* const sha
 
 	tpbrt_shape_triangle_mesh_params_t mesh;
 	const tpbrt_size_t vertices = shared == TPBRT_TRUE ? src->p.count : patches * TPBRT_BILINEAR_PATCH_CORNERS;
-	const tpbrt_result_t err	= tpbrt_triangle_mesh_alloc(&mesh, vertices, patches * 2u, with_normals, TPBRT_TRUE);
-		if (err != TPBRT_SUCCESS) { return err; }
+	const tpbrt_result_t res	= tpbrt_triangle_mesh_alloc(&mesh, vertices, patches * 2u, with_normals, TPBRT_TRUE);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 	tpbrt_bilinear_write_vertices(src, &mesh, shared);
 	tpbrt_bilinear_write_indices(src, &mesh, shared);
@@ -556,8 +556,8 @@ static tpbrt_result_t tpbrt_loop_topology_build(const tpbrt_uint_t* const indice
 			return TPBRT_ERROR_OUT_OF_MEMORY;
 		}
 	const tpbrt_size_t slots = triangles * TPBRT_LOOP_TRIANGLE_SIZE;
-	tpbrt_result_t err		 = tpbrt_loop_topology_alloc(slots, vertices, topology);
-		if (err != TPBRT_SUCCESS) { return err; }
+	tpbrt_result_t res		 = tpbrt_loop_topology_alloc(slots, vertices, topology);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 	tpbrt_loop_half_edge_t* const halves = tpbrt_malloc(slots * sizeof(tpbrt_loop_half_edge_t));
 		if (halves == TPBRT_NULL) {
@@ -566,18 +566,18 @@ static tpbrt_result_t tpbrt_loop_topology_build(const tpbrt_uint_t* const indice
 		}
 	tpbrt_loop_collect_half_edges(indices, slots, halves);
 
-		for (tpbrt_size_t i = 0u; i < slots && err == TPBRT_SUCCESS;) {
+		for (tpbrt_size_t i = 0u; i < slots && res == TPBRT_SUCCESS;) {
 			tpbrt_size_t end = i + 1u;
 				while (end < slots && halves[end].a == halves[i].a && halves[end].b == halves[i].b) { ++end; }
 				// non-manifold edge: the Loop rules are not defined there
-				if (end - i > 2u) { err = TPBRT_ERROR_INVALID_PARAM_VALUE; }
+				if (end - i > 2u) { res = TPBRT_ERROR_INVALID_PARAM_VALUE; }
 				else { tpbrt_loop_add_edge(topology, halves, i, end); }
 			i = end;
 		}
 
 	tpbrt_free(halves);
-		if (err != TPBRT_SUCCESS) { tpbrt_loop_topology_free(topology); }
-	return err;
+		if (res != TPBRT_SUCCESS) { tpbrt_loop_topology_free(topology); }
+	return res;
 }
 
 /**
@@ -706,8 +706,8 @@ static tpbrt_result_t tpbrt_loop_subdivide_once(tpbrt_loop_vec_t** const positio
   tpbrt_uint_t** const indices, tpbrt_size_t* const triangles) {
 	static const tpbrt_size_t SPLIT_INDICES = TPBRT_LOOP_SPLIT_TRIANGLES * TPBRT_LOOP_TRIANGLE_SIZE;
 	tpbrt_loop_topology_t topology;
-	const tpbrt_result_t err = tpbrt_loop_topology_build(*indices, *triangles, *vertices, &topology);
-		if (err != TPBRT_SUCCESS) { return err; }
+	const tpbrt_result_t res = tpbrt_loop_topology_build(*indices, *triangles, *vertices, &topology);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 	const tpbrt_size_t new_vertices = *vertices + topology.edges_count;
 		if (new_vertices > (tpbrt_size_t)TPBRT_UINT_MAX || *triangles > SIZE_MAX / (SPLIT_INDICES * sizeof(tpbrt_uint_t)) ||
@@ -798,13 +798,13 @@ static void tpbrt_loop_vertex_normals(const tpbrt_loop_vec_t* const limit, const
 static tpbrt_result_t tpbrt_loop_build_limit_mesh(tpbrt_loop_vec_t* const positions, const tpbrt_uint_t* const indices,
   const tpbrt_size_t vertices, const tpbrt_size_t triangles, tpbrt_shape_triangle_mesh_params_t* const mesh) {
 	tpbrt_loop_topology_t topology;
-	tpbrt_result_t err = tpbrt_loop_topology_build(indices, triangles, vertices, &topology);
-		if (err != TPBRT_SUCCESS) { return err; }
+	tpbrt_result_t res = tpbrt_loop_topology_build(indices, triangles, vertices, &topology);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 	tpbrt_loop_vec_t* const limit = tpbrt_malloc(vertices * sizeof(tpbrt_loop_vec_t));
-	err = limit != TPBRT_NULL ? tpbrt_triangle_mesh_alloc(mesh, vertices, triangles, TPBRT_TRUE, TPBRT_FALSE) :
+	res = limit != TPBRT_NULL ? tpbrt_triangle_mesh_alloc(mesh, vertices, triangles, TPBRT_TRUE, TPBRT_FALSE) :
 								TPBRT_ERROR_OUT_OF_MEMORY;
-		if (err == TPBRT_SUCCESS) {
+		if (res == TPBRT_SUCCESS) {
 			tpbrt_loop_even_vertices(positions, vertices, &topology, TPBRT_TRUE, limit);
 			tpbrt_memory_copy(mesh->indices.data, indices, triangles * TPBRT_LOOP_TRIANGLE_SIZE * sizeof(tpbrt_uint_t));
 				for (tpbrt_size_t v = 0u; v < vertices; ++v) {
@@ -815,7 +815,7 @@ static tpbrt_result_t tpbrt_loop_build_limit_mesh(tpbrt_loop_vec_t* const positi
 
 	tpbrt_free(limit);
 	tpbrt_loop_topology_free(&topology);
-	return err;
+	return res;
 }
 
 /**
@@ -825,8 +825,8 @@ static tpbrt_result_t tpbrt_loop_build_limit_mesh(tpbrt_loop_vec_t* const positi
  */
 static tpbrt_result_t tpbrt_shape_apply_loop_subdivision(tpbrt_shape_t* const shape) {
 	const tpbrt_shape_loop_subdiv_params_t* const src = &shape->as.loop_subdiv;
-	tpbrt_result_t err								  = tpbrt_loop_validate(src);
-		if (err != TPBRT_SUCCESS) { return err; }
+	tpbrt_result_t res								  = tpbrt_loop_validate(src);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 	tpbrt_size_t vertices		= src->p.count;
 	tpbrt_size_t triangles		= src->indices.count / TPBRT_LOOP_TRIANGLE_SIZE;
@@ -842,18 +842,18 @@ static tpbrt_result_t tpbrt_shape_apply_loop_subdivision(tpbrt_shape_t* const sh
 		}
 	tpbrt_memory_copy(indices, src->indices.data, src->indices.count * sizeof(tpbrt_uint_t));
 
-		for (tpbrt_uint_t level = 0u; level < src->levels && err == TPBRT_SUCCESS; ++level) {
-			err = tpbrt_loop_subdivide_once(&positions, &vertices, &indices, &triangles);
+		for (tpbrt_uint_t level = 0u; level < src->levels && res == TPBRT_SUCCESS; ++level) {
+			res = tpbrt_loop_subdivide_once(&positions, &vertices, &indices, &triangles);
 		}
 
 	tpbrt_shape_triangle_mesh_params_t mesh = { 0 };
-		if (err == TPBRT_SUCCESS) { err = tpbrt_loop_build_limit_mesh(positions, indices, vertices, triangles, &mesh); }
+		if (res == TPBRT_SUCCESS) { res = tpbrt_loop_build_limit_mesh(positions, indices, vertices, triangles, &mesh); }
 
 	tpbrt_free(positions);
 	tpbrt_free(indices);
-		if (err != TPBRT_SUCCESS) {
+		if (res != TPBRT_SUCCESS) {
 			tpbrt_triangle_mesh_release(&mesh);
-			return err;
+			return res;
 		}
 
 	tpbrt_shape_replace_with_triangle_mesh(shape, &mesh);
@@ -894,43 +894,43 @@ void tpbrt_shape_apply_reverse_orientation(tpbrt_shape_t* const shape) {
 tpbrt_result_t tpbrt_shape_apply_load_settings(tpbrt_shape_t* const shape, const tpbrt_load_settings_t* const settings) {
 		if (shape == TPBRT_NULL || settings == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	tpbrt_result_t err = TPBRT_SUCCESS;
+	tpbrt_result_t res = TPBRT_SUCCESS;
 		switch (shape->type) {
 			case TPBRT_SHAPE_TYPE_BILINEAR_MESH: {
 					if (tpbrt_load_settings_has(settings, TPBRT_LOAD_OPTION_FLAG_CONVERT_BILINEAR_MESH_TO_TRIANGLE_MESH) ==
 						TPBRT_TRUE) {
-						err = tpbrt_shape_convert_bilinear_mesh(shape);
+						res = tpbrt_shape_convert_bilinear_mesh(shape);
 					}
 				break;
 			}
 			case TPBRT_SHAPE_TYPE_CURVE: {
 					if (tpbrt_load_settings_has(settings, TPBRT_LOAD_OPTION_FLAG_CONVERT_CURVE_TO_TRIANGLE_MESH) == TPBRT_TRUE) {
-						err = tpbrt_shape_convert_curve(shape, settings);
+						res = tpbrt_shape_convert_curve(shape, settings);
 					}
 				break;
 			}
 			case TPBRT_SHAPE_TYPE_CYLINDER: {
 					if (tpbrt_load_settings_has(settings, TPBRT_LOAD_OPTION_FLAG_CONVERT_CYLINDER_TO_TRIANGLE_MESH) ==
 						TPBRT_TRUE) {
-						err = tpbrt_shape_convert_quadric(shape, settings);
+						res = tpbrt_shape_convert_quadric(shape, settings);
 					}
 				break;
 			}
 			case TPBRT_SHAPE_TYPE_DISK: {
 					if (tpbrt_load_settings_has(settings, TPBRT_LOAD_OPTION_FLAG_CONVERT_DISK_TO_TRIANGLE_MESH) == TPBRT_TRUE) {
-						err = tpbrt_shape_convert_quadric(shape, settings);
+						res = tpbrt_shape_convert_quadric(shape, settings);
 					}
 				break;
 			}
 			case TPBRT_SHAPE_TYPE_SPHERE: {
 					if (tpbrt_load_settings_has(settings, TPBRT_LOAD_OPTION_FLAG_CONVERT_SPHERE_TO_TRIANGLE_MESH) == TPBRT_TRUE) {
-						err = tpbrt_shape_convert_quadric(shape, settings);
+						res = tpbrt_shape_convert_quadric(shape, settings);
 					}
 				break;
 			}
 			case TPBRT_SHAPE_TYPE_LOOP_SUBDIV: {
 					if (tpbrt_load_settings_has(settings, TPBRT_LOAD_OPTION_FLAG_APPLY_LOOP_SUBDIVISION) == TPBRT_TRUE) {
-						err = tpbrt_shape_apply_loop_subdivision(shape);
+						res = tpbrt_shape_apply_loop_subdivision(shape);
 					}
 				break;
 			}
@@ -938,7 +938,7 @@ tpbrt_result_t tpbrt_shape_apply_load_settings(tpbrt_shape_t* const shape, const
 		}
 
 	// reverse orientation is applied at the end of loading, after transforms are baked (they can toggle it)
-	return err;
+	return res;
 }
 
 #pragma region BAKE_TRANSFORM

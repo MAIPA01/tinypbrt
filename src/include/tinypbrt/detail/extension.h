@@ -60,8 +60,8 @@ extern "C" {
  * @param field Name of the field.
  * @ingroup extension-public
  */
-#define TPBRT_SCENE_EXTENSION_HAS(extension, type, field)                                   \
-	((size_t)(extension)->header.size >= offsetof(type, field) + sizeof(((type*)0)->field))
+#define TPBRT_SCENE_EXTENSION_HAS(extension, type, field)                                         \
+	((tpbrt_size_t)(extension)->header.size >= offsetof(type, field) + sizeof(((type*)0)->field))
 
 #ifdef __cplusplus
 }

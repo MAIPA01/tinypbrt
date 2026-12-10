@@ -1,0 +1,93 @@
+#pragma once
+#ifndef _TINYPBRT_EXTENSION_HPP_
+#define _TINYPBRT_EXTENSION_HPP_
+
+#include <tinypbrt/detail/cpp/fwd.hpp>
+
+#include <tinypbrt/detail/extension.h>
+
+#include <optional>
+#include <string_view>
+
+#include <tinypbrt/detail/cpp/common.hpp>
+
+namespace tpbrt {
+	/**
+	 * @defgroup extension-cpp-public Extension
+	 * @ingroup tinypbrt-cpp-public
+	 */
+
+	/**
+	 * @copybrief tpbrt_scene_extension_type_t
+	 * @ingroup extension-cpp-public
+	 */
+	enum class scene_extension_type : uint_t {
+		/// @copybrief TPBRT_SCENE_EXTENSION_TYPE_NONE
+		None		  = TPBRT_SCENE_EXTENSION_TYPE_NONE,
+		/// @copybrief TPBRT_SCENE_EXTENSION_TYPE_IMAGES
+		Images		  = TPBRT_SCENE_EXTENSION_TYPE_IMAGES,
+		/// @copybrief TPBRT_SCENE_EXTENSION_TYPE_TEXTURE_IMAGES
+		TextureImages = TPBRT_SCENE_EXTENSION_TYPE_TEXTURE_IMAGES,
+		/// @copybrief TPBRT_SCENE_EXTENSION_TYPE_MAX_NUM
+		MaxNum		  = TPBRT_SCENE_EXTENSION_TYPE_MAX_NUM,
+	};
+
+	/**
+	 * @brief Converts scene_extension_type enum value to string.
+	 * @param type Extension type.
+	 * @return String value of extension type.
+	 * @ingroup extension-cpp-public
+	 */
+	[[nodiscard]] constexpr std::string_view to_string(const scene_extension_type type) noexcept {
+		using enum scene_extension_type;
+			switch (type) {
+			case None:			return "none";
+			case Images:		return "images";
+			case TextureImages: return "texture_images";
+			case MaxNum:		return "maxnum";
+			default:			return "UNKNOWN";
+			}
+	}
+
+	/**
+	 * @brief C++ wrapper for tpbrt_scene_extension_t, the header of every extension of the scene.
+	 * @ingroup extension-cpp-public
+	 */
+	struct scene_extension : detail::wrapper<scene_extension, tpbrt_scene_extension_t> {
+		/// @brief Default wrapper constructor.
+		using wrapper::wrapper;
+
+		/// @brief Returns type value.
+		[[nodiscard]] constexpr scene_extension_type type() const noexcept {
+			return static_cast<scene_extension_type>(_native->type);
+		}
+
+		/// @brief Returns size value (bytes of the whole extension written by the library).
+		[[nodiscard]] constexpr uint_t size() const noexcept { return _native->size; }
+
+		/// @brief Returns the next extension of the scene (std::nullopt at the end).
+		[[nodiscard]] constexpr std::optional<scene_extension> next() const noexcept {
+				if (_native->next == nullptr) { return std::nullopt; }
+			return scene_extension(*_native->next);
+		}
+	};
+
+	namespace detail {
+		/**
+		 * @brief Wrapper of every extension type (specialized next to the wrappers).
+		 * @tparam Type Extension type.
+		 */
+		template<scene_extension_type Type>
+		struct scene_extension_of;
+	} // namespace detail
+
+	/**
+	 * @brief Wrapper of the extension of the given type (e.g. scene_images for scene_extension_type::Images).
+	 * @tparam Type Extension type.
+	 * @ingroup extension-cpp-public
+	 */
+	template<scene_extension_type Type>
+	using scene_extension_t = typename detail::scene_extension_of<Type>::type;
+} // namespace tpbrt
+
+#endif // _TINYPBRT_EXTENSION_HPP_

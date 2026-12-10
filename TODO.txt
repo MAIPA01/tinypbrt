@@ -1,15 +1,2 @@
-- Co do wrappera C++ chciałbym abyś dodał zależność od biblioteki mstd napisanej przez MAIPA01 bo tam znajdziesz strukturę flags jak i assert który można dodać do weryfikacji podanych przez użytkownika wartości bez wyrzucania błędów.
-- Dodaj również w C++ w scenie oprócz find_extension(type) też find_extension<struct>() jak i find_extension<type>() jeśli uważasz to za dobry pomysł.
-- Dodaj również w C++ wszystkie rzeczy które zostały dodane w C ale ich nie dodałem jeszcze w C++ czyli na przykład tpbrt_byte_t ale się zastanawiam czy tpbrt::byte nie powinno być aliasem na std::byte zamiast na tpbrt_byte_t.
-- Load options chce by miały odpowiedni wrapper na swoją strukturę z domyślnym odpowiednim konstruktorem by w c++ nie trzeba było używać TPBRT_LOAD_OPTIONS_INIT.
-- Load options mają mieć możliwość przekazywania ich przez wartość template jak i jako parametr funkcji. Funkcja do zaczytywania sceny nadal ma sie nazywać tak samo i nadal ma mieć możliwość bycia wywołaną bez load_options jako parametru templatki i jako parametru funcki.
-- Dodatkowo w każdym przykładzie tescie i w kodzie biblioteki tam gdzie jest tpbrt_result_t err = ... zamień na tpbrt_result_t res = ...
-- Dodaj wrapper do tpbrt_scene_extension_t i zrób tak by find_extension nie zwracało wskaźnika. Tak samo zrób dla dostępnych extensions.
-- TPBRT_DISABLE_ASSERT_ON_RELEASE ma działać tylko dla wrappera c++ bo nie wiem czy w bibliotece C są możliwe asserty które wyrzucą nam błędy kiedy użytkownik poda błędne dane. No chyba że lepszym sposobem jest tak jak teraz czyli errory bez zwieszania programu.
-- Co do assertów podejmij decyzję i podaj mi powód swojej decyzji. Jeśli stwierdzisz by ich nie dodawać to usuń TPBRT_DISABLE_ASSERT_ON_RELEASE.
-- W sumie myślałem też o wrapperze dla tworzonych w locie array-ów które by trzymały w sobie std::array z typem native i wielkością ale konwetrtowały by to na typ wrappera itp.
-- Też możesz dodać globalny typ wrappera dla handle bo wszystkie są podobne i by to zmniejszyło ilość kodu. Wyjątkiem jest handle dla tekstury.
-- Popraw testy pod względem clang-tidy i clang-format
-- Znalazłem że jest coś takiego jak fprintf od C11 i że są funckie memcpy_s, memcmp_s i tak dalej które nie wyrzucają błędów insecureAPI
-- zmień wszystkie int itp na tpbrt_int_t i tak dalej oprócz tych które są przekazywane do innej biblioteki i tam gdzie trzeba dodaj konwersję (int) przed przekazaniem do innej biblioteki. nie rób tego w c++ dla funckcji na przykład == albo dla to_string itp. czyli w c++ nie stosuj tam tego gdzie chcemy by typ zwracany był typem standardowo używanym.
-- Możesz też teraz usunąć texture_noise_params i zrobić 3 oddzielne wrappery.
+- Texture image resolution jakoś zamienić by było bardziej c++ może coś z biblioteki mstd pomoże.
+- A i fajnie by było by allocator też był bardziej c++ zrobiony.

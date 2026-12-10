@@ -1,6 +1,7 @@
 // Tagged unions as std::variant: every alternative is a distinct type, visit / as<T>() / holds<T>() pick the right one.
 #include <cpp_test_helpers.hpp>
 
+#include <algorithm>
 #include <string>
 #include <type_traits>
 
@@ -93,7 +94,7 @@ TEST(cpp_variants, noise_textures_are_distinguishable) {
 	EXPECT_EQ(kind(s.textures()[2]), "windy5");
 	EXPECT_TRUE(s.textures()[1].holds<tpbrt::texture_wrinkled_params>());
 	EXPECT_FALSE(s.textures()[1].holds<tpbrt::texture_fbm_params>());
-	static_assert(tpbrt::texture_windy_params::TextureClass == tpbrt::texture_class::Windy);
+	static_assert(!std::is_same_v<tpbrt::texture_windy_params, tpbrt::texture_wrinkled_params>);
 }
 
 TEST(cpp_variants, texture_mappings_are_distinguishable) {
@@ -106,7 +107,9 @@ TEST(cpp_variants, texture_mappings_are_distinguishable) {
 		  .visit_mapping(overloaded {
 			  [](const tpbrt::texture_mapping_spherical_params&) { return std::string("spherical"); },
 			  [](const tpbrt::texture_mapping_cylindrical_params&) { return std::string("cylindrical"); },
-			  [](const tpbrt::texture_mapping_uv_params& p) { return "uv" + std::to_string(static_cast<int>(p.u_scale())); },
+			  [](const tpbrt::texture_mapping_uv_params& p) {
+				  return "uv" + std::to_string(static_cast<tpbrt::int_t>(p.u_scale()));
+			  },
 			  [](const tpbrt::texture_mapping_planar_params&) { return std::string("planar"); },
 		  })
 		  .value_or("none");
@@ -173,17 +176,18 @@ TEST(cpp_variants, every_shape_type) {
 		   "Shape \"plymesh\" \"string filename\" \"mesh.ply\"\n"
 		   "Shape \"loopsubdiv\" \"point3 P\" [ 0 0 0  1 0 0  0 1 0 ] \"integer indices\" [ 0 1 2 ]\n");
 	ASSERT_EQ(s.shapes().size(), 8u);
+	constexpr tpbrt::float_t Half = 0.5f; // innerradius of the disk and width of the curve in the scene
 	std::string kinds;
 		for (const tpbrt::shape shape : s.shapes()) {
 			shape.visit(overloaded {
 				[&](const tpbrt::shape_sphere_params& p) {
-					kinds += "sphere(" + std::to_string(static_cast<int>(p.radius())) + ")";
+					kinds += "sphere(" + std::to_string(static_cast<tpbrt::int_t>(p.radius())) + ")";
 				},
 				[&](const tpbrt::shape_cylinder_params&) { kinds += "cylinder"; },
-				[&](const tpbrt::shape_disk_params& p) { kinds += p.inner_radius() == 0.5f ? "disk" : "disk?"; },
+				[&](const tpbrt::shape_disk_params& p) { kinds += p.inner_radius() == Half ? "disk" : "disk?"; },
 				[&](const tpbrt::shape_triangle_mesh_params& p) { kinds += "mesh" + std::to_string(p.p().size()); },
 				[&](const tpbrt::shape_bilinear_mesh_params& p) { kinds += "bilinear" + std::to_string(p.indices().size()); },
-				[&](const tpbrt::shape_curve_params& p) { kinds += p.width() == 0.5f ? "curve" : "curve?"; },
+				[&](const tpbrt::shape_curve_params& p) { kinds += p.width() == Half ? "curve" : "curve?"; },
 				[&](const tpbrt::shape_ply_mesh_params& p) { kinds += p.file_name() == "mesh.ply" ? "ply" : "ply?"; },
 				[&](const tpbrt::shape_loop_subdiv_params&) { kinds += "loop"; },
 			});
@@ -201,7 +205,10 @@ TEST(cpp_variants, every_shape_type) {
 	EXPECT_EQ(curve.segments_count(), 1u);
 	const auto bezier = curve.bezier_segment(0);
 	ASSERT_TRUE(bezier.has_value());
-	EXPECT_EQ((*bezier)[3].x, 3.0f);
+	EXPECT_EQ(bezier->size(), tpbrt::shape_curve_params::BezierPointsCount);
+	EXPECT_EQ((*bezier)[3].x(), 3.0f);
+	EXPECT_EQ(bezier->back(), curve.p().back()); // one segment of 4 points: the control points themselves
+	EXPECT_TRUE(std::ranges::equal(*bezier, curve.p()));
 	EXPECT_EQ(curve.bezier_segment(1).get_error(), tpbrt::result::IndexOutOfRange);
 }
 
@@ -248,5 +255,5 @@ TEST(cpp_variants, lights_and_scene_settings) {
 	EXPECT_FLOAT_EQ(area.scale(), 2.0f);
 	ASSERT_TRUE(area.power().has_value());
 	EXPECT_FLOAT_EQ(area.power().value(), 100.0f);
-	EXPECT_EQ(area.power().to_optional(), std::optional<float>(100.0f));
+	EXPECT_EQ(area.power().to_optional(), std::optional<tpbrt::float_t>(100.0f));
 }

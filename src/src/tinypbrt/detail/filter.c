@@ -103,8 +103,8 @@ static tpbrt_result_t tpbrt_filter_read_mitchell(tpbrt_filter_mitchell_params_t*
 
 	*default_radius							   = MITCHELL_RADIUS;
 
-	const tpbrt_result_t err				   = tpbrt_params_list_get_float(params, B_STR, B_DEFAULT, &mitchell->b);
-		if (err != TPBRT_SUCCESS) { return err; }
+	const tpbrt_result_t res				   = tpbrt_params_list_get_float(params, B_STR, B_DEFAULT, &mitchell->b);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 	return tpbrt_params_list_get_float(params, C_STR, C_DEFAULT, &mitchell->c);
 }
@@ -157,39 +157,39 @@ tpbrt_result_t tpbrt_filter_init(const tpbrt_string_t type, const tpbrt_params_l
 	static const tpbrt_string_t Y_RADIUS_STR = TPBRT_STRING_INIT("yradius");
 
 	tpbrt_filter_type_t filter_type;
-	tpbrt_result_t err = tpbrt_filter_type_from_string(type, &filter_type);
-		if (err != TPBRT_SUCCESS) { return err; }
+	tpbrt_result_t res = tpbrt_filter_type_from_string(type, &filter_type);
+		if (res != TPBRT_SUCCESS) { return res; }
 	filter->type				 = filter_type;
 
 	tpbrt_float_t default_radius = 0.0f;
 		switch (filter->type) {
 			case TPBRT_FILTER_TYPE_BOX: {
-				err = tpbrt_filter_read_box(&default_radius);
+				res = tpbrt_filter_read_box(&default_radius);
 				break;
 			}
 		default:
 			case TPBRT_FILTER_TYPE_GAUSSIAN: {
-				err = tpbrt_filter_read_gaussian(&filter->as.gaussian, params, &default_radius);
+				res = tpbrt_filter_read_gaussian(&filter->as.gaussian, params, &default_radius);
 				break;
 			}
 			case TPBRT_FILTER_TYPE_MITCHELL: {
-				err = tpbrt_filter_read_mitchell(&filter->as.mitchell, params, &default_radius);
+				res = tpbrt_filter_read_mitchell(&filter->as.mitchell, params, &default_radius);
 				break;
 			}
 			case TPBRT_FILTER_TYPE_SINC: {
-				err = tpbrt_filter_read_sinc(&filter->as.sinc, params, &default_radius);
+				res = tpbrt_filter_read_sinc(&filter->as.sinc, params, &default_radius);
 				break;
 			}
 			case TPBRT_FILTER_TYPE_TRIANGLE: {
-				err = tpbrt_filter_read_triangle(&default_radius);
+				res = tpbrt_filter_read_triangle(&default_radius);
 				break;
 			}
 		}
 
-		if (err != TPBRT_SUCCESS) { return err; }
+		if (res != TPBRT_SUCCESS) { return res; }
 
-	err = tpbrt_params_list_get_float(params, X_RADIUS_STR, default_radius, &filter->x_radius);
-		if (err != TPBRT_SUCCESS) { return err; }
+	res = tpbrt_params_list_get_float(params, X_RADIUS_STR, default_radius, &filter->x_radius);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 
 	return tpbrt_params_list_get_float(params, Y_RADIUS_STR, default_radius, &filter->y_radius);

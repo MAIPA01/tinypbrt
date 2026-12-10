@@ -54,10 +54,10 @@ static tpbrt_uint_t tpbrt_name_index_hash(const tpbrt_string_t name) {
  * @return Name slot index.
  * @ingroup name-index-private
  */
-static tpbrt_uint_t tpbrt_name_index_slot(const uint32_t hash, const tpbrt_uint_t capacity) {
+static tpbrt_uint_t tpbrt_name_index_slot(const tpbrt_uint_t hash, const tpbrt_uint_t capacity) {
 	enum { HASH_BITS = 32 };
 
-	return (tpbrt_uint_t)(((uint64_t)hash * (uint64_t)capacity) >> HASH_BITS);
+	return (tpbrt_uint_t)(((tpbrt_ulonglong_t)hash * (tpbrt_ulonglong_t)capacity) >> HASH_BITS);
 }
 
 /**
@@ -79,7 +79,7 @@ static tpbrt_bool_t tpbrt_name_index_names_equal(const tpbrt_string_t* const a, 
  * @param element_idx Element index in array.
  * @ingroup name-index-private
  */
-static void tpbrt_name_index_place(tpbrt_idx_t* const slots, const tpbrt_uint_t capacity, const uint32_t hash,
+static void tpbrt_name_index_place(tpbrt_idx_t* const slots, const tpbrt_uint_t capacity, const tpbrt_uint_t hash,
   const tpbrt_idx_t element_idx) {
 	tpbrt_uint_t slot = tpbrt_name_index_slot(hash, capacity);
 		while (slots[slot] != TPBRT_IDX_INVALID) { slot = slot + 1u == capacity ? 0u : slot + 1u; }
@@ -133,12 +133,12 @@ tpbrt_result_t tpbrt_name_index_insert(tpbrt_name_index_t* const index, const tp
 
 		if (index->count <= TPBRT_NAME_INDEX_LINEAR_MAX) { return TPBRT_SUCCESS; }
 
-		if (index->capacity == 0u || (uint64_t)index->count * 4u > (uint64_t)index->capacity * 3u) {
+		if (index->capacity == 0u || (tpbrt_ulonglong_t)index->count * 4u > (tpbrt_ulonglong_t)index->capacity * 3u) {
 			const tpbrt_uint_t capacity = index->capacity == 0u ? 4u * TPBRT_NAME_INDEX_LINEAR_MAX : index->capacity * 2u;
-			const tpbrt_result_t err	= tpbrt_name_index_rebuild(index, view, capacity);
+			const tpbrt_result_t res	= tpbrt_name_index_rebuild(index, view, capacity);
 				// the old slots stay valid, so only the count has to be restored
-				if (err != TPBRT_SUCCESS) { --index->count; }
-			return err;
+				if (res != TPBRT_SUCCESS) { --index->count; }
+			return res;
 		}
 
 	tpbrt_name_index_place(index->slots, index->capacity, tpbrt_name_index_hash(*name), element_idx);

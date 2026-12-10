@@ -30,7 +30,7 @@ namespace {
 
 	// region LOAD
 	void bm_c_load_spheres(benchmark::State& state) {
-		const std::string source = tpbrt_bench::spheres(static_cast<std::size_t>(state.range(0)));
+		const std::string source = tpbrt_bench::spheres(static_cast<tpbrt::size_t>(state.range(0)));
 			for (auto _ : state) {
 				tpbrt_scene_t scene;
 					if (tpbrt_scene_load_from_memory(source.c_str(), ".", &scene) != TPBRT_SUCCESS) {
@@ -46,7 +46,7 @@ namespace {
 	BENCHMARK(bm_c_load_spheres)->Arg(1000)->Arg(100'000)->Unit(benchmark::kMillisecond);
 
 	void bm_cpp_load_spheres(benchmark::State& state) {
-		const std::string source = tpbrt_bench::spheres(static_cast<std::size_t>(state.range(0)));
+		const std::string source = tpbrt_bench::spheres(static_cast<tpbrt::size_t>(state.range(0)));
 			for (auto _ : state) {
 				const auto scene = tpbrt::load_scene_from_memory(source);
 					if (!scene) {
@@ -63,10 +63,10 @@ namespace {
 
 	// region TRAVERSE_SHAPES
 	void bm_c_sum_radii(benchmark::State& state) {
-		const loaded_scene loaded		  = load_or_skip(state, tpbrt_bench::spheres(static_cast<std::size_t>(state.range(0))));
+		const loaded_scene loaded		  = load_or_skip(state, tpbrt_bench::spheres(static_cast<tpbrt::size_t>(state.range(0))));
 		const tpbrt_shapes_list_t& shapes = loaded.scene.native().shapes;
 			for (auto _ : state) {
-				float sum = 0.0f;
+				tpbrt::float_t sum = 0.0f;
 					for (tpbrt_size_t i = 0; i < shapes.count; ++i) {
 							switch (shapes.shapes[i].type) {
 							case TPBRT_SHAPE_TYPE_SPHERE:	sum += shapes.shapes[i].as.sphere.radius; break;
@@ -90,9 +90,9 @@ namespace {
 	overloaded(Fs...) -> overloaded<Fs...>;
 
 	void bm_cpp_sum_radii_visit(benchmark::State& state) {
-		const loaded_scene loaded = load_or_skip(state, tpbrt_bench::spheres(static_cast<std::size_t>(state.range(0))));
+		const loaded_scene loaded = load_or_skip(state, tpbrt_bench::spheres(static_cast<tpbrt::size_t>(state.range(0))));
 			for (auto _ : state) {
-				float sum = 0.0f;
+				tpbrt::float_t sum = 0.0f;
 					for (const tpbrt::shape shape : loaded.scene.shapes()) {
 						shape.visit(overloaded {
 							[&](const tpbrt::shape_sphere_params& p) { sum += p.radius(); },
@@ -109,9 +109,9 @@ namespace {
 	BENCHMARK(bm_cpp_sum_radii_visit)->Arg(100'000);
 
 	void bm_cpp_sum_radii_as(benchmark::State& state) {
-		const loaded_scene loaded = load_or_skip(state, tpbrt_bench::spheres(static_cast<std::size_t>(state.range(0))));
+		const loaded_scene loaded = load_or_skip(state, tpbrt_bench::spheres(static_cast<tpbrt::size_t>(state.range(0))));
 			for (auto _ : state) {
-				float sum = 0.0f;
+				tpbrt::float_t sum = 0.0f;
 					for (const tpbrt::shape shape : loaded.scene.shapes()) {
 							if (const auto sphere = shape.as_sphere()) { sum += sphere->radius(); }
 					}
@@ -125,10 +125,10 @@ namespace {
 
 	// region MESH_VERTICES
 	void bm_c_mesh_bounds(benchmark::State& state) {
-		const loaded_scene loaded	  = load_or_skip(state, tpbrt_bench::triangle_mesh(static_cast<std::size_t>(state.range(0))));
+		const loaded_scene loaded = load_or_skip(state, tpbrt_bench::triangle_mesh(static_cast<tpbrt::size_t>(state.range(0))));
 		const tpbrt_point3_array_t& p = loaded.scene.native().shapes.shapes[0].as.triangle_mesh.p;
 			for (auto _ : state) {
-				float max_x = 0.0f;
+				tpbrt::float_t max_x = 0.0f;
 					for (tpbrt_size_t i = 0; i < p.count; ++i) { max_x = p.data[i].x > max_x ? p.data[i].x : max_x; }
 				benchmark::DoNotOptimize(max_x);
 			}
@@ -138,10 +138,10 @@ namespace {
 	BENCHMARK(bm_c_mesh_bounds)->Arg(1'000'000);
 
 	void bm_cpp_mesh_bounds(benchmark::State& state) {
-		const loaded_scene loaded	= load_or_skip(state, tpbrt_bench::triangle_mesh(static_cast<std::size_t>(state.range(0))));
+		const loaded_scene loaded	= load_or_skip(state, tpbrt_bench::triangle_mesh(static_cast<tpbrt::size_t>(state.range(0))));
 		const tpbrt::point3_array p = loaded.scene.shapes()[0].as_triangle_mesh()->p();
 			for (auto _ : state) {
-				float max_x = 0.0f;
+				tpbrt::float_t max_x = 0.0f;
 					for (const tpbrt::point3 point : p) { max_x = point.x() > max_x ? point.x() : max_x; }
 				benchmark::DoNotOptimize(max_x);
 			}
@@ -152,19 +152,19 @@ namespace {
 	// endregion
 
 	// region LOOKUP_BY_NAME
-	std::vector<std::string> material_names(const std::size_t count) {
+	std::vector<std::string> material_names(const tpbrt::size_t count) {
 		std::vector<std::string> names;
 		names.reserve(count);
-			for (std::size_t i = 0; i < count; ++i) { names.push_back("mat" + std::to_string(i)); }
+			for (tpbrt::size_t i = 0; i < count; ++i) { names.push_back("mat" + std::to_string(i)); }
 		return names;
 	}
 
 	void bm_c_material_by_name(benchmark::State& state) {
-		const auto count							  = static_cast<std::size_t>(state.range(0));
+		const auto count							  = static_cast<tpbrt::size_t>(state.range(0));
 		const loaded_scene loaded					  = load_or_skip(state, tpbrt_bench::named_materials(count));
 		const auto names							  = material_names(count);
 		const tpbrt_materials_list_t* const materials = &loaded.scene.native().materials;
-		std::size_t i								  = 0;
+		tpbrt::size_t i								  = 0;
 			for (auto _ : state) {
 				const std::string& name		= names[i++ % count];
 				const tpbrt_material_t* out = nullptr;
@@ -177,11 +177,11 @@ namespace {
 	BENCHMARK(bm_c_material_by_name)->Arg(10)->Arg(10'000);
 
 	void bm_cpp_material_by_name(benchmark::State& state) {
-		const auto count					  = static_cast<std::size_t>(state.range(0));
+		const auto count					  = static_cast<tpbrt::size_t>(state.range(0));
 		const loaded_scene loaded			  = load_or_skip(state, tpbrt_bench::named_materials(count));
 		const auto names					  = material_names(count);
 		const tpbrt::materials_list materials = loaded.scene.materials();
-		std::size_t i						  = 0;
+		tpbrt::size_t i						  = 0;
 			for (auto _ : state) {
 				auto material = materials.at(names[i++ % count]);
 				benchmark::DoNotOptimize(material);

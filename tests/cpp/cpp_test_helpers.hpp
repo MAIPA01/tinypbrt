@@ -12,7 +12,7 @@
 namespace tpbrt {
 	/// @brief Readable result codes in gtest messages.
 	inline void print_to(const result res, std::ostream* const os) {
-		*os << static_cast<int>(res) << " (" << to_string(res) << ")";
+		*os << static_cast<tpbrt::int_t>(res) << " (" << to_string(res) << ")";
 	}
 } // namespace tpbrt
 

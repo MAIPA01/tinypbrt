@@ -8,7 +8,7 @@ using namespace tpbrt_test;
 
 TEST(params, parse_every_param_type) {
 	struct case_t {
-		const char* name;
+		const tpbrt_char_t* name;
 		tpbrt_param_type_t type;
 	};
 
@@ -41,7 +41,7 @@ TEST(params, parse_every_param_type) {
 }
 
 TEST(params, float_single_array_and_default) {
-	const Params p("\"float a\" 2.5 \"float b\" [ -1 ] \"float c\" [ 1 2 ]");
+	const test_params p("\"float a\" 2.5 \"float b\" [ -1 ] \"float c\" [ 1 2 ]");
 	ASSERT_EQ(p.error(), TPBRT_SUCCESS);
 
 	tpbrt_float_t v = 0.0f;
@@ -57,7 +57,7 @@ TEST(params, float_single_array_and_default) {
 }
 
 TEST(params, floats_array) {
-	const Params p("\"float values\" [ 1 2 3.5 ]");
+	const test_params p("\"float values\" [ 1 2 3.5 ]");
 	ASSERT_EQ(p.error(), TPBRT_SUCCESS);
 
 	tpbrt_float_array_t values;
@@ -70,7 +70,7 @@ TEST(params, floats_array) {
 }
 
 TEST(params, int_uint_bool) {
-	const Params p("\"integer i\" -3 \"integer u\" 4 \"bool t\" true \"bool f\" [ false ]");
+	const test_params p("\"integer i\" -3 \"integer u\" 4 \"bool t\" true \"bool f\" [ false ]");
 	ASSERT_EQ(p.error(), TPBRT_SUCCESS);
 
 	tpbrt_int_t i = 0;
@@ -90,7 +90,7 @@ TEST(params, int_uint_bool) {
 }
 
 TEST(params, string_is_unescaped_and_owned) {
-	const Params p("\"string filename\" \"dir\\\\a \\\"b\\\".png\"");
+	const test_params p("\"string filename\" \"dir\\\\a \\\"b\\\".png\"");
 	ASSERT_EQ(p.error(), TPBRT_SUCCESS);
 
 	tpbrt_string_t s;
@@ -100,7 +100,7 @@ TEST(params, string_is_unescaped_and_owned) {
 }
 
 TEST(params, string_default_is_a_copy) {
-	const Params p("");
+	const test_params p("");
 	ASSERT_EQ(p.error(), TPBRT_SUCCESS);
 
 	tpbrt_string_t s;
@@ -110,7 +110,7 @@ TEST(params, string_default_is_a_copy) {
 }
 
 TEST(params, string_required) {
-	const Params p("\"string type\" \"diffuse\"");
+	const test_params p("\"string type\" \"diffuse\"");
 	ASSERT_EQ(p.error(), TPBRT_SUCCESS);
 
 	tpbrt_string_t s;
@@ -123,7 +123,7 @@ TEST(params, string_required) {
 }
 
 TEST(params, strings_array) {
-	const Params p("\"string materials\" [ \"a\" \"b c\" ]");
+	const test_params p("\"string materials\" [ \"a\" \"b c\" ]");
 	ASSERT_EQ(p.error(), TPBRT_SUCCESS);
 
 	tpbrt_string_array_t names;
@@ -135,7 +135,7 @@ TEST(params, strings_array) {
 }
 
 TEST(params, point3) {
-	const Params p("\"point3 from\" [ 1 2 3 ] \"point3 P\" [ 0 0 0 1 0 0 0 1 0 ] \"point3 bad\" [ 1 2 ]");
+	const test_params p("\"point3 from\" [ 1 2 3 ] \"point3 P\" [ 0 0 0 1 0 0 0 1 0 ] \"point3 bad\" [ 1 2 ]");
 	ASSERT_EQ(p.error(), TPBRT_SUCCESS);
 
 	tpbrt_point3_t def;
@@ -160,7 +160,7 @@ TEST(params, point3) {
 
 TEST(params, spectrum_variants) {
 	/* clang-format off */
-	Params p(
+	test_params p(
 	  "\"spectrum w\" [ 300 .3 400 .6 500 .2 ] \"spectrum b\" \"metal-Cu-eta\" \"spectrum f\" \"my.spd\" "
 	  "\"blackbody t\" 3000 \"rgb c\" [ .1 .2 .3 ] \"float k\" 0.5 \"spectrum odd\" [ 300 .3 400 ]"
 	  );
@@ -216,7 +216,7 @@ TEST(params, spectrum_copy_keeps_constant) {
 }
 
 TEST(params, texture_values) {
-	Params p("\"float r\" 0.3 \"rgb c\" [ 1 0 0 ] \"spectrum s\" [ 400 1 700 1 ] \"texture t\" \"unknown\"");
+	test_params p("\"float r\" 0.3 \"rgb c\" [ 1 0 0 ] \"spectrum s\" [ 400 1 700 1 ] \"texture t\" \"unknown\"");
 	ASSERT_EQ(p.error(), TPBRT_SUCCESS);
 
 	constexpr tpbrt_textures_list_t NoTextures = {};
@@ -251,8 +251,8 @@ TEST(params, texture_values) {
 }
 
 TEST(params, extend_overwrites_and_append_missing_keeps) {
-	const Params a("\"float radius\" 1 \"float zmin\" -1");
-	const Params b("\"float radius\" 5 \"float zmax\" 2");
+	const test_params a("\"float radius\" 1 \"float zmin\" -1");
+	const test_params b("\"float radius\" 5 \"float zmax\" 2");
 	ASSERT_EQ(a.error(), TPBRT_SUCCESS);
 	ASSERT_EQ(b.error(), TPBRT_SUCCESS);
 

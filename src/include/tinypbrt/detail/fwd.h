@@ -467,9 +467,19 @@ extern "C" {
 	typedef struct tpbrt_image_t tpbrt_image_t;
 
 	typedef struct tpbrt_scene_images_t tpbrt_scene_images_t;
+
+	typedef struct tpbrt_texture_image_handle_t tpbrt_texture_image_handle_t;
+
+	typedef struct tpbrt_scene_texture_images_t tpbrt_scene_texture_images_t;
 #pragma endregion
 
 #pragma region LOAD_OPTIONS
+	/**
+	 * @brief Combination of tpbrt_load_option_flag_t values.
+	 * @ingroup load-options-public
+	 */
+	typedef tpbrt_uint_t tpbrt_load_option_flags_t;
+
 	typedef struct tpbrt_allocator_t tpbrt_allocator_t;
 
 	typedef struct tpbrt_load_options_t tpbrt_load_options_t;

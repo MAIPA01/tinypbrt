@@ -172,12 +172,22 @@ void tpbrt_free(void* const ptr) {
 }
 
 void tpbrt_memory_copy(void* const dst, const void* const src, const tpbrt_size_t size) {
+#if defined(__STDC_LIB_EXT1__) || defined(_MSC_VER)
+	(void)memcpy_s(dst, size, src, size);
+#else
+	// glibc, musl and macOS have no Annex K, compilers turn the loop into memcpy
 	tpbrt_byte_t* const to		   = dst;
 	const tpbrt_byte_t* const from = src;
 		for (tpbrt_size_t i = 0u; i < size; ++i) { to[i] = from[i]; }
+#endif
 }
 
 void tpbrt_memory_zero(void* const dst, const tpbrt_size_t size) {
+#if defined(__STDC_LIB_EXT1__)
+	(void)memset_s(dst, size, 0, size);
+#else
+	// MSVC has memcpy_s but no memset_s, compilers turn the loop into memset
 	tpbrt_byte_t* const to = dst;
 		for (tpbrt_size_t i = 0u; i < size; ++i) { to[i] = 0u; }
+#endif
 }

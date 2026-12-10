@@ -17,10 +17,10 @@ tpbrt_result_t tpbrt_object_instance_init(const tpbrt_string_t object_name, cons
 
 	instance->transform		 = transform;
 
-	const tpbrt_result_t err = tpbrt_objects_list_get_handle(objects, object_name, &instance->object);
-		if (err != TPBRT_SUCCESS) { tpbrt_object_instance_free(instance); }
+	const tpbrt_result_t res = tpbrt_objects_list_get_handle(objects, object_name, &instance->object);
+		if (res != TPBRT_SUCCESS) { tpbrt_object_instance_free(instance); }
 
-	return err;
+	return res;
 }
 
 void tpbrt_object_instance_free(tpbrt_object_instance_t* const instance) {

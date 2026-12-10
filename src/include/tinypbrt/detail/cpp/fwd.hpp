@@ -4,6 +4,7 @@
 
 #include <tinypbrt/detail/fwd.h>
 
+#include <cstddef>
 #include <cstdint>
 
 namespace tpbrt {
@@ -32,6 +33,11 @@ namespace tpbrt {
 	 * @ingroup common-cpp-public
 	 */
 	using uchar_t = tpbrt_uchar_t;
+	/**
+	 * @brief Raw byte (std::byte, not a number like tpbrt_byte_t): bytes of files and memory blocks.
+	 * @ingroup common-cpp-public
+	 */
+	using byte_t  = std::byte;
 
 	namespace detail {
 		/**
@@ -60,14 +66,25 @@ namespace tpbrt {
 	} // namespace detail
 
 	/**
-	 * @brief Generic C++ array view with type conversion.
-	 * @tparam Native Type of C library native array type.
+	 * @brief Generic C++ array with type conversion. The kind of array depends on Native:
+	 * - a C array structure ({ data, count } or a fixed C array): a view on the memory of the C library,
+	 * - std::span<const NativeElement>: a view on a pointer and a count that are not a C array structure,
+	 * - std::array<NativeElement, N>: an array that owns up to N elements made on the fly (e.g. computed by a function).
+	 * @tparam Native C array structure, std::span or std::array.
 	 * @tparam Element Desired array element type (if not the same as the native element type, transformation is performed).
-	 * @tparam DataField Pointer to field with data.
+	 * @tparam DataField Pointer to field with data (C array structures only).
 	 * @ingroup common-cpp-public
 	 */
 	template<class Native, class Element = void, auto DataField = nullptr>
 	struct array;
+
+	/**
+	 * @brief C++ wrapper for the handles of the C library with one index.
+	 * @tparam Native C handle structure.
+	 * @ingroup common-cpp-public
+	 */
+	template<class Native>
+	struct handle;
 
 	struct string;
 
@@ -85,6 +102,16 @@ namespace tpbrt {
 	 * @ingroup math-cpp-public
 	 */
 	using int_t						 = tpbrt_int_t;
+	/**
+	 * @copybrief tpbrt_short_t
+	 * @ingroup math-cpp-public
+	 */
+	using short_t					 = tpbrt_short_t;
+	/**
+	 * @copybrief tpbrt_ushort_t
+	 * @ingroup math-cpp-public
+	 */
+	using ushort_t					 = tpbrt_ushort_t;
 	/**
 	 * @copybrief tpbrt_uint_t
 	 * @ingroup math-cpp-public
@@ -241,12 +268,24 @@ namespace tpbrt {
 
 	struct transforms_list;
 
-	struct transform_handle;
+	/**
+	 * @brief C++ wrapper for tpbrt_transform_handle_t.
+	 * @ingroup transform-cpp-public
+	 */
+	using transform_handle = handle<tpbrt_transform_handle_t>;
 
 	struct transform_animated;
 #pragma endregion
 
 #pragma region TEXTURE
+	enum class texture_handle_value_type : uchar_t;
+	enum class texture_type : uchar_t;
+	enum class texture_class : uchar_t;
+	enum class texture_wrap : uchar_t;
+	enum class texture_filter : uchar_t;
+	enum class texture_encoding : uchar_t;
+	enum class texture_mapping : uchar_t;
+
 	/**
 	 * @copybrief tpbrt_texture_idx_t
 	 * @ingroup texture-cpp-public
@@ -266,6 +305,11 @@ namespace tpbrt {
 #pragma endregion
 
 #pragma region SHAPE
+	enum class shape_type : uchar_t;
+	enum class shape_curve_basis : uchar_t;
+	enum class shape_curve_degree : uchar_t;
+	enum class shape_curve_type : uchar_t;
+
 	struct shape;
 
 	struct shapes_list;
@@ -297,7 +341,11 @@ namespace tpbrt {
 	 */
 	inline constexpr auto ObjectInvalidIdx = TPBRT_OBJECT_IDX_INVALID;
 
-	struct object_handle;
+	/**
+	 * @brief C++ wrapper for tpbrt_object_handle_t.
+	 * @ingroup object-cpp-public
+	 */
+	using object_handle					   = handle<tpbrt_object_handle_t>;
 
 	struct object;
 
@@ -311,6 +359,9 @@ namespace tpbrt {
 #pragma endregion
 
 #pragma region MEDIA
+	enum class media_type : uchar_t;
+	enum class media_scattering_value : uchar_t;
+
 	/**
 	 * @copybrief tpbrt_media_idx_t
 	 * @ingroup media-cpp-public
@@ -324,12 +375,19 @@ namespace tpbrt {
 
 	struct medias_list;
 
-	struct media_handle;
+	/**
+	 * @brief C++ wrapper for tpbrt_media_handle_t.
+	 * @ingroup media-cpp-public
+	 */
+	using media_handle = handle<tpbrt_media_handle_t>;
 
 	struct media;
 #pragma endregion
 
 #pragma region MATERIAL
+	enum class material_type : uchar_t;
+	enum class material_bump_map_type : uchar_t;
+
 	/**
 	 * @copybrief tpbrt_material_idx_t
 	 * @ingroup material-cpp-public
@@ -341,7 +399,11 @@ namespace tpbrt {
 	 */
 	inline constexpr auto MaterialInvalidIdx = TPBRT_MATERIAL_IDX_INVALID;
 
-	struct material_handle;
+	/**
+	 * @brief C++ wrapper for tpbrt_material_handle_t.
+	 * @ingroup material-cpp-public
+	 */
+	using material_handle					 = handle<tpbrt_material_handle_t>;
 
 	struct material;
 
@@ -349,6 +411,9 @@ namespace tpbrt {
 #pragma endregion
 
 #pragma region LIGHT
+	enum class light_source_type : uchar_t;
+	enum class area_light_type : uchar_t;
+
 	struct light_source;
 
 	/**
@@ -363,7 +428,11 @@ namespace tpbrt {
 	inline constexpr auto AreaLightInvalidIdx = TPBRT_AREA_LIGHT_IDX_INVALID;
 
 
-	struct area_light_handle;
+	/**
+	 * @brief C++ wrapper for tpbrt_area_light_handle_t.
+	 * @ingroup light-cpp-public
+	 */
+	using area_light_handle					  = handle<tpbrt_area_light_handle_t>;
 
 	struct area_light;
 
@@ -373,18 +442,24 @@ namespace tpbrt {
 #pragma endregion
 
 #pragma region INTEGRATOR
+	enum class integrator_type : uchar_t;
 	struct integrator;
 #pragma endregion
 
 #pragma region FILTER
+	enum class filter_type : uchar_t;
 	struct filter;
 #pragma endregion
 
 #pragma region FILM
+	enum class film_type : uchar_t;
 	struct film;
 #pragma endregion
 
 #pragma region COLOR
+	enum class color_space : uchar_t;
+	enum class spectrum_builtin : uchar_t;
+
 	struct wavelength;
 
 	struct blackbody;
@@ -411,11 +486,64 @@ namespace tpbrt {
 #pragma endregion
 
 #pragma region CAMERA
+	enum class camera_type : uchar_t;
 	struct camera;
 #pragma endregion
 
+#pragma region IMAGE
+	/**
+	 * @copybrief tpbrt_image_idx_t
+	 * @ingroup image-cpp-public
+	 */
+	using image_idx_t					  = tpbrt_image_idx_t;
+	/**
+	 * @copybrief TPBRT_IMAGE_IDX_INVALID
+	 * @ingroup image-cpp-public
+	 */
+	inline constexpr auto ImageInvalidIdx = TPBRT_IMAGE_IDX_INVALID;
+
+	enum class image_format : uchar_t;
+	enum class image_channels : uchar_t;
+
+	struct image;
+
+	/**
+	 * @brief C++ wrapper for tpbrt_image_handle_t.
+	 * @ingroup image-cpp-public
+	 */
+	using image_handle		   = handle<tpbrt_image_handle_t>;
+	/**
+	 * @brief C++ wrapper for tpbrt_texture_image_handle_t.
+	 * @ingroup image-cpp-public
+	 */
+	using texture_image_handle = handle<tpbrt_texture_image_handle_t>;
+
+	struct scene_images;
+	struct scene_texture_images;
+#pragma endregion
+
+#pragma region EXTENSION
+	enum class scene_extension_type : uint_t;
+	struct scene_extension;
+#pragma endregion
+
+#pragma region LOAD_OPTIONS
+	/**
+	 * @copybrief tpbrt_load_option_flags_t
+	 * @ingroup load-options-cpp-public
+	 */
+	using load_option_flags_t = tpbrt_load_option_flags_t;
+	enum class load_option_flag : load_option_flags_t;
+	struct load_options;
+#pragma endregion
+
 #pragma region ACCELERATOR
+	enum class accelerator_type : uchar_t;
 	struct accelerator;
+#pragma endregion
+
+#pragma region RESULT
+	enum class result : uchar_t;
 #pragma endregion
 } // namespace tpbrt
 #endif // _TINYPBRT_FWD_HPP_

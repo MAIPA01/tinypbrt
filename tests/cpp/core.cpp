@@ -2,9 +2,11 @@
 #include <cpp_test_helpers.hpp>
 
 #include <algorithm>
+#include <array>
 #include <concepts>
 #include <iterator>
 #include <ranges>
+#include <span>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -33,6 +35,15 @@ static_assert(std::ranges::contiguous_range<tpbrt::float_array>, "identity array
 static_assert(std::random_access_iterator<tpbrt::shapes_list::iterator>);
 static_assert(std::same_as<std::ranges::range_value_t<tpbrt::shapes_list>, tpbrt::shape>);
 
+// tpbrt::array over a pointer and a count is a view, tpbrt::array over std::array owns its elements.
+using float_span_array	= tpbrt::array<std::span<const tpbrt::float_t>>;
+using owned_point_array = tpbrt::array<std::array<tpbrt_point3_t, 4>, tpbrt::point3>;
+static_assert(std::ranges::contiguous_range<float_span_array>);
+static_assert(std::ranges::borrowed_range<float_span_array>);
+static_assert(std::ranges::random_access_range<owned_point_array>);
+static_assert(!std::ranges::borrowed_range<owned_point_array>, "iterators of an owning array point into it");
+static_assert(std::same_as<std::ranges::range_value_t<owned_point_array>, tpbrt::point3>);
+
 // the scene owns the C memory
 static_assert(!std::copyable<tpbrt::scene>);
 static_assert(std::movable<tpbrt::scene>);
@@ -45,8 +56,8 @@ static_assert(!std::same_as<tpbrt::texture_mapping_spherical_params, tpbrt::text
 static_assert(!std::same_as<tpbrt::blackbody, tpbrt::float_t>);
 
 TEST(cpp_string, compares_characters_not_pointers) {
-	constexpr char AText[] = "glass";
-	constexpr char BText[] = "glass";
+	constexpr tpbrt::char_t AText[] = "glass";
+	constexpr tpbrt::char_t BText[] = "glass";
 	const tpbrt_string_t a_native { .data = AText, .size = 5 };
 	const tpbrt_string_t b_native { .data = BText, .size = 5 };
 	constexpr tpbrt_string_t CNative { .data = "gold", .size = 4 };
@@ -86,13 +97,15 @@ TEST(cpp_array, indexing_iteration_and_bounds) {
 	EXPECT_FLOAT_EQ(shapes.at(2)->as_sphere()->radius(), 3.0f);
 	EXPECT_EQ(shapes.at(3).get_error(), tpbrt::result::IndexOutOfRange);
 
-	std::vector<float> radii;
+	std::vector<tpbrt::float_t> radii;
 		for (const tpbrt::shape shape : shapes) { radii.push_back(shape.as_sphere()->radius()); }
-	const std::vector<float> expected_radii { 1.0f, 2.0f, 3.0f };
+	const std::vector<tpbrt::float_t> expected_radii { 1.0f, 2.0f, 3.0f };
 	EXPECT_EQ(radii, expected_radii);
 
 	// iterators work with the standard algorithms, also when the array object is a temporary (borrowed range)
-	const auto it = std::ranges::find_if(s.shapes(), [](const tpbrt::shape shape) { return shape.as_sphere()->radius() > 1.5f; });
+	constexpr tpbrt::float_t MinRadius = 1.5f;
+	const auto it =
+	  std::ranges::find_if(s.shapes(), [](const tpbrt::shape shape) { return shape.as_sphere()->radius() > MinRadius; });
 	ASSERT_NE(it, s.shapes().end());
 	EXPECT_FLOAT_EQ((*it).as_sphere()->radius(), 2.0f);
 	EXPECT_EQ(std::ranges::distance(s.shapes()), 3);
@@ -122,7 +135,7 @@ TEST(cpp_array, fixed_size_c_arrays) {
 }
 
 TEST(cpp_result, value_and_error) {
-	constexpr tpbrt::expected<int> Ok = 5;
+	constexpr tpbrt::expected<tpbrt::int_t> Ok = 5;
 	EXPECT_TRUE(Ok.has_value());
 	EXPECT_TRUE(static_cast<bool>(Ok));
 	EXPECT_EQ(*Ok, 5);
@@ -130,7 +143,7 @@ TEST(cpp_result, value_and_error) {
 	EXPECT_EQ(Ok.get_error(), tpbrt::result::Success);
 	EXPECT_EQ(Ok.value_or(7), 5);
 
-	constexpr tpbrt::expected<int> Failed = tpbrt::result::NotFound;
+	constexpr tpbrt::expected<tpbrt::int_t> Failed = tpbrt::result::NotFound;
 	EXPECT_FALSE(Failed.has_value());
 	EXPECT_FALSE(static_cast<bool>(Failed));
 	EXPECT_EQ(Failed.get_error(), tpbrt::result::NotFound);
@@ -149,10 +162,24 @@ TEST(cpp_error, messages) {
 	EXPECT_EQ(tpbrt::to_string(tpbrt::result::Success), "Success");
 	EXPECT_EQ(tpbrt::to_string(tpbrt::result::ParamTypeMismatch),
 	  "Parameter is declared with a different type than expected (e.g. \"string radius\" instead of \"float radius\")");
-		for (int code = 0; code < static_cast<int>(tpbrt::result::MaxNum); ++code) {
+		for (tpbrt::int_t code = 0; code < static_cast<tpbrt::int_t>(tpbrt::result::MaxNum); ++code) {
 			EXPECT_FALSE(tpbrt::to_string(static_cast<tpbrt::result>(code)).empty()) << code;
 		}
 	// C and C++ error codes are the same values
-	EXPECT_EQ(static_cast<int>(tpbrt::result::InvalidScatteringBuiltin), TPBRT_ERROR_INVALID_SCATTERING_BUILTIN);
-	EXPECT_EQ(static_cast<int>(tpbrt::result::MaxNum), TPBRT_RESULT_MAX_NUM);
+	EXPECT_EQ(static_cast<tpbrt::int_t>(tpbrt::result::InvalidScatteringBuiltin), TPBRT_ERROR_INVALID_SCATTERING_BUILTIN);
+	EXPECT_EQ(static_cast<tpbrt::int_t>(tpbrt::result::MaxNum), TPBRT_RESULT_MAX_NUM);
+}
+
+TEST(cpp_core, arrays_made_on_the_fly) {
+	static constexpr std::array<tpbrt::float_t, 3> Values = { 1.0f, 2.0f, 3.0f };
+
+	constexpr tpbrt::array<std::span<const tpbrt::float_t>> view(Values.data(), Values.size());
+	EXPECT_EQ(view.size(), Values.size());
+	EXPECT_EQ(view[1], Values[1]);
+	EXPECT_TRUE(tpbrt::array<std::span<const tpbrt::float_t>>(nullptr, Values.size()).empty());
+
+	constexpr tpbrt::array<std::array<tpbrt::float_t, Values.size()>> Owned(Values, 2);
+	static_assert(Owned.size() == 2 && Owned.back() == Values[1], "only the first count elements are used");
+	EXPECT_EQ(Owned.at(2).get_error(), tpbrt::result::IndexOutOfRange);
+	EXPECT_TRUE(std::ranges::equal(Owned, view.to_span().first(2)));
 }

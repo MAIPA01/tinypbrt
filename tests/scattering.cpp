@@ -9,7 +9,7 @@
 using namespace tpbrt_test;
 
 namespace {
-	const tpbrt_material_t& last_material(const Scene& s) {
+	const tpbrt_material_t& last_material(const test_scene& s) {
 		EXPECT_GE(s->materials.count, 1u);
 		return s->materials.materials[s->materials.count - 1u];
 	}
@@ -19,7 +19,7 @@ namespace {
 		return h.as.spectrum;
 	}
 
-	void expect_rgb(const tpbrt_spectrum_t& sp, const float r, const float g, const float b) {
+	void expect_rgb(const tpbrt_spectrum_t& sp, const tpbrt_float_t r, const tpbrt_float_t g, const tpbrt_float_t b) {
 		ASSERT_EQ(sp.type, TPBRT_SPECTRUM_TYPE_RGB);
 		EXPECT_FLOAT_EQ(sp.as.rgb.r, r);
 		EXPECT_FLOAT_EQ(sp.as.rgb.g, g);
@@ -28,7 +28,7 @@ namespace {
 } // namespace
 
 TEST(scattering, subsurface_without_name_uses_default_sigma) {
-	const Scene s("WorldBegin\nMaterial \"subsurface\"\n");
+	const test_scene s("WorldBegin\nMaterial \"subsurface\"\n");
 	ASSERT_TRUE(s.ok()) << s.error();
 	const tpbrt_material_subsurface_scattering_t& sc = last_material(s).as.subsurface.scattering;
 	ASSERT_EQ(sc.type, TPBRT_MATERIAL_SUBSURFACE_SCATTERING_VALUE_SIGMA);
@@ -40,7 +40,7 @@ TEST(scattering, subsurface_without_name_uses_default_sigma) {
 }
 
 TEST(scattering, subsurface_sigma_a_and_sigma_s_are_separate) {
-	const Scene s("WorldBegin\nMaterial \"subsurface\" \"rgb sigma_a\" [ 1 2 3 ] \"rgb sigma_s\" [ 4 5 6 ]\n");
+	const test_scene s("WorldBegin\nMaterial \"subsurface\" \"rgb sigma_a\" [ 1 2 3 ] \"rgb sigma_s\" [ 4 5 6 ]\n");
 	ASSERT_TRUE(s.ok()) << s.error();
 	const tpbrt_material_subsurface_scattering_t& sc = last_material(s).as.subsurface.scattering;
 	ASSERT_EQ(sc.type, TPBRT_MATERIAL_SUBSURFACE_SCATTERING_VALUE_SIGMA);
@@ -51,7 +51,7 @@ TEST(scattering, subsurface_sigma_a_and_sigma_s_are_separate) {
 }
 
 TEST(scattering, subsurface_named_builtin) {
-	const Scene s("WorldBegin\nMaterial \"subsurface\" \"string name\" \"Head & Shoulders Shampoo\"\n");
+	const test_scene s("WorldBegin\nMaterial \"subsurface\" \"string name\" \"Head & Shoulders Shampoo\"\n");
 	ASSERT_TRUE(s.ok()) << s.error();
 	const tpbrt_material_subsurface_scattering_t& sc = last_material(s).as.subsurface.scattering;
 	ASSERT_EQ(sc.type, TPBRT_MATERIAL_SUBSURFACE_SCATTERING_VALUE_BUILTIN);
@@ -60,25 +60,25 @@ TEST(scattering, subsurface_named_builtin) {
 
 TEST(scattering, subsurface_empty_name_is_not_a_builtin) {
 	// pbrt-v4: `if (!name.empty())` - an empty name falls back to sigma_a / sigma_s
-	const Scene s("WorldBegin\nMaterial \"subsurface\" \"string name\" \"\"\n");
+	const test_scene s("WorldBegin\nMaterial \"subsurface\" \"string name\" \"\"\n");
 	ASSERT_TRUE(s.ok()) << s.error();
 	EXPECT_EQ(last_material(s).as.subsurface.scattering.type, TPBRT_MATERIAL_SUBSURFACE_SCATTERING_VALUE_SIGMA);
 }
 
 TEST(scattering, subsurface_unknown_name_is_an_error) {
-	EXPECT_EQ(Scene("WorldBegin\nMaterial \"subsurface\" \"string name\" \"Lava\"\n").error(),
+	EXPECT_EQ(test_scene("WorldBegin\nMaterial \"subsurface\" \"string name\" \"Lava\"\n").error(),
 	  TPBRT_ERROR_INVALID_SCATTERING_BUILTIN);
 }
 
 TEST(scattering, named_subsurface_material) {
-	const Scene s("WorldBegin\nMakeNamedMaterial \"skin\" \"string type\" \"subsurface\" \"string name\" \"Skin1\"\n");
+	const test_scene s("WorldBegin\nMakeNamedMaterial \"skin\" \"string type\" \"subsurface\" \"string name\" \"Skin1\"\n");
 	ASSERT_TRUE(s.ok()) << s.error();
 	EXPECT_EQ(last_material(s).as.subsurface.scattering.as.builtin, TPBRT_SCATTERING_BUILTIN_SKIN_1);
 }
 
 TEST(scattering, media_preset) {
 	// clang-format off
-	const Scene s("MakeNamedMedium \"m\" \"string type\" \"homogeneous\" \"string preset\" \"Pacific Ocean Surface Water\"\n"
+	const test_scene s("MakeNamedMedium \"m\" \"string type\" \"homogeneous\" \"string preset\" \"Pacific Ocean Surface Water\"\n"
 				  "MakeNamedMedium \"g\" \"string type\" \"uniformgrid\" \"string preset\" \"Ketchup\"\n"
 				  "  \"integer nx\" 1 \"integer ny\" 1 \"integer nz\" 1 \"float density\" [ 1 ]\n"
 				  "WorldBegin\n");
@@ -95,7 +95,7 @@ TEST(scattering, media_preset) {
 
 TEST(scattering, media_sigma_and_empty_preset) {
 	// clang-format off
-	const Scene s("MakeNamedMedium \"m\" \"string type\" \"homogeneous\" \"string preset\" \"\"\n"
+	const test_scene s("MakeNamedMedium \"m\" \"string type\" \"homogeneous\" \"string preset\" \"\"\n"
 				  "  \"rgb sigma_a\" [ 1 2 3 ] \"rgb sigma_s\" [ 4 5 6 ]\nWorldBegin\n");
 	// clang-format on
 	ASSERT_TRUE(s.ok()) << s.error();
@@ -108,29 +108,29 @@ TEST(scattering, media_sigma_and_empty_preset) {
 }
 
 TEST(scattering, every_builtin_name_parses) {
-	static const char* const NAMES[] = { "Apple", "Chicken1", "Chicken2", "Cream", "Ketchup", "Marble", "Potato", "Skimmilk",
-		"Skin1", "Skin2", "Spectralon", "Wholemilk", "Lowfat Milk", "Reduced Milk", "Regular Milk", "Espresso",
+	static const tpbrt_char_t* const NAMES[] = { "Apple", "Chicken1", "Chicken2", "Cream", "Ketchup", "Marble", "Potato",
+		"Skimmilk", "Skin1", "Skin2", "Spectralon", "Wholemilk", "Lowfat Milk", "Reduced Milk", "Regular Milk", "Espresso",
 		"Mint Mocha Coffee", "Lowfat Soy Milk", "Regular Soy Milk", "Lowfat Chocolate Milk", "Regular Chocolate Milk", "Coke",
 		"Pepsi", "Sprite", "Gatorade", "Chardonnay", "White Zinfandel", "Merlot", "Budweiser Beer", "Coors Light Beer", "Clorox",
 		"Apple Juice", "Cranberry Juice", "Grape Juice", "Ruby Grapefruit Juice", "White Grapefruit Juice", "Shampoo",
 		"Strawberry Shampoo", "Head & Shoulders Shampoo", "Lemon Tea Powder", "Orange Powder", "Pink Lemonade Powder",
 		"Cappuccino Powder", "Salt Powder", "Sugar Powder", "Suisse Mocha Powder", "Pacific Ocean Surface Water" };
 	static_assert(std::size(NAMES) == TPBRT_SCATTERING_BUILTIN_MAX_NUM, "pbrt-v4 has 47 measured media");
-		for (size_t i = 0; i < TPBRT_SCATTERING_BUILTIN_MAX_NUM; ++i) {
-			const Scene s(std::string("WorldBegin\nMaterial \"subsurface\" \"string name\" \"") + NAMES[i] + "\"\n");
+		for (tpbrt_size_t i = 0; i < TPBRT_SCATTERING_BUILTIN_MAX_NUM; ++i) {
+			const test_scene s(std::string("WorldBegin\nMaterial \"subsurface\" \"string name\" \"") + NAMES[i] + "\"\n");
 			ASSERT_TRUE(s.ok()) << NAMES[i] << ": " << s.error();
-			EXPECT_EQ(static_cast<size_t>(last_material(s).as.subsurface.scattering.as.builtin), i) << NAMES[i];
+			EXPECT_EQ(static_cast<tpbrt_size_t>(last_material(s).as.subsurface.scattering.as.builtin), i) << NAMES[i];
 		}
 }
 
 TEST(scattering, coord_sys_transform_uses_the_stored_system) {
 	// regression: tpbrt_coord_system_map_get returns tpbrt_result_t (TPBRT_SUCCESS == 0 == TPBRT_FALSE)
-	const Scene s("WorldBegin\n"
-				  "Translate 1 2 3\n"
-				  "CoordinateSystem \"a\"\n"
-				  "Identity\n"
-				  "CoordSysTransform \"a\"\n"
-				  "Shape \"sphere\"\n");
+	const test_scene s("WorldBegin\n"
+					   "Translate 1 2 3\n"
+					   "CoordinateSystem \"a\"\n"
+					   "Identity\n"
+					   "CoordSysTransform \"a\"\n"
+					   "Shape \"sphere\"\n");
 	ASSERT_TRUE(s.ok()) << s.error();
 	ASSERT_EQ(s->shapes.count, 1u);
 }
@@ -143,8 +143,8 @@ namespace {
 		return options;
 	}
 
-	void expect_rgb_near(const tpbrt_spectrum_t& sp, const float r, const float g, const float b) {
-		constexpr float Eps = 1e-3f;
+	void expect_rgb_near(const tpbrt_spectrum_t& sp, const tpbrt_float_t r, const tpbrt_float_t g, const tpbrt_float_t b) {
+		constexpr tpbrt_float_t Eps = 1e-3f;
 		ASSERT_EQ(sp.type, TPBRT_SPECTRUM_TYPE_RGB);
 		EXPECT_NEAR(sp.as.rgb.r, r, Eps);
 		EXPECT_NEAR(sp.as.rgb.g, g, Eps);
@@ -155,8 +155,8 @@ namespace {
 /// NOLINTBEGIN(readability-magic-numbers)
 TEST(scattering, resolve_media_preset) {
 	const tpbrt_load_options_t options = resolve_scattering();
-	const Scene s("MakeNamedMedium \"m\" \"string type\" \"homogeneous\" \"string preset\" \"Apple\" \"float g\" 0.5\n"
-				  "WorldBegin\n",
+	const test_scene s("MakeNamedMedium \"m\" \"string type\" \"homogeneous\" \"string preset\" \"Apple\" \"float g\" 0.5\n"
+					   "WorldBegin\n",
 	  &options);
 	ASSERT_TRUE(s.ok()) << s.error();
 	const tpbrt_media_homogeneous_params_t& m = s->medias.medias[0].as.homogeneous;
@@ -169,7 +169,7 @@ TEST(scattering, resolve_media_preset) {
 
 TEST(scattering, resolve_subsurface_name_sets_g_to_zero) {
 	const tpbrt_load_options_t options = resolve_scattering();
-	const Scene s("WorldBegin\nMaterial \"subsurface\" \"string name\" \"Skin1\" \"float g\" 0.7\n", &options);
+	const test_scene s("WorldBegin\nMaterial \"subsurface\" \"string name\" \"Skin1\" \"float g\" 0.7\n", &options);
 	ASSERT_TRUE(s.ok()) << s.error();
 	const tpbrt_material_subsurface_params_t& m = last_material(s).as.subsurface;
 	ASSERT_EQ(m.scattering.type, TPBRT_MATERIAL_SUBSURFACE_SCATTERING_VALUE_SIGMA);
@@ -181,8 +181,8 @@ TEST(scattering, resolve_subsurface_name_sets_g_to_zero) {
 
 TEST(scattering, resolve_converts_srgb_to_the_color_space) {
 	const tpbrt_load_options_t options = resolve_scattering();
-	const Scene s("ColorSpace \"rec2020\"\n"
-				  "MakeNamedMedium \"m\" \"string type\" \"homogeneous\" \"string preset\" \"Apple\"\nWorldBegin\n",
+	const test_scene s("ColorSpace \"rec2020\"\n"
+					   "MakeNamedMedium \"m\" \"string type\" \"homogeneous\" \"string preset\" \"Apple\"\nWorldBegin\n",
 	  &options);
 	ASSERT_TRUE(s.ok()) << s.error();
 	// BT.709 to BT.2020 (both D65): [0.6274 0.3293 0.0433; 0.0691 0.9195 0.0114; 0.0164 0.0880 0.8956]
@@ -192,8 +192,8 @@ TEST(scattering, resolve_converts_srgb_to_the_color_space) {
 TEST(scattering, resolve_with_rgb_conversion) {
 	tpbrt_load_options_t options = resolve_scattering();
 	options.flags |= TPBRT_LOAD_OPTION_FLAG_CONVERT_SPECTRA_TO_RGB;
-	const Scene s("MakeNamedMedium \"m\" \"string type\" \"uniformgrid\" \"string preset\" \"Ketchup\"\n"
-				  "  \"integer nx\" 1 \"integer ny\" 1 \"integer nz\" 1 \"float density\" [ 1 ]\nWorldBegin\n",
+	const test_scene s("MakeNamedMedium \"m\" \"string type\" \"uniformgrid\" \"string preset\" \"Ketchup\"\n"
+					   "  \"integer nx\" 1 \"integer ny\" 1 \"integer nz\" 1 \"float density\" [ 1 ]\nWorldBegin\n",
 	  &options);
 	ASSERT_TRUE(s.ok()) << s.error();
 	const tpbrt_media_scattering_t& sc = s->medias.medias[0].as.uniform_grid.scattering;

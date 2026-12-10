@@ -136,6 +136,7 @@ if (TINYPBRT_BUILD_CPP_WRAPPER AND TARGET tinypbrt_cpp AND NOT TINYPBRT_INSTALL_
 
     if (TARGET tinypbrt_static)
         target_link_libraries(${CPP_TARGET_TEST} PRIVATE tinypbrt_static gtest_main)
+        tinypbrt_link_mstd(${CPP_TARGET_TEST} PRIVATE)
     else()
         target_link_libraries(${CPP_TARGET_TEST} PRIVATE tinypbrt::tinypbrt_cpp gtest_main)
     endif()

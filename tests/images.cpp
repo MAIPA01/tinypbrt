@@ -17,7 +17,7 @@ namespace {
 	/* clang-format off */
 	// test files made with zlib (PNG), by hand (HDR, PFM) and with tinyexr (EXR)
 	// 2x1 RGB 8 bit: (255, 0, 0), (0, 128, 255)
-	const unsigned char Rgb8Png[] = {
+	const tpbrt_uchar_t Rgb8Png[] = {
 		0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52, 0x00, 0x00, 0x00, 0x02,
 		0x00, 0x00, 0x00, 0x01, 0x08, 0x02, 0x00, 0x00, 0x00, 0x7b, 0x40, 0xe8, 0xdd, 0x00, 0x00, 0x00, 0x0f, 0x49, 0x44, 0x41,
 		0x54, 0x78, 0xda, 0x63, 0xf8, 0xcf, 0xc0, 0xc0, 0xd0, 0xf0, 0x1f, 0x00, 0x08, 0x00, 0x02, 0x7f, 0x25, 0x3e, 0xfc, 0x09,
@@ -25,7 +25,7 @@ namespace {
 	};
 
 	// 1x1 gray 16 bit: 32768
-	const unsigned char Gray16Png[] = {
+	const tpbrt_uchar_t Gray16Png[] = {
 		0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52, 0x00, 0x00, 0x00, 0x01,
 		0x00, 0x00, 0x00, 0x01, 0x10, 0x00, 0x00, 0x00, 0x00, 0x6a, 0xee, 0x47, 0x16, 0x00, 0x00, 0x00, 0x0b, 0x49, 0x44, 0x41,
 		0x54, 0x78, 0xda, 0x63, 0x68, 0x60, 0x00, 0x00, 0x01, 0x03, 0x00, 0x81, 0xad, 0xe8, 0xb2, 0x74, 0x00, 0x00, 0x00, 0x00,
@@ -33,7 +33,7 @@ namespace {
 	};
 
 	// 1x1 RGBA 8 bit: (128, 64, 255, 128)
-	const unsigned char Rgba8Png[] = {
+	const tpbrt_uchar_t Rgba8Png[] = {
 		0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52, 0x00, 0x00, 0x00, 0x01,
 		0x00, 0x00, 0x00, 0x01, 0x08, 0x06, 0x00, 0x00, 0x00, 0x1f, 0x15, 0xc4, 0x89, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x44, 0x41,
 		0x54, 0x78, 0xda, 0x63, 0x68, 0x70, 0xf8, 0xdf, 0x00, 0x00, 0x05, 0x43, 0x02, 0x40, 0x9f, 0xc3, 0xd7, 0x1c, 0x00, 0x00,
@@ -41,25 +41,25 @@ namespace {
 	};
 
 	// 1x1 Radiance RGBE (128, 64, 32, 129): (m + 0.5) / 256 * 2^(129 - 128)
-	const unsigned char OneHdr[] = {
+	const tpbrt_uchar_t OneHdr[] = {
 		0x23, 0x3f, 0x52, 0x41, 0x44, 0x49, 0x41, 0x4e, 0x43, 0x45, 0x0a, 0x46, 0x4f, 0x52, 0x4d, 0x41, 0x54, 0x3d, 0x33, 0x32,
 		0x2d, 0x62, 0x69, 0x74, 0x5f, 0x72, 0x6c, 0x65, 0x5f, 0x72, 0x67, 0x62, 0x65, 0x0a, 0x0a, 0x2d, 0x59, 0x20, 0x31, 0x20,
 		0x2b, 0x58, 0x20, 0x31, 0x0a, 0x80, 0x40, 0x20, 0x81,
 	};
 
 	// 1x2 gray little endian PFM, bottom 2, top 1
-	const unsigned char LePfm[] = {
+	const tpbrt_uchar_t LePfm[] = {
 		0x50, 0x66, 0x0a, 0x31, 0x20, 0x32, 0x0a, 0x2d, 0x31, 0x2e, 0x30, 0x0a, 0x00, 0x00, 0x00, 0x40, 0x00, 0x00, 0x80, 0x3f,
 	};
 
 	// 1x1 RGB big endian PFM: (0.25, 0.5, 4)
-	const unsigned char BePfm[] = {
+	const tpbrt_uchar_t BePfm[] = {
 		0x50, 0x46, 0x0a, 0x31, 0x20, 0x31, 0x0a, 0x31, 0x2e, 0x30, 0x0a, 0x3e, 0x80, 0x00, 0x00, 0x3f, 0x00, 0x00, 0x00, 0x40,
 		0x80, 0x00, 0x00,
 	};
 
 	// 2x1 float RGBA EXR: (0.5, 1.5, 2.5, 1), (-1, 0, 8, 0.25)
-	const unsigned char RgbaExr[] = {
+	const tpbrt_uchar_t RgbaExr[] = {
 		0x76, 0x2f, 0x31, 0x01, 0x02, 0x00, 0x00, 0x00, 0x63, 0x68, 0x61, 0x6e, 0x6e, 0x65, 0x6c, 0x73, 0x00, 0x63, 0x68, 0x6c,
 		0x69, 0x73, 0x74, 0x00, 0x49, 0x00, 0x00, 0x00, 0x41, 0x00, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00,
 		0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x42, 0x00, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00,
@@ -81,7 +81,7 @@ namespace {
 		0x00, 0x00, 0x41, 0x00, 0x00, 0xc0, 0x3f, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x3f, 0x00, 0x00, 0x80, 0xbf,
 	};
 	// 3x2 half BGR EXR with ZIP compression: pixel (x, y) = (x, y, x + y / 2)
-	const unsigned char ZipExr[] = {
+	const tpbrt_uchar_t ZipExr[] = {
 		0x76, 0x2f, 0x31, 0x01, 0x02, 0x00, 0x00, 0x00, 0x63, 0x68, 0x61, 0x6e, 0x6e, 0x65, 0x6c, 0x73, 0x00, 0x63, 0x68, 0x6c,
 		0x69, 0x73, 0x74, 0x00, 0x37, 0x00, 0x00, 0x00, 0x42, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00,
 		0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x47, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00,
@@ -102,7 +102,7 @@ namespace {
 		0x45, 0x5b, 0x73, 0x75, 0x43, 0x83, 0xcb, 0x9e, 0x16, 0x00, 0x3e, 0x12, 0x11, 0xc1,
 	};
 	// 2x2 luminance (Y = 0.5) and chroma subsampled 2x2 (RY = BY = 0), half, PIZ
-	const unsigned char YcExr[] = {
+	const tpbrt_uchar_t YcExr[] = {
 		0x76, 0x2f, 0x31, 0x01, 0x02, 0x00, 0x00, 0x00, 0x63, 0x68, 0x61, 0x6e, 0x6e, 0x65, 0x6c, 0x73, 0x00, 0x63, 0x68, 0x6c,
 		0x69, 0x73, 0x74, 0x00, 0x39, 0x00, 0x00, 0x00, 0x42, 0x59, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02,
 		0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x52, 0x59, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x00,
@@ -123,7 +123,7 @@ namespace {
 		0x38, 0x00, 0x38,
 	};
 	// 2x1 one float channel Y (0.25, 3), RLE
-	const unsigned char GrayExr[] = {
+	const tpbrt_uchar_t GrayExr[] = {
 		0x76, 0x2f, 0x31, 0x01, 0x02, 0x00, 0x00, 0x00, 0x63, 0x68, 0x61, 0x6e, 0x6e, 0x65, 0x6c, 0x73, 0x00, 0x63, 0x68, 0x6c,
 		0x69, 0x73, 0x74, 0x00, 0x13, 0x00, 0x00, 0x00, 0x59, 0x00, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00,
 		0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x63, 0x6f, 0x6d, 0x70, 0x72, 0x65, 0x73, 0x73, 0x69, 0x6f, 0x6e, 0x00, 0x63,
@@ -142,7 +142,7 @@ namespace {
 		0x40,
 	};
 	// 3x3 tiled (2x2 tiles) uint RGB, ZIP: R = x, G = y, B = 7
-	const unsigned char TiledExr[] = {
+	const tpbrt_uchar_t TiledExr[] = {
 		0x76, 0x2f, 0x31, 0x01, 0x02, 0x02, 0x00, 0x00, 0x63, 0x68, 0x61, 0x6e, 0x6e, 0x65, 0x6c, 0x73, 0x00, 0x63, 0x68, 0x6c,
 		0x69, 0x73, 0x74, 0x00, 0x37, 0x00, 0x00, 0x00, 0x42, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00,
 		0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x47, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00,
@@ -191,7 +191,7 @@ namespace {
 			write("tiled.exr", TiledExr, sizeof(TiledExr));
 		}
 
-		void write(const std::string& name, const unsigned char* const data, const std::size_t size) const {
+		void write(const std::string& name, const tpbrt_uchar_t* const data, const tpbrt_size_t size) const {
 			_dir.write(name, std::string(reinterpret_cast<const char*>(data), size));
 		}
 
@@ -200,16 +200,16 @@ namespace {
 		std::string path() const { return _dir.path(); }
 
 	private:
-		TempDir _dir;
+		temp_dir _dir;
 	};
 
-	/// Scene loaded from the image directory with the given flags.
-	Scene load(const image_files& files, const std::string& world, const tpbrt_uint_t flags,
+	/// test_scene loaded from the image directory with the given flags.
+	test_scene load(const image_files& files, const std::string& world, const tpbrt_uint_t flags,
 	  const tpbrt_allocator_t* const allocator = nullptr) {
 		tpbrt_load_options_t options = TPBRT_LOAD_OPTIONS_INIT;
 		options.flags				 = flags;
 		options.allocator			 = allocator;
-		return Scene("Camera \"perspective\"\nWorldBegin\n" + world, &options, files.path().c_str());
+		return test_scene("Camera \"perspective\"\nWorldBegin\n" + world, &options, files.path().c_str());
 	}
 
 	const tpbrt_scene_images_t* images_of(const tpbrt_scene_t& scene) {
@@ -225,20 +225,22 @@ namespace {
 	template<typename T>
 	std::vector<T> values_of(const tpbrt_image_t& image) {
 		const T* data;
-			if constexpr (std::is_same_v<T, std::uint8_t>) { data = image.u8_pixels; }
-			else if constexpr (std::is_same_v<T, std::uint16_t>) { data = image.u16_pixels; }
+			if constexpr (std::is_same_v<T, tpbrt_uchar_t>) { data = image.u8_pixels; }
+			else if constexpr (std::is_same_v<T, tpbrt_ushort_t>) { data = image.u16_pixels; }
 			else { data = image.f32_pixels; }
-		return std::vector<T>(data, data + static_cast<std::size_t>(image.width) * image.height * image.channels);
+		return std::vector<T>(data, data + static_cast<tpbrt_size_t>(image.width) * image.height * image.channels);
 	}
 
 	// the values as vectors (a braced list inside a test macro needs a function call around it)
-	std::vector<std::uint8_t> u8s(const std::initializer_list<std::uint8_t> values) { return values; }
+	std::vector<tpbrt_uchar_t> u8s(const std::initializer_list<tpbrt_uchar_t> values) { return values; }
 
-	std::vector<std::uint16_t> u16s(const std::initializer_list<std::uint16_t> values) { return values; }
+	std::vector<tpbrt_ushort_t> u16s(const std::initializer_list<tpbrt_ushort_t> values) { return values; }
 
-	std::vector<float> f32s(const std::initializer_list<float> values) { return values; }
+	std::vector<tpbrt_float_t> f32s(const std::initializer_list<tpbrt_float_t> values) { return values; }
 
-	float srgb_to_linear(const float v) { return v <= 0.04045f ? v / 12.92f : std::pow((v + 0.055f) / 1.055f, 2.4f); }
+	tpbrt_float_t srgb_to_linear(const tpbrt_float_t v) {
+		return v <= 0.04045f ? v / 12.92f : std::pow((v + 0.055f) / 1.055f, 2.4f);
+	}
 
 	bool images_supported() { return (tpbrt_supported_load_option_flags() & TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES) != 0u; }
 
@@ -246,7 +248,7 @@ namespace {
 	constexpr tpbrt_uint_t ConvertLinear = TPBRT_LOAD_OPTION_FLAG_CONVERT_IMAGES_TO_LINEAR;
 	constexpr tpbrt_uint_t ApplyParams	 = TPBRT_LOAD_OPTION_FLAG_APPLY_IMAGE_TEXTURE_PARAMS;
 	constexpr tpbrt_uint_t Generate		 = TPBRT_LOAD_OPTION_FLAG_GENERATE_TEXTURE_IMAGES;
-	constexpr float Eps					 = 1e-6f;
+	constexpr tpbrt_float_t Eps			 = 1e-6f;
 
 	const tpbrt_scene_texture_images_t* texture_images_of(const tpbrt_scene_t& scene) {
 		return reinterpret_cast<const tpbrt_scene_texture_images_t*>(tpbrt_scene_find_extension(&scene,
@@ -254,10 +256,10 @@ namespace {
 	}
 
 	/// Values of the image of a texture (empty when the texture has none).
-	std::vector<float> texture_values(const tpbrt_scene_t& scene, const tpbrt_size_t texture) {
+	std::vector<tpbrt_float_t> texture_values(const tpbrt_scene_t& scene, const tpbrt_size_t texture) {
 		const tpbrt_scene_texture_images_t* const images = texture_images_of(scene);
 			if (images == nullptr || images->textures[texture].image_idx == TPBRT_IMAGE_IDX_INVALID) { return {}; }
-		return values_of<float>(images->images[images->textures[texture].image_idx]);
+		return values_of<tpbrt_float_t>(images->images[images->textures[texture].image_idx]);
 	}
 } // namespace
 
@@ -267,7 +269,7 @@ namespace {
 TEST(images, scene_without_the_flag_has_no_images) {
 	SKIP_WITHOUT_IMAGES();
 	const image_files files;
-	const Scene scene = load(files, "Texture \"t\" \"float\" \"imagemap\" \"string filename\" \"rgb8.png\"\n", 0u);
+	const test_scene scene = load(files, "Texture \"t\" \"float\" \"imagemap\" \"string filename\" \"rgb8.png\"\n", 0u);
 	ASSERT_TRUE(scene.ok()) << scene.error();
 	EXPECT_EQ(images_of(*scene), nullptr);
 }
@@ -275,7 +277,7 @@ TEST(images, scene_without_the_flag_has_no_images) {
 TEST(images, every_format_keeps_the_values_of_the_file) {
 	SKIP_WITHOUT_IMAGES();
 	const image_files files;
-	const Scene scene = load(files,
+	const test_scene scene = load(files,
 	  "Texture \"rgb8\" \"spectrum\" \"imagemap\" \"string filename\" \"rgb8.png\"\n"
 	  "Texture \"gray16\" \"float\" \"imagemap\" \"string filename\" \"gray16.png\"\n"
 	  "Texture \"rgba8\" \"spectrum\" \"imagemap\" \"string filename\" \"rgba8.png\"\n"
@@ -298,51 +300,51 @@ TEST(images, every_format_keeps_the_values_of_the_file) {
 	EXPECT_EQ(rgb8.width, 2u);
 	EXPECT_EQ(rgb8.height, 1u);
 	EXPECT_EQ(rgb8.channels, 3u);
-	EXPECT_EQ(values_of<std::uint8_t>(rgb8), u8s({ 255, 0, 0, 0, 128, 255 }));
+	EXPECT_EQ(values_of<tpbrt_uchar_t>(rgb8), u8s({ 255, 0, 0, 0, 128, 255 }));
 
 	const tpbrt_image_t& gray16 = *image_at(images, images->textures[1].image_idx);
 	EXPECT_EQ(gray16.format, TPBRT_IMAGE_FORMAT_U16);
 	EXPECT_EQ(gray16.channels, 1u);
-	EXPECT_EQ(values_of<std::uint16_t>(gray16), u16s({ 32768 }));
+	EXPECT_EQ(values_of<tpbrt_ushort_t>(gray16), u16s({ 32768 }));
 
 	const tpbrt_image_t& rgba8 = *image_at(images, images->textures[2].image_idx);
 	EXPECT_EQ(rgba8.channels, 4u);
-	EXPECT_EQ(values_of<std::uint8_t>(rgba8), u8s({ 128, 64, 255, 128 }));
+	EXPECT_EQ(values_of<tpbrt_uchar_t>(rgba8), u8s({ 128, 64, 255, 128 }));
 
 	const tpbrt_image_t& hdr = *image_at(images, images->textures[3].image_idx);
 	EXPECT_EQ(hdr.format, TPBRT_IMAGE_FORMAT_F32);
 	EXPECT_EQ(hdr.linear, TPBRT_TRUE);
-	EXPECT_EQ(values_of<float>(hdr), f32s({ 128.5f / 128.0f, 64.5f / 128.0f, 32.5f / 128.0f }));
+	EXPECT_EQ(values_of<tpbrt_float_t>(hdr), f32s({ 128.5f / 128.0f, 64.5f / 128.0f, 32.5f / 128.0f }));
 
 	// PFM rows go from the bottom to the top in the file
 	const tpbrt_image_t& le = *image_at(images, images->textures[4].image_idx);
 	EXPECT_EQ(le.width, 1u);
 	EXPECT_EQ(le.height, 2u);
 	EXPECT_EQ(le.channels, 1u);
-	EXPECT_EQ(values_of<float>(le), f32s({ 1.0f, 2.0f }));
+	EXPECT_EQ(values_of<tpbrt_float_t>(le), f32s({ 1.0f, 2.0f }));
 
 	const tpbrt_image_t& be = *image_at(images, images->textures[5].image_idx);
 	EXPECT_EQ(be.channels, 3u);
-	EXPECT_EQ(values_of<float>(be), f32s({ 0.25f, 0.5f, 4.0f }));
+	EXPECT_EQ(values_of<tpbrt_float_t>(be), f32s({ 0.25f, 0.5f, 4.0f }));
 
 	const tpbrt_image_t& exr = *image_at(images, images->textures[6].image_idx);
 	EXPECT_EQ(exr.format, TPBRT_IMAGE_FORMAT_F32);
 	EXPECT_EQ(exr.width, 2u);
 	EXPECT_EQ(exr.channels, 4u);
-	EXPECT_EQ(values_of<float>(exr), f32s({ 0.5f, 1.5f, 2.5f, 1.0f, -1.0f, 0.0f, 8.0f, 0.25f }));
+	EXPECT_EQ(values_of<tpbrt_float_t>(exr), f32s({ 0.5f, 1.5f, 2.5f, 1.0f, -1.0f, 0.0f, 8.0f, 0.25f }));
 
 	// the channels of the file are kept, half floats become floats
 	const tpbrt_image_t& zip = *image_at(images, images->textures[7].image_idx);
 	EXPECT_EQ(zip.width, 3u);
 	EXPECT_EQ(zip.height, 2u);
 	EXPECT_EQ(zip.channels, 3u);
-	EXPECT_EQ(values_of<float>(zip), f32s({ 0, 0, 0, 1, 0, 1, 2, 0, 2, 0, 1, 0.5f, 1, 1, 1.5f, 2, 1, 2.5f }));
+	EXPECT_EQ(values_of<tpbrt_float_t>(zip), f32s({ 0, 0, 0, 1, 0, 1, 2, 0, 2, 0, 1, 0.5f, 1, 1, 1.5f, 2, 1, 2.5f }));
 }
 
 TEST(images, exr_files_of_every_kind) {
 	SKIP_WITHOUT_IMAGES();
 	const image_files files;
-	const Scene scene = load(files,
+	const test_scene scene = load(files,
 	  "Texture \"yc\" \"spectrum\" \"imagemap\" \"string filename\" \"yc.exr\"\n"
 	  "Texture \"gray\" \"float\" \"imagemap\" \"string filename\" \"gray.exr\"\n"
 	  "Texture \"tiled\" \"spectrum\" \"imagemap\" \"string filename\" \"tiled.exr\"\n",
@@ -354,26 +356,27 @@ TEST(images, exr_files_of_every_kind) {
 	// luminance and chroma become RGBA
 	const tpbrt_image_t& yc = *image_at(images, images->textures[0].image_idx);
 	EXPECT_EQ(yc.channels, 4u);
-	const std::vector<float> yc_values = values_of<float>(yc);
+	const std::vector<tpbrt_float_t> yc_values = values_of<tpbrt_float_t>(yc);
 	ASSERT_EQ(yc_values.size(), 16u);
-		for (std::size_t i = 0; i < yc_values.size(); ++i) { EXPECT_NEAR(yc_values[i], i % 4u == 3u ? 1.0f : 0.5f, 1e-3f) << i; }
+		for (tpbrt_size_t i = 0; i < yc_values.size(); ++i) { EXPECT_NEAR(yc_values[i], i % 4u == 3u ? 1.0f : 0.5f, 1e-3f) << i; }
 
 	const tpbrt_image_t& gray = *image_at(images, images->textures[1].image_idx);
 	EXPECT_EQ(gray.channels, 1u);
-	EXPECT_EQ(values_of<float>(gray), f32s({ 0.25f, 3.0f }));
+	EXPECT_EQ(values_of<tpbrt_float_t>(gray), f32s({ 0.25f, 3.0f }));
 
 	// tiles are put together, unsigned integers become floats
 	const tpbrt_image_t& tiled = *image_at(images, images->textures[2].image_idx);
 	EXPECT_EQ(tiled.width, 3u);
 	EXPECT_EQ(tiled.height, 3u);
 	EXPECT_EQ(tiled.format, TPBRT_IMAGE_FORMAT_F32);
-	EXPECT_EQ(values_of<float>(tiled), f32s({ 0, 0, 7, 1, 0, 7, 2, 0, 7, 0, 1, 7, 1, 1, 7, 2, 1, 7, 0, 2, 7, 1, 2, 7, 2, 2, 7 }));
+	EXPECT_EQ(values_of<tpbrt_float_t>(tiled),
+	  f32s({ 0, 0, 7, 1, 0, 7, 2, 0, 7, 0, 1, 7, 1, 1, 7, 2, 1, 7, 0, 2, 7, 1, 2, 7, 2, 2, 7 }));
 }
 
 TEST(images, every_object_points_to_one_image_per_file) {
 	SKIP_WITHOUT_IMAGES();
 	const image_files files;
-	const Scene scene = load(files,
+	const test_scene scene = load(files,
 	  "Texture \"a\" \"spectrum\" \"imagemap\" \"string filename\" \"rgb8.png\"\n"
 	  "Texture \"b\" \"float\" \"imagemap\" \"string filename\" \"rgb8.png\" \"float scale\" 2\n"
 	  "Texture \"c\" \"float\" \"constant\" \"float value\" 1\n"
@@ -404,7 +407,7 @@ TEST(images, every_object_points_to_one_image_per_file) {
 TEST(images, images_become_linear_with_the_flag) {
 	SKIP_WITHOUT_IMAGES();
 	const image_files files;
-	const Scene scene = load(files,
+	const test_scene scene = load(files,
 	  // PNG: sRGB by default
 	  "Texture \"srgb\" \"spectrum\" \"imagemap\" \"string filename\" \"rgba8.png\"\n"
 	  // scale and invert belong to the texture images
@@ -428,7 +431,7 @@ TEST(images, images_become_linear_with_the_flag) {
 			EXPECT_EQ(images->images[i].linear, TPBRT_TRUE);
 		}
 
-	const std::vector<float> srgb = values_of<float>(*image_at(images, images->textures[0].image_idx));
+	const std::vector<tpbrt_float_t> srgb = values_of<tpbrt_float_t>(*image_at(images, images->textures[0].image_idx));
 	ASSERT_EQ(srgb.size(), 4u);
 	EXPECT_NEAR(srgb[0], srgb_to_linear(128.0f / 255.0f), Eps);
 	EXPECT_NEAR(srgb[0], 0.2158605f, Eps);
@@ -436,20 +439,20 @@ TEST(images, images_become_linear_with_the_flag) {
 	EXPECT_NEAR(srgb[2], 1.0f, Eps);
 	EXPECT_NEAR(srgb[3], 128.0f / 255.0f, Eps) << "alpha is only normalized";
 
-	const float half			 = 128.0f / 255.0f;
-	const std::vector<float> lin = values_of<float>(*image_at(images, images->textures[1].image_idx));
-	const std::vector<float> linear_rgb { 1.0f, 0.0f, 0.0f, 0.0f, half, 1.0f };
+	const tpbrt_float_t half			 = 128.0f / 255.0f;
+	const std::vector<tpbrt_float_t> lin = values_of<tpbrt_float_t>(*image_at(images, images->textures[1].image_idx));
+	const std::vector<tpbrt_float_t> linear_rgb { 1.0f, 0.0f, 0.0f, 0.0f, half, 1.0f };
 	ASSERT_EQ(lin.size(), linear_rgb.size());
-		for (std::size_t i = 0; i < lin.size(); ++i) { EXPECT_NEAR(lin[i], linear_rgb[i], Eps) << i; }
+		for (tpbrt_size_t i = 0; i < lin.size(); ++i) { EXPECT_NEAR(lin[i], linear_rgb[i], Eps) << i; }
 
-	const std::vector<float> gamma = values_of<float>(*image_at(images, images->textures[2].image_idx));
+	const std::vector<tpbrt_float_t> gamma = values_of<tpbrt_float_t>(*image_at(images, images->textures[2].image_idx));
 	ASSERT_EQ(gamma.size(), 1u);
 	EXPECT_NEAR(gamma[0], std::pow(32768.0f / 65535.0f, 2.2f), Eps);
 
-	EXPECT_EQ(values_of<float>(*image_at(images, images->textures[3].image_idx)),
+	EXPECT_EQ(values_of<tpbrt_float_t>(*image_at(images, images->textures[3].image_idx)),
 	  f32s({ 128.5f / 128.0f, 64.5f / 128.0f, 32.5f / 128.0f }));
 
-	const std::vector<float> light = values_of<float>(*image_at(images, images->light_sources[0].image_idx));
+	const std::vector<tpbrt_float_t> light = values_of<tpbrt_float_t>(*image_at(images, images->light_sources[0].image_idx));
 	ASSERT_EQ(light.size(), 6u);
 	EXPECT_NEAR(light[4], srgb_to_linear(half), Eps);
 }
@@ -457,7 +460,7 @@ TEST(images, images_become_linear_with_the_flag) {
 TEST(images, image_maps_get_texture_images_with_their_parameters) {
 	SKIP_WITHOUT_IMAGES();
 	const image_files files;
-	const Scene scene = load(files,
+	const test_scene scene = load(files,
 	  // 0: the defaults: sRGB, scale 1, rgb kept
 	  "Texture \"plain\" \"spectrum\" \"imagemap\" \"string filename\" \"rgb8.png\"\n"
 	  // 1: scale and invert, spectrum values are clamped at 0
@@ -489,11 +492,11 @@ TEST(images, image_maps_get_texture_images_with_their_parameters) {
 	ASSERT_NE(images_of(*scene), nullptr) << "APPLY_IMAGE_TEXTURE_PARAMS implies LOAD_IMAGES";
 	ASSERT_EQ(images->images_count, 9u);
 
-	const float half		 = 128.0f / 255.0f;
-	const auto expect_values = [&](const tpbrt_size_t texture, const std::vector<float>& expected) {
-		const std::vector<float> values = texture_values(*scene, texture);
+	const tpbrt_float_t half = 128.0f / 255.0f;
+	const auto expect_values = [&](const tpbrt_size_t texture, const std::vector<tpbrt_float_t>& expected) {
+		const std::vector<tpbrt_float_t> values = texture_values(*scene, texture);
 		ASSERT_EQ(values.size(), expected.size()) << "texture " << texture;
-			for (std::size_t i = 0; i < values.size(); ++i) {
+			for (tpbrt_size_t i = 0; i < values.size(); ++i) {
 				EXPECT_NEAR(values[i], expected[i], Eps) << "texture " << texture << " value " << i;
 			}
 	};
@@ -505,8 +508,8 @@ TEST(images, image_maps_get_texture_images_with_their_parameters) {
 	expect_values(4, { 1.0f, 0.0f, 0.0f, 0.0f, half, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, half, 1.0f });
 	expect_values(5, { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f });
 	// u = 0.25 and 0.75 become s = 0.35 and 0.85: 0.2 of the way to the next texel (repeated)
-	const float t0 = 1.0f / 3.0f;
-	const float t1 = (half + 1.0f) / 3.0f;
+	const tpbrt_float_t t0 = 1.0f / 3.0f;
+	const tpbrt_float_t t1 = (half + 1.0f) / 3.0f;
 	expect_values(6, { 0.8f * t0 + 0.2f * t1, 0.8f * t1 + 0.2f * t0 });
 	expect_values(7, { t0, t1 });
 	expect_values(8, { 128.5f / 64.0f, 64.5f / 64.0f, 32.5f / 64.0f });
@@ -526,16 +529,16 @@ TEST(images, generated_textures_sample_image_maps) {
 							  " \"string encoding\" \"linear\"\n"
 							  "Texture \"half\" \"float\" \"scale\" \"texture tex\" \"map\" \"float scale\" 0.5\n";
 	// the image map is evaluated for "scale" but gets no image of its own without APPLY_IMAGE_TEXTURE_PARAMS
-	const Scene scene		= load(files, world, LoadImages | Generate);
+	const test_scene scene = load(files, world, LoadImages | Generate);
 	ASSERT_TRUE(scene.ok()) << scene.error();
 	EXPECT_TRUE(texture_values(*scene, 0).empty());
-	const std::vector<float> half = texture_values(*scene, 1);
+	const std::vector<tpbrt_float_t> half = texture_values(*scene, 1);
 	ASSERT_EQ(half.size(), 2u) << "the resolution of the image map input";
 	EXPECT_NEAR(half[0], 0.5f / 3.0f, Eps);
 	EXPECT_NEAR(half[1], 0.5f * (128.0f / 255.0f + 1.0f) / 3.0f, Eps);
 
 	// without the images there is nothing to sample
-	const Scene without_images = load(files, world, Generate);
+	const test_scene without_images = load(files, world, Generate);
 	ASSERT_TRUE(without_images.ok()) << without_images.error();
 	EXPECT_TRUE(texture_values(*without_images, 1).empty());
 }
@@ -559,9 +562,9 @@ TEST(images, every_truncated_file_is_reported_without_crashing) {
 	SKIP_WITHOUT_IMAGES();
 
 	struct test_file {
-		const char* name;
-		const unsigned char* data;
-		std::size_t size;
+		const tpbrt_char_t* name;
+		const tpbrt_uchar_t* data;
+		tpbrt_size_t size;
 	};
 
 	const test_file all[] = {
@@ -573,10 +576,10 @@ TEST(images, every_truncated_file_is_reported_without_crashing) {
 	};
 	const image_files files;
 		for (const test_file& file : all) {
-				for (std::size_t size = 0; size < file.size; ++size) {
+				for (tpbrt_size_t size = 0; size < file.size; ++size) {
 					const std::string name = "cut." + std::string(file.name);
 					files.write(name, file.data, size);
-					const Scene scene =
+					const test_scene scene =
 					  load(files, "Texture \"t\" \"float\" \"imagemap\" \"string filename\" \"" + name + "\"\n", LoadImages);
 					EXPECT_TRUE(scene.ok() || scene.error() == TPBRT_ERROR_INVALID_IMAGE)
 					  << file.name << " cut at " << size << ": " << scene.error();
@@ -593,7 +596,7 @@ TEST(images, images_use_the_allocator_of_the_scene) {
 		for (const tpbrt_uint_t flags : { LoadImages, ConvertLinear | ApplyParams | Generate }) {
 			counting_allocator counter;
 			{
-				const Scene scene = load(files, world, flags, &counter.native);
+				const test_scene scene = load(files, world, flags, &counter.native);
 				ASSERT_TRUE(scene.ok()) << scene.error();
 				EXPECT_GT(counter.blocks.load(), 0);
 			}
@@ -614,10 +617,10 @@ TEST(images, out_of_memory_while_reading_images_leaks_nothing) {
 							  "Texture \"mix\" \"spectrum\" \"mix\" \"texture tex1\" \"png\" \"texture tex2\" \"inv\"\n"
 							  "LightSource \"infinite\" \"string filename\" \"le.pfm\"\n";
 	bool loaded				= false;
-		for (long long fail_after = 0; fail_after < 100'000 && !loaded; ++fail_after) {
+		for (tpbrt_longlong_t fail_after = 0; fail_after < 100'000 && !loaded; ++fail_after) {
 			counting_allocator counter;
 			{
-				const Scene scene = load(files, world, ConvertLinear | ApplyParams | Generate, &counter.native);
+				const test_scene scene = load(files, world, ConvertLinear | ApplyParams | Generate, &counter.native);
 				loaded			  = scene.ok();
 					if (!loaded) {
 						ASSERT_EQ(scene.error(), TPBRT_ERROR_OUT_OF_MEMORY)

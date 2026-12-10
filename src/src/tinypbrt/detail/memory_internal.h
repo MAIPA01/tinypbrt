@@ -102,9 +102,9 @@ extern "C" {
 	void tpbrt_free(void* ptr);
 
 	/**
-	 * @brief Copies size bytes from the first byte to the last (memcpy without the C11 Annex K problem: memcpy_s is not
-	 * available on most platforms, so the library uses its own loop, which compilers turn into memcpy). Blocks may
-	 * overlap when dst is before src (like memmove for moving data to the front).
+	 * @brief Copies size bytes, the blocks must not overlap. memcpy_s of C11 Annex K where the C library has it (MSVC,
+	 * __STDC_LIB_EXT1__), otherwise a loop which compilers turn into memcpy (glibc, musl and macOS have no Annex K and
+	 * plain memcpy is what clang-analyzer-security.insecureAPI warns about).
 	 * @param dst Destination (at least size bytes).
 	 * @param src Source (at least size bytes).
 	 * @param size Number of bytes.
@@ -113,7 +113,8 @@ extern "C" {
 	void tpbrt_memory_copy(void* dst, const void* src, tpbrt_size_t size);
 
 	/**
-	 * @brief Sets size bytes to zero (memset without the C11 Annex K problem, see tpbrt_memory_copy()).
+	 * @brief Sets size bytes to zero: memset_s of C11 Annex K where the C library has it (__STDC_LIB_EXT1__), otherwise a
+	 * loop which compilers turn into memset (see tpbrt_memory_copy()).
 	 * @param dst Destination (at least size bytes).
 	 * @param size Number of bytes.
 	 * @ingroup memory-private

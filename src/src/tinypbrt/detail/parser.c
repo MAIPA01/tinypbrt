@@ -61,8 +61,8 @@ static tpbrt_result_t tpbrt_read_string_token(tpbrt_parser_t* const parser, tpbr
 		if (parser == TPBRT_NULL || out_str == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	tpbrt_token_t token;
-	const tpbrt_result_t err = tpbrt_read_token(parser, &token);
-		if (err != TPBRT_SUCCESS) { return err; }
+	const tpbrt_result_t res = tpbrt_read_token(parser, &token);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 		if (tpbrt_token_is_quoted_string(&token) == TPBRT_FALSE) { return TPBRT_ERROR_INVALID_STRING; }
 
@@ -81,8 +81,8 @@ static tpbrt_result_t tpbrt_read_single_token(tpbrt_parser_t* const parser, tpbr
 		if (parser == TPBRT_NULL || out_single == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	tpbrt_token_t token;
-	const tpbrt_result_t err = tpbrt_read_token(parser, &token);
-		if (err != TPBRT_SUCCESS) { return err; }
+	const tpbrt_result_t res = tpbrt_read_token(parser, &token);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 		if (tpbrt_token_is_single(&token) == TPBRT_FALSE) { return TPBRT_ERROR_INVALID_TOKEN; }
 
@@ -101,8 +101,8 @@ static tpbrt_result_t tpbrt_read_float_token(tpbrt_parser_t* const parser, tpbrt
 		if (parser == TPBRT_NULL || out_f == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	tpbrt_string_t value;
-	const tpbrt_result_t err = tpbrt_read_single_token(parser, &value);
-		if (err != TPBRT_SUCCESS) { return err; }
+	const tpbrt_result_t res = tpbrt_read_single_token(parser, &value);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 		if (!tpbrt_read_float_value(value, out_f)) { return TPBRT_ERROR_PARSE_FLOAT; }
 	return TPBRT_SUCCESS;
@@ -119,8 +119,8 @@ static tpbrt_result_t tpbrt_read_point_token(tpbrt_parser_t* const parser, tpbrt
 		if (parser == TPBRT_NULL || out_p == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 		for (tpbrt_uint_t i = 0; i < 3; ++i) {
-			const tpbrt_result_t err = tpbrt_read_float_token(parser, &out_p->v[i]);
-				if (err != TPBRT_SUCCESS) { return err; }
+			const tpbrt_result_t res = tpbrt_read_float_token(parser, &out_p->v[i]);
+				if (res != TPBRT_SUCCESS) { return res; }
 		}
 	return TPBRT_SUCCESS;
 }
@@ -137,8 +137,8 @@ static tpbrt_result_t tpbrt_read_matrix_token(tpbrt_parser_t* const parser, tpbr
 
 	// NOLINTNEXTLINE(readability-magic-numbers)
 		for (tpbrt_uint_t i = 0; i < 16u; ++i) {
-			const tpbrt_result_t err = tpbrt_read_float_token(parser, &out_m->m[i]);
-				if (err != TPBRT_SUCCESS) { return err; }
+			const tpbrt_result_t res = tpbrt_read_float_token(parser, &out_m->m[i]);
+				if (res != TPBRT_SUCCESS) { return res; }
 		}
 	return TPBRT_SUCCESS;
 }
@@ -154,8 +154,8 @@ static tpbrt_result_t tpbrt_skip_brace_token(tpbrt_parser_t* const parser, const
 		if (parser == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	tpbrt_token_t token;
-	const tpbrt_result_t err = tpbrt_read_token(parser, &token);
-		if (err != TPBRT_SUCCESS) { return err; }
+	const tpbrt_result_t res = tpbrt_read_token(parser, &token);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 		if (expect_open == TPBRT_TRUE && tpbrt_token_is_open_brace(&token) == TPBRT_FALSE) {
 			return TPBRT_ERROR_UNEXPECTED_TOKEN;
@@ -177,12 +177,12 @@ static tpbrt_result_t tpbrt_read_param_token(tpbrt_parser_t* const parser, tpbrt
 		if (parser == TPBRT_NULL || out_param == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	tpbrt_string_t type_and_name;
-	tpbrt_result_t err = tpbrt_read_string_token(parser, &type_and_name);
-		if (err != TPBRT_SUCCESS) { return err; }
+	tpbrt_result_t res = tpbrt_read_string_token(parser, &type_and_name);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 	tpbrt_token_t value_tok;
-	err = tpbrt_read_token(parser, &value_tok);
-		if (err != TPBRT_SUCCESS) { return err; }
+	res = tpbrt_read_token(parser, &value_tok);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 	tpbrt_size_t start_offset;
 	tpbrt_size_t end_offset;
@@ -194,8 +194,8 @@ static tpbrt_result_t tpbrt_read_param_token(tpbrt_parser_t* const parser, tpbrt
 
 				while (TPBRT_TRUE) {
 					tpbrt_token_t inner;
-					err = tpbrt_read_token(parser, &inner);
-						if (err != TPBRT_SUCCESS) { return err; }
+					res = tpbrt_read_token(parser, &inner);
+						if (res != TPBRT_SUCCESS) { return res; }
 
 						if (tpbrt_token_is_close_brace(&inner) == TPBRT_TRUE) {
 							end_offset = (tpbrt_size_t)(inner.value.data - parser->tokenizer.str.data);
@@ -230,8 +230,8 @@ static tpbrt_result_t tpbrt_read_param_token(tpbrt_parser_t* const parser, tpbrt
 static tpbrt_result_t tpbrt_read_param_list_token(tpbrt_parser_t* const parser, tpbrt_params_list_t* const out_list) {
 		if (parser == TPBRT_NULL || out_list == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	tpbrt_result_t err = tpbrt_params_list_init(out_list);
-		if (err != TPBRT_SUCCESS) { return err; }
+	tpbrt_result_t res = tpbrt_params_list_init(out_list);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 		while (TPBRT_TRUE) {
 			tpbrt_token_t next_tok;
@@ -240,18 +240,18 @@ static tpbrt_result_t tpbrt_read_param_list_token(tpbrt_parser_t* const parser, 
 				if (tpbrt_token_is_quoted_string(&next_tok) == TPBRT_FALSE) { break; }
 
 			tpbrt_param_t param;
-			err = tpbrt_read_param_token(parser, &param);
+			res = tpbrt_read_param_token(parser, &param);
 				// the value was already read, so an unknown type only drops this parameter
-				if (err == TPBRT_ERROR_INVALID_PARAM_TYPE && parser->ignore_unknown_parameters == TPBRT_TRUE) { continue; }
-				if (err != TPBRT_SUCCESS) {
+				if (res == TPBRT_ERROR_INVALID_PARAM_TYPE && parser->ignore_unknown_parameters == TPBRT_TRUE) { continue; }
+				if (res != TPBRT_SUCCESS) {
 					tpbrt_params_list_free(out_list);
-					return err;
+					return res;
 				}
 
-			err = tpbrt_params_list_append(out_list, &param);
-				if (err != TPBRT_SUCCESS) {
+			res = tpbrt_params_list_append(out_list, &param);
+				if (res != TPBRT_SUCCESS) {
 					tpbrt_params_list_free(out_list);
-					return err;
+					return res;
 				}
 		}
 	return TPBRT_SUCCESS;
@@ -293,8 +293,8 @@ static tpbrt_result_t tpbrt_parser_read_option(tpbrt_parser_t* const parser, tpb
 static tpbrt_result_t tpbrt_parser_read_generic_with_params(tpbrt_parser_t* const parser, tpbrt_element_t* const out_element) {
 		if (parser == TPBRT_NULL || out_element == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	const tpbrt_result_t err = tpbrt_read_string_token(parser, &out_element->as.generic_with_params.type_name);
-		if (err != TPBRT_SUCCESS) { return err; }
+	const tpbrt_result_t res = tpbrt_read_string_token(parser, &out_element->as.generic_with_params.type_name);
+		if (res != TPBRT_SUCCESS) { return res; }
 	return tpbrt_read_param_list_token(parser, &out_element->as.generic_with_params.params);
 }
 
@@ -308,8 +308,8 @@ static tpbrt_result_t tpbrt_parser_read_generic_with_params(tpbrt_parser_t* cons
 static tpbrt_result_t tpbrt_parser_read_named_medium(tpbrt_parser_t* const parser, tpbrt_element_t* const out_element) {
 		if (parser == TPBRT_NULL || out_element == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	tpbrt_result_t err = tpbrt_read_string_token(parser, &out_element->as.named_medium.name);
-		if (err != TPBRT_SUCCESS) { return err; }
+	tpbrt_result_t res = tpbrt_read_string_token(parser, &out_element->as.named_medium.name);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 	out_element->as.named_medium.type = TPBRT_EMPTY_STRING;
 
@@ -325,8 +325,8 @@ static tpbrt_result_t tpbrt_parser_read_named_medium(tpbrt_parser_t* const parse
 				}
 
 				if (has_space == TPBRT_FALSE) {
-					err = tpbrt_read_string_token(parser, &out_element->as.named_medium.type);
-						if (err != TPBRT_SUCCESS) { return err; }
+					res = tpbrt_read_string_token(parser, &out_element->as.named_medium.type);
+						if (res != TPBRT_SUCCESS) { return res; }
 				}
 		}
 	return tpbrt_read_param_list_token(parser, &out_element->as.named_medium.params);
@@ -394,8 +394,8 @@ static tpbrt_result_t tpbrt_parser_read_vector3(tpbrt_parser_t* const parser, tp
 static tpbrt_result_t tpbrt_parser_read_rotate(tpbrt_parser_t* const parser, tpbrt_element_t* const out_element) {
 		if (parser == TPBRT_NULL || out_element == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	const tpbrt_result_t err = tpbrt_read_float_token(parser, &out_element->as.rotate.angle);
-		if (err != TPBRT_SUCCESS) { return err; }
+	const tpbrt_result_t res = tpbrt_read_float_token(parser, &out_element->as.rotate.angle);
+		if (res != TPBRT_SUCCESS) { return res; }
 	return tpbrt_read_point_token(parser, &out_element->as.rotate.v);
 }
 
@@ -409,10 +409,10 @@ static tpbrt_result_t tpbrt_parser_read_rotate(tpbrt_parser_t* const parser, tpb
 static tpbrt_result_t tpbrt_parser_read_look_at(tpbrt_parser_t* const parser, tpbrt_element_t* const out_element) {
 		if (parser == TPBRT_NULL || out_element == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	tpbrt_result_t err = tpbrt_read_point_token(parser, &out_element->as.look_at.eye);
-		if (err != TPBRT_SUCCESS) { return err; }
-	err = tpbrt_read_point_token(parser, &out_element->as.look_at.look_at);
-		if (err != TPBRT_SUCCESS) { return err; }
+	tpbrt_result_t res = tpbrt_read_point_token(parser, &out_element->as.look_at.eye);
+		if (res != TPBRT_SUCCESS) { return res; }
+	res = tpbrt_read_point_token(parser, &out_element->as.look_at.look_at);
+		if (res != TPBRT_SUCCESS) { return res; }
 	return tpbrt_read_point_token(parser, &out_element->as.look_at.up);
 }
 
@@ -426,10 +426,10 @@ static tpbrt_result_t tpbrt_parser_read_look_at(tpbrt_parser_t* const parser, tp
 static tpbrt_result_t tpbrt_parser_read_transform(tpbrt_parser_t* const parser, tpbrt_element_t* const out_element) {
 		if (parser == TPBRT_NULL || out_element == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	tpbrt_result_t err = tpbrt_skip_brace_token(parser, TPBRT_TRUE);
-		if (err != TPBRT_SUCCESS) { return err; }
-	err = tpbrt_read_matrix_token(parser, &out_element->as.transform.m);
-		if (err != TPBRT_SUCCESS) { return err; }
+	tpbrt_result_t res = tpbrt_skip_brace_token(parser, TPBRT_TRUE);
+		if (res != TPBRT_SUCCESS) { return res; }
+	res = tpbrt_read_matrix_token(parser, &out_element->as.transform.m);
+		if (res != TPBRT_SUCCESS) { return res; }
 	return tpbrt_skip_brace_token(parser, TPBRT_FALSE);
 }
 
@@ -443,8 +443,8 @@ static tpbrt_result_t tpbrt_parser_read_transform(tpbrt_parser_t* const parser, 
 static tpbrt_result_t tpbrt_parser_read_transform_times(tpbrt_parser_t* const parser, tpbrt_element_t* const out_element) {
 		if (parser == TPBRT_NULL || out_element == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	const tpbrt_result_t err = tpbrt_read_float_token(parser, &out_element->as.transform_times.start);
-		if (err != TPBRT_SUCCESS) { return err; }
+	const tpbrt_result_t res = tpbrt_read_float_token(parser, &out_element->as.transform_times.start);
+		if (res != TPBRT_SUCCESS) { return res; }
 	return tpbrt_read_float_token(parser, &out_element->as.transform_times.end);
 }
 
@@ -458,8 +458,8 @@ static tpbrt_result_t tpbrt_parser_read_transform_times(tpbrt_parser_t* const pa
 static tpbrt_result_t tpbrt_parser_read_attribute(tpbrt_parser_t* const parser, tpbrt_element_t* const out_element) {
 		if (parser == TPBRT_NULL || out_element == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	const tpbrt_result_t err = tpbrt_read_string_token(parser, &out_element->as.attribute.target);
-		if (err != TPBRT_SUCCESS) { return err; }
+	const tpbrt_result_t res = tpbrt_read_string_token(parser, &out_element->as.attribute.target);
+		if (res != TPBRT_SUCCESS) { return res; }
 	return tpbrt_read_param_list_token(parser, &out_element->as.attribute.params);
 }
 
@@ -473,8 +473,8 @@ static tpbrt_result_t tpbrt_parser_read_attribute(tpbrt_parser_t* const parser, 
 static tpbrt_result_t tpbrt_parser_read_named_with_params(tpbrt_parser_t* const parser, tpbrt_element_t* const out_element) {
 		if (parser == TPBRT_NULL || out_element == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	const tpbrt_result_t err = tpbrt_read_string_token(parser, &out_element->as.named_with_params.name);
-		if (err != TPBRT_SUCCESS) { return err; }
+	const tpbrt_result_t res = tpbrt_read_string_token(parser, &out_element->as.named_with_params.name);
+		if (res != TPBRT_SUCCESS) { return res; }
 	return tpbrt_read_param_list_token(parser, &out_element->as.named_with_params.params);
 }
 
@@ -488,12 +488,12 @@ static tpbrt_result_t tpbrt_parser_read_named_with_params(tpbrt_parser_t* const 
 static tpbrt_result_t tpbrt_parser_read_texture(tpbrt_parser_t* const parser, tpbrt_element_t* const out_element) {
 		if (parser == TPBRT_NULL || out_element == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	tpbrt_result_t err = tpbrt_read_string_token(parser, &out_element->as.texture.name);
-		if (err != TPBRT_SUCCESS) { return err; }
-	err = tpbrt_read_string_token(parser, &out_element->as.texture.type_name);
-		if (err != TPBRT_SUCCESS) { return err; }
-	err = tpbrt_read_string_token(parser, &out_element->as.texture.class_name);
-		if (err != TPBRT_SUCCESS) { return err; }
+	tpbrt_result_t res = tpbrt_read_string_token(parser, &out_element->as.texture.name);
+		if (res != TPBRT_SUCCESS) { return res; }
+	res = tpbrt_read_string_token(parser, &out_element->as.texture.type_name);
+		if (res != TPBRT_SUCCESS) { return res; }
+	res = tpbrt_read_string_token(parser, &out_element->as.texture.class_name);
+		if (res != TPBRT_SUCCESS) { return res; }
 	return tpbrt_read_param_list_token(parser, &out_element->as.texture.params);
 }
 
@@ -507,8 +507,8 @@ static tpbrt_result_t tpbrt_parser_read_texture(tpbrt_parser_t* const parser, tp
 static tpbrt_result_t tpbrt_parser_read_medium_interface(tpbrt_parser_t* const parser, tpbrt_element_t* const out_element) {
 		if (parser == TPBRT_NULL || out_element == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	const tpbrt_result_t err = tpbrt_read_string_token(parser, &out_element->as.medium_interface.interior);
-		if (err != TPBRT_SUCCESS) { return err; }
+	const tpbrt_result_t res = tpbrt_read_string_token(parser, &out_element->as.medium_interface.interior);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 	tpbrt_token_t next;
 		if (tpbrt_tokenizer_peek(&parser->tokenizer, &next) == TPBRT_TRUE && tpbrt_token_is_quoted_string(&next) == TPBRT_TRUE) {
@@ -530,8 +530,8 @@ static tpbrt_result_t tpbrt_parser_read_directive(tpbrt_parser_t* parser, const 
 static tpbrt_result_t tpbrt_parser_skip_unknown_directive(tpbrt_parser_t* const parser) {
 	tpbrt_token_t next;
 		while (tpbrt_tokenizer_peek(&parser->tokenizer, &next) == TPBRT_TRUE && tpbrt_token_is_directive(&next) == TPBRT_FALSE) {
-			const tpbrt_result_t err = tpbrt_read_token(parser, &next);
-				if (err != TPBRT_SUCCESS) { return err; }
+			const tpbrt_result_t res = tpbrt_read_token(parser, &next);
+				if (res != TPBRT_SUCCESS) { return res; }
 		}
 	return TPBRT_SUCCESS;
 }
@@ -549,8 +549,8 @@ static tpbrt_result_t tpbrt_parser_next_element(tpbrt_parser_t* const parser, tp
 	*out_skipped = TPBRT_FALSE;
 
 	tpbrt_token_t token;
-	tpbrt_result_t err = tpbrt_read_token(parser, &token);
-		if (err != TPBRT_SUCCESS) { return err; }
+	tpbrt_result_t res = tpbrt_read_token(parser, &token);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 		if (tpbrt_token_is_directive(&token) == TPBRT_FALSE) {
 				// a capitalized word is a directive this library does not know (other tokens are syntax errors)
@@ -564,12 +564,12 @@ static tpbrt_result_t tpbrt_parser_next_element(tpbrt_parser_t* const parser, tp
 
 		if (token.directive == TPBRT_DIRECTIVE_OPTION) {
 			out_element->type = token.directive;
-			err				  = tpbrt_parser_read_option(parser, out_element);
-				if (err == TPBRT_ERROR_INVALID_PARAM_TYPE && parser->ignore_unknown_parameters == TPBRT_TRUE) {
+			res				  = tpbrt_parser_read_option(parser, out_element);
+				if (res == TPBRT_ERROR_INVALID_PARAM_TYPE && parser->ignore_unknown_parameters == TPBRT_TRUE) {
 					*out_skipped = TPBRT_TRUE;
 					return TPBRT_SUCCESS;
 				}
-			return err;
+			return res;
 		}
 
 	return tpbrt_parser_read_directive(parser, &token, out_element);
@@ -579,9 +579,9 @@ tpbrt_result_t tpbrt_parser_next(tpbrt_parser_t* const parser, tpbrt_element_t* 
 		if (parser == TPBRT_NULL || out_element == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	tpbrt_bool_t skipped = TPBRT_TRUE;
-	tpbrt_result_t err	 = TPBRT_SUCCESS;
-		while (skipped == TPBRT_TRUE && err == TPBRT_SUCCESS) { err = tpbrt_parser_next_element(parser, out_element, &skipped); }
-	return err;
+	tpbrt_result_t res	 = TPBRT_SUCCESS;
+		while (skipped == TPBRT_TRUE && res == TPBRT_SUCCESS) { res = tpbrt_parser_next_element(parser, out_element, &skipped); }
+	return res;
 }
 
 /**

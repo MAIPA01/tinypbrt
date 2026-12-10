@@ -13,14 +13,18 @@
 #include <tinypbrt/detail/cpp/fwd.hpp>
 
 #include <tinypbrt/detail/cpp/accelerator.hpp>
+#include <tinypbrt/detail/cpp/assert.hpp>
 #include <tinypbrt/detail/cpp/camera.hpp>
 #include <tinypbrt/detail/cpp/color.hpp>
 #include <tinypbrt/detail/cpp/common.hpp>
 #include <tinypbrt/detail/cpp/coord.hpp>
+#include <tinypbrt/detail/cpp/extension.hpp>
 #include <tinypbrt/detail/cpp/film.hpp>
 #include <tinypbrt/detail/cpp/filter.hpp>
+#include <tinypbrt/detail/cpp/image.hpp>
 #include <tinypbrt/detail/cpp/integrator.hpp>
 #include <tinypbrt/detail/cpp/light.hpp>
+#include <tinypbrt/detail/cpp/load_options.hpp>
 #include <tinypbrt/detail/cpp/material.hpp>
 #include <tinypbrt/detail/cpp/math.hpp>
 #include <tinypbrt/detail/cpp/media.hpp>
@@ -32,5 +36,6 @@
 #include <tinypbrt/detail/cpp/scene.hpp>
 #include <tinypbrt/detail/cpp/shape.hpp>
 #include <tinypbrt/detail/cpp/texture.hpp>
+#include <tinypbrt/detail/cpp/transform.hpp>
 
 #endif // _TINYPBRT_HPP_

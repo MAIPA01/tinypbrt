@@ -17,16 +17,16 @@ tpbrt_result_t tpbrt_object_init(const tpbrt_string_t name, tpbrt_object_t* cons
 
 	object->idx		   = TPBRT_OBJECT_IDX_INVALID;
 
-	tpbrt_result_t err = tpbrt_shapes_list_init(&object->children);
-		if (err != TPBRT_SUCCESS) {
+	tpbrt_result_t res = tpbrt_shapes_list_init(&object->children);
+		if (res != TPBRT_SUCCESS) {
 			tpbrt_object_free(object);
-			return err;
+			return res;
 		}
 
-	err = tpbrt_string_copy(&object->name, name);
-		if (err != TPBRT_SUCCESS) { tpbrt_object_free(object); }
+	res = tpbrt_string_copy(&object->name, name);
+		if (res != TPBRT_SUCCESS) { tpbrt_object_free(object); }
 
-	return err;
+	return res;
 }
 
 tpbrt_result_t tpbrt_object_add_shape(tpbrt_object_t* const object, const tpbrt_shape_t* const shape) {
@@ -71,11 +71,11 @@ tpbrt_result_t tpbrt_objects_list_append(tpbrt_objects_list_t* const objects_lis
 	objects_list->objects	 = new_list;
 	objects_list->count		 = idx + 1u;
 
-	const tpbrt_result_t err = tpbrt_name_index_insert(&objects_list->names,
+	const tpbrt_result_t res = tpbrt_name_index_insert(&objects_list->names,
 	  &(TPBRT_NAME_INDEX_VIEW(new_list, idx + 1u, tpbrt_object_t)), (tpbrt_idx_t)idx);
 		// the list owns the element only when it is fully registered
-		if (err != TPBRT_SUCCESS) { objects_list->count = idx; }
-	return err;
+		if (res != TPBRT_SUCCESS) { objects_list->count = idx; }
+	return res;
 }
 
 tpbrt_result_t tpbrt_objects_list_get(const tpbrt_objects_list_t* const objects_list, const tpbrt_string_t object_name,
@@ -106,11 +106,11 @@ tpbrt_result_t tpbrt_objects_list_get_handle(const tpbrt_objects_list_t* const o
 		if (object_handle == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	const tpbrt_object_t* object;
-	const tpbrt_result_t err = tpbrt_objects_list_get(objects_list, object_name, &object);
+	const tpbrt_result_t res = tpbrt_objects_list_get(objects_list, object_name, &object);
 
-		if (err != TPBRT_SUCCESS) {
+		if (res != TPBRT_SUCCESS) {
 			*object_handle = TPBRT_OBJECT_HANDLE_INVALID;
-			return err;
+			return res;
 		}
 
 	object_handle->object_idx = object->idx;

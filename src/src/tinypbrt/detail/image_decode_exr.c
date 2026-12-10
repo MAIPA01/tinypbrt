@@ -102,17 +102,17 @@ static tpbrt_result_t tpbrt_image_exr_interleave(const exr_part* const part, con
 	tpbrt_float_t* const plane = tpbrt_malloc(count * sizeof(tpbrt_float_t));
 		if (plane == TPBRT_NULL) { return TPBRT_ERROR_OUT_OF_MEMORY; }
 
-	tpbrt_result_t err = TPBRT_SUCCESS;
-		for (tpbrt_uint_t c = 0u; c < channels->count && err == TPBRT_SUCCESS; ++c) {
-			const int32_t index = channels->index[c];
-			err					= tpbrt_image_exr_error(exr_convert_pixels(plane, EXR_PIXEL_FLOAT, part->images[index],
+	tpbrt_result_t res = TPBRT_SUCCESS;
+		for (tpbrt_uint_t c = 0u; c < channels->count && res == TPBRT_SUCCESS; ++c) {
+			const tpbrt_int_t index = channels->index[c];
+			res						= tpbrt_image_exr_error(exr_convert_pixels(plane, EXR_PIXEL_FLOAT, part->images[index],
 			  part->header.channels[index].pixel_type, count, EXR_CONVERT_RAW));
-				for (tpbrt_size_t i = 0u; i < count && err == TPBRT_SUCCESS; ++i) {
+				for (tpbrt_size_t i = 0u; i < count && res == TPBRT_SUCCESS; ++i) {
 					out_pixels[(i * channels->count) + c] = plane[i];
 				}
 		}
 	tpbrt_free(plane);
-	return err;
+	return res;
 }
 
 /**
@@ -130,8 +130,8 @@ static tpbrt_result_t tpbrt_image_exr_decode_part(const exr_allocator* const all
 			// subsampled chroma, tinyexr reconstructs the colors
 			tpbrt_int_t width  = 0;
 			tpbrt_int_t height = 0;
-			tpbrt_result_t err = tpbrt_image_exr_error(exr_part_yc_to_rgba_float(allocator, part, &pixels, &width, &height));
-				if (err != TPBRT_SUCCESS) { return err; }
+			tpbrt_result_t res = tpbrt_image_exr_error(exr_part_yc_to_rgba_float(allocator, part, &pixels, &width, &height));
+				if (res != TPBRT_SUCCESS) { return res; }
 			channels_count = RGBA;
 		}
 		else {
@@ -144,10 +144,10 @@ static tpbrt_result_t tpbrt_image_exr_decode_part(const exr_allocator* const all
 			pixels					  = tpbrt_malloc(values * sizeof(tpbrt_float_t));
 				if (pixels == TPBRT_NULL) { return TPBRT_ERROR_OUT_OF_MEMORY; }
 
-			const tpbrt_result_t err = tpbrt_image_exr_interleave(part, &channels, pixels);
-				if (err != TPBRT_SUCCESS) {
+			const tpbrt_result_t res = tpbrt_image_exr_interleave(part, &channels, pixels);
+				if (res != TPBRT_SUCCESS) {
 					tpbrt_free(pixels);
-					return err;
+					return res;
 				}
 			channels_count = channels.count;
 		}
@@ -166,16 +166,16 @@ tpbrt_result_t tpbrt_image_decode_exr(const tpbrt_byte_t* const data, const tpbr
 
 	const exr_allocator allocator = { .user = TPBRT_NULL, .alloc = tpbrt_image_exr_alloc, .free = tpbrt_image_exr_free };
 	exr_image file				  = { 0 };
-	tpbrt_result_t err			  = tpbrt_image_exr_error(exr_load_from_memory(data, size, &allocator, &file));
+	tpbrt_result_t res			  = tpbrt_image_exr_error(exr_load_from_memory(data, size, &allocator, &file));
 
 	// the first part with flat pixels (deep parts hold samples, not an image)
 	const exr_part* part		  = TPBRT_NULL;
-		for (tpbrt_int_t p = 0; err == TPBRT_SUCCESS && part == TPBRT_NULL && p < file.num_parts; ++p) {
+		for (tpbrt_int_t p = 0; res == TPBRT_SUCCESS && part == TPBRT_NULL && p < file.num_parts; ++p) {
 				if (file.parts[p].is_deep == 0) { part = &file.parts[p]; }
 		}
-		if (err == TPBRT_SUCCESS) {
-			err = part != TPBRT_NULL ? tpbrt_image_exr_decode_part(&allocator, part, out_image) : TPBRT_ERROR_INVALID_IMAGE;
+		if (res == TPBRT_SUCCESS) {
+			res = part != TPBRT_NULL ? tpbrt_image_exr_decode_part(&allocator, part, out_image) : TPBRT_ERROR_INVALID_IMAGE;
 		}
 	exr_image_free(&file);
-	return err;
+	return res;
 }

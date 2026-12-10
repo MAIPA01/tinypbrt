@@ -88,7 +88,8 @@ static void tpbrt_path_append_segment(tpbrt_char_t* const path, const tpbrt_size
 			return;
 		}
 
-	tpbrt_memory_copy(path + *out, path + begin, length * sizeof(tpbrt_char_t));
+		// the segment moves to the front (out <= begin), so a copy from the first character is safe
+		for (tpbrt_size_t i = 0u; i < length; ++i) { path[*out + i] = path[begin + i]; }
 	*out += length;
 		if (separator == TPBRT_TRUE) { path[(*out)++] = TPBRT_PATH_SEPARATOR; }
 }
@@ -172,12 +173,12 @@ tpbrt_result_t tpbrt_path_absolute_directory(const tpbrt_char_t* const directory
 		if (tpbrt_path_is_absolute(dir) == TPBRT_TRUE) { return tpbrt_path_join(dir, TPBRT_EMPTY_STRING, out_path); }
 
 	tpbrt_string_t cwd;
-	tpbrt_result_t err = tpbrt_path_current_directory(&cwd);
-		if (err != TPBRT_SUCCESS) { return err; }
+	tpbrt_result_t res = tpbrt_path_current_directory(&cwd);
+		if (res != TPBRT_SUCCESS) { return res; }
 
-	err = tpbrt_path_join(cwd, dir, out_path);
+	res = tpbrt_path_join(cwd, dir, out_path);
 	tpbrt_string_free(&cwd);
-	return err;
+	return res;
 }
 
 tpbrt_result_t tpbrt_path_resolve(const tpbrt_string_t absolute_directory, const tpbrt_string_t path,

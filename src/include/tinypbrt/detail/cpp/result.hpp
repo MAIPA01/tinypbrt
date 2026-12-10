@@ -184,7 +184,7 @@ namespace tpbrt {
 
 	public:
 		/// @brief Conversion constructor for error.
-		constexpr expected(const error_type err) noexcept : _data(std::in_place_type<error_type>, err) {} // NOLINT
+		constexpr expected(const error_type res) noexcept : _data(std::in_place_type<error_type>, res) {} // NOLINT
 
 		/// @brief Conversion constructor for value.
 		constexpr expected(const value_type& val) : _data(std::in_place_type<value_type>, val) {} // NOLINT
@@ -245,13 +245,13 @@ namespace tpbrt {
 		[[nodiscard]] constexpr value_type* operator->() noexcept { return std::get_if<value_type>(&_data); }
 
 		/// @brief Equality operator.
-		[[nodiscard]] constexpr bool_t operator==(const expected& rhs) const requires std::equality_comparable<value_type>
+		[[nodiscard]] constexpr bool operator==(const expected& rhs) const requires std::equality_comparable<value_type>
 		{
 			return _data == rhs._data;
 		}
 
 		/// @brief Equality operator (true when result holds given error).
-		[[nodiscard]] constexpr bool_t operator==(const error_type err) const noexcept { return get_error() == err; }
+		[[nodiscard]] constexpr bool operator==(const error_type res) const noexcept { return get_error() == res; }
 	};
 
 	/**

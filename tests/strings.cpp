@@ -9,8 +9,8 @@ using namespace tpbrt_test;
 
 TEST(strings, copy_unescaped_decodes_pbrt_escapes) {
 	struct case_t {
-		const char* input;
-		const char* expected;
+		const tpbrt_char_t* input;
+		const tpbrt_char_t* expected;
 	};
 
 	const case_t cases[] = {
@@ -44,7 +44,7 @@ TEST(strings, copy_unescaped_empty) {
 
 TEST(strings, copy_chars) {
 	// NOLINTNEXTLINE(readability-magic-numbers)
-	char buf[8];
+	tpbrt_char_t buf[8];
 	ASSERT_EQ(tpbrt_copy_chars(buf, sizeof(buf), "abcdef", 3u), TPBRT_SUCCESS);
 	EXPECT_STREQ(buf, "abc");
 
@@ -58,7 +58,7 @@ TEST(strings, copy_chars) {
 }
 
 TEST(strings, copy_to_truncates) {
-	char buf[4];
+	tpbrt_char_t buf[4];
 	tpbrt_size_t written = 0u;
 	ASSERT_EQ(tpbrt_string_copy_to(str("abcdef"), buf, sizeof(buf), &written), TPBRT_SUCCESS);
 	EXPECT_STREQ(buf, "abc");
@@ -74,14 +74,14 @@ TEST(strings, equals) {
 
 TEST(strings, error_message) {
 	// NOLINTNEXTLINE(readability-magic-numbers)
-	char buf[128];
+	tpbrt_char_t buf[128];
 	EXPECT_GT(tpbrt_get_result_message(TPBRT_SUCCESS, buf, sizeof(buf)), 0u);
 	EXPECT_STREQ(buf, "Success");
 
 	EXPECT_GT(tpbrt_get_result_message(static_cast<tpbrt_result_t>(TPBRT_RESULT_MAX_NUM + 5), buf, sizeof(buf)), 0u);
 	EXPECT_STREQ(buf, "Unknown result");
 
-	char tiny[1] = { 'x' };
+	tpbrt_char_t tiny[1] = { 'x' };
 	EXPECT_EQ(tpbrt_get_result_message(TPBRT_SUCCESS, tiny, sizeof(tiny)), 0u);
 	EXPECT_EQ(tiny[0], '\0');
 
@@ -90,8 +90,8 @@ TEST(strings, error_message) {
 
 TEST(strings, every_error_has_message) {
 	// NOLINTNEXTLINE(readability-magic-numbers)
-	char buf[128];
-		for (int e = 0; e < TPBRT_RESULT_MAX_NUM; ++e) {
+	tpbrt_char_t buf[128];
+		for (tpbrt_int_t e = 0; e < TPBRT_RESULT_MAX_NUM; ++e) {
 			ASSERT_GT(tpbrt_get_result_message(static_cast<tpbrt_result_t>(e), buf, sizeof(buf)), 0u) << "error " << e;
 			EXPECT_STRNE(buf, "Unknown result") << "error " << e;
 		}

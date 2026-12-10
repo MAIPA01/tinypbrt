@@ -9,7 +9,7 @@
 using namespace tpbrt_test;
 
 namespace {
-	tpbrt_mat4_t translation(const float x, const float y, const float z) {
+	tpbrt_mat4_t translation(const tpbrt_float_t x, const tpbrt_float_t y, const tpbrt_float_t z) {
 		tpbrt_vec3_t v;
 		v.x = x;
 		v.y = y;
@@ -97,20 +97,22 @@ TEST(transforms, builder_animated_static_ctm_uses_one_entry) {
 }
 
 TEST(transforms, builder_many_distinct_transforms) {
-	constexpr unsigned N = 10000u;
+	constexpr tpbrt_uint_t N = 10000u;
 	builder_t b;
 	std::vector<tpbrt_transform_idx_t> handles;
 	handles.reserve(N);
-		for (unsigned i = 0u; i < N; ++i) { handles.push_back(b.add(translation(static_cast<float>(i), 0, 0)).transform_idx); }
+		for (tpbrt_uint_t i = 0u; i < N; ++i) {
+			handles.push_back(b.add(translation(static_cast<tpbrt_float_t>(i), 0, 0)).transform_idx);
+		}
 	ASSERT_EQ(b.list.count, N);
 
-		for (unsigned i = 0u; i < N; ++i) {
+		for (tpbrt_uint_t i = 0u; i < N; ++i) {
 			ASSERT_LT(handles[i], N);
-			EXPECT_FLOAT_EQ(b.list.transforms[handles[i]].m[3], static_cast<float>(i)) << "transform " << i;
+			EXPECT_FLOAT_EQ(b.list.transforms[handles[i]].m[3], static_cast<tpbrt_float_t>(i)) << "transform " << i;
 		}
 	// NOLINTNEXTLINE(readability-magic-numbers)
-		for (unsigned i = 0u; i < N; i += 97u) {
-			EXPECT_EQ(b.add(translation(static_cast<float>(i), 0, 0)).transform_idx, handles[i]) << "transform " << i;
+		for (tpbrt_uint_t i = 0u; i < N; i += 97u) {
+			EXPECT_EQ(b.add(translation(static_cast<tpbrt_float_t>(i), 0, 0)).transform_idx, handles[i]) << "transform " << i;
 		}
 	EXPECT_EQ(b.list.count, N);
 }
@@ -122,8 +124,8 @@ TEST(transforms, builder_finish_keeps_list) {
 	ASSERT_EQ(tpbrt_transforms_list_builder_init(&builder, &list), TPBRT_SUCCESS);
 
 	// NOLINTNEXTLINE(readability-magic-numbers)
-		for (int i = 0; i < 17; ++i) {
-			const tpbrt_mat4_t m = translation(static_cast<float>(i), 1, 1);
+		for (tpbrt_int_t i = 0; i < 17; ++i) {
+			const tpbrt_mat4_t m = translation(static_cast<tpbrt_float_t>(i), 1, 1);
 			tpbrt_transform_handle_t h;
 			ASSERT_EQ(tpbrt_transforms_list_builder_append(&builder, &m, &h), TPBRT_SUCCESS);
 		}
@@ -156,7 +158,7 @@ TEST(transforms, builder_rejects_null) {
 
 TEST(transforms, scene_shares_identical_ctm) {
 	/* clang-format off */
-	const Scene s("WorldBegin\n"
+	const test_scene s("WorldBegin\n"
 			"AttributeBegin\nTranslate 1 2 3\nShape \"sphere\"\nAttributeEnd\n"
 			"AttributeBegin\nTranslate 1 2 3\nShape \"disk\"\nAttributeEnd\n"
 			"Shape \"cylinder\"\n");
@@ -172,15 +174,16 @@ TEST(transforms, scene_shares_identical_ctm) {
 TEST(transforms, scene_with_many_distinct_transforms) {
 	std::string src = "WorldBegin\n";
 	// NOLINTNEXTLINE(readability-magic-numbers)
-		for (int i = 0; i < 5000; ++i) {
+		for (tpbrt_int_t i = 0; i < 5000; ++i) {
 			src += "AttributeBegin\nTranslate " + std::to_string(i) + " 0 0\nShape \"sphere\"\nAttributeEnd\n";
 		}
-	const Scene s(src);
+	const test_scene s(src);
 	ASSERT_TRUE(s.ok()) << s.error();
 	ASSERT_EQ(s->shapes.count, 5000u);
 	// NOLINTNEXTLINE(readability-magic-numbers)
-		for (int i = 0; i < 5000; i += 499) {
-			TPBRT_EXPECT_VEC3_NEAR(origin(*s, s->shapes.shapes[i].transform.start_transform), static_cast<float>(i), 0.0f, 0.0f);
+		for (tpbrt_int_t i = 0; i < 5000; i += 499) {
+			TPBRT_EXPECT_VEC3_NEAR(origin(*s, s->shapes.shapes[i].transform.start_transform), static_cast<tpbrt_float_t>(i), 0.0f,
+			  0.0f);
 		}
 }
 

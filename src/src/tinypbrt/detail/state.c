@@ -28,34 +28,34 @@ tpbrt_result_t tpbrt_state_init(tpbrt_state_t* const state) {
 	state->active_object		  = TPBRT_NULL;
 	state->type					  = TPBRT_STATE_TYPE_GLOBAL;
 
-	tpbrt_result_t err			  = tpbrt_params_list_init(&state->shape_params);
-		if (err != TPBRT_SUCCESS) {
+	tpbrt_result_t res			  = tpbrt_params_list_init(&state->shape_params);
+		if (res != TPBRT_SUCCESS) {
 			tpbrt_state_free(state);
-			return err;
+			return res;
 		}
 
-	err = tpbrt_params_list_init(&state->light_params);
-		if (err != TPBRT_SUCCESS) {
+	res = tpbrt_params_list_init(&state->light_params);
+		if (res != TPBRT_SUCCESS) {
 			tpbrt_state_free(state);
-			return err;
+			return res;
 		}
 
-	err = tpbrt_params_list_init(&state->material_params);
-		if (err != TPBRT_SUCCESS) {
+	res = tpbrt_params_list_init(&state->material_params);
+		if (res != TPBRT_SUCCESS) {
 			tpbrt_state_free(state);
-			return err;
+			return res;
 		}
 
-	err = tpbrt_params_list_init(&state->medium_params);
-		if (err != TPBRT_SUCCESS) {
+	res = tpbrt_params_list_init(&state->medium_params);
+		if (res != TPBRT_SUCCESS) {
 			tpbrt_state_free(state);
-			return err;
+			return res;
 		}
 
-	err = tpbrt_params_list_init(&state->texture_params);
-		if (err != TPBRT_SUCCESS) {
+	res = tpbrt_params_list_init(&state->texture_params);
+		if (res != TPBRT_SUCCESS) {
 			tpbrt_state_free(state);
-			return err;
+			return res;
 		}
 
 	return TPBRT_SUCCESS;

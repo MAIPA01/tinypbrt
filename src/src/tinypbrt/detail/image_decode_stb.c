@@ -52,11 +52,12 @@ tpbrt_result_t tpbrt_image_decode_stb(const tpbrt_byte_t* const data, const tpbr
 		if (data == TPBRT_NULL || out_image == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 		if (size > (tpbrt_size_t)INT_MAX) { return TPBRT_ERROR_INVALID_IMAGE; }
 
-	const tpbrt_int_t length = (tpbrt_int_t)size;
-	tpbrt_int_t width		 = 0;
-	tpbrt_int_t height		 = 0;
-	tpbrt_int_t channels	 = 0;
-	void* pixels;
+	// stb_image takes and writes int
+	const int length			  = (int)size;
+	int width					  = 0;
+	int height					  = 0;
+	int channels				  = 0;
+	void* pixels				  = TPBRT_NULL;
 	TPBRT_IMAGE_STB_OUT_OF_MEMORY = TPBRT_FALSE;
 		// the bit depth of the file is kept: floats for HDR, 16 bit for 16 bit PNG and PNM, 8 bit for the rest
 		if (stbi_is_hdr_from_memory(data, length) != 0) {

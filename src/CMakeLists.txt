@@ -68,13 +68,6 @@ function(tinypbrt_configure_c_library TARGET)
                                             PRIVATE $<BUILD_INTERFACE:${BUILD_PRIVATE_HEADERS_DIR}>
     )
 
-    # region COMPILE_DEFINITIONS
-    target_compile_definitions(${TARGET} PRIVATE $<BUILD_INTERFACE:
-            $<$<BOOL:${TINYPBRT_DISABLE_ASSERT_ON_RELEASE}>:TPBRT_DISABLE_ASSERT_ON_RELEASE>
-            >
-    )
-    # endregion
-
     # region COMPILE_OPTIONS
     target_compile_options(${TARGET} PRIVATE
             # MSVC/clang with MSVC frontend
@@ -167,16 +160,18 @@ function(tinypbrt_configure_cpp_library TARGET C_LIBRARY)
 
     target_include_directories(${TARGET} ${CPP_TARGET_SCOPE} $<BUILD_INTERFACE:${BUILD_PUBLIC_HEADERS_DIR}>)
 
+    # the asserts are in the headers, so every program using the wrapper gets the same definition
+    target_compile_definitions(${TARGET} ${CPP_TARGET_SCOPE}
+            $<$<BOOL:${TINYPBRT_DISABLE_ASSERT_ON_RELEASE}>:TPBRT_DISABLE_ASSERT_ON_RELEASE>
+    )
+    tinypbrt_link_mstd(${TARGET} ${CPP_TARGET_SCOPE})
+
     if (CPP_TARGET_HEADER_ONLY)
         return()
     endif()
 
     target_precompile_headers(${TARGET} PRIVATE "$<BUILD_INTERFACE:${BUILD_PRIVATE_HEADERS_DIR}/${C_TARGET_NAME}/pch.hpp>")
     target_include_directories(${TARGET} PRIVATE $<BUILD_INTERFACE:${BUILD_PRIVATE_HEADERS_DIR}>)
-    target_compile_definitions(${TARGET} PRIVATE $<BUILD_INTERFACE:
-            $<$<BOOL:${TINYPBRT_DISABLE_ASSERT_ON_RELEASE}>:TPBRT_DISABLE_ASSERT_ON_RELEASE>
-            >
-    )
     tinypbrt_configure_cpp_compile_options(${TARGET})
     tinypbrt_enable_sanitizers(${TARGET})
     tinypbrt_enable_coverage(${TARGET})

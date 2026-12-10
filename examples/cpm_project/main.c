@@ -4,16 +4,16 @@
 
 int main(const int argc, char** argv) {
 		if (argc < 2) {
-			fprintf(stderr, "usage: %s scene.pbrt\n", argv[0]);
+			example_fprintf(stderr, "usage: %s scene.pbrt\n", argv[0]);
 			return 1;
 		}
 
 	tpbrt_scene_t scene;
-	const tpbrt_result_t err = tpbrt_scene_load_from_file(argv[1], &scene);
-		if (err != TPBRT_SUCCESS) {
-			char message[128];
-			tpbrt_get_result_message(err, message, sizeof(message));
-			fprintf(stderr, "failed to load %s: %s (%d)\n", argv[1], message, (int)err);
+	const tpbrt_result_t res = tpbrt_scene_load_from_file(argv[1], &scene);
+		if (res != TPBRT_SUCCESS) {
+			tpbrt_char_t message[128];
+			tpbrt_get_result_message(res, message, sizeof(message));
+			example_fprintf(stderr, "failed to load %s: %s (%d)\n", argv[1], message, (int)res);
 			return 1; // on error the scene is already freed
 		}
 
@@ -22,7 +22,7 @@ int main(const int argc, char** argv) {
 	printf("shapes: %zu, lights: %zu, materials: %zu, textures: %zu\n", scene.shapes.count, scene.lights.lights_sources.count,
 	  scene.materials.count, scene.textures.count);
 
-		for (size_t i = 0; i < scene.shapes.count; ++i) {
+		for (tpbrt_size_t i = 0; i < scene.shapes.count; ++i) {
 			const tpbrt_shape_t* shape			= &scene.shapes.shapes[i];
 
 			// object -> world matrix (row-major: m[row * 4 + column])

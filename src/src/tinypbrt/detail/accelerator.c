@@ -67,13 +67,13 @@ static tpbrt_result_t tpbrt_accelerator_read_bvh(tpbrt_accelerator_bvh_params_t*
 	static const tpbrt_uint_t MAX_NODES_PRIMS_DEFAULT = 4u;
 	static const tpbrt_string_t SPLIT_METHOD_DEFAULT  = TPBRT_EMPTY_STRING_INIT;
 
-	tpbrt_result_t err =
+	tpbrt_result_t res =
 	  tpbrt_params_list_get_uint(params, MAX_NODES_PRIMS_STR, MAX_NODES_PRIMS_DEFAULT, &bvh_params->max_node_prims);
-		if (err != TPBRT_SUCCESS) { return err; }
+		if (res != TPBRT_SUCCESS) { return res; }
 
 	tpbrt_string_t method_str;
-	err = tpbrt_params_list_get_string(params, SPLIT_METHOD_STR, SPLIT_METHOD_DEFAULT, &method_str);
-		if (err != TPBRT_SUCCESS) { return err; }
+	res = tpbrt_params_list_get_string(params, SPLIT_METHOD_STR, SPLIT_METHOD_DEFAULT, &method_str);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 		if (tpbrt_string_empty(method_str) == TPBRT_TRUE) {
 			bvh_params->split_method = TPBRT_ACCELERATOR_BVH_SPLIT_METHOD_SAH;
@@ -81,11 +81,11 @@ static tpbrt_result_t tpbrt_accelerator_read_bvh(tpbrt_accelerator_bvh_params_t*
 		}
 
 	tpbrt_accelerator_bvh_split_method_t split_method = TPBRT_ACCELERATOR_BVH_SPLIT_METHOD_MAX_NUM;
-	err												  = tpbrt_accelerator_bvh_split_method_from_string(method_str, &split_method);
+	res												  = tpbrt_accelerator_bvh_split_method_from_string(method_str, &split_method);
 	tpbrt_string_free(&method_str);
 	bvh_params->split_method = split_method;
 
-	return err;
+	return res;
 }
 
 /**
@@ -111,19 +111,19 @@ static tpbrt_result_t tpbrt_accelerator_read_kd_tree(tpbrt_accelerator_kd_tree_p
 	static const tpbrt_uint_t MAX_PRIMS_DEFAULT		 = 1u;
 	static const tpbrt_int_t MAX_DEPTH_DEFAULT		 = -1;
 
-	tpbrt_result_t err =
+	tpbrt_result_t res =
 	  tpbrt_params_list_get_uint(params, INTERSECT_COST_STR, INTERSECT_COST_DEFAULT, &kd_tree_params->intersect_cost);
-		if (err != TPBRT_SUCCESS) { return err; }
+		if (res != TPBRT_SUCCESS) { return res; }
 
-	err = tpbrt_params_list_get_uint(params, TRAVERSAL_COST_STR, TRAVERSAL_COST_DEFAULT, &kd_tree_params->traversal_cost);
-		if (err != TPBRT_SUCCESS) { return err; }
+	res = tpbrt_params_list_get_uint(params, TRAVERSAL_COST_STR, TRAVERSAL_COST_DEFAULT, &kd_tree_params->traversal_cost);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 
-	err = tpbrt_params_list_get_float(params, EMPTY_BONUS_STR, EMPTY_BONUS_DEFAULT, &kd_tree_params->empty_bonus);
-		if (err != TPBRT_SUCCESS) { return err; }
+	res = tpbrt_params_list_get_float(params, EMPTY_BONUS_STR, EMPTY_BONUS_DEFAULT, &kd_tree_params->empty_bonus);
+		if (res != TPBRT_SUCCESS) { return res; }
 
-	err = tpbrt_params_list_get_uint(params, MAX_PRIMS_STR, MAX_PRIMS_DEFAULT, &kd_tree_params->max_prims);
-		if (err != TPBRT_SUCCESS) { return err; }
+	res = tpbrt_params_list_get_uint(params, MAX_PRIMS_STR, MAX_PRIMS_DEFAULT, &kd_tree_params->max_prims);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 	return tpbrt_params_list_get_int(params, MAX_DEPTH_STR, MAX_DEPTH_DEFAULT, &kd_tree_params->max_depth);
 }
@@ -149,21 +149,21 @@ tpbrt_result_t tpbrt_accelerator_init(const tpbrt_string_t type_str, const tpbrt
 	tpbrt_memory_zero(accelerator, sizeof(tpbrt_accelerator_t));
 
 	tpbrt_accelerator_type_t type;
-	tpbrt_result_t err = tpbrt_accelerator_type_from_string(type_str, &type);
-		if (err != TPBRT_SUCCESS) { return err; }
+	tpbrt_result_t res = tpbrt_accelerator_type_from_string(type_str, &type);
+		if (res != TPBRT_SUCCESS) { return res; }
 	accelerator->type = type;
 
 		switch (accelerator->type) {
 		default:
 			case TPBRT_ACCELERATOR_TYPE_BVH: {
-				err = tpbrt_accelerator_read_bvh(&accelerator->as.bvh, params);
+				res = tpbrt_accelerator_read_bvh(&accelerator->as.bvh, params);
 				break;
 			}
 			case TPBRT_ACCELERATOR_TYPE_KD_TREE: {
-				err = tpbrt_accelerator_read_kd_tree(&accelerator->as.kd_tree, params);
+				res = tpbrt_accelerator_read_kd_tree(&accelerator->as.kd_tree, params);
 				break;
 			}
 		}
 
-	return err;
+	return res;
 }

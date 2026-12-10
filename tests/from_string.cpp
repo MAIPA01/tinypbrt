@@ -5,7 +5,7 @@
 using namespace tpbrt_test;
 
 TEST(from_string, accelerator_type) {
-	static constexpr FromStringCase<tpbrt_accelerator_type_t> CASES[] = {
+	static constexpr from_string_case<tpbrt_accelerator_type_t> CASES[] = {
 		{ .text = "bvh",	.value = TPBRT_ACCELERATOR_TYPE_BVH		},
 		{ .text = "kdtree", .value = TPBRT_ACCELERATOR_TYPE_KD_TREE },
 	};
@@ -14,7 +14,7 @@ TEST(from_string, accelerator_type) {
 }
 
 TEST(from_string, accelerator_bvh_split_method) {
-	static constexpr FromStringCase<tpbrt_accelerator_bvh_split_method_t> CASES[] = {
+	static constexpr from_string_case<tpbrt_accelerator_bvh_split_method_t> CASES[] = {
 		{ .text = "sah",	.value = TPBRT_ACCELERATOR_BVH_SPLIT_METHOD_SAH	   },
 		{ .text = "middle", .value = TPBRT_ACCELERATOR_BVH_SPLIT_METHOD_MIDDLE },
 		{ .text = "equal",	.value = TPBRT_ACCELERATOR_BVH_SPLIT_METHOD_EQUAL  },
@@ -25,7 +25,7 @@ TEST(from_string, accelerator_bvh_split_method) {
 }
 
 TEST(from_string, camera_type) {
-	static constexpr FromStringCase<tpbrt_camera_type_t> CASES[] = {
+	static constexpr from_string_case<tpbrt_camera_type_t> CASES[] = {
 		{ .text = "orthographic", .value = TPBRT_CAMERA_TYPE_ORTHOGRAPHIC },
 		{ .text = "perspective",  .value = TPBRT_CAMERA_TYPE_PERSPECTIVE  },
 		{ .text = "realistic",	  .value = TPBRT_CAMERA_TYPE_REALISTIC	  },
@@ -36,7 +36,7 @@ TEST(from_string, camera_type) {
 }
 
 TEST(from_string, camera_spherical_mapping) {
-	static constexpr FromStringCase<tpbrt_camera_spherical_mapping_t> CASES[] = {
+	static constexpr from_string_case<tpbrt_camera_spherical_mapping_t> CASES[] = {
 		{ .text = "equalarea",		 .value = TPBRT_CAMERA_SPHERICAL_MAPPING_EQUAL_AREA		  },
 		{ .text = "equirectangular", .value = TPBRT_CAMERA_SPHERICAL_MAPPING_EQUI_RECTANGULAR },
 	};
@@ -45,7 +45,7 @@ TEST(from_string, camera_spherical_mapping) {
 }
 
 TEST(from_string, camera_realistic_aperture_builtin) {
-	static constexpr FromStringCase<tpbrt_camera_realistic_aperture_builtin_t> CASES[] = {
+	static constexpr from_string_case<tpbrt_camera_realistic_aperture_builtin_t> CASES[] = {
 		{ .text = "circular", .value = TPBRT_CAMERA_REALISTIC_APERTURE_BUILTIN_CIRCULAR },
 		{ .text = "gaussian", .value = TPBRT_CAMERA_REALISTIC_APERTURE_BUILTIN_GAUSSIAN },
 		{ .text = "square",	  .value = TPBRT_CAMERA_REALISTIC_APERTURE_BUILTIN_SQUARE	},
@@ -57,7 +57,7 @@ TEST(from_string, camera_realistic_aperture_builtin) {
 }
 
 TEST(from_string, color_space) {
-	static constexpr FromStringCase<tpbrt_color_space_t> CASES[] = {
+	static constexpr from_string_case<tpbrt_color_space_t> CASES[] = {
 		{ .text = "aces2065-1", .value = TPBRT_COLOR_SPACE_ACES_2065_1 },
 		{ .text = "rec2020",	.value = TPBRT_COLOR_SPACE_REC_2020	   },
 		{ .text = "dci-p3",		.value = TPBRT_COLOR_SPACE_DCI_P3	   },
@@ -68,7 +68,7 @@ TEST(from_string, color_space) {
 }
 
 TEST(from_string, spectrum_builtin) {
-	static constexpr FromStringCase<tpbrt_spectrum_builtin_t> CASES[] = {
+	static constexpr from_string_case<tpbrt_spectrum_builtin_t> CASES[] = {
 		{ .text = "glass-BK7",		.value = TPBRT_SPECTRUM_BUILTIN_GLASS_BK7		},
 		{ .text = "glass-BAF10",	.value = TPBRT_SPECTRUM_BUILTIN_GLASS_BAF10		},
 		{ .text = "glass-FK51A",	.value = TPBRT_SPECTRUM_BUILTIN_GLASS_FK51A		},
@@ -112,7 +112,7 @@ TEST(from_string, spectrum_builtin) {
 }
 
 TEST(from_string, coord_system_type) {
-	static constexpr FromStringCase<tpbrt_coord_system_type_t> CASES[] = {
+	static constexpr from_string_case<tpbrt_coord_system_type_t> CASES[] = {
 		{ .text = "cameraworld", .value = TPBRT_COORD_SYSTEM_TYPE_CAMERA_WORLD },
 		{ .text = "camera",		 .value = TPBRT_COORD_SYSTEM_TYPE_CAMERA	   },
 		{ .text = "world",		 .value = TPBRT_COORD_SYSTEM_TYPE_WORLD		   },
@@ -122,7 +122,7 @@ TEST(from_string, coord_system_type) {
 }
 
 TEST(from_string, film_type) {
-	static constexpr FromStringCase<tpbrt_film_type_t> CASES[] = {
+	static constexpr from_string_case<tpbrt_film_type_t> CASES[] = {
 		{ .text = "rgb",	  .value = TPBRT_FILM_TYPE_RGB		},
 		{ .text = "gbuffer",  .value = TPBRT_FILM_TYPE_GBUFFER	},
 		{ .text = "spectral", .value = TPBRT_FILM_TYPE_SPECTRAL },
@@ -132,7 +132,7 @@ TEST(from_string, film_type) {
 }
 
 TEST(from_string, film_sensor) {
-	static constexpr FromStringCase<tpbrt_film_sensor_t> CASES[] = {
+	static constexpr from_string_case<tpbrt_film_sensor_t> CASES[] = {
 		{ .text = "cie1931",			 .value = TPBRT_FILM_SENSOR_CIE_1931			},
 		{ .text = "canon_eos_100d",		 .value = TPBRT_FILM_SENSOR_CANON_EOS_100D		},
 		{ .text = "canon_eos_1dx_mkii",	 .value = TPBRT_FILM_SENSOR_CANON_EOS_1DX_MKII	},
@@ -157,7 +157,7 @@ TEST(from_string, film_sensor) {
 }
 
 TEST(from_string, filter_type) {
-	static constexpr FromStringCase<tpbrt_filter_type_t> CASES[] = {
+	static constexpr from_string_case<tpbrt_filter_type_t> CASES[] = {
 		{ .text = "box",	  .value = TPBRT_FILTER_TYPE_BOX	  },
 		{ .text = "gaussian", .value = TPBRT_FILTER_TYPE_GAUSSIAN },
 		{ .text = "mitchell", .value = TPBRT_FILTER_TYPE_MITCHELL },
@@ -169,7 +169,7 @@ TEST(from_string, filter_type) {
 }
 
 TEST(from_string, integrator_type) {
-	static constexpr FromStringCase<tpbrt_integrator_type_t> CASES[] = {
+	static constexpr from_string_case<tpbrt_integrator_type_t> CASES[] = {
 		{ .text = "ambientocclusion", .value = TPBRT_INTEGRATOR_TYPE_AMBIENT_OCCLUSION },
 		{ .text = "bdpt",			  .value = TPBRT_INTEGRATOR_TYPE_BDPT			   },
 		{ .text = "lightpath",		  .value = TPBRT_INTEGRATOR_TYPE_LIGHT_PATH		   },
@@ -186,7 +186,7 @@ TEST(from_string, integrator_type) {
 }
 
 TEST(from_string, integrator_light_sampler) {
-	static constexpr FromStringCase<tpbrt_integrator_light_sampler_t> CASES[] = {
+	static constexpr from_string_case<tpbrt_integrator_light_sampler_t> CASES[] = {
 		{ .text = "bvh",	 .value = TPBRT_INTEGRATOR_LIGHT_SAMPLER_BVH	 },
 		{ .text = "uniform", .value = TPBRT_INTEGRATOR_LIGHT_SAMPLER_UNIFORM },
 		{ .text = "power",	 .value = TPBRT_INTEGRATOR_LIGHT_SAMPLER_POWER	 },
@@ -196,7 +196,7 @@ TEST(from_string, integrator_light_sampler) {
 }
 
 TEST(from_string, light_source_type) {
-	static constexpr FromStringCase<tpbrt_light_source_type_t> CASES[] = {
+	static constexpr from_string_case<tpbrt_light_source_type_t> CASES[] = {
 		{ .text = "distant",	 .value = TPBRT_LIGHT_SOURCE_TYPE_DISTANT	  },
 		{ .text = "goniometric", .value = TPBRT_LIGHT_SOURCE_TYPE_GONIOMETRIC },
 		{ .text = "infinite",	 .value = TPBRT_LIGHT_SOURCE_TYPE_INFINITE	  },
@@ -209,7 +209,7 @@ TEST(from_string, light_source_type) {
 }
 
 TEST(from_string, area_light_type) {
-	static constexpr FromStringCase<tpbrt_area_light_type_t> CASES[] = {
+	static constexpr from_string_case<tpbrt_area_light_type_t> CASES[] = {
 		{ .text = "diffuse", .value = TPBRT_AREA_LIGHT_TYPE_DIFFUSE },
 	};
 	check_from_string<tpbrt_area_light_type_t>(tpbrt_area_light_type_from_string, CASES, TPBRT_ERROR_INVALID_AREA_LIGHT_TYPE,
@@ -217,7 +217,7 @@ TEST(from_string, area_light_type) {
 }
 
 TEST(from_string, material_type) {
-	static constexpr FromStringCase<tpbrt_material_type_t> CASES[] = {
+	static constexpr from_string_case<tpbrt_material_type_t> CASES[] = {
 		{ .text = "coateddiffuse",		 .value = TPBRT_MATERIAL_TYPE_COATED_DIFFUSE	   },
 		{ .text = "coatedconductor",	 .value = TPBRT_MATERIAL_TYPE_COATED_CONDUCTOR	   },
 		{ .text = "conductor",			 .value = TPBRT_MATERIAL_TYPE_CONDUCTOR			   },
@@ -236,7 +236,7 @@ TEST(from_string, material_type) {
 }
 
 TEST(from_string, media_type) {
-	static constexpr FromStringCase<tpbrt_media_type_t> CASES[] = {
+	static constexpr from_string_case<tpbrt_media_type_t> CASES[] = {
 		{ .text = "cloud",		 .value = TPBRT_MEDIA_TYPE_CLOUD		},
 		{ .text = "homogeneous", .value = TPBRT_MEDIA_TYPE_HOMOGENEOUS	},
 		{ .text = "nanovdb",	 .value = TPBRT_MEDIA_TYPE_NANO_VDB		},
@@ -248,7 +248,7 @@ TEST(from_string, media_type) {
 }
 
 TEST(from_string, param_type) {
-	static constexpr FromStringCase<tpbrt_param_type_t> CASES[] = {
+	static constexpr from_string_case<tpbrt_param_type_t> CASES[] = {
 		{ .text = "integer",   .value = TPBRT_PARAM_TYPE_INTEGER   },
 		{ .text = "float",	   .value = TPBRT_PARAM_TYPE_FLOAT	   },
 		{ .text = "point2",	   .value = TPBRT_PARAM_TYPE_POINT2	   },
@@ -271,7 +271,7 @@ TEST(from_string, param_type) {
 }
 
 TEST(from_string, sampler_type) {
-	static constexpr FromStringCase<tpbrt_sampler_type_t> CASES[] = {
+	static constexpr from_string_case<tpbrt_sampler_type_t> CASES[] = {
 		{ .text = "halton",		 .value = TPBRT_SAMPLER_TYPE_HALTON		  },
 		{ .text = "independent", .value = TPBRT_SAMPLER_TYPE_INDEPENDENT  },
 		{ .text = "paddedsobol", .value = TPBRT_SAMPLER_TYPE_PADDED_SOBOL },
@@ -284,7 +284,7 @@ TEST(from_string, sampler_type) {
 }
 
 TEST(from_string, sampler_random) {
-	static constexpr FromStringCase<tpbrt_sampler_random_t> CASES[] = {
+	static constexpr from_string_case<tpbrt_sampler_random_t> CASES[] = {
 		{ .text = "none",		   .value = TPBRT_SAMPLER_RANDOM_NONE			},
 		{ .text = "permutedigits", .value = TPBRT_SAMPLER_RANDOM_PERMUTE_DIGITS },
 		{ .text = "owen",		   .value = TPBRT_SAMPLER_RANDOM_OWEN			},
@@ -295,7 +295,7 @@ TEST(from_string, sampler_random) {
 }
 
 TEST(from_string, shape_type) {
-	static constexpr FromStringCase<tpbrt_shape_type_t> CASES[] = {
+	static constexpr from_string_case<tpbrt_shape_type_t> CASES[] = {
 		{ .text = "bilinearmesh", .value = TPBRT_SHAPE_TYPE_BILINEAR_MESH },
 		{ .text = "curve",		  .value = TPBRT_SHAPE_TYPE_CURVE		  },
 		{ .text = "cylinder",	  .value = TPBRT_SHAPE_TYPE_CYLINDER	  },
@@ -310,7 +310,7 @@ TEST(from_string, shape_type) {
 }
 
 TEST(from_string, shape_curve_basis) {
-	static constexpr FromStringCase<tpbrt_shape_curve_basis_t> CASES[] = {
+	static constexpr from_string_case<tpbrt_shape_curve_basis_t> CASES[] = {
 		{ .text = "bezier",	 .value = TPBRT_SHAPE_CURVE_BASIS_BEZIER  },
 		{ .text = "bspline", .value = TPBRT_SHAPE_CURVE_BASIS_BSPLINE },
 	};
@@ -319,7 +319,7 @@ TEST(from_string, shape_curve_basis) {
 }
 
 TEST(from_string, shape_curve_type) {
-	static constexpr FromStringCase<tpbrt_shape_curve_type_t> CASES[] = {
+	static constexpr from_string_case<tpbrt_shape_curve_type_t> CASES[] = {
 		{ .text = "flat",	  .value = TPBRT_SHAPE_CURVE_TYPE_FLAT	   },
 		{ .text = "cylinder", .value = TPBRT_SHAPE_CURVE_TYPE_CYLINDER },
 		{ .text = "ribbon",	  .value = TPBRT_SHAPE_CURVE_TYPE_RIBBON   },
@@ -329,7 +329,7 @@ TEST(from_string, shape_curve_type) {
 }
 
 TEST(from_string, texture_type) {
-	static constexpr FromStringCase<tpbrt_texture_type_t> CASES[] = {
+	static constexpr from_string_case<tpbrt_texture_type_t> CASES[] = {
 		{ .text = "float",	  .value = TPBRT_TEXTURE_TYPE_FLOAT	   },
 		{ .text = "spectrum", .value = TPBRT_TEXTURE_TYPE_SPECTRUM },
 	};
@@ -338,7 +338,7 @@ TEST(from_string, texture_type) {
 }
 
 TEST(from_string, texture_class) {
-	static constexpr FromStringCase<tpbrt_texture_class_t> CASES[] = {
+	static constexpr from_string_case<tpbrt_texture_class_t> CASES[] = {
 		{ .text = "bilerp",		  .value = TPBRT_TEXTURE_CLASS_BILERP		 },
 		{ .text = "checkerboard", .value = TPBRT_TEXTURE_CLASS_CHECKERBOARD	 },
 		{ .text = "constant",	  .value = TPBRT_TEXTURE_CLASS_CONSTANT		 },
@@ -358,7 +358,7 @@ TEST(from_string, texture_class) {
 }
 
 TEST(from_string, texture_wrap) {
-	static constexpr FromStringCase<tpbrt_texture_wrap_t> CASES[] = {
+	static constexpr from_string_case<tpbrt_texture_wrap_t> CASES[] = {
 		{ .text = "repeat", .value = TPBRT_TEXTURE_WRAP_REPEAT },
 		{ .text = "black",	.value = TPBRT_TEXTURE_WRAP_BLACK  },
 		{ .text = "clamp",	.value = TPBRT_TEXTURE_WRAP_CLAMP  },
@@ -368,7 +368,7 @@ TEST(from_string, texture_wrap) {
 }
 
 TEST(from_string, texture_filter) {
-	static constexpr FromStringCase<tpbrt_texture_filter_t> CASES[] = {
+	static constexpr from_string_case<tpbrt_texture_filter_t> CASES[] = {
 		{ .text = "bilinear",  .value = TPBRT_TEXTURE_FILTER_BILINEAR  },
 		{ .text = "ewa",	   .value = TPBRT_TEXTURE_FILTER_EWA	   },
 		{ .text = "trilinear", .value = TPBRT_TEXTURE_FILTER_TRILINEAR },
@@ -379,7 +379,7 @@ TEST(from_string, texture_filter) {
 }
 
 TEST(from_string, texture_mapping) {
-	static constexpr FromStringCase<tpbrt_texture_mapping_t> CASES[] = {
+	static constexpr from_string_case<tpbrt_texture_mapping_t> CASES[] = {
 		{ .text = "uv",			 .value = TPBRT_TEXTURE_MAPPING_UV			},
 		{ .text = "spherical",	 .value = TPBRT_TEXTURE_MAPPING_SPHERICAL	},
 		{ .text = "cylindrical", .value = TPBRT_TEXTURE_MAPPING_CYLINDRICAL },
@@ -390,7 +390,7 @@ TEST(from_string, texture_mapping) {
 }
 
 TEST(from_string, directive) {
-	static constexpr FromStringCase<tpbrt_directive_t> CASES[] = {
+	static constexpr from_string_case<tpbrt_directive_t> CASES[] = {
 		{ .text = "Identity",			.value = TPBRT_DIRECTIVE_IDENTITY			 },
 		{ .text = "Translate",			.value = TPBRT_DIRECTIVE_TRANSLATE			 },
 		{ .text = "Scale",				.value = TPBRT_DIRECTIVE_SCALE				 },
@@ -438,7 +438,7 @@ TEST(from_string, directive) {
 
 namespace {
 	tpbrt_result_t encoding(const std::string& text, tpbrt_texture_encoding_t* const out, tpbrt_opt_float_t* const gamma) {
-		const UnterminatedString s(text);
+		const unterminated_string s(text);
 		return tpbrt_texture_encoding_from_string(s.get(), out, gamma);
 	}
 } // namespace
@@ -522,17 +522,19 @@ TEST(from_string, texture_encoding_invalid) {
 }
 
 TEST(from_string, texture_encoding_in_scene) {
-	const Scene ok(
+	const test_scene ok(
 	  "WorldBegin\nTexture \"t\" \"spectrum\" \"imagemap\" \"string filename\" \"a.png\" \"string encoding\" \"gamma 2.2\"\n"
 	);
 	ASSERT_TRUE(ok.ok()) << ok.error();
 	EXPECT_EQ(
-	  Scene("WorldBegin\nTexture \"t\" \"spectrum\" \"imagemap\" \"string filename\" \"a.png\" \"string encoding\" \"gamma\"\n")
+	  test_scene(
+		"WorldBegin\nTexture \"t\" \"spectrum\" \"imagemap\" \"string filename\" \"a.png\" \"string encoding\" \"gamma\"\n"
+	  )
 		.error(),
 	  TPBRT_ERROR_PARSE_FLOAT
 	);
 	EXPECT_EQ(
-	  Scene("WorldBegin\nTexture \"t\" \"spectrum\" \"imagemap\" \"string filename\" \"a.png\" \"string encoding\" \"x\"\n")
+	  test_scene("WorldBegin\nTexture \"t\" \"spectrum\" \"imagemap\" \"string filename\" \"a.png\" \"string encoding\" \"x\"\n")
 		.error(),
 	  TPBRT_ERROR_INVALID_TEXTURE_ENCODING
 	);

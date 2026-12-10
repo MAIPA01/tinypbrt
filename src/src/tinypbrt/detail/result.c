@@ -86,6 +86,6 @@ tpbrt_size_t tpbrt_get_result_message(const tpbrt_result_t result, tpbrt_char_t*
 
 	const tpbrt_size_t idx	 = TPBRT_MIN(result, TPBRT_RESULT_MAX_NUM);
 	tpbrt_size_t size		 = 0;
-	const tpbrt_result_t err = tpbrt_string_copy_to(MESSAGES[idx], buffer, buffer_size, &size);
-	return err == TPBRT_SUCCESS ? size : 0;
+	const tpbrt_result_t res = tpbrt_string_copy_to(MESSAGES[idx], buffer, buffer_size, &size);
+	return res == TPBRT_SUCCESS ? size : 0;
 }
