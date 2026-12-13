@@ -730,6 +730,22 @@ configuring tinypbrt as the top-level project writes it into this README (`@vx.y
 `cmake --build build --target tinypbrt-sync-version` instead; the `tinypbrt-version-check` test fails when the files
 are out of date. Push the matching `vx.y.z` git tag when releasing, so the CPM and FetchContent snippets work.
 
+### Releases
+
+A pushed `vx.y.z` tag publishes a GitHub release ([`.github/workflows/release.yml`](.github/workflows/release.yml)):
+
+1. set the version in `project(tinypbrt VERSION x.y.z ...)` and configure (or build `tinypbrt-sync-version`), so README
+   and `examples/cpm_project` mention it too,
+2. add a `## x.y.z` section to [`CHANGELOG.md`](CHANGELOG.md) - it becomes the description of the release,
+3. `git tag vx.y.z && git push origin vx.y.z` (a tag with `-`, e.g. `v2.1.0-rc1`, is a pre-release).
+
+The workflow fails when the tag, `CMakeLists.txt`, the versioned files or `CHANGELOG.md` do not match. The release has a
+package for Linux (x64, GCC), Windows (x64, MSVC) and macOS (arm64, Apple Clang): `cmake --install` of a Release static
+library with image loading, the C and C++ headers, the CMake packages of tinypbrt, mstd and fmt and the licenses. Every
+package is checked by building [`tests/install`](tests/install) against it; point `CMAKE_PREFIX_PATH` at the unpacked
+directory to use it. The C++ module is not in the packages (its interface is compiled by your compiler), build it
+from the sources with `TINYPBRT_BUILD_MODULES=ON`.
+
 ## Examples
 
 [`examples/`](examples) contains small C11 programs built on the public API (`-DTINYPBRT_BUILD_EXAMPLES=ON`, on by
@@ -805,7 +821,8 @@ moves of `tpbrt::scene`, and that whole example scenes read through the wrapper 
 GitHub Actions (`.github/workflows/ci.yml`) check every pull request: clang-format; Debug and Release builds with the
 tests on GCC, Clang, Apple Clang, MSVC and clang-cl in C++20 and C++23 (and a shared library on GCC and MSVC); the
 module on Clang, MSVC and GCC 15; installation (with and without the module); clang-tidy; sanitizers (GCC and Clang)
-and the benchmarks (results as an artifact). Documentation and coverage are built by `.github/workflows/pages.yml`.
+and the benchmarks (results as an artifact). Documentation and coverage are built by `.github/workflows/pages.yml`,
+releases by `.github/workflows/release.yml` ([details](#releases)).
 
 ## Benchmarks
 

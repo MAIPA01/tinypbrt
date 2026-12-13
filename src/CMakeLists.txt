@@ -372,12 +372,19 @@ if(TINYPBRT_INSTALL)
     endfunction()
 
     # licenses: tinypbrt and the third party code and data compiled into the library (pbrt-v4 spectra, Apache-2.0; stb_image,
-    # and tinyexr with TINYPBRT_ENABLE_LOAD_IMAGES)
+    # and tinyexr with TINYPBRT_ENABLE_LOAD_IMAGES) or installed with the C++ wrapper (mstd and fmt)
+    if (TINYPBRT_BUILD_CPP_WRAPPER)
+        set(TINYPBRT_CPP_LICENSES
+                "${PROJECT_SOURCE_DIR}/licenses/mstd-LICENSE.txt"
+                "${PROJECT_SOURCE_DIR}/licenses/fmt-LICENSE.txt"
+        )
+    endif()
     install(FILES
             "${PROJECT_SOURCE_DIR}/LICENSE"
             "${PROJECT_SOURCE_DIR}/THIRD_PARTY_NOTICES.md"
             "${PROJECT_SOURCE_DIR}/licenses/pbrt-v4-LICENSE.txt"
             ${TINYPBRT_LOAD_IMAGES_LICENSES}
+            ${TINYPBRT_CPP_LICENSES}
             DESTINATION share/doc/${PROJECT_NAME}
     )
 

@@ -1,0 +1,39 @@
+# Changelog
+
+Every release has a `## X.Y.Z` section here: pushing the tag `vX.Y.Z` publishes a GitHub release with that section as
+its description (`.github/workflows/release.yml`).
+
+## 2.0.0
+
+The API changed in many places (`tpbrt_error_t` → `tpbrt_result_t`, the C++ wrapper), so the major version was
+increased.
+
+### Breaking changes
+
+- `tinypbrt/detail/error.h` is `tinypbrt/detail/result.h`: `tpbrt_error_t` → `tpbrt_result_t`, `tpbrt_get_result_message`.
+- C++ wrapper: `tpbrt::result<T>` → `tpbrt::expected<T>`; every handle is `tpbrt::handle<T>` with `idx()` and `is_valid()`
+  (instead of `material_idx()`, ...); `texture_noise_params` became `texture_fbm_params`, `texture_wrinkled_params`
+  and `texture_windy_params`; `tpbrt::byte_t` is `std::byte`; `operator==` returns `bool`.
+- C++ wrapper requires [mstd](https://github.com/MAIPA01/mstd) 2.1.0 (with {fmt} 12.1.0, downloaded by CMake and
+  installed together with tinypbrt).
+
+### Added
+
+- Load options (`tpbrt_load_options_t`, `tpbrt_scene_load_from_file_ex`, `tpbrt_scene_load_from_memory_ex`):
+  conversion of bilinear meshes, curves, cylinders, disks and spheres to triangle meshes, loop subdivision, right-handed
+  scenes, flattened instances, baked transforms, reverse orientation, spectra to RGB, builtin spectra and scattering,
+  resolved file paths, wavelengths files, skipping of shapes, lights, materials, textures and media, ignoring of unknown
+  directives and parameters.
+- Image loading (`TINYPBRT_ENABLE_LOAD_IMAGES`, stb_image and tinyexr, PFM) and texture images: image maps with their
+  parameters applied and procedural textures rendered with the formulas of pbrt-v4 (scene extensions
+  `tpbrt_scene_find_extension`).
+- Custom allocator of a scene (`tpbrt_allocator_t` in `tinypbrt/detail/allocator.h`), thread safe.
+- C++ wrapper: `tpbrt::load_options` (also as a template argument checked at compile time), `tpbrt::allocator` (from a C
+  allocator or any standard allocator, `reallocate` when the allocator has one), callbacks of texture image resolution
+  (`std::optional<mstd::uvec2>`), `find_extension<...>()`, `tpbrt::scene_images`, `tpbrt::scene_texture_images`,
+  `tpbrt::array` over a pointer and a count or owning its elements, asserts (`tpbrt_assert`,
+  `TINYPBRT_DISABLE_ASSERT_ON_RELEASE`).
+- C++23 (detected automatically, the API is the same) and the C++20 module `import tinypbrt;`
+  (`TINYPBRT_BUILD_MODULES`, `tinypbrt::modules`).
+- GitHub Actions: CI on GCC, Clang, Apple Clang, MSVC and clang-cl in C++20 and C++23, modules, installation, clang-tidy
+  23, clang-format 23, sanitizers, benchmarks; releases with packages for Linux, Windows and macOS for every `vX.Y.Z` tag.

@@ -3,7 +3,13 @@ set(DOWNLOAD_BENCHMARK ${TINYPBRT_BUILD_BENCHMARK})
 
 # GTEST
 if(DOWNLOAD_GTEST)
-    CPMAddPackage("gh:google/googletest#v1.17.0")
+    # INSTALL_GTEST OFF: cmake --install installs only tinypbrt (and mstd and fmt of the C++ wrapper)
+    CPMAddPackage(
+        NAME googletest
+        GITHUB_REPOSITORY google/googletest
+        GIT_TAG v1.17.0
+        OPTIONS "INSTALL_GTEST OFF"
+    )
 
     foreach(GTEST_TARGET gtest gtest_main gmock gmock_main)
         if (TARGET ${GTEST_TARGET})

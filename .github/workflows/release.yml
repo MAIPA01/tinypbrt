@@ -1,0 +1,104 @@
+name: Release
+
+# push a tag vX.Y.Z (the same version as project() in CMakeLists.txt, with a "## X.Y.Z" section in CHANGELOG.md) to
+# publish a GitHub release with packages for Linux, Windows and macOS; a tag with "-" (v2.1.0-rc1) is a pre-release
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check version
+        id: version
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          BASE="${VERSION%%-*}"
+          CMAKE_VERSION=$(sed -nE 's/^project\(tinypbrt VERSION ([0-9]+\.[0-9]+\.[0-9]+).*/\1/p' CMakeLists.txt)
+          echo "tag: $VERSION, CMakeLists.txt: $CMAKE_VERSION"
+          if [ "$BASE" != "$CMAKE_VERSION" ]; then echo "::error::Tag version differs from CMakeLists.txt"; exit 1; fi
+          grep -qx "## $BASE" CHANGELOG.md || { echo "::error::CHANGELOG.md has no '## $BASE' section"; exit 1; }
+          # README.md and examples/cpm_project mention the same version (cmake --build <build> --target tinypbrt-sync-version)
+          cmake -DTINYPBRT_SOURCE_DIR=. -DTINYPBRT_VERSION="$BASE" -DTINYPBRT_CHECK_ONLY=ON -P cmake/version_sync.cmake
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+      - name: Release notes
+        run: awk -v header="## ${GITHUB_REF_NAME#v}" 'BEGIN { sub(/-.*/, "", header) } $0 == header { found = 1; next } found && /^## / { exit } found' CHANGELOG.md > notes.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: notes
+          path: notes.md
+
+  package:
+    name: package ${{ matrix.platform }}
+    needs: check
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - { platform: linux-x64,   os: ubuntu-24.04,   cc: gcc-14, cxx: g++-14,  archive: tar.gz }
+          - { platform: windows-x64, os: windows-latest, cc: cl,     cxx: cl,      archive: zip }
+          - { platform: macos-arm64, os: macos-latest,   cc: clang,  cxx: clang++, archive: tar.gz }
+    env:
+      PACKAGE: tinypbrt-${{ needs.check.outputs.version }}-${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ilammy/msvc-dev-cmd@v1
+        if: runner.os == 'Windows'
+      - name: Install Ninja
+        if: runner.os != 'Windows'
+        run: ${{ runner.os == 'macOS' && 'brew install ninja' || 'sudo apt-get update && sudo apt-get install -y ninja-build g++-14' }}
+      # Release static library with image loading, C and C++ headers, CMake packages of tinypbrt, mstd and fmt, licenses
+      - name: Configure
+        run: >
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=${{ matrix.cc }}
+          -DCMAKE_CXX_COMPILER=${{ matrix.cxx }} -DCMAKE_C_STANDARD=11 -DCMAKE_C_EXTENSIONS=OFF -DCMAKE_CXX_STANDARD=20
+          -DCMAKE_CXX_EXTENSIONS=OFF -DTINYPBRT_BUILD_SHARED=OFF -DTINYPBRT_ENABLE_LOAD_IMAGES=ON -DTINYPBRT_INSTALL=ON
+          -DTINYPBRT_BUILD_TESTS=OFF -DTINYPBRT_BUILD_EXAMPLES=OFF -DTINYPBRT_BUILD_BENCHMARK=OFF
+          -DTINYPBRT_BUILD_DOCUMENTATION=OFF -DTINYPBRT_BUILD_COVERAGE=OFF -DTINYPBRT_ENABLE_CLANG_TIDY=OFF
+          -DTINYPBRT_SYNC_VERSION=OFF
+      - run: cmake --build build
+      - run: cmake --install build --prefix "${{ github.workspace }}/${{ env.PACKAGE }}"
+      # the package works: find_package(tinypbrt) and find_package(tinypbrt_cpp) of a separate project
+      - name: Build against the package
+        run: >
+          cmake -S tests/install -B build-install-test -G Ninja -DCMAKE_BUILD_TYPE=Release
+          -DCMAKE_C_COMPILER=${{ matrix.cc }} -DCMAKE_CXX_COMPILER=${{ matrix.cxx }} -DCMAKE_CXX_STANDARD=20
+          -DCMAKE_PREFIX_PATH="${{ github.workspace }}/${{ env.PACKAGE }}"
+      - run: cmake --build build-install-test
+      - run: ctest --test-dir build-install-test --output-on-failure
+      - name: Archive
+        run: >
+          cmake -E copy README.md CHANGELOG.md "${{ env.PACKAGE }}" &&
+          cmake -E tar ${{ matrix.archive == 'zip' && 'cf' || 'czf' }} "${{ env.PACKAGE }}.${{ matrix.archive }}"
+          ${{ matrix.archive == 'zip' && '--format=zip' || '' }} "${{ env.PACKAGE }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.PACKAGE }}
+          path: ${{ env.PACKAGE }}.${{ matrix.archive }}
+
+  release:
+    needs: [check, package]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: tinypbrt ${{ needs.check.outputs.version }}
+          body_path: artifacts/notes.md
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          files: |
+            artifacts/*.tar.gz
+            artifacts/*.zip
