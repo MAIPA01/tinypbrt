@@ -33,7 +33,7 @@ namespace {
 	/// test_scene with every named list past its linear search limit, so the name indexes grow too.
 	std::string named_lists_source() {
 		static const tpbrt_int_t NamedCount = 12;
-		std::string source			= "Camera \"perspective\"\nWorldBegin\n";
+		std::string source					= "Camera \"perspective\"\nWorldBegin\n";
 			for (tpbrt_int_t i = 0; i < NamedCount; ++i) {
 				const std::string id = std::to_string(i);
 				source += "Texture \"t" + id + "\" \"float\" \"constant\" \"float value\" 0.5\n";

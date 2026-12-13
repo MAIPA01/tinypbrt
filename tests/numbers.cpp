@@ -81,7 +81,7 @@ TEST(numbers, float_matches_strtof) {
 
 TEST(numbers, float_does_not_depend_on_locale) {
 	const tpbrt_char_t* const previous = std::setlocale(LC_NUMERIC, nullptr);
-	const std::string saved	   = previous != nullptr ? previous : "C";
+	const std::string saved			   = previous != nullptr ? previous : "C";
 		if (std::setlocale(LC_NUMERIC, "de_DE.UTF-8") == nullptr && std::setlocale(LC_NUMERIC, "pl_PL.UTF-8") == nullptr) {
 			GTEST_SKIP() << "no locale with a decimal comma installed";
 		}
@@ -119,4 +119,5 @@ TEST(numbers, scene_errors) {
 	EXPECT_EQ(test_scene("WorldBegin\nShape \"sphere\" \"float radius\" 1.5abc\n").error(), TPBRT_ERROR_PARSE_FLOAT);
 	EXPECT_EQ(test_scene("Film \"rgb\" \"integer xresolution\" 640.5\nWorldBegin\n").error(), TPBRT_ERROR_PARSE_UINT);
 }
+
 // NOLINTEND(readability-function-cognitive-complexity)

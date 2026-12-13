@@ -122,6 +122,9 @@ KeepEmptyLines:
 LambdaBodyIndentation: Signature
 Language: Cpp
 LineEnding: DeriveCRLF
+# TPBRT_ANONYMOUS_UNION { ... }; is a union (otherwise RemoveSemicolon sees it as a function body)
+Macros:
+  - TPBRT_ANONYMOUS_UNION=union
 MaxEmptyLinesToKeep: 2
 NamespaceIndentation: All
 NumericLiteralCase:

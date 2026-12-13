@@ -64,7 +64,7 @@ namespace {
 				const vec3 n = face_normal(m, t);
 				EXPECT_GT(length(n), 0.0) << "degenerate triangle " << t;
 					for (tpbrt_size_t k = 0; k < 3 && m.n.count > 0; ++k) {
-						EXPECT_GT(dot(n, to_vec(m.n.data[m.indices.data[t * 3 + k]])), 0.0) << "triangle " << t;
+						EXPECT_GT(dot(n, to_vec(m.n.data[m.indices.data[(t * 3) + k]])), 0.0) << "triangle " << t;
 					}
 			}
 			for (tpbrt_size_t v = 0; v < m.n.count; ++v) { EXPECT_NEAR(length(to_vec(m.n.data[v])), 1.0, 1e-5); }
@@ -149,7 +149,7 @@ TEST(load_options, sphere_to_triangle_mesh) {
 	EXPECT_EQ(m.p.count, 33u * 17u);
 	EXPECT_EQ(m.uv.count, m.p.count);
 	EXPECT_EQ(m.n.count, m.p.count);
-	EXPECT_EQ(m.indices.count, 3u * (2u * 32u * 16u - 2u * 32u)) << "no triangles at the poles";
+	EXPECT_EQ(m.indices.count, 3u * ((2u * 32u * 16u) - (2u * 32u))) << "no triangles at the poles";
 	expect_consistent_mesh(m);
 		for (tpbrt_size_t v = 0; v < m.p.count; ++v) {
 			const vec3 p = to_vec(m.p.data[v]);
@@ -1065,7 +1065,7 @@ TEST(load_options, ribbon_curve_to_strip) {
 				for (tpbrt_size_t j = 0; j < 3; ++j) {
 					const tpbrt_size_t i = (k * 3) + j;
 					EXPECT_NEAR(m.p.data[i].x, static_cast<tpbrt_float_t>(k), EPS);
-					EXPECT_NEAR(m.p.data[i].y, -0.25f + 0.25f * static_cast<tpbrt_float_t>(j), EPS);
+					EXPECT_NEAR(m.p.data[i].y, -0.25f + (0.25f * static_cast<tpbrt_float_t>(j)), EPS);
 					EXPECT_NEAR(m.p.data[i].z, 0.0f, EPS);
 					EXPECT_NEAR(m.n.data[i].z, 1.0f, EPS);
 					EXPECT_NEAR(m.uv.data[i].x, static_cast<tpbrt_float_t>(k) / 3.0f, EPS);
@@ -1287,9 +1287,9 @@ namespace {
 		std::array<vec3, 3> p {};
 			for (tpbrt_size_t k = 0; k < 3; ++k) {
 				const std::array<tpbrt_float_t, 3> w = world_point(scene, shape, m.p.data[m.indices.data[(t * 3) + k]]);
-				p[k]						 = { w[0], w[1], w[2] };
+				p[k]								 = { w[0], w[1], w[2] };
 			}
-		const vec3 n   = cross(sub(p[1], p[0]), sub(p[2], p[0]));
+		const vec3 n		   = cross(sub(p[1], p[0]), sub(p[2], p[0]));
 		const tpbrt_double_t l = length(n);
 		return { n.x / l, n.y / l, n.z / l };
 	}

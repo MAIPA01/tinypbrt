@@ -13,22 +13,22 @@ TEST(params, parse_every_param_type) {
 	};
 
 	const case_t cases[] = {
-		{ .name = "integer",	 .type = TPBRT_PARAM_TYPE_INTEGER	  },
+		{ .name = "integer",   .type = TPBRT_PARAM_TYPE_INTEGER	  },
 		{ .name = "float",	   .type = TPBRT_PARAM_TYPE_FLOAT	  },
-		{ .name = "point2",	.type = TPBRT_PARAM_TYPE_POINT2	},
-		{ .name = "vector2",	 .type = TPBRT_PARAM_TYPE_VECTOR2	  },
-		{ .name = "point3",	.type = TPBRT_PARAM_TYPE_POINT3	},
+		{ .name = "point2",	   .type = TPBRT_PARAM_TYPE_POINT2	  },
+		{ .name = "vector2",   .type = TPBRT_PARAM_TYPE_VECTOR2	  },
+		{ .name = "point3",	   .type = TPBRT_PARAM_TYPE_POINT3	  },
 		{ .name = "point",	   .type = TPBRT_PARAM_TYPE_POINT	  },
-		{ .name = "vector3",	 .type = TPBRT_PARAM_TYPE_VECTOR3	  },
-		{ .name = "vector",	.type = TPBRT_PARAM_TYPE_VECTOR	},
-		{ .name = "normal3",	 .type = TPBRT_PARAM_TYPE_NORMAL3	  },
-		{ .name = "normal",	.type = TPBRT_PARAM_TYPE_NORMAL	},
-		{ .name = "spectrum",  .type = TPBRT_PARAM_TYPE_SPECTRUM	},
-		{ .name = "rgb",		 .type = TPBRT_PARAM_TYPE_RGB		  },
+		{ .name = "vector3",   .type = TPBRT_PARAM_TYPE_VECTOR3	  },
+		{ .name = "vector",	   .type = TPBRT_PARAM_TYPE_VECTOR	  },
+		{ .name = "normal3",   .type = TPBRT_PARAM_TYPE_NORMAL3	  },
+		{ .name = "normal",	   .type = TPBRT_PARAM_TYPE_NORMAL	  },
+		{ .name = "spectrum",  .type = TPBRT_PARAM_TYPE_SPECTRUM  },
+		{ .name = "rgb",	   .type = TPBRT_PARAM_TYPE_RGB		  },
 		{ .name = "blackbody", .type = TPBRT_PARAM_TYPE_BLACKBODY },
-		{ .name = "bool",	  .type = TPBRT_PARAM_TYPE_BOOL		},
-		{ .name = "string",	.type = TPBRT_PARAM_TYPE_STRING	},
-		{ .name = "texture",	 .type = TPBRT_PARAM_TYPE_TEXTURE	  },
+		{ .name = "bool",	   .type = TPBRT_PARAM_TYPE_BOOL	  },
+		{ .name = "string",	   .type = TPBRT_PARAM_TYPE_STRING	  },
+		{ .name = "texture",   .type = TPBRT_PARAM_TYPE_TEXTURE	  },
 	};
 		for (const case_t& c : cases) {
 			tpbrt_param_type_t type;

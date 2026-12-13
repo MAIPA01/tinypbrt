@@ -227,7 +227,7 @@ tpbrt_result_t tpbrt_file_read(const tpbrt_char_t* const path, tpbrt_string_t* c
 		if (f == TPBRT_NULL) { return TPBRT_ERROR_FILE_NOT_FOUND; }
 
 	fseek(f, 0, SEEK_END);
-	const tpbrt_long_t size = ftell(f);
+	const tpbrt_long_t size = ftell(f); // ftell returns long (64 bits on Linux and macOS)
 	fseek(f, 0, SEEK_SET);
 		if (size < 0) {
 			fclose(f);

@@ -107,7 +107,7 @@ tpbrt_result_t tpbrt_states_stack_push(tpbrt_states_stack_t* const stack, const 
 	static const tpbrt_uint_t MIN_CAPACITY = 8u;
 
 		if (stack->count >= stack->capacity) {
-			const tpbrt_uint_t new_capacity = stack->capacity == 0 ? MIN_CAPACITY : stack->capacity * 2u;
+			const tpbrt_size_t new_capacity = stack->capacity == 0 ? MIN_CAPACITY : stack->capacity * 2u;
 			tpbrt_state_t* const new_states = tpbrt_realloc(stack->states, new_capacity * sizeof(tpbrt_state_t));
 				if (new_states == TPBRT_NULL) { return TPBRT_ERROR_OUT_OF_MEMORY; }
 			stack->states	= new_states;

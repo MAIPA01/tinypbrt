@@ -122,12 +122,12 @@ extern "C" {
 	 * @brief Long type.
 	 * @ingroup math-public
 	 */
-	typedef int32_t tpbrt_long_t;
+	typedef long tpbrt_long_t;
 	/**
 	 * @brief Unsigned long type.
 	 * @ingroup math-public
 	 */
-	typedef uint32_t tpbrt_ulong_t;
+	typedef unsigned long tpbrt_ulong_t;
 	/**
 	 * @brief Long long type.
 	 * @ingroup math-public

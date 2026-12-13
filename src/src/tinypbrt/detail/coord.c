@@ -55,7 +55,7 @@ tpbrt_result_t tpbrt_coord_system_map_insert(tpbrt_coord_system_map_t* const map
 
 		if (map->count >= map->capacity) {
 			static const tpbrt_uint_t DEFAULT_MIN_CAPACITY = 8u;
-			const tpbrt_uint_t new_capacity				   = map->capacity == 0 ? DEFAULT_MIN_CAPACITY : map->capacity * 2u;
+			const tpbrt_size_t new_capacity				   = map->capacity == 0 ? DEFAULT_MIN_CAPACITY : map->capacity * 2u;
 			tpbrt_coord_system_map_entry_t* const new_entries =
 			  tpbrt_realloc(map->entries, new_capacity * sizeof(tpbrt_coord_system_map_entry_t));
 				if (new_entries == TPBRT_NULL) { return TPBRT_ERROR_OUT_OF_MEMORY; }

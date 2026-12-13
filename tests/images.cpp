@@ -529,13 +529,13 @@ TEST(images, generated_textures_sample_image_maps) {
 							  " \"string encoding\" \"linear\"\n"
 							  "Texture \"half\" \"float\" \"scale\" \"texture tex\" \"map\" \"float scale\" 0.5\n";
 	// the image map is evaluated for "scale" but gets no image of its own without APPLY_IMAGE_TEXTURE_PARAMS
-	const test_scene scene = load(files, world, LoadImages | Generate);
+	const test_scene scene	= load(files, world, LoadImages | Generate);
 	ASSERT_TRUE(scene.ok()) << scene.error();
 	EXPECT_TRUE(texture_values(*scene, 0).empty());
 	const std::vector<tpbrt_float_t> half = texture_values(*scene, 1);
 	ASSERT_EQ(half.size(), 2u) << "the resolution of the image map input";
 	EXPECT_NEAR(half[0], 0.5f / 3.0f, Eps);
-	EXPECT_NEAR(half[1], 0.5f * (128.0f / 255.0f + 1.0f) / 3.0f, Eps);
+	EXPECT_NEAR(half[1], 0.5f * ((128.0f / 255.0f) + 1.0f) / 3.0f, Eps);
 
 	// without the images there is nothing to sample
 	const test_scene without_images = load(files, world, Generate);
@@ -621,7 +621,7 @@ TEST(images, out_of_memory_while_reading_images_leaks_nothing) {
 			counting_allocator counter;
 			{
 				const test_scene scene = load(files, world, ConvertLinear | ApplyParams | Generate, &counter.native);
-				loaded			  = scene.ok();
+				loaded				   = scene.ok();
 					if (!loaded) {
 						ASSERT_EQ(scene.error(), TPBRT_ERROR_OUT_OF_MEMORY)
 						  << "failing call " << fail_after << " of " << counter.calls.load();

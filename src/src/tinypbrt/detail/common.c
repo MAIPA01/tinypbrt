@@ -128,7 +128,7 @@ static void tpbrt_decimal_push_digit(tpbrt_decimal_t* const decimal, const tpbrt
 	enum { MAX_DIGITS = 19 }; // 10^19 < 2^64
 
 	const tpbrt_uint_t d = (tpbrt_uint_t)(c - '0');
-	decimal->any_digit = TPBRT_TRUE;
+	decimal->any_digit	 = TPBRT_TRUE;
 		if (decimal->mantissa == 0u && d == 0u) {
 				if (fraction == TPBRT_TRUE) { --decimal->exponent; }
 			return;

@@ -80,7 +80,8 @@ function(tinypbrt_configure_c_library TARGET)
                     $<$<NOT:$<BOOL:${TINYPBRT_ENABLE_SANITIZERS}>>:/RTC1>
                     /Zi
                 >
-                /Zc:preprocessor
+                # clang-cl always has a conforming preprocessor (the option is unused there, an error with /WX)
+                $<$<C_COMPILER_ID:MSVC>:/Zc:preprocessor>
                 /W4
                 $<$<AND:$<C_COMPILER_ID:Clang>,$<BOOL:${TINYPBRT_ENABLE_PEDANTIC}>>:-Wpedantic>
                 $<$<BOOL:${TINYPBRT_WARNINGS_AS_ERRORS}>:/WX>
@@ -131,7 +132,8 @@ function(tinypbrt_configure_cpp_compile_options TARGET)
                     $<$<NOT:$<BOOL:${TINYPBRT_ENABLE_SANITIZERS}>>:/RTC1>
                     /Zi
                 >
-                /Zc:preprocessor
+                # clang-cl always has a conforming preprocessor (the option is unused there, an error with /WX)
+                $<$<CXX_COMPILER_ID:MSVC>:/Zc:preprocessor>
                 /Zc:__cplusplus
                 /permissive-
                 /W4

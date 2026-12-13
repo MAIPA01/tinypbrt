@@ -77,7 +77,7 @@ TEST(scene_include, names_from_included_file_survive) {
 	const temp_dir dir;
 	const std::string main =
 	  dir.write("main.pbrt", "WorldBegin\nInclude \"defs.pbrt\"\nMaterial \"diffuse\" \"texture reflectance\" \"t\"\n");
-	std::ignore	  = dir.write("defs.pbrt", "Texture \"t\" \"spectrum\" \"imagemap\" \"string filename\" \"wood.png\"\n");
+	std::ignore		   = dir.write("defs.pbrt", "Texture \"t\" \"spectrum\" \"imagemap\" \"string filename\" \"wood.png\"\n");
 
 	const test_scene s = test_scene::from_file(main);
 	ASSERT_TRUE(s.ok()) << s.error();

@@ -603,8 +603,11 @@ namespace tpbrt {
 		constexpr array() noexcept = default;
 
 		/// @brief Array over count elements starting at data (an empty array when data is nullptr).
-		constexpr array(const NativeElement* const data, const size_t count) noexcept
-			: _data(data == nullptr ? typename methods::span_type {} : typename methods::span_type { data, count }) {}
+		constexpr array(const NativeElement* const data, const size_t count) noexcept {
+				// GCC with sanitizers does not see a comparison of an address with nullptr as a constant expression, in a
+				// constant expression a null data with elements is an error anyway
+				if (std::is_constant_evaluated() || data != nullptr) { _data = typename methods::span_type { data, count }; }
+		}
 
 	private:
 		friend methods;

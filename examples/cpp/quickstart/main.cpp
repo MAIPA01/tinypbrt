@@ -50,8 +50,8 @@ int main(const int argc, const char* const* const argv) {
 				.value_or("unknown shape");
 
 			// handles are resolved by the lists, a missing element is an error code, not a crash
-			const auto material				= scene.materials().at(shape.material());
-			std::string material_name		= "<none>";
+			const auto material		  = scene.materials().at(shape.material());
+			std::string material_name = "<none>";
 				if (material) {
 					material_name = material->name().empty() ? std::string(tpbrt::to_string(material->type())) :
 															   std::string(material->name().to_string_view());

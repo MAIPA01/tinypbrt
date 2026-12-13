@@ -550,8 +550,8 @@ tpbrt_result_t tpbrt_lights_list_append_area_light(tpbrt_lights_list_t* const li
 
 	area_lights->lights							= new_list;
 	area_lights->lights[area_lights->count]		= *area_light;
-	area_lights->lights[area_lights->count].idx = area_lights->count;
-	handle->area_light_idx						= area_lights->count;
+	area_lights->lights[area_lights->count].idx = (tpbrt_area_light_idx_t)area_lights->count;
+	handle->area_light_idx						= (tpbrt_area_light_idx_t)area_lights->count;
 	area_lights->count							= new_count;
 	return TPBRT_SUCCESS;
 }

@@ -143,9 +143,9 @@ TEST(texture_images, checkerboard_is_antialiased_like_pbrt) {
 	ASSERT_EQ(values.size(), 64u * 3u);
 		for (tpbrt_size_t i = 0; i < 64u; ++i) {
 			const tpbrt_float_t w = PbrtCheckerboard[i];
-			EXPECT_NEAR(values[i * 3u + 0u], 1.0f - w, Eps) << i;
-			EXPECT_NEAR(values[i * 3u + 1u], (1.0f - w) * 0.5f + w * 0.25f, Eps) << i;
-			EXPECT_NEAR(values[i * 3u + 2u], w, Eps) << i;
+			EXPECT_NEAR(values[(i * 3u) + 0u], 1.0f - w, Eps) << i;
+			EXPECT_NEAR(values[(i * 3u) + 1u], ((1.0f - w) * 0.5f) + (w * 0.25f), Eps) << i;
+			EXPECT_NEAR(values[(i * 3u) + 2u], w, Eps) << i;
 		}
 }
 
@@ -158,10 +158,10 @@ TEST(texture_images, sharp_checkerboard_far_from_the_edges) {
 	const tpbrt_image_t* const image = image_of(*scene, 0);
 	ASSERT_NE(image, nullptr);
 	// row 0 is v = 1: the top left check is cell (s, t) = (0, 1), odd, so tex2
-	EXPECT_EQ(image->f32_pixels[10u * 128u + 10u], 0.75f);
-	EXPECT_EQ(image->f32_pixels[10u * 128u + 100u], 0.25f);
-	EXPECT_EQ(image->f32_pixels[100u * 128u + 10u], 0.25f);
-	EXPECT_EQ(image->f32_pixels[100u * 128u + 100u], 0.75f);
+	EXPECT_EQ(image->f32_pixels[(10u * 128u) + 10u], 0.75f);
+	EXPECT_EQ(image->f32_pixels[(10u * 128u) + 100u], 0.25f);
+	EXPECT_EQ(image->f32_pixels[(100u * 128u) + 10u], 0.25f);
+	EXPECT_EQ(image->f32_pixels[(100u * 128u) + 100u], 0.75f);
 }
 
 TEST(texture_images, bilerp_constant_mix_and_scale) {
@@ -192,7 +192,7 @@ TEST(texture_images, bilerp_constant_mix_and_scale) {
 				for (tpbrt_uint_t x = 0u; x < 4u; ++x) {
 					const tpbrt_float_t u = (static_cast<tpbrt_float_t>(x) + 0.5f) / 4.0f;
 					const tpbrt_float_t v = 1.0f - ((static_cast<tpbrt_float_t>(y) + 0.5f) / 2.0f);
-					EXPECT_NEAR(bilerp->f32_pixels[y * 4u + x], bilerp_at(u, v), Eps) << x << ", " << y;
+					EXPECT_NEAR(bilerp->f32_pixels[(y * 4u) + x], bilerp_at(u, v), Eps) << x << ", " << y;
 				}
 		}
 
@@ -208,7 +208,7 @@ TEST(texture_images, bilerp_constant_mix_and_scale) {
 	ASSERT_NE(mix, nullptr);
 	EXPECT_EQ(mix->width, 4u);
 	EXPECT_EQ(mix->height, 2u);
-		for (tpbrt_size_t i = 0; i < 8u; ++i) { EXPECT_NEAR(mix->f32_pixels[i], 0.75f * bilerp->f32_pixels[i] + 2.5f, Eps); }
+		for (tpbrt_size_t i = 0; i < 8u; ++i) { EXPECT_NEAR(mix->f32_pixels[i], (0.75f * bilerp->f32_pixels[i]) + 2.5f, Eps); }
 
 	const tpbrt_image_t* const scaled = image_of(*scene, 4);
 	ASSERT_NE(scaled, nullptr);
@@ -225,8 +225,8 @@ TEST(texture_images, bilerp_constant_mix_and_scale) {
 }
 
 TEST(texture_images, spectra_become_rgb_like_convert_spectra_to_rgb) {
-	const std::string world = "ColorSpace \"rec2020\"\n"
-							  "Texture \"k\" \"spectrum\" \"constant\" \"blackbody value\" 3000\n";
+	const std::string world	   = "ColorSpace \"rec2020\"\n"
+								 "Texture \"k\" \"spectrum\" \"constant\" \"blackbody value\" 3000\n";
 	const test_scene generated = load(world);
 	ASSERT_TRUE(generated.ok()) << generated.error();
 	EXPECT_EQ(generated->textures.textures[0].color_space, TPBRT_COLOR_SPACE_REC_2020);

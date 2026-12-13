@@ -14,12 +14,12 @@ TEST(strings, copy_unescaped_decodes_pbrt_escapes) {
 	};
 
 	const case_t cases[] = {
-		{ .input = "plain",			.expected = "plain"		},
-		{ .input = "a\\\"b.png",	 .expected = "a\"b.png"	},
+		{ .input = "plain",			 .expected = "plain"	  },
+		{ .input = "a\\\"b.png",	 .expected = "a\"b.png"	  },
 		{ .input = "C:\\\\tex\\\\a", .expected = "C:\\tex\\a" },
-		{ .input = "x\\ty\\nz",		.expected = "x\ty\nz"	  },
-		{ .input = "\\'q\\'",		  .expected = "'q'"		},
-		{ .input = "\\b\\f\\r",		.expected = "\b\f\r"	 },
+		{ .input = "x\\ty\\nz",		 .expected = "x\ty\nz"	  },
+		{ .input = "\\'q\\'",		 .expected = "'q'"		  },
+		{ .input = "\\b\\f\\r",		 .expected = "\b\f\r"	  },
 	};
 
 		for (const case_t& c : cases) {

@@ -138,8 +138,8 @@ namespace {
 	BENCHMARK(bm_c_mesh_bounds)->Arg(1'000'000);
 
 	void bm_cpp_mesh_bounds(benchmark::State& state) {
-		const loaded_scene loaded	= load_or_skip(state, tpbrt_bench::triangle_mesh(static_cast<tpbrt::size_t>(state.range(0))));
-		const auto mesh				= loaded.scene.shapes()[0].as_triangle_mesh();
+		const loaded_scene loaded = load_or_skip(state, tpbrt_bench::triangle_mesh(static_cast<tpbrt::size_t>(state.range(0))));
+		const auto mesh			  = loaded.scene.shapes()[0].as_triangle_mesh();
 			if (!mesh) {
 				state.SkipWithError("the scene has no triangle mesh");
 				return;

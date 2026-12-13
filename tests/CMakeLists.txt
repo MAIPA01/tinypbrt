@@ -87,14 +87,16 @@ target_compile_options(${C_TARGET_TEST} PRIVATE
     $<$<OR:$<CXX_COMPILER_ID:MSVC>,$<AND:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_FRONTEND_VARIANT:MSVC>>>:
         $<$<CONFIG:Release>:
             /O2
-            /GL
+            # link-time code generation of MSVC (clang-cl does not use it)
+            $<$<CXX_COMPILER_ID:MSVC>:/GL>
             /fp:fast
         >
         $<$<CONFIG:Debug>:
             $<$<NOT:$<BOOL:${TINYPBRT_ENABLE_SANITIZERS}>>:/RTC1>
             /Zi
         >
-        /Zc:preprocessor
+        # clang-cl always has a conforming preprocessor (the option is unused there, an error with /WX)
+        $<$<CXX_COMPILER_ID:MSVC>:/Zc:preprocessor>
         /Zc:__cplusplus
         /W4
         /WX
@@ -115,7 +117,7 @@ target_compile_options(${C_TARGET_TEST} PRIVATE
 target_link_options(${C_TARGET_TEST} PRIVATE
     # MSVC/clang with MSVC frontend
     $<$<OR:$<CXX_COMPILER_ID:MSVC>,$<AND:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_FRONTEND_VARIANT:MSVC>>>:
-        $<$<CONFIG:Release>:/LTCG>
+        $<$<AND:$<CONFIG:Release>,$<CXX_COMPILER_ID:MSVC>>:/LTCG>
         $<$<CONFIG:Debug>:/DEBUG>>
     # GCC/clang with GNU frontend
     $<$<OR:$<CXX_COMPILER_ID:GNU>,$<AND:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_FRONTEND_VARIANT:GNU>>>:
@@ -167,6 +169,7 @@ if (TARGET tinypbrt::modules AND NOT TINYPBRT_INSTALL_TEST)
     add_executable(${MODULE_TARGET_TEST} ${CMAKE_CURRENT_SOURCE_DIR}/modules/module.cpp)
     add_test(NAME ${MODULE_TARGET_TEST}_TEST COMMAND ${MODULE_TARGET_TEST})
     target_link_libraries(${MODULE_TARGET_TEST} PRIVATE tinypbrt::modules gtest_main)
+    set_target_properties(${MODULE_TARGET_TEST} PROPERTIES CXX_SCAN_FOR_MODULES ON) # import tinypbrt;
     tinypbrt_configure_cpp_compile_options(${MODULE_TARGET_TEST})
     tinypbrt_enable_sanitizers(${MODULE_TARGET_TEST})
     tinypbrt_set_sanitizers_test_environment(${MODULE_TARGET_TEST}_TEST)

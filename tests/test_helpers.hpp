@@ -98,7 +98,7 @@ namespace tpbrt_test {
 
 	inline const tpbrt_mat4_t& matrix(const tpbrt_scene_t& scene, const tpbrt_transform_handle_t handle) {
 		static tpbrt_mat4_t Invalid;
-		const tpbrt_mat4_t* m	= nullptr;
+		const tpbrt_mat4_t* m	 = nullptr;
 		const tpbrt_result_t res = tpbrt_get_transform(&scene.transforms, handle, &m);
 		EXPECT_EQ(res, TPBRT_SUCCESS) << "invalid transform handle " << handle.transform_idx;
 			if (res != TPBRT_SUCCESS || m == nullptr) {

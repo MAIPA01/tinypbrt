@@ -32,6 +32,10 @@ option(TINYPBRT_SYNC_VERSION 				"Write PROJECT_VERSION into README.md and examp
 
 message(STATUS "TINYPBRT_DISABLE_ASSERT_ON_RELEASE: ${TINYPBRT_DISABLE_ASSERT_ON_RELEASE}")
 
+# C++ sources are not scanned for modules (CMake 4.5+ would also build the std module for every scanned target): targets
+# that import modules turn it on (CXX_SCAN_FOR_MODULES), module interfaces (FILE_SET CXX_MODULES) are always scanned
+set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
+
 # region VERSION
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/version_sync.cmake)
 if (TINYPBRT_SYNC_VERSION)

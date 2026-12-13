@@ -32,7 +32,7 @@ tpbrt_result_t tpbrt_transforms_list_append(tpbrt_transforms_list_t* const trans
 
 	transforms_list->transforms							= new_list;
 	transforms_list->transforms[transforms_list->count] = *transform;
-		if (out_handle != TPBRT_NULL) { out_handle->transform_idx = transforms_list->count; }
+		if (out_handle != TPBRT_NULL) { out_handle->transform_idx = (tpbrt_transform_idx_t)transforms_list->count; }
 	transforms_list->count = new_count;
 	return TPBRT_SUCCESS;
 }

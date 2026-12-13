@@ -20,7 +20,8 @@
  * @brief Evaluates piecewise linear samples, outside the samples the first or the last value is used.
  * @ingroup spectrum-convert-private
  */
-static tpbrt_double_t tpbrt_samples_eval(const tpbrt_wavelength_t* const samples, const tpbrt_size_t count, const tpbrt_double_t lambda) {
+static tpbrt_double_t tpbrt_samples_eval(const tpbrt_wavelength_t* const samples, const tpbrt_size_t count,
+  const tpbrt_double_t lambda) {
 		if (count == 0u) { return 0.0; }
 		if (lambda <= samples[0].wavelength) { return samples[0].value; }
 		if (lambda >= samples[count - 1u].wavelength) { return samples[count - 1u].value; }
@@ -86,7 +87,7 @@ static tpbrt_rgb_t tpbrt_spectrum_rgb(const tpbrt_spectrum_t* const spectrum, co
 			static const tpbrt_double_t WIEN_CONSTANT		 = 2.8977721e-3;
 			static const tpbrt_double_t NANOMETERS_PER_METER = 1e9;
 			const tpbrt_double_t lambda_max = WIEN_CONSTANT / (tpbrt_double_t)spectrum->as.blackbody * NANOMETERS_PER_METER;
-			blackbody_norm			= 1.0 / tpbrt_blackbody(lambda_max, (tpbrt_double_t)spectrum->as.blackbody);
+			blackbody_norm					= 1.0 / tpbrt_blackbody(lambda_max, (tpbrt_double_t)spectrum->as.blackbody);
 		}
 
 	tpbrt_double_t xyz[3]	  = { 0.0, 0.0, 0.0 };

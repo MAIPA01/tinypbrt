@@ -1,7 +1,7 @@
 #include <pch.hpp>
 
-#include <tinypbrt/detail/scene.h>
 #include <tinypbrt/detail/material_internal.h>
+#include <tinypbrt/detail/scene.h>
 
 #include <test_helpers.hpp>
 
