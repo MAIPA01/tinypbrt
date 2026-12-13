@@ -157,6 +157,26 @@ if (TINYPBRT_BUILD_CPP_WRAPPER AND TARGET tinypbrt_cpp AND NOT TINYPBRT_INSTALL_
 endif()
 # endregion
 
+# region MODULE_TESTS
+# the wrapper through import tinypbrt; (TINYPBRT_BUILD_MODULES)
+if (TARGET tinypbrt::modules AND NOT TINYPBRT_INSTALL_TEST)
+    set(MODULE_TARGET_TEST ${PROJECT_NAME}-module-tests)
+    add_executable(${MODULE_TARGET_TEST} ${CMAKE_CURRENT_SOURCE_DIR}/modules/module.cpp)
+    add_test(NAME ${MODULE_TARGET_TEST}_TEST COMMAND ${MODULE_TARGET_TEST})
+    target_link_libraries(${MODULE_TARGET_TEST} PRIVATE tinypbrt::modules gtest_main)
+    tinypbrt_configure_cpp_compile_options(${MODULE_TARGET_TEST})
+    tinypbrt_enable_sanitizers(${MODULE_TARGET_TEST})
+    tinypbrt_set_sanitizers_test_environment(${MODULE_TARGET_TEST}_TEST)
+
+    if (WIN32 AND BUILD_SHARED_LIBS)
+        add_custom_command(TARGET ${MODULE_TARGET_TEST} POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_RUNTIME_DLLS:${MODULE_TARGET_TEST}> $<TARGET_FILE_DIR:${MODULE_TARGET_TEST}>
+            COMMAND_EXPAND_LISTS
+        )
+    endif()
+endif()
+# endregion
+
 # region CLANG_TIDY
 if (TINYPBRT_ENABLE_CLANG_TIDY)
     set(CLANG_TIDY_CPP_STANDARD c++17)

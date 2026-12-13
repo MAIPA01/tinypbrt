@@ -11,6 +11,7 @@ option(TINYPBRT_BUILD_BENCHMARK  			"Build benchmark" 				${PROJECT_IS_TOP_LEVEL
 option(TINYPBRT_BUILD_COVERAGE 				"Enable coverage reporting" 	${PROJECT_IS_TOP_LEVEL})
 option(TINYPBRT_BUILD_DOCUMENTATION	 		"Build documentation"	 		${PROJECT_IS_TOP_LEVEL})
 option(TINYPBRT_BUILD_EXAMPLES				"Build examples"				${PROJECT_IS_TOP_LEVEL})
+option(TINYPBRT_BUILD_MODULES				"Build the C++20 module of the C++ wrapper (import tinypbrt;, tinypbrt::modules), requires Ninja or Visual Studio" 	OFF)
 
 option(TINYPBRT_ENABLE_CLANG_TIDY 			"Enables clang-tidy checks" 	${PROJECT_IS_TOP_LEVEL})
 

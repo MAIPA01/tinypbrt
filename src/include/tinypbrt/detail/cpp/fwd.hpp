@@ -3,6 +3,7 @@
 #define _TINYPBRT_FWD_HPP_
 
 #include <tinypbrt/detail/fwd.h>
+#include <tinypbrt/detail/cpp/config.hpp>
 
 #include <cstddef>
 #include <cstdint>

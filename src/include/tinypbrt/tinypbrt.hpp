@@ -17,6 +17,7 @@
 #include <tinypbrt/detail/cpp/camera.hpp>
 #include <tinypbrt/detail/cpp/color.hpp>
 #include <tinypbrt/detail/cpp/common.hpp>
+#include <tinypbrt/detail/cpp/config.hpp>
 #include <tinypbrt/detail/cpp/coord.hpp>
 #include <tinypbrt/detail/cpp/extension.hpp>
 #include <tinypbrt/detail/cpp/film.hpp>

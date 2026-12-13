@@ -18,13 +18,15 @@
 |----------------------------------------|-------------------------------------------------------------------------------------------------------------|
 | `tinypbrt/tinypbrt.hpp`                | everything (include this one), namespace `tpbrt`                                                            |
 | `tinypbrt/detail/cpp/scene.hpp`        | `tpbrt::scene` (owns the C scene), `tpbrt::scene_view`, `tpbrt::load_scene_from_file`/`_memory`             |
-| `tinypbrt/detail/cpp/load_options.hpp` | `tpbrt::load_options`, `tpbrt::load_option_flag(s)` (`mstd::flags`), `tpbrt::allocator`, `tpbrt::texture_image_size` |
+| `tinypbrt/detail/cpp/load_options.hpp` | `tpbrt::load_options`, `tpbrt::load_option_flag(s)` (`mstd::flags`), `tpbrt::allocator` (sizes are `mstd::ivec2`) |
 | `tinypbrt/detail/cpp/extension.hpp`    | `tpbrt::scene_extension`, `tpbrt::scene_extension_type`                                                     |
 | `tinypbrt/detail/cpp/image.hpp`        | `tpbrt::image`, `tpbrt::scene_images`, `tpbrt::scene_texture_images`                                        |
 | `tinypbrt/detail/cpp/result.hpp`       | `tpbrt::result`, `tpbrt::expected<T>`, `tpbrt::to_string(result)`                                           |
 | `tinypbrt/detail/cpp/common.hpp`       | `tpbrt::string`, `tpbrt::array` (views or owning, see its docs), `tpbrt::handle<T>`                          |
 | `tinypbrt/detail/cpp/assert.hpp`       | `tpbrt_assert` (mstd assert, off in release with `TPBRT_DISABLE_ASSERT_ON_RELEASE`)                         |
 | `tinypbrt/detail/cpp/fwd.hpp`          | forward declarations, scalar aliases (`tpbrt::byte_t` = `std::byte`) and constants                          |
+| `tinypbrt/detail/cpp/config.hpp`       | detection of the C++ standard (`TPBRT_CPLUSPLUS`, `TPBRT_HAS_CXX23`): C++20 minimum, C++23 used inside   |
+| `src/modules/tinypbrt.mpp`             | `import tinypbrt;` (`TINYPBRT_BUILD_MODULES`, `tinypbrt::modules`): namespace `tpbrt` and the mstd types of the API |
 
 Every C struct has a view type of the same name without the `tpbrt_` prefix and `_t` suffix (`tpbrt_material_t` →
 `tpbrt::material`). Views do not own memory, they point into the scene and are valid as long as the scene lives.

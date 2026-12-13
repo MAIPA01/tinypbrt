@@ -51,11 +51,12 @@ original licenses.
 
 ## mstd
 
-- Project: https://github.com/MAIPA01/mstd (v2.0.0, header-only; downloaded by CMake or found with `find_package(mstd)`)
+- Project: https://github.com/MAIPA01/mstd (v2.1.0, header-only; downloaded by CMake or found with `find_package(mstd)`)
 - Copyright (c) 2025, Patryk Antosik (MAIPA01)
 - License: BSD 3-Clause License with Attribution Requirement - [licenses/mstd-LICENSE.txt](licenses/mstd-LICENSE.txt)
 - Used in: the C++ wrapper (`src/include/tinypbrt/detail/cpp/mstd.hpp`): `mstd::flags` (load option flags),
-  `mstd::unique_types` and the assert macros (`tpbrt_assert`). Nothing of mstd is compiled into the C library.
+  `mstd::ivec2` (sizes), `mstd::unique_types` and the assert macros (`tpbrt_assert`). Nothing of mstd is compiled into
+  the C library.
 
 ## {fmt}
 
