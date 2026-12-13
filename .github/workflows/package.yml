@@ -1,0 +1,93 @@
+name: Package
+
+# Packages of a release (the compiled C library, C and C++ headers, tinypbrt.mpp, CMake packages and licenses) for Linux,
+# Windows and macOS, each checked by building a separate project against it (find_package, import tinypbrt;). CI runs it
+# for every change, so a tag only publishes what was already built; Release uploads the packages.
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: Version in the names of the packages (empty - the version of project() in CMakeLists.txt)
+        type: string
+        default: ""
+      upload:
+        description: Upload the archives as artifacts (for the release)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: package ${{ matrix.platform }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      # a release stops at the first failed package, CI shows every platform
+      fail-fast: ${{ inputs.upload }}
+      matrix:
+        # only the C library is compiled; the C++ wrapper and the interface of its module (tinypbrt.mpp) are installed like
+        # headers and compiled in the project that uses them (find_package(tinypbrt_cpp COMPONENTS modules)); the module
+        # is checked with a compiler that supports modules (Apple Clang has no clang-scan-deps, so not on macOS)
+        include:
+          - { platform: linux-x64,   os: ubuntu-24.04,   cc: clang-18, cxx: clang++-18, modules: "ON",  archive: tar.gz }
+          - { platform: windows-x64, os: windows-latest, cc: cl,       cxx: cl,         modules: "ON",  archive: zip }
+          - { platform: macos-arm64, os: macos-latest,   cc: clang,    cxx: clang++,    modules: "OFF", archive: tar.gz }
+    steps:
+      - uses: actions/checkout@v4
+      # the version of the tag (with a pre-release suffix) or of project() in CMakeLists.txt, mstd from cmake/mstd.cmake
+      - name: Versions
+        shell: bash
+        run: |
+          VERSION="${{ inputs.version }}"
+          if [ -z "$VERSION" ]; then
+            VERSION=$(sed -nE 's/^project\(tinypbrt VERSION ([0-9]+\.[0-9]+\.[0-9]+).*/\1/p' CMakeLists.txt)
+          fi
+          echo "PACKAGE=tinypbrt-${VERSION}-${{ matrix.platform }}" >> "$GITHUB_ENV"
+          echo "MSTD_VERSION=$(sed -nE 's/^set\(TINYPBRT_MSTD_VERSION ([0-9.]+)\)/\1/p' cmake/mstd.cmake)" >> "$GITHUB_ENV"
+      - uses: ilammy/msvc-dev-cmd@v1
+        if: runner.os == 'Windows'
+      - name: Install Ninja
+        if: runner.os != 'Windows'
+        run: ${{ runner.os == 'macOS' && 'brew install ninja' || 'sudo apt-get update && sudo apt-get install -y ninja-build clang-tools-18' }}
+      # mstd and fmt (dependencies of the C++ wrapper) are installed before and used with TINYPBRT_MSTD_EXTERNAL, so
+      # they are not in the package (like fmt in the package of mstd); its users install them like every dependency
+      - run: git clone --depth 1 --branch v${{ env.MSTD_VERSION }} https://github.com/MAIPA01/mstd.git mstd-src
+      - name: Configure mstd and fmt
+        run: >
+          cmake -S mstd-src -B mstd-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=${{ matrix.cxx }}
+          -DMSTD_BUILD_TESTS=OFF -DMSTD_INSTALL=ON -DMSTD_ENABLE_CLANG_FORMAT=OFF
+      - run: cmake --build mstd-build
+      - run: cmake --install mstd-build --prefix "${{ github.workspace }}/deps"
+      # Release static library with image loading, C and C++ headers, tinypbrt.mpp, CMake packages and licenses (mstd and
+      # fmt are dependencies, they are not in the package)
+      - name: Configure
+        run: >
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=${{ matrix.cc }}
+          -DCMAKE_CXX_COMPILER=${{ matrix.cxx }} -DCMAKE_C_STANDARD=11 -DCMAKE_C_EXTENSIONS=OFF -DCMAKE_CXX_STANDARD=20
+          -DCMAKE_CXX_EXTENSIONS=OFF -DTINYPBRT_BUILD_SHARED=OFF -DTINYPBRT_ENABLE_LOAD_IMAGES=ON -DTINYPBRT_INSTALL=ON
+          -DTINYPBRT_BUILD_TESTS=OFF -DTINYPBRT_BUILD_EXAMPLES=OFF -DTINYPBRT_BUILD_BENCHMARK=OFF
+          -DTINYPBRT_BUILD_DOCUMENTATION=OFF -DTINYPBRT_BUILD_COVERAGE=OFF -DTINYPBRT_ENABLE_CLANG_TIDY=OFF
+          -DTINYPBRT_SYNC_VERSION=OFF -DTINYPBRT_MSTD_EXTERNAL=ON -DCMAKE_PREFIX_PATH="${{ github.workspace }}/deps"
+      - run: cmake --build build
+      - run: cmake --install build --prefix "${{ github.workspace }}/${{ env.PACKAGE }}"
+      # the package works: find_package(tinypbrt) and find_package(tinypbrt_cpp [COMPONENTS modules]) of a separate
+      # project, import tinypbrt; compiled there from the installed interface
+      - name: Build against the package
+        run: >
+          cmake -S tests/install -B build-install-test -G Ninja -DCMAKE_BUILD_TYPE=Release
+          -DCMAKE_C_COMPILER=${{ matrix.cc }} -DCMAKE_CXX_COMPILER=${{ matrix.cxx }} -DCMAKE_CXX_STANDARD=20
+          -DCMAKE_PREFIX_PATH="${{ github.workspace }}/${{ env.PACKAGE }};${{ github.workspace }}/deps"
+          -DTINYPBRT_TEST_MODULES=${{ matrix.modules }}
+      - run: cmake --build build-install-test
+      - run: ctest --test-dir build-install-test --output-on-failure
+      - name: Archive
+        run: >
+          cmake -E copy README.md CHANGELOG.md "${{ env.PACKAGE }}" &&
+          cmake -E tar ${{ matrix.archive == 'zip' && 'cf' || 'czf' }} "${{ env.PACKAGE }}.${{ matrix.archive }}"
+          ${{ matrix.archive == 'zip' && '--format=zip' || '' }} "${{ env.PACKAGE }}"
+      - uses: actions/upload-artifact@v4
+        if: inputs.upload
+        with:
+          name: ${{ env.PACKAGE }}
+          path: ${{ env.PACKAGE }}.${{ matrix.archive }}
