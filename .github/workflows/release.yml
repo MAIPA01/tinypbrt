@@ -54,7 +54,7 @@ jobs:
           merge-multiple: true
       - uses: softprops/action-gh-release@v2
         with:
-          name: tinypbrt ${{ needs.check.outputs.version }}
+          name: ${{ github.ref_name }}
           body_path: artifacts/notes.md
           prerelease: ${{ contains(github.ref_name, '-') }}
           files: |
