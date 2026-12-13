@@ -2,9 +2,9 @@
 #ifndef _TINYPBRT_EXPORT_H_
 #define _TINYPBRT_EXPORT_H_
 
-#ifdef TINYPBRT_SHARED_LIBS
+#ifdef TPBRT_SHARED_LIBS
 #if defined(_WIN32) || defined(__CYGWIN__)
-#ifdef TINYPBRT_EXPORTS
+#ifdef TPBRT_EXPORTS
 #define TPBRT_API __declspec(dllexport)
 #else
 #define TPBRT_API __declspec(dllimport)

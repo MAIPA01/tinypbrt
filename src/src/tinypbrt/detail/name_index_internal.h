@@ -5,7 +5,7 @@
 #include <tinypbrt/detail/fwd_internal.h>
 
 #include <tinypbrt/detail/common.h>
-#include <tinypbrt/detail/error.h>
+#include <tinypbrt/detail/result.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -55,10 +55,10 @@ extern "C" {
 	 * @param index Name index.
 	 * @param view Element name view.
 	 * @param element_idx Element index.
-	 * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_OUT_OF_MEMORY, TPBRT_ERROR_NONE).
+	 * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_OUT_OF_MEMORY).
 	 * @ingroup name-index-private
 	 */
-	tpbrt_error_t tpbrt_name_index_insert(tpbrt_name_index_t* index, const tpbrt_name_index_view_t* view,
+	tpbrt_result_t tpbrt_name_index_insert(tpbrt_name_index_t* index, const tpbrt_name_index_view_t* view,
 	  tpbrt_idx_t element_idx);
 
 	/**
@@ -78,10 +78,10 @@ extern "C" {
 	 * @brief Shrinks data to min required.
 	 * @param index Name indexes table.
 	 * @param view View to name variable.
-	 * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_OUT_OF_MEMORY, TPBRT_ERROR_NONE).
+	 * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_OUT_OF_MEMORY).
 	 * @ingroup name-index-private
 	 */
-	tpbrt_error_t tpbrt_name_index_shrink(tpbrt_name_index_t* index, const tpbrt_name_index_view_t* view);
+	tpbrt_result_t tpbrt_name_index_shrink(tpbrt_name_index_t* index, const tpbrt_name_index_view_t* view);
 
 	/**
 	 * @brief Frees name indexes table.

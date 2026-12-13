@@ -5,7 +5,7 @@
 #include <tinypbrt/detail/fwd.h>
 
 #include <tinypbrt/detail/common.h>
-#include <tinypbrt/detail/error.h>
+#include <tinypbrt/detail/result.h>
 #include <tinypbrt/detail/shape.h>
 
 #ifdef __cplusplus
@@ -57,20 +57,20 @@ extern "C" {
 	 * @param objects List of objects in which searched object should be.
 	 * @param name Name of the searched object.
 	 * @param object Pointer in which pointer to object will be stored (if not found this will be TPBRT_NULL).
-	 * @return Returns error code (most possible TPBRT_ERROR_NOT_FOUND, TPBRT_ERROR_NONE).
+	 * @return Returns error code (most possible TPBRT_ERROR_NOT_FOUND).
 	 * @ingroup object-public
 	 */
-	TPBRT_API tpbrt_error_t tpbrt_get_object_by_name(const tpbrt_objects_list_t* objects, tpbrt_string_t name,
+	TPBRT_API tpbrt_result_t tpbrt_get_object_by_name(const tpbrt_objects_list_t* objects, tpbrt_string_t name,
 	  const tpbrt_object_t** object);
 	/**
 	 * @brief Returns pointer to object to which handle is provided.
 	 * @param objects List of objects in which object given by handle should be.
 	 * @param handle Handle to object.
 	 * @param object Pointer in which pointer to object will be stored (if not found this will be TPBRT_NULL).
-	 * @return Returns error code (most possible TPBRT_ERROR_NOT_FOUND, TPBRT_ERROR_NONE).
+	 * @return Returns error code (most possible TPBRT_ERROR_NOT_FOUND).
 	 * @ingroup object-public
 	 */
-	TPBRT_API tpbrt_error_t tpbrt_get_object_by_handle(const tpbrt_objects_list_t* objects, tpbrt_object_handle_t handle,
+	TPBRT_API tpbrt_result_t tpbrt_get_object_by_handle(const tpbrt_objects_list_t* objects, tpbrt_object_handle_t handle,
 	  const tpbrt_object_t** object);
 
 #ifdef __cplusplus

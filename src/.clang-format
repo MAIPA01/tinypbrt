@@ -1,0 +1,6 @@
+# C sources and headers: digit separators (1'000'000) are not C11, so clang-format must not insert them here
+BasedOnStyle: InheritParentConfig
+IntegerLiteralSeparator:
+  Binary: 0
+  Decimal: 0
+  Hex: 0

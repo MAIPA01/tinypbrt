@@ -42,7 +42,7 @@ int main(const int argc, const char* const* const argv) {
 	std::printf("%zu materials, %zu named:\n", static_cast<std::size_t>(scene->materials().size()),
 	  static_cast<std::size_t>(std::ranges::distance(named)));
 		for (const tpbrt::material material : named) {
-			std::printf("  %-8.*s %s\n", static_cast<int>(material.name().size()), material.name().data(),
+			std::printf("  %-8.*s %s\n", static_cast<tpbrt::int_t>(material.name().size()), material.name().data(),
 			  tpbrt::to_string(material.type()).data());
 		}
 

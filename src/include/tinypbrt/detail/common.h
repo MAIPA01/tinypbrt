@@ -13,6 +13,7 @@ extern "C" {
 	 * @ingroup tinypbrt-public
 	 */
 
+
 	/**
 	 * @brief Simple string representation (not always terminated with '\0', the size determines the length of the string).
 	 * @ingroup common-public
@@ -28,12 +29,7 @@ extern "C" {
 	 * @brief Array of strings.
 	 * @ingroup common-public
 	 */
-	typedef struct tpbrt_string_array_t {
-		/// @brief Array data.
-		tpbrt_string_t* data;
-		/// @brief Array items count.
-		tpbrt_size_t count;
-	} tpbrt_string_array_t;
+	TPBRT_DECLARE_ARRAY(string);
 
 	/**
 	 * @brief Keeps name indexes for faster lookups.

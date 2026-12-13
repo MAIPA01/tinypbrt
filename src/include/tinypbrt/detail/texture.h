@@ -6,8 +6,8 @@
 
 #include <tinypbrt/detail/color.h>
 #include <tinypbrt/detail/common.h>
-#include <tinypbrt/detail/error.h>
 #include <tinypbrt/detail/math.h>
+#include <tinypbrt/detail/result.h>
 #include <tinypbrt/detail/transform.h>
 
 #ifdef __cplusplus
@@ -69,8 +69,8 @@ extern "C" {
 	typedef enum tpbrt_texture_class_t {
 		/// @brief Bilerp texture.
 		TPBRT_TEXTURE_CLASS_BILERP		  = 0,
-		/// @brief Checker board texture.
-		TPBRT_TEXTURE_CLASS_CHECKER_BOARD = 1,
+		/// @brief Checkerboard texture.
+		TPBRT_TEXTURE_CLASS_CHECKERBOARD  = 1,
 		/// @brief Constant texture.
 		TPBRT_TEXTURE_CLASS_CONSTANT	  = 2,
 		/// @brief Direction mix texture.
@@ -123,6 +123,9 @@ extern "C" {
 		tpbrt_texture_handle_t tex2;
 		/// @brief Sets the dimension of the checkerboard texture. Legal values are 2 and 3.
 		tpbrt_uint_t dimension;
+		/// @brief Rendering space from texture space transform: the CTM when the texture was defined (pbrt-v4
+		/// renderFromTexture). A 3D checkerboard (dimension 3) is evaluated at the texture space point.
+		tpbrt_transform_handle_t transform;
 	} tpbrt_texture_checkerboard_params_t;
 
 	/**
@@ -143,8 +146,11 @@ extern "C" {
 		tpbrt_texture_handle_t tex1;
 		/// @brief The other texture to be mixed. These two textures must be of the same type (float or spectrum).
 		tpbrt_texture_handle_t tex2;
-		/// @brief Vector with with the dot product of the surface normal is computed.
+		/// @brief Vector with which the dot product of the surface normal is computed.
 		tpbrt_vec_t dir;
+		/// @brief Rendering space from texture space transform: the CTM when the texture was defined (pbrt-v4
+		/// renderFromTexture). dir is in texture space, pbrt-v4 uses normalize(transform * dir).
+		tpbrt_transform_handle_t transform;
 	} tpbrt_texture_direction_mix_params_t;
 
 	/**
@@ -175,12 +181,27 @@ extern "C" {
 	 * @brief Wrinkled texture parameters.
 	 * @ingroup texture-public
 	 */
-	typedef tpbrt_texture_fbm_params_t tpbrt_texture_wrinkled_params_t;
+	typedef struct tpbrt_texture_wrinkled_params_t {
+		/// @brief The maximum number of octaves of noise to use in spectral synthesis.
+		tpbrt_uint_t octaves;
+		/// @brief The "bumpiness" of the resulting texture.
+		tpbrt_float_t roughness;
+		/// @brief CTM from when the texture was defined.
+		tpbrt_transform_handle_t transform;
+	} tpbrt_texture_wrinkled_params_t;
+
 	/**
 	 * @brief Windy texture parameters.
 	 * @ingroup texture-public
 	 */
-	typedef tpbrt_texture_fbm_params_t tpbrt_texture_windy_params_t;
+	typedef struct tpbrt_texture_windy_params_t {
+		/// @brief The maximum number of octaves of noise to use in spectral synthesis.
+		tpbrt_uint_t octaves;
+		/// @brief The "bumpiness" of the resulting texture.
+		tpbrt_float_t roughness;
+		/// @brief CTM from when the texture was defined.
+		tpbrt_transform_handle_t transform;
+	} tpbrt_texture_windy_params_t;
 
 	/**
 	 * @brief Texture wrap types.
@@ -234,7 +255,7 @@ extern "C" {
 	 * @ingroup texture-public
 	 */
 	typedef struct tpbrt_texture_image_map_params_t {
-		/// @brief The filename of the image to load. Currently pbrt supports TGA, PFM, and EXR format images.
+		/// @brief The filename of the image to load. Currently, pbrt supports TGA, PFM, and EXR format images.
 		tpbrt_string_t file_name;
 		/// @brief The maximum elliptical eccentricity for the EWA algorithm.
 		tpbrt_float_t max_anisotropy;
@@ -244,7 +265,7 @@ extern "C" {
 		tpbrt_opt_float_t gamma;
 		/// @brief What to do with texture coordinates that fall outside the legal [0,1] range.
 		tpbrt_texture_wrap_t wrap		  : 3;
-		/// @brief Filter function to use for anti-aliasing texture lookups.
+		/// @brief Filter function to use for antialiasing texture lookups.
 		tpbrt_texture_filter_t filter	  : 4;
 		/// @brief Specification of how to convert 8-bit color values to floating point values between 0 and 1.
 		tpbrt_texture_encoding_t encoding : 3;
@@ -265,6 +286,9 @@ extern "C" {
 		tpbrt_float_t scale;
 		/// @brief A scaling factor to apply to the noise function output.
 		tpbrt_float_t variation;
+		/// @brief Rendering space from texture space transform: the CTM when the texture was defined (pbrt-v4
+		/// renderFromTexture). The noise is evaluated at the texture space point.
+		tpbrt_transform_handle_t transform;
 	} tpbrt_texture_marble_params_t;
 
 	/**
@@ -351,7 +375,10 @@ extern "C" {
 	 * @brief Cylindrical texture mapping parameters.
 	 * @ingroup texture-public
 	 */
-	typedef tpbrt_texture_mapping_spherical_params_t tpbrt_texture_mapping_cylindrical_params_t;
+	typedef struct tpbrt_texture_mapping_cylindrical_params_t {
+		/// @brief The current transformation matrix when the associated texture is specified gives the rendering space from texture space transformation.
+		tpbrt_transform_handle_t transform;
+	} tpbrt_texture_mapping_cylindrical_params_t;
 
 	/**
 	 * @brief Planar texture mapping parameters.
@@ -367,6 +394,9 @@ extern "C" {
 		tpbrt_vec_t v1;
 		/// @brief v2 is one of two vectors that define a planar mapping.
 		tpbrt_vec_t v2;
+		/// @brief Rendering space from texture space transform: the CTM when the texture was defined (pbrt-v4
+		/// renderFromTexture). v1 and v2 are in texture space.
+		tpbrt_transform_handle_t transform;
 	} tpbrt_texture_mapping_planar_params_t;
 
 	/**
@@ -382,6 +412,8 @@ extern "C" {
 		tpbrt_texture_class_t tex_class : 5;
 		/// @brief Texture mapping.
 		tpbrt_texture_mapping_t mapping : 4;
+		/// @brief Color space of the RGB values of the texture (the ColorSpace in effect when it was defined).
+		tpbrt_color_space_t color_space : 4;
 		/// @brief Texture name.
 		tpbrt_string_t name;
 
@@ -446,20 +478,20 @@ extern "C" {
 	 * @param textures List of textures in which searched texture should be.
 	 * @param name Name of the searched texture.
 	 * @param texture Pointer in which pointer to texture will be stored (if not found this will be TPBRT_NULL).
-	 * @return Returns error code (most possible TPBRT_ERROR_NOT_FOUND, TPBRT_ERROR_NONE).
+	 * @return Returns error code (most possible TPBRT_ERROR_NOT_FOUND).
 	 * @ingroup texture-public
 	 */
-	TPBRT_API tpbrt_error_t tpbrt_get_texture_by_name(const tpbrt_textures_list_t* textures, tpbrt_string_t name,
+	TPBRT_API tpbrt_result_t tpbrt_get_texture_by_name(const tpbrt_textures_list_t* textures, tpbrt_string_t name,
 	  const tpbrt_texture_t** texture);
 	/**
 	 * @brief Returns pointer to texture to which handle is provided.
 	 * @param textures List of textures in which texture given by handle should be.
 	 * @param handle Handle to texture.
 	 * @param texture Pointer in which pointer to texture will be stored (if not found this will be TPBRT_NULL).
-	 * @return Returns error code (most possible TPBRT_ERROR_NOT_FOUND, TPBRT_ERROR_NONE).
+	 * @return Returns error code (most possible TPBRT_ERROR_NOT_FOUND).
 	 * @ingroup texture-public
 	 */
-	TPBRT_API tpbrt_error_t tpbrt_get_texture_by_handle(const tpbrt_textures_list_t* textures,
+	TPBRT_API tpbrt_result_t tpbrt_get_texture_by_handle(const tpbrt_textures_list_t* textures,
 	  const tpbrt_texture_handle_t* handle, const tpbrt_texture_t** texture);
 
 #ifdef __cplusplus

@@ -50,6 +50,11 @@ extern "C" {
  */
 #define TPBRT_UINT_MAX UINT32_MAX
 /**
+ * @brief Max size value.
+ * @ingroup math-private
+ */
+#define TPBRT_SIZE_MAX SIZE_MAX
+/**
  * @brief Max float value.
  * @ingroup math-private
  */

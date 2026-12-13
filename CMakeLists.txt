@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.30)
 # The only place where the version of tinypbrt is set. README.md and examples/cpm_project are updated from it
 # (TINYPBRT_SYNC_VERSION, cmake/version_sync.cmake), everything else reads PROJECT_VERSION.
-project(tinypbrt VERSION 1.1.1 LANGUAGES C CXX)
+project(tinypbrt VERSION 2.0.0 LANGUAGES C CXX)
 
 option(BUILD_SHARED_LIBS 					"Build shared library" 			OFF)
 option(TINYPBRT_BUILD_SHARED 				"Build tinypbrt as a shared library" 	${BUILD_SHARED_LIBS})
@@ -11,6 +11,7 @@ option(TINYPBRT_BUILD_BENCHMARK  			"Build benchmark" 				${PROJECT_IS_TOP_LEVEL
 option(TINYPBRT_BUILD_COVERAGE 				"Enable coverage reporting" 	${PROJECT_IS_TOP_LEVEL})
 option(TINYPBRT_BUILD_DOCUMENTATION	 		"Build documentation"	 		${PROJECT_IS_TOP_LEVEL})
 option(TINYPBRT_BUILD_EXAMPLES				"Build examples"				${PROJECT_IS_TOP_LEVEL})
+option(TINYPBRT_BUILD_MODULES				"Build the C++20 module of the C++ wrapper (import tinypbrt;, tinypbrt::modules), requires Ninja or Visual Studio" 	OFF)
 
 option(TINYPBRT_ENABLE_CLANG_TIDY 			"Enables clang-tidy checks" 	${PROJECT_IS_TOP_LEVEL})
 
@@ -23,11 +24,17 @@ set(TINYPBRT_SANITIZERS "address;undefined" CACHE STRING "Sanitizers used when T
 option(TINYPBRT_INSTALL 					"Enables installation of this project"						${PROJECT_IS_TOP_LEVEL})
 option(TINYPBRT_INSTALL_TEST				"This is only to test if installation of tinypbrt works" 	OFF)
 
-option(TINYPBRT_DISABLE_ASSERT_ON_RELEASE 		"Disables assert on release builds" 				OFF)
+option(TINYPBRT_MSTD_EXTERNAL 			"Use an installed mstd (find_package) instead of downloading it, it is not installed with tinypbrt then" 	OFF)
+
+option(TINYPBRT_DISABLE_ASSERT_ON_RELEASE 		"Turns the asserts of the C++ wrapper into (void)0 in release builds (NDEBUG)" 	OFF)
 
 option(TINYPBRT_SYNC_VERSION 				"Write PROJECT_VERSION into README.md and examples/cpm_project when configuring" 	${PROJECT_IS_TOP_LEVEL})
 
 message(STATUS "TINYPBRT_DISABLE_ASSERT_ON_RELEASE: ${TINYPBRT_DISABLE_ASSERT_ON_RELEASE}")
+
+# C++ sources are not scanned for modules (CMake 4.5+ would also build the std module for every scanned target): targets
+# that import modules turn it on (CXX_SCAN_FOR_MODULES), module interfaces (FILE_SET CXX_MODULES) are always scanned
+set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
 
 # region VERSION
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/version_sync.cmake)
@@ -50,6 +57,8 @@ include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/sanitizers.cmake)
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/coverage_report.cmake)
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/get_cpm.cmake)
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/third_party.cmake)
+include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/load_images.cmake)
+include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/mstd.cmake)
 
 if (TINYPBRT_ENABLE_CLANG_TIDY)
 	include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/clang_tidy.cmake)

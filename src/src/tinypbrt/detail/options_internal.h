@@ -4,9 +4,9 @@
 
 #include <tinypbrt/detail/fwd_internal.h>
 
-#include <tinypbrt/detail/error.h>
-
 #include <tinypbrt/detail/options.h>
+
+#include <tinypbrt/detail/result.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -20,18 +20,18 @@ extern "C" {
 	/**
 	 * @brief Initializes default options.
 	 * @param options Options data.
-	 * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
+	 * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
 	 * @ingroup options-private
 	 */
-	tpbrt_error_t tpbrt_options_init(tpbrt_options_t* options);
+	tpbrt_result_t tpbrt_options_init(tpbrt_options_t* options);
 	/**
 	 * @brief Applies option value.
 	 * @param options Options data.
 	 * @param param Option value.
-	 * @return Error code (possible errors TPBRT_ERROR_INVALID_OPTION, TPBRT_ERROR_NONE).
+	 * @return Result code (possible errors TPBRT_ERROR_INVALID_OPTION).
 	 * @ingroup options-private
 	 */
-	tpbrt_error_t tpbrt_options_apply(tpbrt_options_t* options, const tpbrt_param_t* param);
+	tpbrt_result_t tpbrt_options_apply(tpbrt_options_t* options, const tpbrt_param_t* param);
 	/**
 	 * @brief Frees options data.
 	 * @param options Options data to free.

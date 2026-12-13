@@ -7,7 +7,7 @@
 using namespace tpbrt_test;
 
 namespace {
-	tpbrt_vec3_t vec3(const float x, const float y, const float z) {
+	tpbrt_vec3_t vec3(const tpbrt_float_t x, const tpbrt_float_t y, const tpbrt_float_t z) {
 		tpbrt_vec3_t v;
 		v.x = x;
 		v.y = y;
@@ -17,15 +17,15 @@ namespace {
 
 	void expect_mat_near(const tpbrt_mat4_t& a, const tpbrt_mat4_t& b) {
 		// NOLINTNEXTLINE(readability-magic-numbers)
-			for (int i = 0; i < 16; ++i) { EXPECT_NEAR(a.m[i], b.m[i], EPS) << "element " << i; }
+			for (tpbrt_int_t i = 0; i < 16; ++i) { EXPECT_NEAR(a.m[i], b.m[i], EPS) << "element " << i; }
 	}
 } // namespace
 
 TEST(math, identity) {
 	tpbrt_mat4_t m;
 	tpbrt_mat4_identity(&m);
-		for (int r = 0; r < 4; ++r) {
-				for (int c = 0; c < 4; ++c) { EXPECT_EQ(m.rows[r].v[c], r == c ? 1.0f : 0.0f); }
+		for (tpbrt_int_t r = 0; r < 4; ++r) {
+				for (tpbrt_int_t c = 0; c < 4; ++c) { EXPECT_EQ(m.rows[r].v[c], r == c ? 1.0f : 0.0f); }
 		}
 }
 
@@ -84,10 +84,10 @@ TEST(math, transpose) {
 	tpbrt_mat4_t m;
 	tpbrt_mat4_t t;
 	// NOLINTNEXTLINE(readability-magic-numbers)
-		for (int i = 0; i < 16; ++i) { m.m[i] = static_cast<float>(i); }
+		for (tpbrt_int_t i = 0; i < 16; ++i) { m.m[i] = static_cast<tpbrt_float_t>(i); }
 	tpbrt_mat4_transpose(&t, &m);
-		for (int r = 0; r < 4; ++r) {
-				for (int c = 0; c < 4; ++c) { EXPECT_EQ(t.rows[r].v[c], m.rows[c].v[r]); }
+		for (tpbrt_int_t r = 0; r < 4; ++r) {
+				for (tpbrt_int_t c = 0; c < 4; ++c) { EXPECT_EQ(t.rows[r].v[c], m.rows[c].v[r]); }
 		}
 }
 

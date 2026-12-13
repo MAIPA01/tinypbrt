@@ -1,0 +1,8 @@
+---
+# The tests read scenes they wrote themselves, so they use *result and result-> of tpbrt::expected without has_value()
+# (unchecked like std::expected); the static analyzer follows the error branch of every one of them.
+InheritParentConfig: true
+Checks: >
+  -clang-analyzer-core.CallAndMessage,
+  -clang-analyzer-core.NullDereference,
+  -clang-analyzer-core.uninitialized.UndefReturn

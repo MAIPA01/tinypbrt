@@ -6,9 +6,9 @@
 
 #include <tinypbrt/detail/color.h>
 #include <tinypbrt/detail/common.h>
-#include <tinypbrt/detail/error.h>
 #include <tinypbrt/detail/math.h>
 #include <tinypbrt/detail/media.h>
+#include <tinypbrt/detail/result.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -34,7 +34,7 @@ extern "C" {
 		TPBRT_LIGHT_SOURCE_TYPE_POINT		= 3,
 		/// @brief Projection light source.
 		TPBRT_LIGHT_SOURCE_TYPE_PROJECTION	= 4,
-		/// @brief Spot light source.
+		/// @brief Spotlight source.
 		TPBRT_LIGHT_SOURCE_TYPE_SPOT		= 5,
 		/// @brief Count of available light source types.
 		TPBRT_LIGHT_SOURCE_TYPE_MAX_NUM		= 6,
@@ -102,7 +102,7 @@ extern "C" {
 	} tpbrt_light_source_projection_params_t;
 
 	/**
-	 * @brief Spot light source parameters.
+	 * @brief Spotlight source parameters.
 	 * @ingroup light-public
 	 */
 	typedef struct tpbrt_light_source_spot_params_t {
@@ -146,7 +146,7 @@ extern "C" {
 			tpbrt_light_source_point_params_t point;
 			/// @brief Projection light source parameters.
 			tpbrt_light_source_projection_params_t projection;
-			/// @brief Spot light source parameters.
+			/// @brief Spotlight source parameters.
 			tpbrt_light_source_spot_params_t spot;
 		} as;
 
@@ -247,10 +247,10 @@ extern "C" {
 	 * @param area_lights_list List of area lights in which area light given by handle should be.
 	 * @param handle Handle to area light.
 	 * @param area_light Pointer in which pointer to area light will be stored (if not found this will be TPBRT_NULL).
-	 * @return Returns error code (most possible TPBRT_ERROR_NOT_FOUND, TPBRT_ERROR_NONE).
+	 * @return Returns error code (most possible TPBRT_ERROR_NOT_FOUND).
 	 * @ingroup light-public
 	 */
-	TPBRT_API tpbrt_error_t tpbrt_get_area_light_by_handle(const tpbrt_area_lights_list_t* area_lights_list,
+	TPBRT_API tpbrt_result_t tpbrt_get_area_light_by_handle(const tpbrt_area_lights_list_t* area_lights_list,
 	  tpbrt_area_light_handle_t handle, const tpbrt_area_light_t** area_light);
 
 #ifdef __cplusplus

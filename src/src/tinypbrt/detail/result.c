@@ -1,12 +1,12 @@
 #include <tinypbrt/pch.h>
 
-#include <tinypbrt/detail/error.h>
+#include <tinypbrt/detail/result.h>
 
 #include <tinypbrt/detail/common_internal.h>
 
-tpbrt_size_t tpbrt_get_error_message(const tpbrt_error_t error, tpbrt_char_t* const buffer, const tpbrt_size_t buffer_size) {
-	static const tpbrt_string_t ErrorMsgs[TPBRT_ERROR_MAX_NUM + 1] = {
-		TPBRT_STRING_INIT("No error"),						  // TPBRT_ERROR_NONE
+tpbrt_size_t tpbrt_get_result_message(const tpbrt_result_t result, tpbrt_char_t* const buffer, const tpbrt_size_t buffer_size) {
+	static const tpbrt_string_t MESSAGES[TPBRT_RESULT_MAX_NUM + 1] = {
+		TPBRT_STRING_INIT("Success"),						  // TPBRT_SUCCESS
 		TPBRT_STRING_INIT("No tokens"),						  // TPBRT_ERROR_END_OF_FILE
 		TPBRT_STRING_INIT("Invalid token"),					  // TPBRT_ERROR_INVALID_TOKEN
 		TPBRT_STRING_INIT("Unable to parse float"),			  // TPBRT_ERROR_PARSE_FLOAT
@@ -76,13 +76,16 @@ tpbrt_size_t tpbrt_get_error_message(const tpbrt_error_t error, tpbrt_char_t* co
 		TPBRT_STRING_INIT("Named material redefined"),		 // TPBRT_ERROR_DUPLICATE_MATERIAL_NAME
 		TPBRT_STRING_INIT("Named medium redefined"),		 // TPBRT_ERROR_DUPLICATE_MEDIUM_NAME
 		TPBRT_STRING_INIT("Unsupported scattering builtin"), // TPBRT_ERROR_INVALID_SCATTERING_BUILTIN
-		TPBRT_STRING_INIT("Undefined error"),				 // DEFAULT
+		TPBRT_STRING_INIT("Invalid load options"),			 // TPBRT_ERROR_INVALID_LOAD_OPTIONS
+		TPBRT_STRING_INIT("Feature disabled in this build"), // TPBRT_ERROR_FEATURE_DISABLED
+		TPBRT_STRING_INIT("Unsupported or damaged image"),	 // TPBRT_ERROR_INVALID_IMAGE
+		TPBRT_STRING_INIT("Unknown result"),				 // DEFAULT
 	};
 
 		if (buffer == TPBRT_NULL || buffer_size == 0) { return 0; }
 
-	const tpbrt_size_t error_idx = TPBRT_MIN(error, TPBRT_ERROR_MAX_NUM);
-	tpbrt_size_t size			 = 0;
-	const tpbrt_error_t err		 = tpbrt_string_copy_to(ErrorMsgs[error_idx], buffer, buffer_size, &size);
-	return err == TPBRT_ERROR_NONE ? size : 0;
+	const tpbrt_size_t idx	 = TPBRT_MIN(result, TPBRT_RESULT_MAX_NUM);
+	tpbrt_size_t size		 = 0;
+	const tpbrt_result_t res = tpbrt_string_copy_to(MESSAGES[idx], buffer, buffer_size, &size);
+	return res == TPBRT_SUCCESS ? size : 0;
 }

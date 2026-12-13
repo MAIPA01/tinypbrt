@@ -7,16 +7,19 @@
 #include <tinypbrt/detail/accelerator.h>
 #include <tinypbrt/detail/camera.h>
 #include <tinypbrt/detail/common.h>
-#include <tinypbrt/detail/error.h>
+#include <tinypbrt/detail/extension.h>
 #include <tinypbrt/detail/film.h>
 #include <tinypbrt/detail/filter.h>
+#include <tinypbrt/detail/image.h>
 #include <tinypbrt/detail/integrator.h>
 #include <tinypbrt/detail/light.h>
+#include <tinypbrt/detail/load_options.h>
 #include <tinypbrt/detail/material.h>
 #include <tinypbrt/detail/media.h>
 #include <tinypbrt/detail/object.h>
 #include <tinypbrt/detail/object_instance.h>
 #include <tinypbrt/detail/options.h>
+#include <tinypbrt/detail/result.h>
 #include <tinypbrt/detail/sampler.h>
 #include <tinypbrt/detail/shape.h>
 #include <tinypbrt/detail/texture.h>
@@ -72,32 +75,70 @@ extern "C" {
 		tpbrt_objects_instances_list_t instances;
 		/// @brief List with all unique transforms.
 		tpbrt_transforms_list_t transforms;
+
+		/// @brief First extension of the chain (TPBRT_NULL when there are none), see tpbrt_scene_find_extension().
+		const tpbrt_scene_extension_t* extensions;
+		/// @brief Data of the library (the allocator of the scene), never read or changed by the user.
+		tpbrt_scene_internal_t* internal;
 	} tpbrt_scene_t;
 
 	/**
 	 * @brief Loads scene from given file.
 	 * @param filepath Filepath to scene file.
 	 * @param out_scene Pointer to result scene structure.
-	 * @return Error code. If not TPBRT_ERROR_NONE then out_scene is not initialized.
+	 * @return Result code. If not TPBRT_SUCCESS then out_scene is not initialized.
 	 * @ingroup scene-public
 	 */
-	TPBRT_API tpbrt_error_t tpbrt_scene_load_from_file(const tpbrt_char_t* filepath, tpbrt_scene_t* out_scene);
+	TPBRT_API tpbrt_result_t tpbrt_scene_load_from_file(const tpbrt_char_t* filepath, tpbrt_scene_t* out_scene);
 	/**
 	 * @brief Loads scene from memory (provided string).
 	 * @param data Scene string (must end with '\0').
 	 * @param working_directory Directory which will be used if Include or Import will be used.
 	 * @param out_scene Pointer to result scene structure.
-	 * @return Error code. If not TPBRT_ERROR_NONE then out_scene is not initialized.
+	 * @return Result code. If not TPBRT_SUCCESS then out_scene is not initialized.
 	 * @ingroup scene-public
 	 */
-	TPBRT_API tpbrt_error_t tpbrt_scene_load_from_memory(const tpbrt_char_t* data, const tpbrt_char_t* working_directory,
+	TPBRT_API tpbrt_result_t tpbrt_scene_load_from_memory(const tpbrt_char_t* data, const tpbrt_char_t* working_directory,
 	  tpbrt_scene_t* out_scene);
+	/**
+	 * @brief Loads scene from given file with load options.
+	 * @param filepath Filepath to scene file.
+	 * @param options Load options initialized with TPBRT_LOAD_OPTIONS_INIT, TPBRT_NULL for the default options.
+	 * @param out_scene Pointer to result scene structure.
+	 * @return Result code (TPBRT_ERROR_INVALID_LOAD_OPTIONS if options are invalid). If not TPBRT_SUCCESS then
+	 * out_scene is not initialized.
+	 * @ingroup scene-public
+	 */
+	TPBRT_API tpbrt_result_t tpbrt_scene_load_from_file_ex(const tpbrt_char_t* filepath, const tpbrt_load_options_t* options,
+	  tpbrt_scene_t* out_scene);
+	/**
+	 * @brief Loads scene from memory (provided string) with load options.
+	 * @param data Scene string (must end with '\0').
+	 * @param working_directory Directory which will be used if Include or Import will be used.
+	 * @param options Load options initialized with TPBRT_LOAD_OPTIONS_INIT, TPBRT_NULL for the default options.
+	 * @param out_scene Pointer to result scene structure.
+	 * @return Result code (TPBRT_ERROR_INVALID_LOAD_OPTIONS if options are invalid). If not TPBRT_SUCCESS then
+	 * out_scene is not initialized.
+	 * @ingroup scene-public
+	 */
+	TPBRT_API tpbrt_result_t tpbrt_scene_load_from_memory_ex(const tpbrt_char_t* data, const tpbrt_char_t* working_directory,
+	  const tpbrt_load_options_t* options, tpbrt_scene_t* out_scene);
 	/**
 	 * @brief Free all scene resources. Nothing happens if TPBRT_NULL is provided.
 	 * @param scene Scene resources to free.
 	 * @ingroup scene-public
 	 */
 	TPBRT_API void tpbrt_scene_free(tpbrt_scene_t* scene);
+
+	/**
+	 * @brief Finds an extension of the scene.
+	 * @param scene Scene.
+	 * @param type Type of the extension.
+	 * @return The first extension of the type, TPBRT_NULL when the scene has none (or scene is TPBRT_NULL).
+	 * @ingroup scene-public
+	 */
+	TPBRT_API const tpbrt_scene_extension_t* tpbrt_scene_find_extension(const tpbrt_scene_t* scene,
+	  tpbrt_scene_extension_type_t type);
 
 #ifdef __cplusplus
 }

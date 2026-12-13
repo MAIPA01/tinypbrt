@@ -76,7 +76,10 @@ endif()
 target_include_directories(${C_TARGET_TEST} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} "${TINYPBRT_SOURCE_DIR}/src")
 
 # Konfiguracja PCH
-target_precompile_headers(${C_TARGET_TEST} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/pch.hpp")
+# clang-tidy cannot read a PCH of another clang version (e.g. clang-tidy 23 and Clang 18), so not with clang-tidy
+if (NOT TINYPBRT_ENABLE_CLANG_TIDY)
+    target_precompile_headers(${C_TARGET_TEST} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/pch.hpp")
+endif()
 
 # Optimizations
 target_compile_options(${C_TARGET_TEST} PRIVATE
@@ -84,14 +87,15 @@ target_compile_options(${C_TARGET_TEST} PRIVATE
     $<$<OR:$<CXX_COMPILER_ID:MSVC>,$<AND:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_FRONTEND_VARIANT:MSVC>>>:
         $<$<CONFIG:Release>:
             /O2
-            /GL
-            /fp:fast
+            # link-time code generation of MSVC (clang-cl does not use it)
+            $<$<CXX_COMPILER_ID:MSVC>:/GL>
         >
         $<$<CONFIG:Debug>:
             $<$<NOT:$<BOOL:${TINYPBRT_ENABLE_SANITIZERS}>>:/RTC1>
             /Zi
         >
-        /Zc:preprocessor
+        # clang-cl always has a conforming preprocessor (the option is unused there, an error with /WX)
+        $<$<CXX_COMPILER_ID:MSVC>:/Zc:preprocessor>
         /Zc:__cplusplus
         /W4
         /WX
@@ -112,7 +116,7 @@ target_compile_options(${C_TARGET_TEST} PRIVATE
 target_link_options(${C_TARGET_TEST} PRIVATE
     # MSVC/clang with MSVC frontend
     $<$<OR:$<CXX_COMPILER_ID:MSVC>,$<AND:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_FRONTEND_VARIANT:MSVC>>>:
-        $<$<CONFIG:Release>:/LTCG>
+        $<$<AND:$<CONFIG:Release>,$<CXX_COMPILER_ID:MSVC>>:/LTCG>
         $<$<CONFIG:Debug>:/DEBUG>>
     # GCC/clang with GNU frontend
     $<$<OR:$<CXX_COMPILER_ID:GNU>,$<AND:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_FRONTEND_VARIANT:GNU>>>:
@@ -126,7 +130,7 @@ tinypbrt_enable_coverage(${C_TARGET_C_API_TEST})
 
 # region CPP_TESTS
 # Testy wrappera C++ (C++20). Przy bibliotece współdzielonej linkują statyczną kopię (tinypbrt_static), bo test enumów
-# porównuje to_string() z wewnętrznymi parserami C, a nagłówki C bez TINYPBRT_SHARED_LIBS nie używają dllimport.
+# porównuje to_string() z wewnętrznymi parserami C, a nagłówki C bez TPBRT_SHARED_LIBS nie używają dllimport.
 if (TINYPBRT_BUILD_CPP_WRAPPER AND TARGET tinypbrt_cpp AND NOT TINYPBRT_INSTALL_TEST)
     set(CPP_TARGET_TEST ${PROJECT_NAME}-cpp-tests)
 
@@ -135,7 +139,7 @@ if (TINYPBRT_BUILD_CPP_WRAPPER AND TARGET tinypbrt_cpp AND NOT TINYPBRT_INSTALL_
     add_test(NAME ${CPP_TARGET_TEST}_TEST COMMAND ${CPP_TARGET_TEST})
 
     if (TARGET tinypbrt_static)
-        target_link_libraries(${CPP_TARGET_TEST} PRIVATE tinypbrt_static gtest_main)
+        target_link_libraries(${CPP_TARGET_TEST} PRIVATE tinypbrt_static mstd::mstd gtest_main)
     else()
         target_link_libraries(${CPP_TARGET_TEST} PRIVATE tinypbrt::tinypbrt_cpp gtest_main)
     endif()
@@ -157,6 +161,27 @@ if (TINYPBRT_BUILD_CPP_WRAPPER AND TARGET tinypbrt_cpp AND NOT TINYPBRT_INSTALL_
 endif()
 # endregion
 
+# region MODULE_TESTS
+# the wrapper through import tinypbrt; (TINYPBRT_BUILD_MODULES)
+if (TARGET tinypbrt::modules AND NOT TINYPBRT_INSTALL_TEST)
+    set(MODULE_TARGET_TEST ${PROJECT_NAME}-module-tests)
+    add_executable(${MODULE_TARGET_TEST} ${CMAKE_CURRENT_SOURCE_DIR}/modules/module.cpp)
+    add_test(NAME ${MODULE_TARGET_TEST}_TEST COMMAND ${MODULE_TARGET_TEST})
+    target_link_libraries(${MODULE_TARGET_TEST} PRIVATE tinypbrt::modules gtest_main)
+    set_target_properties(${MODULE_TARGET_TEST} PROPERTIES CXX_SCAN_FOR_MODULES ON) # import tinypbrt;
+    tinypbrt_configure_cpp_compile_options(${MODULE_TARGET_TEST})
+    tinypbrt_enable_sanitizers(${MODULE_TARGET_TEST})
+    tinypbrt_set_sanitizers_test_environment(${MODULE_TARGET_TEST}_TEST)
+
+    if (WIN32 AND BUILD_SHARED_LIBS)
+        add_custom_command(TARGET ${MODULE_TARGET_TEST} POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_RUNTIME_DLLS:${MODULE_TARGET_TEST}> $<TARGET_FILE_DIR:${MODULE_TARGET_TEST}>
+            COMMAND_EXPAND_LISTS
+        )
+    endif()
+endif()
+# endregion
+
 # region CLANG_TIDY
 if (TINYPBRT_ENABLE_CLANG_TIDY)
     set(CLANG_TIDY_CPP_STANDARD c++17)
@@ -164,7 +189,7 @@ if (TINYPBRT_ENABLE_CLANG_TIDY)
 
     enable_clang_tidy(
             TARGET ${C_TARGET_TEST}
-            CONFIG "${PROJECT_SOURCE_DIR}/.clang-tidy"
+            CONFIG "${CMAKE_CURRENT_SOURCE_DIR}/.clang-tidy"
             CXX_STANDARD ${CLANG_TIDY_CPP_STANDARD}
             HEADER_FILTER "^${CMAKE_CURRENT_SOURCE_DIR}[\\\\\/\\\\].*"
             EXCLUDE_HEADER_FILTER "^${PROJECT_SOURCE_DIR}[\\\\\/\\\\]third_party[\\\\\/\\\\].*"
@@ -172,10 +197,20 @@ if (TINYPBRT_ENABLE_CLANG_TIDY)
 
     enable_clang_tidy(
             TARGET ${C_TARGET_C_API_TEST}
-            CONFIG "${PROJECT_SOURCE_DIR}/.clang-tidy"
+            CONFIG "${CMAKE_CURRENT_SOURCE_DIR}/c_api/.clang-tidy"
             CXX_STANDARD ${CLANG_TIDY_C_STANDARD}
             HEADER_FILTER "^${CMAKE_CURRENT_SOURCE_DIR}[\\\\\/\\\\].*"
             EXCLUDE_HEADER_FILTER "^${PROJECT_SOURCE_DIR}[\\\\\/\\\\]third_party[\\\\\/\\\\].*"
     )
+
+    if (TARGET ${PROJECT_NAME}-cpp-tests)
+        enable_clang_tidy(
+                TARGET ${PROJECT_NAME}-cpp-tests
+                CONFIG "${CMAKE_CURRENT_SOURCE_DIR}/cpp/.clang-tidy"
+                CXX_STANDARD c++20
+                HEADER_FILTER "^${CMAKE_CURRENT_SOURCE_DIR}[\\\\\/\\\\].*"
+                EXCLUDE_HEADER_FILTER "^${PROJECT_SOURCE_DIR}[\\\\\/\\\\]third_party[\\\\\/\\\\].*"
+        )
+    endif()
 endif()
 # endregion

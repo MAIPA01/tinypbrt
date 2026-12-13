@@ -7,6 +7,7 @@
 #include <tinypbrt/detail/scene.h>
 
 #include <memory>
+#include <optional>
 #include <string>
 #include <tuple>
 #include <utility>
@@ -14,16 +15,19 @@
 #include <tinypbrt/detail/cpp/accelerator.hpp>
 #include <tinypbrt/detail/cpp/camera.hpp>
 #include <tinypbrt/detail/cpp/common.hpp>
-#include <tinypbrt/detail/cpp/error.hpp>
+#include <tinypbrt/detail/cpp/extension.hpp>
 #include <tinypbrt/detail/cpp/film.hpp>
 #include <tinypbrt/detail/cpp/filter.hpp>
+#include <tinypbrt/detail/cpp/image.hpp>
 #include <tinypbrt/detail/cpp/integrator.hpp>
 #include <tinypbrt/detail/cpp/light.hpp>
+#include <tinypbrt/detail/cpp/load_options.hpp>
 #include <tinypbrt/detail/cpp/material.hpp>
 #include <tinypbrt/detail/cpp/media.hpp>
 #include <tinypbrt/detail/cpp/object.hpp>
 #include <tinypbrt/detail/cpp/object_instance.hpp>
 #include <tinypbrt/detail/cpp/options.hpp>
+#include <tinypbrt/detail/cpp/result.hpp>
 #include <tinypbrt/detail/cpp/sampler.hpp>
 #include <tinypbrt/detail/cpp/shape.hpp>
 #include <tinypbrt/detail/cpp/texture.hpp>
@@ -96,6 +100,61 @@ namespace tpbrt {
 		/// @brief Returns transforms value.
 		[[nodiscard]] constexpr tpbrt::transforms_list transforms() const noexcept { return _native->transforms; }
 
+		/**
+		 * @brief Returns the extension of the given type.
+		 * @param type Extension type.
+		 * @return Header of the extension or std::nullopt when the scene has none of that type.
+		 */
+		[[nodiscard]] std::optional<scene_extension> find_extension(const scene_extension_type type) const noexcept {
+			const tpbrt_scene_extension_t* const found =
+			  tpbrt_scene_find_extension(_native, static_cast<tpbrt_scene_extension_type_t>(type));
+				if (found == nullptr) { return std::nullopt; }
+			return scene_extension(*found);
+		}
+
+		/**
+		 * @brief Returns the extension with the given wrapper (e.g. find_extension<scene_images>()).
+		 * @tparam Extension Wrapper of the extension (scene_images or scene_texture_images).
+		 * @return Extension or std::nullopt when the scene has none of that type.
+		 */
+		template<class Extension>
+		requires requires { Extension::Type; }
+		[[nodiscard]] std::optional<Extension> find_extension() const noexcept {
+			const tpbrt_scene_extension_t* const found =
+			  tpbrt_scene_find_extension(_native, static_cast<tpbrt_scene_extension_type_t>(Extension::Type));
+				if (found == nullptr) { return std::nullopt; }
+			// the header is the first member of every extension
+			const auto* const extension = reinterpret_cast< // NOLINT(cppcoreguidelines-pro-type-reinterpret-cast)
+			  const Extension::native_type*
+			>(found);
+			return Extension(*extension, *_native);
+		}
+
+		/**
+		 * @brief Returns the extension of the given type with its wrapper (e.g. find_extension<scene_extension_type::Images>()).
+		 * @tparam Type Extension type.
+		 * @return Extension or std::nullopt when the scene has none of that type.
+		 */
+		template<scene_extension_type Type>
+		[[nodiscard]] std::optional<scene_extension_t<Type>> find_extension() const noexcept {
+			return find_extension<scene_extension_t<Type>>();
+		}
+
+		/**
+		 * @brief Returns the images of the scene (find_extension<scene_images>()).
+		 * @return Images or std::nullopt when the scene was loaded without TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES.
+		 */
+		[[nodiscard]] std::optional<scene_images> images() const noexcept { return find_extension<scene_images>(); }
+
+		/**
+		 * @brief Returns the texture images of the scene (find_extension<scene_texture_images>()).
+		 * @return Texture images or std::nullopt when the scene was loaded without
+		 * TPBRT_LOAD_OPTION_FLAG_APPLY_IMAGE_TEXTURE_PARAMS and TPBRT_LOAD_OPTION_FLAG_GENERATE_TEXTURE_IMAGES.
+		 */
+		[[nodiscard]] std::optional<scene_texture_images> texture_images() const noexcept {
+			return find_extension<scene_texture_images>();
+		}
+
 		/// @brief Conversion to tuple.
 		[[nodiscard]] constexpr auto reflect() const noexcept {
 			return std::make_tuple(options(), camera(), film(), integrator(), accelerator(), sampler(), start_time(), filter(),
@@ -125,14 +184,15 @@ namespace tpbrt {
 		/// @brief Takes ownership of a loaded C scene.
 		explicit scene(std::unique_ptr<tpbrt_scene_t, deleter> owned) noexcept : scene_view(*owned), _owned(std::move(owned)) {}
 
-		/// @brief Loads scene with given C loader.
+		/// @brief Loads scene with given C loader (called with the C options and the output scene).
 		template<class Loader>
-		[[nodiscard]] static result<scene> _load(const Loader& loader) {
+		[[nodiscard]] static expected<scene> _load(const load_options& options, const Loader& loader) {
+			tpbrt_assert(options.validate() == result::Success, "invalid load options (see tpbrt::load_options::validate)");
 			auto owned = std::unique_ptr<tpbrt_scene_t, deleter>(new tpbrt_scene_t {}); // NOLINT
 				// on error the C loader already freed everything it allocated, only the struct itself is left
-				if (const auto err = static_cast<error>(loader(owned.get())); err != error::NONE) {
+				if (const auto res = static_cast<result>(loader(&options.native, owned.get())); res != result::Success) {
 					delete owned.release(); // NOLINT(cppcoreguidelines-owning-memory)
-					return err;
+					return res;
 				}
 			return scene(std::move(owned));
 		}
@@ -156,71 +216,119 @@ namespace tpbrt {
 		/**
 		 * @brief Loads scene from given file.
 		 * @param filepath Path to scene file.
+		 * @param options Load options (asserted with load_options::validate()).
 		 * @return Result with error code or with scene.
 		 */
-		[[nodiscard]] static result<scene> load_from_file(const std::string& filepath) {
-			return _load([&](tpbrt_scene_t* const out) { return tpbrt_scene_load_from_file(filepath.c_str(), out); });
-		}
-
-		/**
-		 * @brief Loads scene from memory (provided string).
-		 * @param data Scene text (std::string is always null-terminated, so it is passed without a copy).
-		 * @param working_directory Directory used to resolve Include / Import and other relative paths.
-		 * @return Result with error code or with scene.
-		 */
-		[[nodiscard]] static result<scene> load_from_memory(const std::string& data, const std::string& working_directory = ".") {
-			return _load([&](tpbrt_scene_t* const out) {
-				return tpbrt_scene_load_from_memory(data.c_str(), working_directory.c_str(), out);
+		[[nodiscard]] static expected<scene> load_from_file(const std::string& filepath, const load_options& options = {}) {
+			return _load(options, [&](const tpbrt_load_options_t* const native, tpbrt_scene_t* const out) {
+				return tpbrt_scene_load_from_file_ex(filepath.c_str(), native, out);
 			});
 		}
 
 		/**
-		 * @brief Loads scene from memory (provided null-terminated string).
+		 * @brief Loads scene from given file with load options checked at compile time.
+		 * @tparam Options Load options (load_options::validate() must give result::Success).
+		 * @param filepath Path to scene file.
+		 * @return Result with error code or with scene.
+		 */
+		template<load_options Options>
+		[[nodiscard]] static expected<scene> load_from_file(const std::string& filepath) {
+			static_assert(Options.validate() == result::Success, "invalid load options (see tpbrt::load_options::validate)");
+			return load_from_file(filepath, Options);
+		}
+
+		/**
+		 * @brief Loads scene from memory (null-terminated string).
 		 * @param data Scene text (must end with '\0').
 		 * @param working_directory Directory used to resolve Include / Import and other relative paths.
+		 * @param options Load options (asserted with load_options::validate()).
 		 * @return Result with error code or with scene.
 		 */
-		[[nodiscard]] static result<scene> load_from_memory(const char_t* const data,
-		  const std::string& working_directory = ".") {
-				if (data == nullptr) { return error::INVALID_POINTER; }
-			return _load([&](tpbrt_scene_t* const out) {
-				return tpbrt_scene_load_from_memory(data, working_directory.c_str(), out);
+		[[nodiscard]] static expected<scene> load_from_memory(const char_t* const data,
+		  const std::string& working_directory = ".", const load_options& options = {}) {
+				if (data == nullptr) { return result::InvalidPointer; }
+			return _load(options, [&](const tpbrt_load_options_t* const native, tpbrt_scene_t* const out) {
+				return tpbrt_scene_load_from_memory_ex(data, working_directory.c_str(), native, out);
 			});
+		}
+
+		/**
+		 * @brief Loads scene from memory (std::string is always null-terminated, so it is passed without a copy).
+		 * @param data Scene text.
+		 * @param working_directory Directory used to resolve Include / Import and other relative paths.
+		 * @param options Load options (asserted with load_options::validate()).
+		 * @return Result with error code or with scene.
+		 */
+		[[nodiscard]] static expected<scene> load_from_memory(const std::string& data, const std::string& working_directory = ".",
+		  const load_options& options = {}) {
+			return load_from_memory(data.c_str(), working_directory, options);
+		}
+
+		/**
+		 * @brief Loads scene from memory with load options checked at compile time.
+		 * @tparam Options Load options (load_options::validate() must give result::Success).
+		 * @param data Scene text (std::string or a null-terminated string).
+		 * @param working_directory Directory used to resolve Include / Import and other relative paths.
+		 * @return Result with error code or with scene.
+		 */
+		template<load_options Options, class Data>
+		requires std::is_convertible_v<const Data&, const std::string&> || std::is_convertible_v<const Data&, const char_t*>
+		[[nodiscard]] static expected<scene> load_from_memory(const Data& data, const std::string& working_directory = ".") {
+			static_assert(Options.validate() == result::Success, "invalid load options (see tpbrt::load_options::validate)");
+			return load_from_memory(data, working_directory, Options);
 		}
 	};
 
 	/**
-	 * @brief Loads scene from given file.
+	 * @brief Loads scene from given file (scene::load_from_file).
+	 * @param filepath Path to scene file.
+	 * @param options Load options (asserted with load_options::validate()).
+	 * @return Result with error code or with scene.
+	 * @ingroup scene-cpp-public
+	 */
+	[[nodiscard]] inline expected<scene> load_scene_from_file(const std::string& filepath, const load_options& options = {}) {
+		return scene::load_from_file(filepath, options);
+	}
+
+	/**
+	 * @brief Loads scene from given file with load options checked at compile time (scene::load_from_file).
+	 * @tparam Options Load options (load_options::validate() must give result::Success).
 	 * @param filepath Path to scene file.
 	 * @return Result with error code or with scene.
 	 * @ingroup scene-cpp-public
 	 */
-	[[nodiscard]] inline result<scene> load_scene_from_file(const std::string& filepath) {
-		return scene::load_from_file(filepath);
+	template<load_options Options>
+	[[nodiscard]] expected<scene> load_scene_from_file(const std::string& filepath) {
+		return scene::load_from_file<Options>(filepath);
 	}
 
 	/**
-	 * @brief Loads scene from memory (provided string).
-	 * @param data Scene text.
+	 * @brief Loads scene from memory (scene::load_from_memory).
+	 * @param data Scene text (std::string or a null-terminated string).
+	 * @param working_directory Directory used to resolve Include / Import and other relative paths.
+	 * @param options Load options (asserted with load_options::validate()).
+	 * @return Result with error code or with scene.
+	 * @ingroup scene-cpp-public
+	 */
+	template<class Data>
+	requires std::is_convertible_v<const Data&, const std::string&> || std::is_convertible_v<const Data&, const char_t*>
+	[[nodiscard]] expected<scene> load_scene_from_memory(const Data& data, const std::string& working_directory = ".",
+	  const load_options& options = {}) {
+		return scene::load_from_memory(data, working_directory, options);
+	}
+
+	/**
+	 * @brief Loads scene from memory with load options checked at compile time (scene::load_from_memory).
+	 * @tparam Options Load options (load_options::validate() must give result::Success).
+	 * @param data Scene text (std::string or a null-terminated string).
 	 * @param working_directory Directory used to resolve Include / Import and other relative paths.
 	 * @return Result with error code or with scene.
 	 * @ingroup scene-cpp-public
 	 */
-	[[nodiscard]] inline result<scene> load_scene_from_memory(const std::string& data,
-	  const std::string& working_directory = ".") {
-		return scene::load_from_memory(data, working_directory);
-	}
-
-	/**
-	 * @brief Loads scene from memory (provided null-terminated string).
-	 * @param data Scene text (must end with '\0').
-	 * @param working_directory Directory used to resolve Include / Import and other relative paths.
-	 * @return Result with error code or with scene.
-	 * @ingroup scene-cpp-public
-	 */
-	[[nodiscard]] inline result<scene> load_scene_from_memory(const char_t* const data,
-	  const std::string& working_directory = ".") {
-		return scene::load_from_memory(data, working_directory);
+	template<load_options Options, class Data>
+	requires std::is_convertible_v<const Data&, const std::string&> || std::is_convertible_v<const Data&, const char_t*>
+	[[nodiscard]] expected<scene> load_scene_from_memory(const Data& data, const std::string& working_directory = ".") {
+		return scene::load_from_memory<Options>(data, working_directory);
 	}
 } // namespace tpbrt
 #endif // _TINYPBRT_SCENE_HPP_

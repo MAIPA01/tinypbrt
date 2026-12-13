@@ -28,9 +28,11 @@ void tpbrt_element_free(tpbrt_element_t* const element) {
 		}
 }
 
-tpbrt_error_t tpbrt_parser_init(tpbrt_parser_t* const parser, const tpbrt_string_t str) {
+tpbrt_result_t tpbrt_parser_init(tpbrt_parser_t* const parser, const tpbrt_string_t str) {
 		if (parser == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
+	parser->ignore_unknown_directives = TPBRT_FALSE;
+	parser->ignore_unknown_parameters = TPBRT_FALSE;
 	return tpbrt_tokenizer_init(&parser->tokenizer, str);
 }
 
@@ -38,122 +40,122 @@ tpbrt_error_t tpbrt_parser_init(tpbrt_parser_t* const parser, const tpbrt_string
  * @brief Reads token.
  * @param parser Parser data.
  * @param out_token Output token.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_END_OF_FILE, TPBRT_ERROR_INVALID_TOKEN, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_END_OF_FILE, TPBRT_ERROR_INVALID_TOKEN).
  * @ingroup parser-private
  */
-static tpbrt_error_t tpbrt_read_token(tpbrt_parser_t* const parser, tpbrt_token_t* const out_token) {
+static tpbrt_result_t tpbrt_read_token(tpbrt_parser_t* const parser, tpbrt_token_t* const out_token) {
 		if (parser == TPBRT_NULL || out_token == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 		if (tpbrt_tokenizer_next(&parser->tokenizer, out_token) == TPBRT_FALSE) { return TPBRT_ERROR_END_OF_FILE; }
 		if (tpbrt_token_is_valid(out_token) == TPBRT_FALSE) { return TPBRT_ERROR_INVALID_TOKEN; }
-	return TPBRT_ERROR_NONE;
+	return TPBRT_SUCCESS;
 }
 
 /**
  * @brief Reads string token.
  * @param parser Parser data.
  * @param out_str Output string.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_END_OF_FILE, TPBRT_ERROR_INVALID_STRING, TPBRT_ERROR_INVALID_TOKEN, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_END_OF_FILE, TPBRT_ERROR_INVALID_STRING, TPBRT_ERROR_INVALID_TOKEN).
  * @ingroup parser-private
  */
-static tpbrt_error_t tpbrt_read_string_token(tpbrt_parser_t* const parser, tpbrt_string_t* const out_str) {
+static tpbrt_result_t tpbrt_read_string_token(tpbrt_parser_t* const parser, tpbrt_string_t* const out_str) {
 		if (parser == TPBRT_NULL || out_str == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	tpbrt_token_t token;
-	const tpbrt_error_t err = tpbrt_read_token(parser, &token);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+	const tpbrt_result_t res = tpbrt_read_token(parser, &token);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 		if (tpbrt_token_is_quoted_string(&token) == TPBRT_FALSE) { return TPBRT_ERROR_INVALID_STRING; }
 
 		if (tpbrt_read_string_value(token.value, out_str) == TPBRT_FALSE) { return TPBRT_ERROR_INVALID_STRING; }
-	return TPBRT_ERROR_NONE;
+	return TPBRT_SUCCESS;
 }
 
 /**
  * @brief Reads single token.
  * @param parser Parser data.
  * @param out_single Output single token value.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_END_OF_FILE, TPBRT_ERROR_INVALID_TOKEN, TPBRT_ERROR_INVALID_TOKEN, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_END_OF_FILE, TPBRT_ERROR_INVALID_TOKEN, TPBRT_ERROR_INVALID_TOKEN).
  * @ingroup parser-private
  */
-static tpbrt_error_t tpbrt_read_single_token(tpbrt_parser_t* const parser, tpbrt_string_t* const out_single) {
+static tpbrt_result_t tpbrt_read_single_token(tpbrt_parser_t* const parser, tpbrt_string_t* const out_single) {
 		if (parser == TPBRT_NULL || out_single == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	tpbrt_token_t token;
-	const tpbrt_error_t err = tpbrt_read_token(parser, &token);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+	const tpbrt_result_t res = tpbrt_read_token(parser, &token);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 		if (tpbrt_token_is_single(&token) == TPBRT_FALSE) { return TPBRT_ERROR_INVALID_TOKEN; }
 
 	*out_single = token.value;
-	return TPBRT_ERROR_NONE;
+	return TPBRT_SUCCESS;
 }
 
 /**
  * @brief Reads float token.
  * @param parser Parser data.
  * @param out_f Output float value.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_END_OF_FILE, TPBRT_ERROR_PARSE_FLOAT, TPBRT_ERROR_INVALID_TOKEN, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_END_OF_FILE, TPBRT_ERROR_PARSE_FLOAT, TPBRT_ERROR_INVALID_TOKEN).
  * @ingroup parser-private
  */
-static tpbrt_error_t tpbrt_read_float_token(tpbrt_parser_t* const parser, tpbrt_float_t* const out_f) {
+static tpbrt_result_t tpbrt_read_float_token(tpbrt_parser_t* const parser, tpbrt_float_t* const out_f) {
 		if (parser == TPBRT_NULL || out_f == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	tpbrt_string_t value;
-	const tpbrt_error_t err = tpbrt_read_single_token(parser, &value);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+	const tpbrt_result_t res = tpbrt_read_single_token(parser, &value);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 		if (!tpbrt_read_float_value(value, out_f)) { return TPBRT_ERROR_PARSE_FLOAT; }
-	return TPBRT_ERROR_NONE;
+	return TPBRT_SUCCESS;
 }
 
 /**
  * @brief Reads point token.
  * @param parser Parser data.
  * @param out_p Output point value.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_END_OF_FILE, TPBRT_ERROR_PARSE_FLOAT, TPBRT_ERROR_INVALID_TOKEN, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_END_OF_FILE, TPBRT_ERROR_PARSE_FLOAT, TPBRT_ERROR_INVALID_TOKEN).
  * @ingroup parser-private
  */
-static tpbrt_error_t tpbrt_read_point_token(tpbrt_parser_t* const parser, tpbrt_point_t* const out_p) {
+static tpbrt_result_t tpbrt_read_point_token(tpbrt_parser_t* const parser, tpbrt_point_t* const out_p) {
 		if (parser == TPBRT_NULL || out_p == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 		for (tpbrt_uint_t i = 0; i < 3; ++i) {
-			const tpbrt_error_t err = tpbrt_read_float_token(parser, &out_p->v[i]);
-				if (err != TPBRT_ERROR_NONE) { return err; }
+			const tpbrt_result_t res = tpbrt_read_float_token(parser, &out_p->v[i]);
+				if (res != TPBRT_SUCCESS) { return res; }
 		}
-	return TPBRT_ERROR_NONE;
+	return TPBRT_SUCCESS;
 }
 
 /**
  * @brief Reads matrix token.
  * @param parser Parser data.
  * @param out_m Output matrix value.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_END_OF_FILE, TPBRT_ERROR_PARSE_FLOAT, TPBRT_ERROR_INVALID_TOKEN, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_END_OF_FILE, TPBRT_ERROR_PARSE_FLOAT, TPBRT_ERROR_INVALID_TOKEN).
  * @ingroup parser-private
  */
-static tpbrt_error_t tpbrt_read_matrix_token(tpbrt_parser_t* const parser, tpbrt_mat4_t* const out_m) {
+static tpbrt_result_t tpbrt_read_matrix_token(tpbrt_parser_t* const parser, tpbrt_mat4_t* const out_m) {
 		if (parser == TPBRT_NULL || out_m == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	// NOLINTNEXTLINE(readability-magic-numbers)
 		for (tpbrt_uint_t i = 0; i < 16u; ++i) {
-			const tpbrt_error_t err = tpbrt_read_float_token(parser, &out_m->m[i]);
-				if (err != TPBRT_ERROR_NONE) { return err; }
+			const tpbrt_result_t res = tpbrt_read_float_token(parser, &out_m->m[i]);
+				if (res != TPBRT_SUCCESS) { return res; }
 		}
-	return TPBRT_ERROR_NONE;
+	return TPBRT_SUCCESS;
 }
 
 /**
  * @brief Skips brace token.
  * @param parser Parser data.
  * @param expect_open if TPBRT_TRUE expects open brace else expects close brace.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_END_OF_FILE, TPBRT_ERROR_PARSE_FLOAT, TPBRT_ERROR_INVALID_TOKEN, TPBRT_ERROR_UNEXPECTED_TOKEN, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_END_OF_FILE, TPBRT_ERROR_PARSE_FLOAT, TPBRT_ERROR_INVALID_TOKEN, TPBRT_ERROR_UNEXPECTED_TOKEN).
  * @ingroup parser-private
  */
-static tpbrt_error_t tpbrt_skip_brace_token(tpbrt_parser_t* const parser, const tpbrt_bool_t expect_open) {
+static tpbrt_result_t tpbrt_skip_brace_token(tpbrt_parser_t* const parser, const tpbrt_bool_t expect_open) {
 		if (parser == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	tpbrt_token_t token;
-	const tpbrt_error_t err = tpbrt_read_token(parser, &token);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+	const tpbrt_result_t res = tpbrt_read_token(parser, &token);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 		if (expect_open == TPBRT_TRUE && tpbrt_token_is_open_brace(&token) == TPBRT_FALSE) {
 			return TPBRT_ERROR_UNEXPECTED_TOKEN;
@@ -161,26 +163,26 @@ static tpbrt_error_t tpbrt_skip_brace_token(tpbrt_parser_t* const parser, const 
 		if (expect_open == TPBRT_FALSE && tpbrt_token_is_close_brace(&token) == TPBRT_FALSE) {
 			return TPBRT_ERROR_UNEXPECTED_TOKEN;
 		}
-	return TPBRT_ERROR_NONE;
+	return TPBRT_SUCCESS;
 }
 
 /**
  * @brief Reads parameter token.
  * @param parser Parser data.
  * @param out_param Output parameter.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_END_OF_FILE, TPBRT_ERROR_UNEXPECTED_TOKEN, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_END_OF_FILE, TPBRT_ERROR_UNEXPECTED_TOKEN).
  * @ingroup parser-private
  */
-static tpbrt_error_t tpbrt_read_param_token(tpbrt_parser_t* const parser, tpbrt_param_t* const out_param) {
+static tpbrt_result_t tpbrt_read_param_token(tpbrt_parser_t* const parser, tpbrt_param_t* const out_param) {
 		if (parser == TPBRT_NULL || out_param == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	tpbrt_string_t type_and_name;
-	tpbrt_error_t err = tpbrt_read_string_token(parser, &type_and_name);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+	tpbrt_result_t res = tpbrt_read_string_token(parser, &type_and_name);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 	tpbrt_token_t value_tok;
-	err = tpbrt_read_token(parser, &value_tok);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+	res = tpbrt_read_token(parser, &value_tok);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 	tpbrt_size_t start_offset;
 	tpbrt_size_t end_offset;
@@ -192,8 +194,8 @@ static tpbrt_error_t tpbrt_read_param_token(tpbrt_parser_t* const parser, tpbrt_
 
 				while (TPBRT_TRUE) {
 					tpbrt_token_t inner;
-					err = tpbrt_read_token(parser, &inner);
-						if (err != TPBRT_ERROR_NONE) { return err; }
+					res = tpbrt_read_token(parser, &inner);
+						if (res != TPBRT_SUCCESS) { return res; }
 
 						if (tpbrt_token_is_close_brace(&inner) == TPBRT_TRUE) {
 							end_offset = (tpbrt_size_t)(inner.value.data - parser->tokenizer.str.data);
@@ -222,14 +224,14 @@ static tpbrt_error_t tpbrt_read_param_token(tpbrt_parser_t* const parser, tpbrt_
  * @brief Reads parameters list.
  * @param parser Parser data.
  * @param out_list Output parameters list.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_END_OF_FILE, TPBRT_ERROR_INVALID_STRING, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_END_OF_FILE, TPBRT_ERROR_INVALID_STRING).
  * @ingroup parser-private
  */
-static tpbrt_error_t tpbrt_read_param_list_token(tpbrt_parser_t* const parser, tpbrt_params_list_t* const out_list) {
+static tpbrt_result_t tpbrt_read_param_list_token(tpbrt_parser_t* const parser, tpbrt_params_list_t* const out_list) {
 		if (parser == TPBRT_NULL || out_list == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	tpbrt_error_t err = tpbrt_params_list_init(out_list);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+	tpbrt_result_t res = tpbrt_params_list_init(out_list);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 		while (TPBRT_TRUE) {
 			tpbrt_token_t next_tok;
@@ -238,29 +240,31 @@ static tpbrt_error_t tpbrt_read_param_list_token(tpbrt_parser_t* const parser, t
 				if (tpbrt_token_is_quoted_string(&next_tok) == TPBRT_FALSE) { break; }
 
 			tpbrt_param_t param;
-			err = tpbrt_read_param_token(parser, &param);
-				if (err != TPBRT_ERROR_NONE) {
+			res = tpbrt_read_param_token(parser, &param);
+				// the value was already read, so an unknown type only drops this parameter
+				if (res == TPBRT_ERROR_INVALID_PARAM_TYPE && parser->ignore_unknown_parameters == TPBRT_TRUE) { continue; }
+				if (res != TPBRT_SUCCESS) {
 					tpbrt_params_list_free(out_list);
-					return err;
+					return res;
 				}
 
-			err = tpbrt_params_list_append(out_list, &param);
-				if (err != TPBRT_ERROR_NONE) {
+			res = tpbrt_params_list_append(out_list, &param);
+				if (res != TPBRT_SUCCESS) {
 					tpbrt_params_list_free(out_list);
-					return err;
+					return res;
 				}
 		}
-	return TPBRT_ERROR_NONE;
+	return TPBRT_SUCCESS;
 }
 
 /**
  * @brief Reads include and import directive.
  * @param parser Parser data.
  * @param out_element Output parsed element.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_END_OF_FILE, TPBRT_ERROR_INVALID_STRING, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_END_OF_FILE, TPBRT_ERROR_INVALID_STRING).
  * @ingroup parser-private
  */
-static tpbrt_error_t tpbrt_parser_read_include_import(tpbrt_parser_t* const parser, tpbrt_element_t* const out_element) {
+static tpbrt_result_t tpbrt_parser_read_include_import(tpbrt_parser_t* const parser, tpbrt_element_t* const out_element) {
 		if (parser == TPBRT_NULL || out_element == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	return tpbrt_read_string_token(parser, &out_element->as.include_import.path);
@@ -270,10 +274,10 @@ static tpbrt_error_t tpbrt_parser_read_include_import(tpbrt_parser_t* const pars
  * @brief Reads option directive.
  * @param parser Parser data.
  * @param out_element Output parsed element.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_END_OF_FILE, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_END_OF_FILE).
  * @ingroup parser-private
  */
-static tpbrt_error_t tpbrt_parser_read_option(tpbrt_parser_t* const parser, tpbrt_element_t* const out_element) {
+static tpbrt_result_t tpbrt_parser_read_option(tpbrt_parser_t* const parser, tpbrt_element_t* const out_element) {
 		if (parser == TPBRT_NULL || out_element == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	return tpbrt_read_param_token(parser, &out_element->as.option.param);
@@ -283,14 +287,14 @@ static tpbrt_error_t tpbrt_parser_read_option(tpbrt_parser_t* const parser, tpbr
  * @brief Reads generic with params.
  * @param parser Parser data.
  * @param out_element Output parsed element.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_END_OF_FILE, TPBRT_ERROR_INVALID_STRING, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_END_OF_FILE, TPBRT_ERROR_INVALID_STRING).
  * @ingroup parser-private
  */
-static tpbrt_error_t tpbrt_parser_read_generic_with_params(tpbrt_parser_t* const parser, tpbrt_element_t* const out_element) {
+static tpbrt_result_t tpbrt_parser_read_generic_with_params(tpbrt_parser_t* const parser, tpbrt_element_t* const out_element) {
 		if (parser == TPBRT_NULL || out_element == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	const tpbrt_error_t err = tpbrt_read_string_token(parser, &out_element->as.generic_with_params.type_name);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+	const tpbrt_result_t res = tpbrt_read_string_token(parser, &out_element->as.generic_with_params.type_name);
+		if (res != TPBRT_SUCCESS) { return res; }
 	return tpbrt_read_param_list_token(parser, &out_element->as.generic_with_params.params);
 }
 
@@ -298,14 +302,14 @@ static tpbrt_error_t tpbrt_parser_read_generic_with_params(tpbrt_parser_t* const
  * @brief Reads named medium directive.
  * @param parser Parser data.
  * @param out_element Output parsed element.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_END_OF_FILE, TPBRT_ERROR_INVALID_STRING, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_END_OF_FILE, TPBRT_ERROR_INVALID_STRING).
  * @ingroup parser-private
  */
-static tpbrt_error_t tpbrt_parser_read_named_medium(tpbrt_parser_t* const parser, tpbrt_element_t* const out_element) {
+static tpbrt_result_t tpbrt_parser_read_named_medium(tpbrt_parser_t* const parser, tpbrt_element_t* const out_element) {
 		if (parser == TPBRT_NULL || out_element == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	tpbrt_error_t err = tpbrt_read_string_token(parser, &out_element->as.named_medium.name);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+	tpbrt_result_t res = tpbrt_read_string_token(parser, &out_element->as.named_medium.name);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 	out_element->as.named_medium.type = TPBRT_EMPTY_STRING;
 
@@ -321,8 +325,8 @@ static tpbrt_error_t tpbrt_parser_read_named_medium(tpbrt_parser_t* const parser
 				}
 
 				if (has_space == TPBRT_FALSE) {
-					err = tpbrt_read_string_token(parser, &out_element->as.named_medium.type);
-						if (err != TPBRT_ERROR_NONE) { return err; }
+					res = tpbrt_read_string_token(parser, &out_element->as.named_medium.type);
+						if (res != TPBRT_SUCCESS) { return res; }
 				}
 		}
 	return tpbrt_read_param_list_token(parser, &out_element->as.named_medium.params);
@@ -332,10 +336,10 @@ static tpbrt_error_t tpbrt_parser_read_named_medium(tpbrt_parser_t* const parser
  * @brief Reads single string.
  * @param parser Parser data.
  * @param out_element Output parsed element.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_END_OF_FILE, TPBRT_ERROR_INVALID_STRING, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_END_OF_FILE, TPBRT_ERROR_INVALID_STRING).
  * @ingroup parser-private
  */
-static tpbrt_error_t tpbrt_parser_read_single_string(tpbrt_parser_t* const parser, tpbrt_element_t* const out_element) {
+static tpbrt_result_t tpbrt_parser_read_single_string(tpbrt_parser_t* const parser, tpbrt_element_t* const out_element) {
 		if (parser == TPBRT_NULL || out_element == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	return tpbrt_read_string_token(parser, &out_element->as.single_string.type_name);
@@ -345,10 +349,10 @@ static tpbrt_error_t tpbrt_parser_read_single_string(tpbrt_parser_t* const parse
  * @brief Reads single token.
  * @param parser Parser data.
  * @param out_element Output parsed element.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_END_OF_FILE, TPBRT_ERROR_INVALID_STRING, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_END_OF_FILE, TPBRT_ERROR_INVALID_STRING).
  * @ingroup parser-private
  */
-static tpbrt_error_t tpbrt_parser_read_single_token(tpbrt_parser_t* const parser, tpbrt_element_t* const out_element) {
+static tpbrt_result_t tpbrt_parser_read_single_token(tpbrt_parser_t* const parser, tpbrt_element_t* const out_element) {
 		if (parser == TPBRT_NULL || out_element == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	return tpbrt_read_single_token(parser, &out_element->as.single_string.type_name);
@@ -358,10 +362,10 @@ static tpbrt_error_t tpbrt_parser_read_single_token(tpbrt_parser_t* const parser
  * @brief Reads named entity.
  * @param parser Parser data.
  * @param out_element Output parsed element.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_END_OF_FILE, TPBRT_ERROR_INVALID_STRING, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_END_OF_FILE, TPBRT_ERROR_INVALID_STRING).
  * @ingroup parser-private
  */
-static tpbrt_error_t tpbrt_parser_read_named_entity(tpbrt_parser_t* const parser, tpbrt_element_t* const out_element) {
+static tpbrt_result_t tpbrt_parser_read_named_entity(tpbrt_parser_t* const parser, tpbrt_element_t* const out_element) {
 		if (parser == TPBRT_NULL || out_element == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	return tpbrt_read_string_token(parser, &out_element->as.named_entity.name);
@@ -371,10 +375,10 @@ static tpbrt_error_t tpbrt_parser_read_named_entity(tpbrt_parser_t* const parser
  * @brief Reads vector3.
  * @param parser Parser data.
  * @param out_element Output parsed element.s
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_END_OF_FILE, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_END_OF_FILE).
  * @ingroup parser-private
  */
-static tpbrt_error_t tpbrt_parser_read_vector3(tpbrt_parser_t* const parser, tpbrt_element_t* const out_element) {
+static tpbrt_result_t tpbrt_parser_read_vector3(tpbrt_parser_t* const parser, tpbrt_element_t* const out_element) {
 		if (parser == TPBRT_NULL || out_element == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	return tpbrt_read_point_token(parser, &out_element->as.vector3.v);
@@ -384,14 +388,14 @@ static tpbrt_error_t tpbrt_parser_read_vector3(tpbrt_parser_t* const parser, tpb
  * @brief Reads rotate.
  * @param parser Parser data.
  * @param out_element Output parsed element.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_END_OF_FILE, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_END_OF_FILE).
  * @ingroup parser-private
  */
-static tpbrt_error_t tpbrt_parser_read_rotate(tpbrt_parser_t* const parser, tpbrt_element_t* const out_element) {
+static tpbrt_result_t tpbrt_parser_read_rotate(tpbrt_parser_t* const parser, tpbrt_element_t* const out_element) {
 		if (parser == TPBRT_NULL || out_element == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	const tpbrt_error_t err = tpbrt_read_float_token(parser, &out_element->as.rotate.angle);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+	const tpbrt_result_t res = tpbrt_read_float_token(parser, &out_element->as.rotate.angle);
+		if (res != TPBRT_SUCCESS) { return res; }
 	return tpbrt_read_point_token(parser, &out_element->as.rotate.v);
 }
 
@@ -399,16 +403,16 @@ static tpbrt_error_t tpbrt_parser_read_rotate(tpbrt_parser_t* const parser, tpbr
  * @brief Reads look at directive.
  * @param parser Parser data.
  * @param out_element Output parsed element.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_END_OF_FILE, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_END_OF_FILE).
  * @ingroup parser-private
  */
-static tpbrt_error_t tpbrt_parser_read_look_at(tpbrt_parser_t* const parser, tpbrt_element_t* const out_element) {
+static tpbrt_result_t tpbrt_parser_read_look_at(tpbrt_parser_t* const parser, tpbrt_element_t* const out_element) {
 		if (parser == TPBRT_NULL || out_element == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	tpbrt_error_t err = tpbrt_read_point_token(parser, &out_element->as.look_at.eye);
-		if (err != TPBRT_ERROR_NONE) { return err; }
-	err = tpbrt_read_point_token(parser, &out_element->as.look_at.look_at);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+	tpbrt_result_t res = tpbrt_read_point_token(parser, &out_element->as.look_at.eye);
+		if (res != TPBRT_SUCCESS) { return res; }
+	res = tpbrt_read_point_token(parser, &out_element->as.look_at.look_at);
+		if (res != TPBRT_SUCCESS) { return res; }
 	return tpbrt_read_point_token(parser, &out_element->as.look_at.up);
 }
 
@@ -416,16 +420,16 @@ static tpbrt_error_t tpbrt_parser_read_look_at(tpbrt_parser_t* const parser, tpb
  * @brief Reads transform directive.
  * @param parser Parser data.
  * @param out_element Output parsed element.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_END_OF_FILE, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_END_OF_FILE).
  * @ingroup parser-private
  */
-static tpbrt_error_t tpbrt_parser_read_transform(tpbrt_parser_t* const parser, tpbrt_element_t* const out_element) {
+static tpbrt_result_t tpbrt_parser_read_transform(tpbrt_parser_t* const parser, tpbrt_element_t* const out_element) {
 		if (parser == TPBRT_NULL || out_element == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	tpbrt_error_t err = tpbrt_skip_brace_token(parser, TPBRT_TRUE);
-		if (err != TPBRT_ERROR_NONE) { return err; }
-	err = tpbrt_read_matrix_token(parser, &out_element->as.transform.m);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+	tpbrt_result_t res = tpbrt_skip_brace_token(parser, TPBRT_TRUE);
+		if (res != TPBRT_SUCCESS) { return res; }
+	res = tpbrt_read_matrix_token(parser, &out_element->as.transform.m);
+		if (res != TPBRT_SUCCESS) { return res; }
 	return tpbrt_skip_brace_token(parser, TPBRT_FALSE);
 }
 
@@ -433,14 +437,14 @@ static tpbrt_error_t tpbrt_parser_read_transform(tpbrt_parser_t* const parser, t
  * @brief Reads transform times directive.
  * @param parser Parser data.
  * @param out_element Output parsed element.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_END_OF_FILE, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_END_OF_FILE).
  * @ingroup parser-private
  */
-static tpbrt_error_t tpbrt_parser_read_transform_times(tpbrt_parser_t* const parser, tpbrt_element_t* const out_element) {
+static tpbrt_result_t tpbrt_parser_read_transform_times(tpbrt_parser_t* const parser, tpbrt_element_t* const out_element) {
 		if (parser == TPBRT_NULL || out_element == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	const tpbrt_error_t err = tpbrt_read_float_token(parser, &out_element->as.transform_times.start);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+	const tpbrt_result_t res = tpbrt_read_float_token(parser, &out_element->as.transform_times.start);
+		if (res != TPBRT_SUCCESS) { return res; }
 	return tpbrt_read_float_token(parser, &out_element->as.transform_times.end);
 }
 
@@ -448,14 +452,14 @@ static tpbrt_error_t tpbrt_parser_read_transform_times(tpbrt_parser_t* const par
  * @brief Reads attribute directive.
  * @param parser Parser data.
  * @param out_element Output parsed element.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_END_OF_FILE, TPBRT_ERROR_INVALID_STRING, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_END_OF_FILE, TPBRT_ERROR_INVALID_STRING).
  * @ingroup parser-private
  */
-static tpbrt_error_t tpbrt_parser_read_attribute(tpbrt_parser_t* const parser, tpbrt_element_t* const out_element) {
+static tpbrt_result_t tpbrt_parser_read_attribute(tpbrt_parser_t* const parser, tpbrt_element_t* const out_element) {
 		if (parser == TPBRT_NULL || out_element == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	const tpbrt_error_t err = tpbrt_read_string_token(parser, &out_element->as.attribute.target);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+	const tpbrt_result_t res = tpbrt_read_string_token(parser, &out_element->as.attribute.target);
+		if (res != TPBRT_SUCCESS) { return res; }
 	return tpbrt_read_param_list_token(parser, &out_element->as.attribute.params);
 }
 
@@ -463,14 +467,14 @@ static tpbrt_error_t tpbrt_parser_read_attribute(tpbrt_parser_t* const parser, t
  * @brief Reads named with params.
  * @param parser Parser data.
  * @param out_element Output parsed element.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_END_OF_FILE, TPBRT_ERROR_INVALID_STRING, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_END_OF_FILE, TPBRT_ERROR_INVALID_STRING).
  * @ingroup parser-private
  */
-static tpbrt_error_t tpbrt_parser_read_named_with_params(tpbrt_parser_t* const parser, tpbrt_element_t* const out_element) {
+static tpbrt_result_t tpbrt_parser_read_named_with_params(tpbrt_parser_t* const parser, tpbrt_element_t* const out_element) {
 		if (parser == TPBRT_NULL || out_element == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	const tpbrt_error_t err = tpbrt_read_string_token(parser, &out_element->as.named_with_params.name);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+	const tpbrt_result_t res = tpbrt_read_string_token(parser, &out_element->as.named_with_params.name);
+		if (res != TPBRT_SUCCESS) { return res; }
 	return tpbrt_read_param_list_token(parser, &out_element->as.named_with_params.params);
 }
 
@@ -478,18 +482,18 @@ static tpbrt_error_t tpbrt_parser_read_named_with_params(tpbrt_parser_t* const p
  * @brief Reads texture directive.
  * @param parser Parser data.
  * @param out_element Output parsed element.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_END_OF_FILE, TPBRT_ERROR_INVALID_STRING, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_END_OF_FILE, TPBRT_ERROR_INVALID_STRING).
  * @ingroup parser-private
  */
-static tpbrt_error_t tpbrt_parser_read_texture(tpbrt_parser_t* const parser, tpbrt_element_t* const out_element) {
+static tpbrt_result_t tpbrt_parser_read_texture(tpbrt_parser_t* const parser, tpbrt_element_t* const out_element) {
 		if (parser == TPBRT_NULL || out_element == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	tpbrt_error_t err = tpbrt_read_string_token(parser, &out_element->as.texture.name);
-		if (err != TPBRT_ERROR_NONE) { return err; }
-	err = tpbrt_read_string_token(parser, &out_element->as.texture.type_name);
-		if (err != TPBRT_ERROR_NONE) { return err; }
-	err = tpbrt_read_string_token(parser, &out_element->as.texture.class_name);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+	tpbrt_result_t res = tpbrt_read_string_token(parser, &out_element->as.texture.name);
+		if (res != TPBRT_SUCCESS) { return res; }
+	res = tpbrt_read_string_token(parser, &out_element->as.texture.type_name);
+		if (res != TPBRT_SUCCESS) { return res; }
+	res = tpbrt_read_string_token(parser, &out_element->as.texture.class_name);
+		if (res != TPBRT_SUCCESS) { return res; }
 	return tpbrt_read_param_list_token(parser, &out_element->as.texture.params);
 }
 
@@ -497,33 +501,102 @@ static tpbrt_error_t tpbrt_parser_read_texture(tpbrt_parser_t* const parser, tpb
  * @brief Reads medium interface directive.
  * @param parser Parser data.
  * @param out_element Output parsed element.
- * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_END_OF_FILE, TPBRT_ERROR_INVALID_STRING, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_END_OF_FILE, TPBRT_ERROR_INVALID_STRING).
  * @ingroup parser-private
  */
-static tpbrt_error_t tpbrt_parser_read_medium_interface(tpbrt_parser_t* const parser, tpbrt_element_t* const out_element) {
+static tpbrt_result_t tpbrt_parser_read_medium_interface(tpbrt_parser_t* const parser, tpbrt_element_t* const out_element) {
 		if (parser == TPBRT_NULL || out_element == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	const tpbrt_error_t err = tpbrt_read_string_token(parser, &out_element->as.medium_interface.interior);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+	const tpbrt_result_t res = tpbrt_read_string_token(parser, &out_element->as.medium_interface.interior);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 	tpbrt_token_t next;
 		if (tpbrt_tokenizer_peek(&parser->tokenizer, &next) == TPBRT_TRUE && tpbrt_token_is_quoted_string(&next) == TPBRT_TRUE) {
 			return tpbrt_read_string_token(parser, &out_element->as.medium_interface.exterior);
 		}
 	out_element->as.medium_interface.exterior = out_element->as.medium_interface.interior;
-	return TPBRT_ERROR_NONE;
+	return TPBRT_SUCCESS;
 }
 
-tpbrt_error_t tpbrt_parser_next(tpbrt_parser_t* const parser, tpbrt_element_t* const out_element) {
-		if (parser == TPBRT_NULL || out_element == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
+static tpbrt_result_t tpbrt_parser_read_directive(tpbrt_parser_t* parser, const tpbrt_token_t* token_ptr,
+  tpbrt_element_t* out_element);
+
+/**
+ * @brief Skips an unknown directive: everything up to the next known directive or the end of the file.
+ * @param parser Parser data.
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_TOKEN).
+ * @ingroup parser-private
+ */
+static tpbrt_result_t tpbrt_parser_skip_unknown_directive(tpbrt_parser_t* const parser) {
+	tpbrt_token_t next;
+		while (tpbrt_tokenizer_peek(&parser->tokenizer, &next) == TPBRT_TRUE && tpbrt_token_is_directive(&next) == TPBRT_FALSE) {
+			const tpbrt_result_t res = tpbrt_read_token(parser, &next);
+				if (res != TPBRT_SUCCESS) { return res; }
+		}
+	return TPBRT_SUCCESS;
+}
+
+/**
+ * @brief Reads the next element.
+ * @param parser Parser data.
+ * @param out_element Output parsed element.
+ * @param out_skipped Set to TPBRT_TRUE when an unknown directive or an Option with unknown parameter type was skipped.
+ * @return Result code.
+ * @ingroup parser-private
+ */
+static tpbrt_result_t tpbrt_parser_next_element(tpbrt_parser_t* const parser, tpbrt_element_t* const out_element,
+  tpbrt_bool_t* const out_skipped) {
+	*out_skipped = TPBRT_FALSE;
 
 	tpbrt_token_t token;
-	const tpbrt_error_t err = tpbrt_read_token(parser, &token);
-		if (err != TPBRT_ERROR_NONE) { return err; }
+	tpbrt_result_t res = tpbrt_read_token(parser, &token);
+		if (res != TPBRT_SUCCESS) { return res; }
 
-		if (tpbrt_token_is_directive(&token) == TPBRT_FALSE) { return TPBRT_ERROR_INVALID_DIRECTIVE; }
+		if (tpbrt_token_is_directive(&token) == TPBRT_FALSE) {
+				// a capitalized word is a directive this library does not know (other tokens are syntax errors)
+				if (parser->ignore_unknown_directives == TPBRT_TRUE && tpbrt_token_is_single(&token) == TPBRT_TRUE &&
+					token.value.size > 0u && token.value.data[0] >= 'A' && token.value.data[0] <= 'Z') {
+					*out_skipped = TPBRT_TRUE;
+					return tpbrt_parser_skip_unknown_directive(parser);
+				}
+			return TPBRT_ERROR_INVALID_DIRECTIVE;
+		}
 
-	out_element->type = token.directive;
+		if (token.directive == TPBRT_DIRECTIVE_OPTION) {
+			out_element->type = token.directive;
+			res				  = tpbrt_parser_read_option(parser, out_element);
+				if (res == TPBRT_ERROR_INVALID_PARAM_TYPE && parser->ignore_unknown_parameters == TPBRT_TRUE) {
+					*out_skipped = TPBRT_TRUE;
+					return TPBRT_SUCCESS;
+				}
+			return res;
+		}
+
+	return tpbrt_parser_read_directive(parser, &token, out_element);
+}
+
+tpbrt_result_t tpbrt_parser_next(tpbrt_parser_t* const parser, tpbrt_element_t* const out_element) {
+		if (parser == TPBRT_NULL || out_element == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
+
+	tpbrt_bool_t skipped = TPBRT_TRUE;
+	tpbrt_result_t res	 = TPBRT_SUCCESS;
+		while (skipped == TPBRT_TRUE && res == TPBRT_SUCCESS) { res = tpbrt_parser_next_element(parser, out_element, &skipped); }
+	return res;
+}
+
+/**
+ * @brief Reads arguments of a known directive.
+ * @param parser Parser data.
+ * @param token_ptr Directive token.
+ * @param out_element Output parsed element.
+ * @return Result code.
+ * @ingroup parser-private
+ */
+static tpbrt_result_t tpbrt_parser_read_directive(tpbrt_parser_t* const parser, const tpbrt_token_t* const token_ptr,
+  tpbrt_element_t* const out_element) {
+	const tpbrt_token_t token = *token_ptr;
+
+	out_element->type		  = token.directive;
 
 		switch (token.directive) {
 		case TPBRT_DIRECTIVE_INCLUDE:
@@ -612,7 +685,7 @@ tpbrt_error_t tpbrt_parser_next(tpbrt_parser_t* const parser, tpbrt_element_t* c
 		case TPBRT_DIRECTIVE_TRANSFORM_BEGIN:
 		case TPBRT_DIRECTIVE_TRANSFORM_END:
 			case TPBRT_DIRECTIVE_OBJECT_END:	  {
-				return TPBRT_ERROR_NONE;
+				return TPBRT_SUCCESS;
 			}
 
 			default: {

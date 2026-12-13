@@ -6,11 +6,11 @@
 #include <type_traits>
 
 namespace {
-	void print_spectrum(const char* const label, const tpbrt::spectrum spectrum) {
+	void print_spectrum(const tpbrt::char_t* const label, const tpbrt::spectrum spectrum) {
 		std::printf("%s ", label);
 		// a generic lambda with if constexpr also works as a visitor
-		spectrum.visit([](const auto& value) {
-			using T = std::decay_t<decltype(value)>;
+		spectrum.visit([]<typename T0>(const T0& value) {
+			using T = std::decay_t<T0>;
 				if constexpr (std::is_same_v<T, tpbrt::rgb>) { std::printf("rgb(%g, %g, %g)", value.r(), value.g(), value.b()); }
 				else if constexpr (std::is_same_v<T, tpbrt::blackbody>) { std::printf("blackbody %g K", value.temperature()); }
 				else if constexpr (std::is_same_v<T, tpbrt::spectrum_builtin>) {
@@ -18,7 +18,7 @@ namespace {
 				}
 				else if constexpr (std::is_same_v<T, tpbrt::float_t>) { std::printf("constant %g", value); }
 				else if constexpr (std::is_same_v<T, tpbrt::wavelength_array>) { std::printf("%zu samples", value.size()); }
-				else { std::printf("file %.*s", static_cast<int>(value.size()), value.data()); }
+				else { std::printf("file %.*s", static_cast<tpbrt::int_t>(value.size()), value.data()); }
 		});
 		std::printf("\n");
 	}
@@ -38,7 +38,8 @@ int main(const int argc, const char* const* const argv) {
 	std::printf("camera:     %s", tpbrt::to_string(scene->camera().type()).data());
 		if (const auto perspective = scene->camera().as_perspective()) { std::printf(" (fov %g)", perspective->fov()); }
 	std::printf("\nfilm:       %s %ux%u -> %.*s\n", tpbrt::to_string(scene->film().type()).data(), scene->film().x_resolution(),
-	  scene->film().y_resolution(), static_cast<int>(scene->film().file_name().size()), scene->film().file_name().data());
+	  scene->film().y_resolution(), static_cast<tpbrt::int_t>(scene->film().file_name().size()),
+	  scene->film().file_name().data());
 	std::printf("sampler:    %s\n", tpbrt::to_string(scene->sampler().type()).data());
 	std::printf("integrator: %s\n", tpbrt::to_string(scene->integrator().type()).data());
 	std::printf("filter:     %s (radius %g x %g)\n", tpbrt::to_string(scene->filter().type()).data(), scene->filter().x_radius(),
@@ -56,7 +57,7 @@ int main(const int argc, const char* const* const argv) {
 				if (const auto diffuse = light.as_diffuse()) { print_spectrum("            L", diffuse->l()); }
 		}
 		for (const tpbrt::texture texture : scene->textures()) {
-			std::printf("texture:    \"%.*s\" %s %s, mapping %s\n", static_cast<int>(texture.name().size()),
+			std::printf("texture:    \"%.*s\" %s %s, mapping %s\n", static_cast<tpbrt::int_t>(texture.name().size()),
 			  texture.name().data(), tpbrt::to_string(texture.type()).data(), tpbrt::to_string(texture.tex_class()).data(),
 			  tpbrt::to_string(texture.mapping()).data());
 		}

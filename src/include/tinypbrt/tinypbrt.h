@@ -11,22 +11,26 @@
 #include <tinypbrt/detail/fwd.h>
 
 #include <tinypbrt/detail/accelerator.h>
+#include <tinypbrt/detail/allocator.h>
 #include <tinypbrt/detail/camera.h>
 #include <tinypbrt/detail/color.h>
 #include <tinypbrt/detail/common.h>
 #include <tinypbrt/detail/coord.h>
-#include <tinypbrt/detail/error.h>
 #include <tinypbrt/detail/export.h>
+#include <tinypbrt/detail/extension.h>
 #include <tinypbrt/detail/film.h>
 #include <tinypbrt/detail/filter.h>
+#include <tinypbrt/detail/image.h>
 #include <tinypbrt/detail/integrator.h>
 #include <tinypbrt/detail/light.h>
+#include <tinypbrt/detail/load_options.h>
 #include <tinypbrt/detail/material.h>
 #include <tinypbrt/detail/math.h>
 #include <tinypbrt/detail/media.h>
 #include <tinypbrt/detail/object.h>
 #include <tinypbrt/detail/object_instance.h>
 #include <tinypbrt/detail/options.h>
+#include <tinypbrt/detail/result.h>
 #include <tinypbrt/detail/sampler.h>
 #include <tinypbrt/detail/scene.h>
 #include <tinypbrt/detail/shape.h>

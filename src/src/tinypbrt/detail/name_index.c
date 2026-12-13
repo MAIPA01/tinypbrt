@@ -3,6 +3,7 @@
 #include <tinypbrt/detail/name_index_internal.h>
 
 #include <tinypbrt/detail/math_internal.h>
+#include <tinypbrt/detail/memory_internal.h>
 
 #pragma region NAME_INDEX
 
@@ -34,14 +35,14 @@ static const tpbrt_string_t* tpbrt_name_index_name_at(const tpbrt_name_index_vie
  */
 static tpbrt_uint_t tpbrt_name_index_hash(const tpbrt_string_t name) {
 	// clang-format off
-		static const tpbrt_uint_t FNV1A32OffsetBasis = 2166136261u;
-		static const tpbrt_uint_t FNV1A32Prime		  = 16777619u;
+		static const tpbrt_uint_t FN_V1_A32_OFFSET_BASIS = 2166136261u;
+		static const tpbrt_uint_t FN_V1_A32_PRIME		  = 16777619u;
 	// clang-format on
 
-	tpbrt_uint_t hash = FNV1A32OffsetBasis;
+	tpbrt_uint_t hash = FN_V1_A32_OFFSET_BASIS;
 		for (tpbrt_size_t i = 0u; i < name.size; ++i) {
 			hash ^= (tpbrt_uint_t)(tpbrt_uchar_t)name.data[i];
-			hash *= FNV1A32Prime;
+			hash *= FN_V1_A32_PRIME;
 		}
 	return hash;
 }
@@ -53,10 +54,10 @@ static tpbrt_uint_t tpbrt_name_index_hash(const tpbrt_string_t name) {
  * @return Name slot index.
  * @ingroup name-index-private
  */
-static tpbrt_uint_t tpbrt_name_index_slot(const uint32_t hash, const tpbrt_uint_t capacity) {
+static tpbrt_uint_t tpbrt_name_index_slot(const tpbrt_uint_t hash, const tpbrt_uint_t capacity) {
 	enum { HASH_BITS = 32 };
 
-	return (tpbrt_uint_t)(((uint64_t)hash * (uint64_t)capacity) >> HASH_BITS);
+	return (tpbrt_uint_t)(((tpbrt_ulonglong_t)hash * (tpbrt_ulonglong_t)capacity) >> HASH_BITS);
 }
 
 /**
@@ -78,7 +79,7 @@ static tpbrt_bool_t tpbrt_name_index_names_equal(const tpbrt_string_t* const a, 
  * @param element_idx Element index in array.
  * @ingroup name-index-private
  */
-static void tpbrt_name_index_place(tpbrt_idx_t* const slots, const tpbrt_uint_t capacity, const uint32_t hash,
+static void tpbrt_name_index_place(tpbrt_idx_t* const slots, const tpbrt_uint_t capacity, const tpbrt_uint_t hash,
   const tpbrt_idx_t element_idx) {
 	tpbrt_uint_t slot = tpbrt_name_index_slot(hash, capacity);
 		while (slots[slot] != TPBRT_IDX_INVALID) { slot = slot + 1u == capacity ? 0u : slot + 1u; }
@@ -90,12 +91,12 @@ static void tpbrt_name_index_place(tpbrt_idx_t* const slots, const tpbrt_uint_t 
  * @param index Names indexes data.
  * @param view View to current name.
  * @param capacity Capacity of names.
- * @return Error code (possible errors TPBRT_ERROR_OUT_OF_MEMORY, TPBRT_ERROR_NONE).
+ * @return Result code (possible errors TPBRT_ERROR_OUT_OF_MEMORY).
  * @ingroup name-index-private
  */
-static tpbrt_error_t tpbrt_name_index_rebuild(tpbrt_name_index_t* const index, const tpbrt_name_index_view_t* const view,
+static tpbrt_result_t tpbrt_name_index_rebuild(tpbrt_name_index_t* const index, const tpbrt_name_index_view_t* const view,
   const tpbrt_uint_t capacity) {
-	tpbrt_idx_t* const slots = malloc(sizeof(tpbrt_idx_t) * capacity);
+	tpbrt_idx_t* const slots = tpbrt_malloc(sizeof(tpbrt_idx_t) * capacity);
 		if (slots == TPBRT_NULL) { return TPBRT_ERROR_OUT_OF_MEMORY; }
 
 		for (tpbrt_uint_t i = 0u; i < capacity; ++i) { slots[i] = TPBRT_IDX_INVALID; }
@@ -106,10 +107,10 @@ static tpbrt_error_t tpbrt_name_index_rebuild(tpbrt_name_index_t* const index, c
 			tpbrt_name_index_place(slots, capacity, tpbrt_name_index_hash(*name), (tpbrt_idx_t)i);
 		}
 
-	free(index->slots);
+	tpbrt_free(index->slots);
 	index->slots	= slots;
 	index->capacity = capacity;
-	return TPBRT_ERROR_NONE;
+	return TPBRT_SUCCESS;
 }
 
 /**
@@ -120,25 +121,28 @@ static tpbrt_error_t tpbrt_name_index_rebuild(tpbrt_name_index_t* const index, c
  */
 static tpbrt_uint_t tpbrt_name_index_min_capacity(const tpbrt_uint_t count) { return count + (count / 3u) + 1u; }
 
-tpbrt_error_t tpbrt_name_index_insert(tpbrt_name_index_t* const index, const tpbrt_name_index_view_t* const view,
+tpbrt_result_t tpbrt_name_index_insert(tpbrt_name_index_t* const index, const tpbrt_name_index_view_t* const view,
   const tpbrt_idx_t element_idx) {
 		if (index == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	const tpbrt_string_t* const name = tpbrt_name_index_name_at(view, element_idx);
-		if (name->size == 0u) { return TPBRT_ERROR_NONE; }
+		if (name->size == 0u) { return TPBRT_SUCCESS; }
 
 		if (index->count == TPBRT_UINT_MAX) { return TPBRT_ERROR_OUT_OF_MEMORY; }
 	++index->count;
 
-		if (index->count <= TPBRT_NAME_INDEX_LINEAR_MAX) { return TPBRT_ERROR_NONE; }
+		if (index->count <= TPBRT_NAME_INDEX_LINEAR_MAX) { return TPBRT_SUCCESS; }
 
-		if (index->capacity == 0u || (uint64_t)index->count * 4u > (uint64_t)index->capacity * 3u) {
+		if (index->capacity == 0u || (tpbrt_ulonglong_t)index->count * 4u > (tpbrt_ulonglong_t)index->capacity * 3u) {
 			const tpbrt_uint_t capacity = index->capacity == 0u ? 4u * TPBRT_NAME_INDEX_LINEAR_MAX : index->capacity * 2u;
-			return tpbrt_name_index_rebuild(index, view, capacity);
+			const tpbrt_result_t res	= tpbrt_name_index_rebuild(index, view, capacity);
+				// the old slots stay valid, so only the count has to be restored
+				if (res != TPBRT_SUCCESS) { --index->count; }
+			return res;
 		}
 
 	tpbrt_name_index_place(index->slots, index->capacity, tpbrt_name_index_hash(*name), element_idx);
-	return TPBRT_ERROR_NONE;
+	return TPBRT_SUCCESS;
 }
 
 tpbrt_idx_t tpbrt_name_index_find(const tpbrt_name_index_t* const index, const tpbrt_name_index_view_t* const view,
@@ -172,24 +176,24 @@ tpbrt_idx_t tpbrt_name_index_find(const tpbrt_name_index_t* const index, const t
 		}
 }
 
-tpbrt_error_t tpbrt_name_index_shrink(tpbrt_name_index_t* const index, const tpbrt_name_index_view_t* const view) {
+tpbrt_result_t tpbrt_name_index_shrink(tpbrt_name_index_t* const index, const tpbrt_name_index_view_t* const view) {
 		if (index == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 		if (index->count <= TPBRT_NAME_INDEX_LINEAR_MAX) {
-			free(index->slots);
+			tpbrt_free(index->slots);
 			index->slots	= TPBRT_NULL;
 			index->capacity = 0u;
-			return TPBRT_ERROR_NONE;
+			return TPBRT_SUCCESS;
 		}
 
 	const tpbrt_uint_t capacity = tpbrt_name_index_min_capacity(index->count);
-		if (capacity >= index->capacity) { return TPBRT_ERROR_NONE; }
+		if (capacity >= index->capacity) { return TPBRT_SUCCESS; }
 	return tpbrt_name_index_rebuild(index, view, capacity);
 }
 
 void tpbrt_name_index_free(tpbrt_name_index_t* const index) {
 		if (index == TPBRT_NULL) { return; }
-	free(index->slots);
+	tpbrt_free(index->slots);
 	index->slots	= TPBRT_NULL;
 	index->capacity = 0u;
 	index->count	= 0u;
@@ -205,20 +209,20 @@ void* tpbrt_array_reserve_append(void* const data, const tpbrt_size_t count, con
 	const tpbrt_size_t new_capacity = count == 0u ? 1u : count * 2u;
 		if (element_size == 0u || new_capacity < count || new_capacity > SIZE_MAX / element_size) { return TPBRT_NULL; }
 
-	return realloc(data, new_capacity * element_size);
+	return tpbrt_realloc(data, new_capacity * element_size);
 }
 
 void* tpbrt_array_shrink_to_fit(void* const data, const tpbrt_size_t count, const tpbrt_size_t element_size) {
 		if (data == TPBRT_NULL) { return TPBRT_NULL; }
 
 		if (count == 0u) {
-			free(data);
+			tpbrt_free(data);
 			return TPBRT_NULL;
 		}
 
 		if ((count & (count - 1u)) == 0u) { return data; }
 
-	void* const new_data = realloc(data, count * element_size);
+	void* const new_data = tpbrt_realloc(data, count * element_size);
 	return new_data != TPBRT_NULL ? new_data : data;
 }
 

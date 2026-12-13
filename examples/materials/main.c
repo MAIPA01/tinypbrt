@@ -16,7 +16,7 @@ static void print_roughness(const tpbrt_textures_list_t textures, const tpbrt_ma
 static void print_material(const tpbrt_scene_t* const scene, const tpbrt_material_t* const material) {
 	const tpbrt_textures_list_t textures = scene->textures;
 
-	printf("    %s", EXAMPLE_NAME(example_material_names, material->type));
+	printf("    %s", EXAMPLE_NAME(EXAMPLE_MATERIAL_NAMES, material->type));
 		if (material->name.size > 0u) { printf(" \"" EXAMPLE_STR_FMT "\"", EXAMPLE_STR_ARG(material->name)); }
 	printf("\n");
 
@@ -62,10 +62,10 @@ static void print_material(const tpbrt_scene_t* const scene, const tpbrt_materia
 			printf("\n");
 			break;
 		case TPBRT_MATERIAL_TYPE_MIX:
-				for (int i = 0; i < 2; ++i) {
+				for (tpbrt_int_t i = 0; i < 2; ++i) {
 					const tpbrt_material_t* inner = TPBRT_NULL;
 						if (tpbrt_get_material_by_handle(&scene->materials, material->as.mix.materials[i], &inner) ==
-							TPBRT_ERROR_NONE) {
+							TPBRT_SUCCESS) {
 							printf("      materials[%d]: \"" EXAMPLE_STR_FMT "\"\n", i, EXAMPLE_STR_ARG(inner->name));
 						}
 				}
@@ -76,55 +76,54 @@ static void print_material(const tpbrt_scene_t* const scene, const tpbrt_materia
 
 int main(const int argc, char** argv) {
 		if (argc < 2) {
-			fprintf(stderr, "usage: %s scene.pbrt [material_name]\n", argv[0]);
+			example_fprintf(stderr, "usage: %s scene.pbrt [material_name]\n", argv[0]);
 			return 1;
 		}
 
 	tpbrt_scene_t scene;
-	const tpbrt_error_t err = tpbrt_scene_load_from_file(argv[1], &scene);
-		if (err != TPBRT_ERROR_NONE) {
-			example_print_error(argv[1], err);
+	const tpbrt_result_t res = tpbrt_scene_load_from_file(argv[1], &scene);
+		if (res != TPBRT_SUCCESS) {
+			example_print_error(argv[1], res);
 			return 1;
 		}
 
-		for (size_t i = 0; i < scene.shapes.count; ++i) {
+		for (tpbrt_size_t i = 0; i < scene.shapes.count; ++i) {
 			const tpbrt_shape_t* const shape = &scene.shapes.shapes[i];
-			printf("shape %zu: %s\n", i, EXAMPLE_NAME(example_shape_names, shape->type));
+			printf("shape %zu: %s\n", i, EXAMPLE_NAME(EXAMPLE_SHAPE_NAMES, shape->type));
 
 			const tpbrt_material_t* material = TPBRT_NULL;
-				if (tpbrt_get_material_by_handle(&scene.materials, shape->material, &material) == TPBRT_ERROR_NONE) {
+				if (tpbrt_get_material_by_handle(&scene.materials, shape->material, &material) == TPBRT_SUCCESS) {
 					print_material(&scene, material);
 				}
 				else { printf("    no material (pbrt-v4 uses \"diffuse\")\n"); }
 
 			const tpbrt_area_light_t* area_light = TPBRT_NULL;
-				if (tpbrt_get_area_light_by_handle(&scene.lights.area_lights, shape->area_light, &area_light) ==
-					TPBRT_ERROR_NONE) {
+				if (tpbrt_get_area_light_by_handle(&scene.lights.area_lights, shape->area_light, &area_light) == TPBRT_SUCCESS) {
 					printf("    emits: ");
 					example_print_spectrum(stdout, &area_light->as.diffuse.l);
 					printf(" scale=%g\n", area_light->scale);
 				}
 		}
 
-	const char* const wanted = argc > 2 ? argv[2] : "gold";
+	const tpbrt_char_t* const wanted = argc > 2 ? argv[2] : "gold";
 	tpbrt_string_t name;
 	name.data					  = wanted;
 	name.size					  = strlen(wanted);
 
 	const tpbrt_material_t* found = TPBRT_NULL;
-		if (tpbrt_get_material_by_name(&scene.materials, name, &found) == TPBRT_ERROR_NONE) {
+		if (tpbrt_get_material_by_name(&scene.materials, name, &found) == TPBRT_SUCCESS) {
 			printf("\nmaterial \"%s\" found by name:\n", wanted);
 			print_material(&scene, found);
 		}
 		else { printf("\nmaterial \"%s\" not found\n", wanted); }
 
 	printf("\ntextures:\n");
-		for (size_t i = 0; i < scene.textures.count; ++i) {
+		for (tpbrt_size_t i = 0; i < scene.textures.count; ++i) {
 			const tpbrt_texture_t* const texture = &scene.textures.textures[i];
 			printf("  \"" EXAMPLE_STR_FMT "\": %s %s\n", EXAMPLE_STR_ARG(texture->name),
 			  texture->type == TPBRT_TEXTURE_TYPE_FLOAT ? "float" : "spectrum",
-			  EXAMPLE_NAME(example_texture_class_names, texture->tex_class));
-				if (texture->tex_class == TPBRT_TEXTURE_CLASS_CHECKER_BOARD) {
+			  EXAMPLE_NAME(EXAMPLE_TEXTURE_CLASS_NAMES, texture->tex_class));
+				if (texture->tex_class == TPBRT_TEXTURE_CLASS_CHECKERBOARD) {
 					printf("    tex1: ");
 					example_print_texture_handle(stdout, scene.textures, &texture->as.checkerboard.tex1);
 					printf("\n    tex2: ");

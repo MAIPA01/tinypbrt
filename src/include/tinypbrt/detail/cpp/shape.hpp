@@ -6,6 +6,8 @@
 
 #include <tinypbrt/detail/shape.h>
 
+#include <array>
+
 #include <tinypbrt/detail/cpp/light.hpp>
 #include <tinypbrt/detail/cpp/material.hpp>
 #include <tinypbrt/detail/cpp/math.hpp>
@@ -23,23 +25,23 @@ namespace tpbrt {
 	 */
 	enum class shape_type : uchar_t {
 		/// @copybrief TPBRT_SHAPE_TYPE_BILINEAR_MESH
-		BILINEAR_MESH = TPBRT_SHAPE_TYPE_BILINEAR_MESH,
+		BilinearMesh = TPBRT_SHAPE_TYPE_BILINEAR_MESH,
 		/// @copybrief TPBRT_SHAPE_TYPE_CURVE
-		CURVE		  = TPBRT_SHAPE_TYPE_CURVE,
+		Curve		 = TPBRT_SHAPE_TYPE_CURVE,
 		/// @copybrief TPBRT_SHAPE_TYPE_CYLINDER
-		CYLINDER	  = TPBRT_SHAPE_TYPE_CYLINDER,
+		Cylinder	 = TPBRT_SHAPE_TYPE_CYLINDER,
 		/// @copybrief TPBRT_SHAPE_TYPE_DISK
-		DISK		  = TPBRT_SHAPE_TYPE_DISK,
+		Disk		 = TPBRT_SHAPE_TYPE_DISK,
 		/// @copybrief TPBRT_SHAPE_TYPE_SPHERE
-		SPHERE		  = TPBRT_SHAPE_TYPE_SPHERE,
+		Sphere		 = TPBRT_SHAPE_TYPE_SPHERE,
 		/// @copybrief TPBRT_SHAPE_TYPE_TRIANGLE_MESH
-		TRIANGLE_MESH = TPBRT_SHAPE_TYPE_TRIANGLE_MESH,
+		TriangleMesh = TPBRT_SHAPE_TYPE_TRIANGLE_MESH,
 		/// @copybrief TPBRT_SHAPE_TYPE_PLY_MESH
-		PLY_MESH	  = TPBRT_SHAPE_TYPE_PLY_MESH,
+		PlyMesh		 = TPBRT_SHAPE_TYPE_PLY_MESH,
 		/// @copybrief TPBRT_SHAPE_TYPE_LOOP_SUBDIV
-		LOOP_SUBDIV	  = TPBRT_SHAPE_TYPE_LOOP_SUBDIV,
+		LoopSubdiv	 = TPBRT_SHAPE_TYPE_LOOP_SUBDIV,
 		/// @copybrief TPBRT_SHAPE_TYPE_MAX_NUM
-		MAX_NUM		  = TPBRT_SHAPE_TYPE_MAX_NUM,
+		MaxNum		 = TPBRT_SHAPE_TYPE_MAX_NUM,
 	};
 
 	/**
@@ -51,16 +53,16 @@ namespace tpbrt {
 	[[nodiscard]] constexpr std::string_view to_string(const shape_type type) noexcept {
 		using enum shape_type;
 			switch (type) {
-			case BILINEAR_MESH: return "bilinearmesh";
-			case CURVE:			return "curve";
-			case CYLINDER:		return "cylinder";
-			case DISK:			return "disk";
-			case SPHERE:		return "sphere";
-			case TRIANGLE_MESH: return "trianglemesh";
-			case PLY_MESH:		return "plymesh";
-			case LOOP_SUBDIV:	return "loopsubdiv";
-			case MAX_NUM:		return "maxnum";
-			default:			return "UNKNOWN";
+			case BilinearMesh: return "bilinearmesh";
+			case Curve:		   return "curve";
+			case Cylinder:	   return "cylinder";
+			case Disk:		   return "disk";
+			case Sphere:	   return "sphere";
+			case TriangleMesh: return "trianglemesh";
+			case PlyMesh:	   return "plymesh";
+			case LoopSubdiv:   return "loopsubdiv";
+			case MaxNum:	   return "maxnum";
+			default:		   return "UNKNOWN";
 			}
 	}
 
@@ -70,11 +72,11 @@ namespace tpbrt {
 	 */
 	enum class shape_curve_basis : uchar_t {
 		/// @copybrief TPBRT_SHAPE_CURVE_BASIS_BEZIER
-		BEZIER	= TPBRT_SHAPE_CURVE_BASIS_BEZIER,
+		Bezier	= TPBRT_SHAPE_CURVE_BASIS_BEZIER,
 		/// @copybrief TPBRT_SHAPE_CURVE_BASIS_BSPLINE
-		BSPLINE = TPBRT_SHAPE_CURVE_BASIS_BSPLINE,
+		Bspline = TPBRT_SHAPE_CURVE_BASIS_BSPLINE,
 		/// @copybrief TPBRT_SHAPE_CURVE_BASIS_MAX_NUM
-		MAX_NUM = TPBRT_SHAPE_CURVE_BASIS_MAX_NUM,
+		MaxNum	= TPBRT_SHAPE_CURVE_BASIS_MAX_NUM,
 	};
 
 	/**
@@ -86,9 +88,9 @@ namespace tpbrt {
 	[[nodiscard]] constexpr std::string_view to_string(const shape_curve_basis basis) noexcept {
 		using enum shape_curve_basis;
 			switch (basis) {
-			case BEZIER:  return "bezier";
-			case BSPLINE: return "bspline";
-			case MAX_NUM: return "maxnum";
+			case Bezier:  return "bezier";
+			case Bspline: return "bspline";
+			case MaxNum:  return "maxnum";
 			default:	  return "UNKNOWN";
 			}
 	}
@@ -99,9 +101,9 @@ namespace tpbrt {
 	 */
 	enum class shape_curve_degree : uchar_t {
 		/// @copybrief TPBRT_SHAPE_CURVE_DEGREE_2
-		DEGREE_2 = TPBRT_SHAPE_CURVE_DEGREE_2,
+		Degree2 = TPBRT_SHAPE_CURVE_DEGREE_2,
 		/// @copybrief TPBRT_SHAPE_CURVE_DEGREE_3
-		DEGREE_3 = TPBRT_SHAPE_CURVE_DEGREE_3,
+		Degree3 = TPBRT_SHAPE_CURVE_DEGREE_3,
 	};
 
 	/**
@@ -113,9 +115,9 @@ namespace tpbrt {
 	[[nodiscard]] constexpr std::string_view to_string(const shape_curve_degree degree) noexcept {
 		using enum shape_curve_degree;
 			switch (degree) {
-			case DEGREE_2: return "2";
-			case DEGREE_3: return "3";
-			default:	   return "UNKNOWN";
+			case Degree2: return "2";
+			case Degree3: return "3";
+			default:	  return "UNKNOWN";
 			}
 	}
 
@@ -125,13 +127,13 @@ namespace tpbrt {
 	 */
 	enum class shape_curve_type : uchar_t {
 		/// @copybrief TPBRT_SHAPE_CURVE_TYPE_FLAT
-		FLAT	 = TPBRT_SHAPE_CURVE_TYPE_FLAT,
+		Flat	 = TPBRT_SHAPE_CURVE_TYPE_FLAT,
 		/// @copybrief TPBRT_SHAPE_CURVE_TYPE_CYLINDER
-		CYLINDER = TPBRT_SHAPE_CURVE_TYPE_CYLINDER,
+		Cylinder = TPBRT_SHAPE_CURVE_TYPE_CYLINDER,
 		/// @copybrief TPBRT_SHAPE_CURVE_TYPE_RIBBON
-		RIBBON	 = TPBRT_SHAPE_CURVE_TYPE_RIBBON,
+		Ribbon	 = TPBRT_SHAPE_CURVE_TYPE_RIBBON,
 		/// @copybrief TPBRT_SHAPE_CURVE_TYPE_MAX_NUM
-		MAX_NUM	 = TPBRT_SHAPE_CURVE_TYPE_MAX_NUM,
+		MaxNum	 = TPBRT_SHAPE_CURVE_TYPE_MAX_NUM,
 	};
 
 	/**
@@ -143,10 +145,10 @@ namespace tpbrt {
 	[[nodiscard]] constexpr std::string_view to_string(const shape_curve_type type) noexcept {
 		using enum shape_curve_type;
 			switch (type) {
-			case FLAT:	   return "flat";
-			case CYLINDER: return "cylinder";
-			case RIBBON:   return "ribbon";
-			case MAX_NUM:  return "maxnum";
+			case Flat:	   return "flat";
+			case Cylinder: return "cylinder";
+			case Ribbon:   return "ribbon";
+			case MaxNum:   return "maxnum";
 			default:	   return "UNKNOWN";
 			}
 	}
@@ -180,21 +182,33 @@ namespace tpbrt {
 	 * @ingroup shape-cpp-public
 	 */
 	struct shape_curve_params : detail::wrapper<shape_curve_params, tpbrt_shape_curve_params_t> {
-		/// @brief Type used to read p value.
-		using p_array_type = array<tpbrt_point3_t[4], point3>;
+		/// @brief Number of control points of a cubic Bezier segment.
+		static constexpr size_t BezierPointsCount = 4;
 
-		/// @brief Type used to read n value.
-		using n_array_type = array<tpbrt_normal_t[2], normal>;
-
+		/// @brief Control points of one cubic Bezier segment (see bezier_segment()), owned by the array.
+		using bezier_points_type				  = array<std::array<tpbrt_point3_t, BezierPointsCount>, point3>;
 
 		/// @brief Default wrapper constructor.
 		using wrapper::wrapper;
 
 		/// @brief Returns p value.
-		[[nodiscard]] constexpr p_array_type p() const noexcept { return _native->p; }
+		[[nodiscard]] constexpr point3_array p() const noexcept { return _native->p; }
 
 		/// @brief Returns n value.
-		[[nodiscard]] constexpr n_array_type n() const noexcept { return _native->n; }
+		[[nodiscard]] constexpr normal_array n() const noexcept { return _native->n; }
+
+		/// @brief Returns the number of cubic Bezier segments (tpbrt_shape_curve_segments_count()).
+		[[nodiscard]] size_t segments_count() const noexcept { return tpbrt_shape_curve_segments_count(_native); }
+
+		/// @brief Returns the control points of a segment as a cubic Bezier (tpbrt_shape_curve_get_bezier_segment()).
+		[[nodiscard]] expected<bezier_points_type> bezier_segment(const size_t segment) const noexcept {
+			bezier_points_type::storage_type points {};
+				if (const auto res = static_cast<result>(tpbrt_shape_curve_get_bezier_segment(_native, segment, points.data()));
+				  res != result::Success) {
+					return res;
+				}
+			return bezier_points_type(points);
+		}
 
 		/// @brief Returns width value.
 		[[nodiscard]] constexpr float_t width() const noexcept { return _native->width; }
@@ -408,28 +422,28 @@ namespace tpbrt {
 		[[nodiscard]] constexpr shape_type type() const noexcept { return static_cast<shape_type>(_native->type); }
 
 		/// @brief Returns true if type is bilinear_mesh.
-		[[nodiscard]] constexpr bool_t is_bilinear_mesh() const noexcept { return type() == shape_type::BILINEAR_MESH; }
+		[[nodiscard]] constexpr bool_t is_bilinear_mesh() const noexcept { return type() == shape_type::BilinearMesh; }
 
 		/// @brief Returns true if type is curve.
-		[[nodiscard]] constexpr bool_t is_curve() const noexcept { return type() == shape_type::CURVE; }
+		[[nodiscard]] constexpr bool_t is_curve() const noexcept { return type() == shape_type::Curve; }
 
 		/// @brief Returns true if type is cylinder.
-		[[nodiscard]] constexpr bool_t is_cylinder() const noexcept { return type() == shape_type::CYLINDER; }
+		[[nodiscard]] constexpr bool_t is_cylinder() const noexcept { return type() == shape_type::Cylinder; }
 
 		/// @brief Returns true if type is disk.
-		[[nodiscard]] constexpr bool_t is_disk() const noexcept { return type() == shape_type::DISK; }
+		[[nodiscard]] constexpr bool_t is_disk() const noexcept { return type() == shape_type::Disk; }
 
 		/// @brief Returns true if type is sphere.
-		[[nodiscard]] constexpr bool_t is_sphere() const noexcept { return type() == shape_type::SPHERE; }
+		[[nodiscard]] constexpr bool_t is_sphere() const noexcept { return type() == shape_type::Sphere; }
 
 		/// @brief Returns true if type is triangle_mesh.
-		[[nodiscard]] constexpr bool_t is_triangle_mesh() const noexcept { return type() == shape_type::TRIANGLE_MESH; }
+		[[nodiscard]] constexpr bool_t is_triangle_mesh() const noexcept { return type() == shape_type::TriangleMesh; }
 
 		/// @brief Returns true if type is ply_mesh.
-		[[nodiscard]] constexpr bool_t is_ply_mesh() const noexcept { return type() == shape_type::PLY_MESH; }
+		[[nodiscard]] constexpr bool_t is_ply_mesh() const noexcept { return type() == shape_type::PlyMesh; }
 
 		/// @brief Returns true if type is loop_subdiv.
-		[[nodiscard]] constexpr bool_t is_loop_subdiv() const noexcept { return type() == shape_type::LOOP_SUBDIV; }
+		[[nodiscard]] constexpr bool_t is_loop_subdiv() const noexcept { return type() == shape_type::LoopSubdiv; }
 
 		/// @brief Returns shape parameters as bilinear_mesh.
 		[[nodiscard]] constexpr std::optional<shape_bilinear_mesh_params> as_bilinear_mesh() const noexcept {
@@ -483,16 +497,16 @@ namespace tpbrt {
 		[[nodiscard]] constexpr variant_type to_variant() const noexcept {
 			using enum shape_type;
 				switch (type()) {
-				case BILINEAR_MESH: return _native->as.bilinear_mesh;
-				case CURVE:			return _native->as.curve;
-				case CYLINDER:		return _native->as.cylinder;
-				case DISK:			return _native->as.disk;
-				case SPHERE:		return _native->as.sphere;
-				case TRIANGLE_MESH: return _native->as.triangle_mesh;
-				case PLY_MESH:		return _native->as.ply_mesh;
-				case LOOP_SUBDIV:	return _native->as.loop_subdiv;
-				case MAX_NUM:		[[fallthrough]];
-				default:			break;
+				case BilinearMesh: return _native->as.bilinear_mesh;
+				case Curve:		   return _native->as.curve;
+				case Cylinder:	   return _native->as.cylinder;
+				case Disk:		   return _native->as.disk;
+				case Sphere:	   return _native->as.sphere;
+				case TriangleMesh: return _native->as.triangle_mesh;
+				case PlyMesh:	   return _native->as.ply_mesh;
+				case LoopSubdiv:   return _native->as.loop_subdiv;
+				case MaxNum:	   [[fallthrough]];
+				default:		   break;
 				}
 			return std::nullopt;
 		}

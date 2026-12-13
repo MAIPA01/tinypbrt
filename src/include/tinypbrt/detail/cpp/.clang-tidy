@@ -1,0 +1,12 @@
+---
+# C++ code: static and global variables and constants, constexpr variables and enum values are CamelCase (the C code
+# uses UPPER_CASE, see the .clang-tidy of the repository). Digits next to digits keep an underscore (Aces2065_1).
+InheritParentConfig: true
+CheckOptions:
+    readability-identifier-naming.EnumConstantCase:          CamelCase
+    readability-identifier-naming.EnumConstantIgnoredRegexp: '^[A-Z][a-zA-Z0-9]*[0-9]_[0-9][a-zA-Z0-9]*$'
+    readability-identifier-naming.StaticConstantCase:        CamelCase
+    readability-identifier-naming.StaticVariableCase:        CamelCase
+    readability-identifier-naming.GlobalConstantCase:        CamelCase
+    readability-identifier-naming.GlobalVariableCase:        CamelCase
+    readability-identifier-naming.ConstexprVariableCase:     CamelCase

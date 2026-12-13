@@ -6,8 +6,8 @@
 
 #include <tinypbrt/detail/color.h>
 #include <tinypbrt/detail/common.h>
-#include <tinypbrt/detail/error.h>
 #include <tinypbrt/detail/math.h>
+#include <tinypbrt/detail/result.h>
 #include <tinypbrt/detail/scattering.h>
 #include <tinypbrt/detail/transform.h>
 
@@ -56,9 +56,9 @@ extern "C" {
 		tpbrt_point3_t p1;
 		/// @brief Parameter that controls how wispy the cloud density is.
 		tpbrt_float_t wispiness;
-		/// @brief The cloud's absorption cross section.
+		/// @brief The cloud's absorption cross-section.
 		tpbrt_spectrum_t sigma_a;
-		/// @brief The cloud's scattering cross section.
+		/// @brief The cloud's scattering cross-section.
 		tpbrt_spectrum_t sigma_s;
 	} tpbrt_media_cloud_params_t;
 
@@ -83,9 +83,9 @@ extern "C" {
 		/// @brief Scattering value dependent on type value.
 		union {
 			struct {
-				/// @brief The absorption cross section.
+				/// @brief The absorption cross-section.
 				tpbrt_spectrum_t a;
-				/// @brief The scattering cross section.
+				/// @brief The scattering cross-section.
 				tpbrt_spectrum_t s;
 			} sigma;
 
@@ -110,7 +110,7 @@ extern "C" {
 		tpbrt_spectrum_t le;
 		/// @brief Homogeneous scattering value.
 		tpbrt_media_scattering_t scattering;
-		/// @brief Scale factor applied to the absorption and scattering cross sections.
+		/// @brief Scale factor applied to the absorption and scattering cross-sections.
 		tpbrt_float_t scale;
 	} tpbrt_media_homogeneous_params_t;
 
@@ -123,9 +123,9 @@ extern "C" {
 		tpbrt_float_t g;
 		/// @brief Scale factor applied to the medium's emitted radiance.
 		tpbrt_float_t le_scale;
-		/// @brief The absorption cross section; this value is scaled by the NanoVDB volume's density at each point.
+		/// @brief The absorption cross-section; this value is scaled by the NanoVDB volume's density at each point.
 		tpbrt_spectrum_t sigma_a;
-		/// @brief The scattering cross section; this value is scaled by the NanoVDB volume's density at each point.
+		/// @brief The scattering cross-section; this value is scaled by the NanoVDB volume's density at each point.
 		tpbrt_spectrum_t sigma_s;
 		/// @brief Filename of the NanoVDB volume.
 		tpbrt_string_t file_name;
@@ -133,7 +133,7 @@ extern "C" {
 		tpbrt_float_t temperature_offset;
 		/// @brief Scale factor applied to the offset emission temperature to get a temperature in kelvin before the blackbody emission is determined.
 		tpbrt_float_t temperature_scale;
-		/// @brief Additional scale factor applied to the absorption and scattering cross sections.
+		/// @brief Additional scale factor applied to the absorption and scattering cross-sections.
 		tpbrt_float_t scale;
 	} tpbrt_media_nano_vdb_params_t;
 
@@ -152,11 +152,11 @@ extern "C" {
 		tpbrt_point3_t p1;
 		/// @brief The medium's Henyey-Greenstein phase function asymmetry parameter.
 		tpbrt_float_t g;
-		/// @brief nx*ny*nz RGB colors that specify the grid of absorption cross sections.
+		/// @brief nx*ny*nz RGB colors that specify the grid of absorption cross-sections.
 		tpbrt_rgb_array_t sigma_a;
-		/// @brief nx*ny*nz RGB colors that specify the grid of scattering cross sections.
+		/// @brief nx*ny*nz RGB colors that specify the grid of scattering cross-sections.
 		tpbrt_rgb_array_t sigma_s;
-		/// @brief Scale factor applied to the absorption and scattering cross sections.
+		/// @brief Scale factor applied to the absorption and scattering cross-sections.
 		tpbrt_float_t scale;
 		/// @brief Grid size in x-coordinates.
 		tpbrt_uint_t nx;
@@ -189,7 +189,7 @@ extern "C" {
 		tpbrt_uint_t nz;
 		/// @brief Scattering value.
 		tpbrt_media_scattering_t scattering;
-		/// @brief Scale factor applied to the absorption and scattering cross sections.
+		/// @brief Scale factor applied to the absorption and scattering cross-sections.
 		tpbrt_float_t scale;
 		/// @brief The medium's Henyey-Greenstein phase function asymmetry parameter.
 		tpbrt_float_t g;
@@ -258,20 +258,20 @@ extern "C" {
 	 * @param medias List of medias in which searched media should be.
 	 * @param name Name of the searched object.
 	 * @param media Pointer in which pointer to media will be stored (if not found this will be TPBRT_NULL).
-	 * @return Returns error code (most possible TPBRT_ERROR_NOT_FOUND, TPBRT_ERROR_NONE).
+	 * @return Returns error code (most possible TPBRT_ERROR_NOT_FOUND).
 	 * @ingroup media-public
 	 */
-	TPBRT_API tpbrt_error_t tpbrt_get_media_by_name(const tpbrt_medias_list_t* medias, tpbrt_string_t name,
+	TPBRT_API tpbrt_result_t tpbrt_get_media_by_name(const tpbrt_medias_list_t* medias, tpbrt_string_t name,
 	  const tpbrt_media_t** media);
 	/**
 	 * @brief Returns pointer to media to which handle is provided.
 	 * @param medias List of medias in which media given by handle should be.
 	 * @param handle Handle to media.
 	 * @param media Pointer in which pointer to media will be stored (if not found this will be TPBRT_NULL).
-	 * @return Returns error code (most possible TPBRT_ERROR_NOT_FOUND, TPBRT_ERROR_NONE).
+	 * @return Returns error code (most possible TPBRT_ERROR_NOT_FOUND).
 	 * @ingroup media-public
 	 */
-	TPBRT_API tpbrt_error_t tpbrt_get_media_by_handle(const tpbrt_medias_list_t* medias, tpbrt_media_handle_t handle,
+	TPBRT_API tpbrt_result_t tpbrt_get_media_by_handle(const tpbrt_medias_list_t* medias, tpbrt_media_handle_t handle,
 	  const tpbrt_media_t** media);
 
 #ifdef __cplusplus

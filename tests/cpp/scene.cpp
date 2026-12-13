@@ -14,24 +14,25 @@ TEST(cpp_scene, load_from_memory) {
 	ASSERT_TRUE(loaded.has_value()) << tpbrt::to_string(loaded.get_error());
 	EXPECT_EQ(loaded->film().x_resolution(), 320u);
 	EXPECT_EQ(loaded->shapes().size(), 1u);
-	EXPECT_EQ(loaded->shapes()[0].type(), tpbrt::shape_type::SPHERE);
+	EXPECT_EQ(loaded->shapes()[0].type(), tpbrt::shape_type::Sphere);
 }
 
 TEST(cpp_scene, load_from_c_string_and_static_functions) {
-	const char* const text = "WorldBegin\nShape \"disk\"\n";
-	const auto a		   = tpbrt::load_scene_from_memory(text);
-	const auto b		   = tpbrt::scene::load_from_memory(std::string(text), ".");
+	constexpr auto Text = "WorldBegin\nShape \"disk\"\n";
+	const auto a		= tpbrt::load_scene_from_memory(Text);
+	const auto b		= tpbrt::scene::load_from_memory(std::string(Text), ".");
 	ASSERT_TRUE(a && b);
-	EXPECT_EQ(a->shapes()[0].type(), tpbrt::shape_type::DISK);
+	EXPECT_EQ(a->shapes()[0].type(), tpbrt::shape_type::Disk);
 	EXPECT_EQ(a->shapes(), b->shapes());
-	EXPECT_EQ(tpbrt::load_scene_from_memory(static_cast<const char*>(nullptr)).get_error(), tpbrt::error::INVALID_POINTER);
+	EXPECT_EQ(tpbrt::load_scene_from_memory(static_cast<const tpbrt::char_t*>(nullptr)).get_error(),
+	  tpbrt::result::InvalidPointer);
 }
 
 TEST(cpp_scene, errors_are_returned_not_thrown) {
-	EXPECT_EQ(load_error("WorldBegin\nShape \"sphere\" \"string radius\" \"2\"\n"), tpbrt::error::PARAM_TYPE_MISMATCH);
-	EXPECT_EQ(load_error("WorldBegin\nShape \"cube\"\n"), tpbrt::error::INVALID_SHAPE_TYPE);
-	EXPECT_EQ(load_error("WorldBegin\nWorldBegin\n"), tpbrt::error::WORLD_ALREADY_STARTED);
-	EXPECT_EQ(tpbrt::load_scene_from_file("this/file/does/not/exist.pbrt").get_error(), tpbrt::error::FILE_NOT_FOUND);
+	EXPECT_EQ(load_error("WorldBegin\nShape \"sphere\" \"string radius\" \"2\"\n"), tpbrt::result::ParamTypeMismatch);
+	EXPECT_EQ(load_error("WorldBegin\nShape \"cube\"\n"), tpbrt::result::InvalidShapeType);
+	EXPECT_EQ(load_error("WorldBegin\nWorldBegin\n"), tpbrt::result::WorldAlreadyStarted);
+	EXPECT_EQ(tpbrt::load_scene_from_file("this/file/does/not/exist.pbrt").get_error(), tpbrt::result::FileNotFound);
 }
 
 TEST(cpp_scene, load_from_file_with_include) {
@@ -67,10 +68,9 @@ TEST(cpp_scene, views_survive_moving_the_scene) {
 }
 
 TEST(cpp_scene, scene_view_over_a_c_scene) {
-	tpbrt_scene_t c_scene;
-	std::memset(&c_scene, 0, sizeof(c_scene));
+	tpbrt_scene_t c_scene = {};
 	ASSERT_EQ(tpbrt_scene_load_from_memory("WorldBegin\nMakeNamedMaterial \"m\" \"string type\" \"diffuse\"\n", ".", &c_scene),
-	  TPBRT_ERROR_NONE);
+	  TPBRT_SUCCESS);
 	{
 		const tpbrt::scene_view view = c_scene;
 		ASSERT_EQ(view.materials().size(), 1u);
@@ -91,4 +91,66 @@ TEST(cpp_scene, value_comparison) {
 	EXPECT_NE(va, vc);
 	EXPECT_EQ(va.materials()[0], vb.materials()[0]);
 	EXPECT_NE(va.materials()[0], vc.materials()[0]);
+}
+
+TEST(cpp_scene, extensions_of_a_scene) {
+	const tpbrt::scene plain = load("WorldBegin\nShape \"sphere\"\n");
+	EXPECT_FALSE(plain.find_extension(tpbrt::scene_extension_type::Images).has_value());
+	EXPECT_FALSE(plain.images().has_value());
+	EXPECT_FALSE(plain.texture_images().has_value());
+
+	{
+		// generated textures need no image support; options as a template argument are checked at compile time
+		constexpr tpbrt::load_options Generate = tpbrt::load_option_flag::GenerateTextureImages;
+		const auto loaded					   = tpbrt::load_scene_from_memory<Generate>(
+		  "WorldBegin\nColorSpace \"dci-p3\"\nTexture \"k\" \"float\" \"constant\" \"float value\" 0.5\n"
+		);
+		ASSERT_TRUE(loaded) << tpbrt::to_string(loaded.get_error());
+		const auto images = loaded->find_extension<tpbrt::scene_extension_type::TextureImages>();
+		ASSERT_TRUE(images.has_value());
+		EXPECT_EQ(images->header().type(), tpbrt::scene_extension_type::TextureImages);
+		EXPECT_FALSE(images->header().next().has_value());
+		ASSERT_EQ(images->images().size(), 1u);
+		ASSERT_EQ(images->textures().size(), 1u);
+		EXPECT_EQ(images->textures()[0].idx(), 0u);
+		const auto image = images->at(images->textures()[0]);
+		ASSERT_TRUE(image);
+		EXPECT_EQ(image->format(), tpbrt::image_format::F32);
+		EXPECT_EQ(image->channels(), tpbrt::image_channels::Gray);
+		EXPECT_TRUE(image->u8_pixels().empty());
+		EXPECT_EQ(image->f32_pixels()[0], 0.5f);
+		EXPECT_EQ(loaded->textures()[0].color_space(), tpbrt::color_space::DciP3);
+	}
+
+		if (!tpbrt::supported_load_option_flags().contains(tpbrt::load_option_flag::LoadImages)) {
+			GTEST_SKIP() << "built without TINYPBRT_ENABLE_LOAD_IMAGES";
+		}
+
+	const auto dir = std::filesystem::temp_directory_path() / "tinypbrt_cpp_scene_images_test";
+	std::filesystem::create_directories(dir);
+	{
+		// 1x1 RGB big endian PFM: (0.25, 0.5, 4)
+		constexpr tpbrt::uchar_t Pfm[] = { 'P', 'F', '\n', '1', ' ', '1', '\n', '1', '\n', 0x3E, 0x80, 0, 0, 0x3F, 0, 0, 0, 0x40,
+			0x80, 0, 0 };
+		std::ofstream(dir / "light.pfm", std::ios::binary).write(reinterpret_cast<const char*>(Pfm), sizeof(Pfm));
+	}
+
+	// options as a function parameter
+	const auto loaded = tpbrt::load_scene_from_memory("WorldBegin\nLightSource \"infinite\" \"string filename\" \"light.pfm\"\n",
+	  dir.string(), tpbrt::load_option_flag::LoadImages);
+	ASSERT_TRUE(loaded) << tpbrt::to_string(loaded.get_error());
+	const auto images = loaded->find_extension<tpbrt::scene_images>();
+	ASSERT_TRUE(images.has_value());
+	EXPECT_EQ(&images->native(), &loaded->images()->native());
+	EXPECT_EQ(images->textures().size(), 0u);
+	ASSERT_EQ(images->light_sources().size(), 1u);
+	const auto image = (*images)[images->light_sources()[0]];
+	ASSERT_TRUE(image);
+	EXPECT_EQ(image->file_name(), "light.pfm");
+	EXPECT_EQ(image->format(), tpbrt::image_format::F32);
+	EXPECT_EQ(image->width(), 1u);
+	EXPECT_EQ(image->values_count(), 3u);
+	EXPECT_FLOAT_EQ(image->f32_pixels()[2], 4.0f);
+	EXPECT_EQ(images->at(images->light_sources()[0]), image);
+	std::filesystem::remove_all(dir);
 }

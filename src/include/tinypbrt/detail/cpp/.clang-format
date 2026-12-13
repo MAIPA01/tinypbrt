@@ -1,0 +1,12 @@
+# C++ again below a C directory: the digit separators of the root .clang-format
+BasedOnStyle: InheritParentConfig
+IntegerLiteralSeparator:
+  Binary: 4
+  BinaryMinDigitsInsert: 8
+  BinaryMaxDigitsRemove: 4
+  Decimal: 3
+  DecimalMinDigitsInsert: 6
+  DecimalMaxDigitsRemove: 4
+  Hex: 4
+  HexMinDigitsInsert: 8
+  HexMaxDigitsRemove: 4

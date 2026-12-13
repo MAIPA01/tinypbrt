@@ -57,7 +57,7 @@ BraceWrapping:
   SplitEmptyRecord: false
   SplitEmptyNamespace: false
 BracedInitializerIndentWidth: 4
-BreakAdjacentStringLiterals: false
+BreakAdjacentStringLiterals: true
 BreakAfterAttributes: Never
 BreakAfterOpenBracketBracedList: false
 BreakAfterOpenBracketFunction: false
@@ -80,7 +80,7 @@ BreakBinaryOperations: Never
 BreakConstructorInitializers: BeforeColon
 BreakFunctionDefinitionParameters: false
 BreakInheritanceList: AfterComma
-BreakStringLiterals: true
+BreakStringLiterals: false
 BreakTemplateDeclarations: Yes
 ColumnLimit: 130
 CompactNamespaces: false
@@ -122,6 +122,9 @@ KeepEmptyLines:
 LambdaBodyIndentation: Signature
 Language: Cpp
 LineEnding: DeriveCRLF
+# TPBRT_ANONYMOUS_UNION { ... }; is a union (otherwise RemoveSemicolon sees it as a function body)
+Macros:
+  - TPBRT_ANONYMOUS_UNION=union
 MaxEmptyLinesToKeep: 2
 NamespaceIndentation: All
 NumericLiteralCase:

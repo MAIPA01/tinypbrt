@@ -42,7 +42,7 @@ AttributeEnd
 )";
 
 TEST(scene_basic, spec_example) {
-	Scene s(SpecExample);
+	test_scene s(SpecExample);
 	ASSERT_TRUE(s.ok()) << s.error();
 
 	EXPECT_EQ(s->shapes.count, 2u);
@@ -73,7 +73,7 @@ TEST(scene_basic, spec_example) {
 }
 
 TEST(scene_basic, defaults) {
-	const Scene s("WorldBegin\n");
+	const test_scene s("WorldBegin\n");
 	ASSERT_TRUE(s.ok()) << s.error();
 
 	EXPECT_EQ(s->camera.type, TPBRT_CAMERA_TYPE_PERSPECTIVE);
@@ -92,7 +92,7 @@ TEST(scene_basic, defaults) {
 }
 
 TEST(scene_basic, empty_input_and_null_arguments) {
-	const Scene empty("");
+	const test_scene empty("");
 	EXPECT_TRUE(empty.ok()) << empty.error();
 
 	tpbrt_scene_t scene;
@@ -102,58 +102,60 @@ TEST(scene_basic, empty_input_and_null_arguments) {
 }
 
 TEST(scene_basic, comments_and_whitespace) {
-	const Scene s("# komentarz\n\tWorldBegin # po dyrektywie\n\n  Shape \"sphere\" # \"float radius\" 5\n");
+	const test_scene s("# komentarz\n\tWorldBegin # po dyrektywie\n\n  Shape \"sphere\" # \"float radius\" 5\n");
 	ASSERT_TRUE(s.ok()) << s.error();
 	ASSERT_EQ(s->shapes.count, 1u);
 	EXPECT_FLOAT_EQ(s->shapes.shapes[0].as.sphere.radius, 1.0f);
 }
 
 TEST(scene_basic, unknown_directive) {
-	const Scene s("WorldBegin\nFooBar 1 2 3\n");
+	const test_scene s("WorldBegin\nFooBar 1 2 3\n");
 	EXPECT_EQ(s.error(), TPBRT_ERROR_INVALID_DIRECTIVE);
 }
 
 TEST(scene_basic, world_directives_before_world_begin) {
-	EXPECT_EQ(Scene("Shape \"sphere\"\n").error(), TPBRT_ERROR_UNEXPECTED_TOKEN);
-	EXPECT_EQ(Scene("Material \"diffuse\"\n").error(), TPBRT_ERROR_UNEXPECTED_TOKEN);
-	EXPECT_EQ(Scene("LightSource \"point\"\n").error(), TPBRT_ERROR_UNEXPECTED_TOKEN);
-	EXPECT_EQ(Scene("ObjectBegin \"o\"\n").error(), TPBRT_ERROR_UNEXPECTED_TOKEN);
+	EXPECT_EQ(test_scene("Shape \"sphere\"\n").error(), TPBRT_ERROR_UNEXPECTED_TOKEN);
+	EXPECT_EQ(test_scene("Material \"diffuse\"\n").error(), TPBRT_ERROR_UNEXPECTED_TOKEN);
+	EXPECT_EQ(test_scene("LightSource \"point\"\n").error(), TPBRT_ERROR_UNEXPECTED_TOKEN);
+	EXPECT_EQ(test_scene("ObjectBegin \"o\"\n").error(), TPBRT_ERROR_UNEXPECTED_TOKEN);
 }
 
 TEST(scene_basic, options_inside_world) {
-	EXPECT_EQ(Scene("WorldBegin\nCamera \"perspective\"\n").error(), TPBRT_ERROR_UNEXPECTED_TOKEN);
-	EXPECT_EQ(Scene("WorldBegin\nFilm \"rgb\"\n").error(), TPBRT_ERROR_UNEXPECTED_TOKEN);
-	EXPECT_EQ(Scene("WorldBegin\nSampler \"halton\"\n").error(), TPBRT_ERROR_UNEXPECTED_TOKEN);
-	EXPECT_EQ(Scene("WorldBegin\nIntegrator \"path\"\n").error(), TPBRT_ERROR_UNEXPECTED_TOKEN);
-	EXPECT_EQ(Scene("WorldBegin\nAccelerator \"bvh\"\n").error(), TPBRT_ERROR_UNEXPECTED_TOKEN);
-	EXPECT_EQ(Scene("WorldBegin\nOption \"bool disablepixeljitter\" true\n").error(), TPBRT_ERROR_UNEXPECTED_TOKEN);
-	EXPECT_EQ(Scene("WorldBegin\nTransformTimes 0 1\n").error(), TPBRT_ERROR_UNEXPECTED_TOKEN);
+	EXPECT_EQ(test_scene("WorldBegin\nCamera \"perspective\"\n").error(), TPBRT_ERROR_UNEXPECTED_TOKEN);
+	EXPECT_EQ(test_scene("WorldBegin\nFilm \"rgb\"\n").error(), TPBRT_ERROR_UNEXPECTED_TOKEN);
+	EXPECT_EQ(test_scene("WorldBegin\nSampler \"halton\"\n").error(), TPBRT_ERROR_UNEXPECTED_TOKEN);
+	EXPECT_EQ(test_scene("WorldBegin\nIntegrator \"path\"\n").error(), TPBRT_ERROR_UNEXPECTED_TOKEN);
+	EXPECT_EQ(test_scene("WorldBegin\nAccelerator \"bvh\"\n").error(), TPBRT_ERROR_UNEXPECTED_TOKEN);
+	EXPECT_EQ(test_scene("WorldBegin\nOption \"bool disablepixeljitter\" true\n").error(), TPBRT_ERROR_UNEXPECTED_TOKEN);
+	EXPECT_EQ(test_scene("WorldBegin\nTransformTimes 0 1\n").error(), TPBRT_ERROR_UNEXPECTED_TOKEN);
 }
 
-TEST(scene_basic, world_begin_twice) { EXPECT_EQ(Scene("WorldBegin\nWorldBegin\n").error(), TPBRT_ERROR_WORLD_ALREADY_STARTED); }
+TEST(scene_basic, world_begin_twice) {
+	EXPECT_EQ(test_scene("WorldBegin\nWorldBegin\n").error(), TPBRT_ERROR_WORLD_ALREADY_STARTED);
+}
 
 TEST(scene_basic, color_space_anywhere) {
-	EXPECT_TRUE(Scene("ColorSpace \"rec2020\"\nWorldBegin\n").ok());
-	EXPECT_TRUE(Scene("WorldBegin\nColorSpace \"aces2065-1\"\n").ok());
-	EXPECT_EQ(Scene("ColorSpace \"xyz\"\nWorldBegin\n").error(), TPBRT_ERROR_INVALID_COLOR_SPACE);
+	EXPECT_TRUE(test_scene("ColorSpace \"rec2020\"\nWorldBegin\n").ok());
+	EXPECT_TRUE(test_scene("WorldBegin\nColorSpace \"aces2065-1\"\n").ok());
+	EXPECT_EQ(test_scene("ColorSpace \"xyz\"\nWorldBegin\n").error(), TPBRT_ERROR_INVALID_COLOR_SPACE);
 }
 
 TEST(scene_basic, transform_times) {
-	const Scene s("TransformTimes 0.25 0.75\nWorldBegin\n");
+	const test_scene s("TransformTimes 0.25 0.75\nWorldBegin\n");
 	ASSERT_TRUE(s.ok()) << s.error();
 	EXPECT_FLOAT_EQ(s->start_time, 0.25f);
 	EXPECT_FLOAT_EQ(s->end_time, 0.75f);
 }
 
 TEST(scene_basic, escaped_strings) {
-	const Scene s("Film \"rgb\" \"string filename\" \"out \\\"1\\\".png\"\nWorldBegin\n");
+	const test_scene s("Film \"rgb\" \"string filename\" \"out \\\"1\\\".png\"\nWorldBegin\n");
 	ASSERT_TRUE(s.ok()) << s.error();
 	EXPECT_EQ(to_std(s->film.file_name), "out \"1\".png");
 }
 
 TEST(scene_basic, error_in_the_middle_frees_everything) {
 	/* clang-format off */
-	const Scene s("Camera \"perspective\" \"float fov\" 30\nWorldBegin\n"
+	const test_scene s("Camera \"perspective\" \"float fov\" 30\nWorldBegin\n"
 			"Texture \"t\" \"spectrum\" \"constant\" \"spectrum value\" [ 400 1 700 1 ]\n"
 			"Material \"diffuse\" \"spectrum reflectance\" [ 400 .5 700 .5 ]\n"
 			"Shape \"trianglemesh\" \"point3 P\" [ 0 0 0 1 0 0 0 1 0 ]\n"

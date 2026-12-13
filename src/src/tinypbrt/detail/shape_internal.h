@@ -21,28 +21,28 @@ extern "C" {
 	 * @brief Returns shape type based on string value.
 	 * @param type_str String which is convertible to shape type.
 	 * @param type Output shape type value.
-	 * @return Error code (most possible TPBRT_ERROR_INVALID_SHAPE_TYPE, TPBRT_ERROR_NONE).
+	 * @return Result code (most possible TPBRT_ERROR_INVALID_SHAPE_TYPE).
 	 * @ingroup shape-private
 	 */
-	tpbrt_error_t tpbrt_shape_type_from_string(tpbrt_string_t type_str, tpbrt_shape_type_t* type);
+	tpbrt_result_t tpbrt_shape_type_from_string(tpbrt_string_t type_str, tpbrt_shape_type_t* type);
 
 	/**
 	 * @brief Returns shape curve basis based on string value.
 	 * @param basis_str String which is convertible to shape curve basis.
 	 * @param basis Output shape curve basis value.
-	 * @return Error code (most possible TPBRT_ERROR_INVALID_SHAPE_CURVE_BASIS, TPBRT_ERROR_NONE).
+	 * @return Result code (most possible TPBRT_ERROR_INVALID_SHAPE_CURVE_BASIS).
 	 * @ingroup shape-private
 	 */
-	tpbrt_error_t tpbrt_shape_curve_basis_from_string(tpbrt_string_t basis_str, tpbrt_shape_curve_basis_t* basis);
+	tpbrt_result_t tpbrt_shape_curve_basis_from_string(tpbrt_string_t basis_str, tpbrt_shape_curve_basis_t* basis);
 
 	/**
 	 * @brief Returns shape curve type based on string value.
 	 * @param type_str String which is convertible to shape curve type.
 	 * @param type Output shape curve type value.
-	 * @return Error code (most possible TPBRT_ERROR_INVALID_SHAPE_CURVE_TYPE, TPBRT_ERROR_NONE).
+	 * @return Result code (most possible TPBRT_ERROR_INVALID_SHAPE_CURVE_TYPE).
 	 * @ingroup shape-private
 	 */
-	tpbrt_error_t tpbrt_shape_curve_type_from_string(tpbrt_string_t type_str, tpbrt_shape_curve_type_t* type);
+	tpbrt_result_t tpbrt_shape_curve_type_from_string(tpbrt_string_t type_str, tpbrt_shape_curve_type_t* type);
 
 	/**
 	 * @brief Initializes shape.
@@ -56,10 +56,10 @@ extern "C" {
 	 * @param exterior_media_handle Exterior media handle.
 	 * @param reverse_orientation Reverse shape orientation.
 	 * @param shape Output shape data.
-	 * @return Error code (most possible TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_INVALID_SHAPE_TYPE, TPBRT_ERROR_INVALID_SHAPE_CURVE_BASIS, TPBRT_ERROR_INVALID_SHAPE_CURVE_TYPE, TPBRT_ERROR_NONE).
+	 * @return Result code (most possible TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_INVALID_SHAPE_TYPE, TPBRT_ERROR_INVALID_SHAPE_CURVE_BASIS, TPBRT_ERROR_INVALID_SHAPE_CURVE_TYPE).
 	 * @ingroup shape-private
 	 */
-	tpbrt_error_t tpbrt_shape_init(tpbrt_string_t type_str, const tpbrt_params_list_t* params,
+	tpbrt_result_t tpbrt_shape_init(tpbrt_string_t type_str, const tpbrt_params_list_t* params,
 	  const tpbrt_textures_list_t* textures, tpbrt_transform_animated_t transform, tpbrt_material_handle_t material_handle,
 	  tpbrt_area_light_handle_t area_light_handle, tpbrt_media_handle_t interior_media_handle,
 	  tpbrt_media_handle_t exterior_media_handle, tpbrt_bool_t reverse_orientation, tpbrt_shape_t* shape);
@@ -69,6 +69,83 @@ extern "C" {
 	 * @ingroup shape-private
 	 */
 	void tpbrt_shape_free(tpbrt_shape_t* shape);
+	/**
+	 * @brief Frees the type dependent parameters of the shape (everything in shape->as), other values stay untouched.
+	 * @param shape Shape data containing parameters to free.
+	 * @ingroup shape-private
+	 */
+	void tpbrt_shape_free_params(tpbrt_shape_t* shape);
+	/**
+	 * @brief Makes a deep copy of the shape (arrays, strings and constant spectra are duplicated).
+	 * @param dst Output shape (zeroed on error).
+	 * @param src Shape to copy.
+	 * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_OUT_OF_MEMORY).
+	 * @ingroup shape-private
+	 */
+	tpbrt_result_t tpbrt_shape_copy(tpbrt_shape_t* dst, const tpbrt_shape_t* src);
+	/**
+	 * @brief Reverses the winding and the normals of a triangle mesh created with ReverseOrientation and clears its
+	 * reverse_orientation (nothing for other shapes).
+	 * @param shape Shape to change.
+	 * @ingroup shape-private
+	 */
+	void tpbrt_shape_apply_reverse_orientation(tpbrt_shape_t* shape);
+	/**
+	 * @brief Applies a static transform to the vertices of a mesh shape (triangle mesh, bilinear mesh, loop subdivision
+	 * surface): positions, normals (inverse transpose, normalized) and tangents. Meshes without normals get
+	 * reverse_orientation toggled when the transform swaps handedness, so the geometric normal stays the same.
+	 * @param shape Shape to change (other types are left untouched).
+	 * @param transform Transform to apply.
+	 * @return TPBRT_TRUE if the shape was changed, TPBRT_FALSE for other types or a degenerate transform.
+	 * @ingroup shape-private
+	 */
+	tpbrt_bool_t tpbrt_shape_bake_transform(tpbrt_shape_t* shape, const tpbrt_mat4_t* transform);
+	/**
+	 * @brief Applies load settings to a just created shape (conversions to triangle meshes, reverse orientation).
+	 * @param shape Shape to convert in place. On error the shape is unchanged and still owns its data.
+	 * @param settings Load settings.
+	 * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_OUT_OF_MEMORY,
+	 * TPBRT_ERROR_INVALID_PARAM_VALUE, TPBRT_ERROR_INDEX_OUT_OF_RANGE).
+	 * @ingroup shape-private
+	 */
+	tpbrt_result_t tpbrt_shape_apply_load_settings(tpbrt_shape_t* shape, const tpbrt_load_settings_t* settings);
+	/**
+	 * @brief Allocates arrays of a triangle mesh.
+	 * @param mesh Output mesh (all arrays empty on error).
+	 * @param vertices_count Number of vertices.
+	 * @param triangles_count Number of triangles.
+	 * @param with_normals TPBRT_TRUE to allocate normals.
+	 * @param with_uvs TPBRT_TRUE to allocate texture coordinates.
+	 * @return Result code (possible errors TPBRT_ERROR_OUT_OF_MEMORY).
+	 * @ingroup shape-private
+	 */
+	tpbrt_result_t tpbrt_triangle_mesh_alloc(tpbrt_shape_triangle_mesh_params_t* mesh, tpbrt_size_t vertices_count,
+	  tpbrt_size_t triangles_count, tpbrt_bool_t with_normals, tpbrt_bool_t with_uvs);
+	/**
+	 * @brief Replaces the parameters of the shape with the triangle mesh (the shape takes ownership of the mesh arrays).
+	 * @param shape Shape to change.
+	 * @param mesh New triangle mesh.
+	 * @ingroup shape-private
+	 */
+	void tpbrt_shape_replace_with_triangle_mesh(tpbrt_shape_t* shape, const tpbrt_shape_triangle_mesh_params_t* mesh);
+	/**
+	 * @brief Converts a curve to a triangle mesh: a strip for "ribbon" curves, a tube for "flat" and "cylinder" curves.
+	 * @param shape Curve shape to convert in place (unchanged on error).
+	 * @param settings Load settings (curve_segments, curve_width_segments).
+	 * @return Result code (possible errors TPBRT_ERROR_OUT_OF_MEMORY).
+	 * @ingroup shape-private
+	 */
+	tpbrt_result_t tpbrt_shape_convert_curve(tpbrt_shape_t* shape, const tpbrt_load_settings_t* settings);
+	/**
+	 * @brief Mirrors the object space data of a shape over the x axis (x -> -x) when the shape stores its geometry as
+	 * points: triangle mesh, bilinear mesh, loop subdivision surface and curve. Positions, normals and tangents are mirrored
+	 * and the winding is reversed, so the geometric normal is the mirrored one.
+	 * @param shape Shape to change.
+	 * @return TPBRT_TRUE if the data was mirrored, TPBRT_FALSE for shapes defined by parameters or by a file (sphere,
+	 * cylinder, disk, PLY mesh), which have to get the mirror in their transform.
+	 * @ingroup shape-private
+	 */
+	tpbrt_bool_t tpbrt_shape_mirror_x(tpbrt_shape_t* shape);
 
 #pragma endregion
 
@@ -76,18 +153,18 @@ extern "C" {
 	/**
 	 * @brief Initializes shapes list.
 	 * @param shapes_list Shapes list data.
-	 * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
+	 * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
 	 * @ingroup shape-private
 	 */
-	tpbrt_error_t tpbrt_shapes_list_init(tpbrt_shapes_list_t* shapes_list);
+	tpbrt_result_t tpbrt_shapes_list_init(tpbrt_shapes_list_t* shapes_list);
 	/**
 	 * @brief Adds shape to list.
 	 * @param shapes_list Shapes list data.
 	 * @param shape Shape to add.
-	 * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_OUT_OF_MEMORY, TPBRT_ERROR_NONE).
+	 * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_OUT_OF_MEMORY).
 	 * @ingroup shape-private
 	 */
-	tpbrt_error_t tpbrt_shapes_list_append(tpbrt_shapes_list_t* shapes_list, const tpbrt_shape_t* shape);
+	tpbrt_result_t tpbrt_shapes_list_append(tpbrt_shapes_list_t* shapes_list, const tpbrt_shape_t* shape);
 	/**
 	 * @brief Shrinks list to minimal size.
 	 * @param shapes_list Shapes list data.

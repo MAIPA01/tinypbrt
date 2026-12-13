@@ -4,13 +4,12 @@
 
 #include <tinypbrt/detail/fwd_internal.h>
 
-#include <tinypbrt/detail/error.h>
-
 #include <tinypbrt/detail/light_internal.h>
 #include <tinypbrt/detail/material_internal.h>
 #include <tinypbrt/detail/math_internal.h>
 #include <tinypbrt/detail/media_internal.h>
 #include <tinypbrt/detail/param_internal.h>
+#include <tinypbrt/detail/result.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -97,18 +96,18 @@ extern "C" {
 	/**
 	 * @brief Initializes state data.
 	 * @param state State data.
-	 * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
+	 * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
 	 * @ingroup state-private
 	 */
-	tpbrt_error_t tpbrt_state_init(tpbrt_state_t* state);
+	tpbrt_result_t tpbrt_state_init(tpbrt_state_t* state);
 	/**
 	 * @brief Clones state data.
 	 * @param dest Destination state data.
 	 * @param src Source state data.
-	 * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
+	 * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
 	 * @ingroup state-private
 	 */
-	tpbrt_error_t tpbrt_state_clone(tpbrt_state_t* dest, const tpbrt_state_t* src);
+	tpbrt_result_t tpbrt_state_clone(tpbrt_state_t* dest, const tpbrt_state_t* src);
 	/**
 	 * @brief Frees state data.
 	 * @param state State data to free.
@@ -132,26 +131,26 @@ extern "C" {
 	/**
 	 * @brief Initializes states stack.
 	 * @param stack States stack data.
-	 * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
+	 * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
 	 * @ingroup state-private
 	 */
-	tpbrt_error_t tpbrt_states_stack_init(tpbrt_states_stack_t* stack);
+	tpbrt_result_t tpbrt_states_stack_init(tpbrt_states_stack_t* stack);
 	/**
 	 * @brief Push state to stack.
 	 * @param stack States stack data.
 	 * @param state State to push on stack.
-	 * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
+	 * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
 	 * @ingroup state-private
 	 */
-	tpbrt_error_t tpbrt_states_stack_push(tpbrt_states_stack_t* stack, const tpbrt_state_t* state);
+	tpbrt_result_t tpbrt_states_stack_push(tpbrt_states_stack_t* stack, const tpbrt_state_t* state);
 	/**
 	 * @brief Pops state from stack.
 	 * @param stack States stack data.
 	 * @param out_state Output state data.
-	 * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE).
+	 * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
 	 * @ingroup state-private
 	 */
-	tpbrt_error_t tpbrt_states_stack_pop(tpbrt_states_stack_t* stack, tpbrt_state_t* out_state);
+	tpbrt_result_t tpbrt_states_stack_pop(tpbrt_states_stack_t* stack, tpbrt_state_t* out_state);
 	/**
 	 * @brief Frees states stack.
 	 * @param stack States stack to free.

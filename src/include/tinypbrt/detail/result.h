@@ -1,6 +1,6 @@
 #pragma once
-#ifndef _TINYPBRT_ERROR_H_
-#define _TINYPBRT_ERROR_H_
+#ifndef _TINYPBRT_RESULT_H_
+#define _TINYPBRT_RESULT_H_
 
 #include <tinypbrt/detail/fwd.h>
 
@@ -14,12 +14,12 @@ extern "C" {
 	 */
 
 	/**
-	 * @brief Error type (used as result type where success = TPBRT_ERROR_NONE = 0).
+	 * @brief Result of a function: TPBRT_SUCCESS (0) or one of the TPBRT_ERROR_* codes (like VkResult of Vulkan).
 	 * @ingroup error-public
 	 */
-	typedef enum tpbrt_error_t {
-		/// @brief No error -> Success.
-		TPBRT_ERROR_NONE									  = 0,
+	typedef enum tpbrt_result_t {
+		/// @brief Success, no error.
+		TPBRT_SUCCESS										  = 0,
 		/// @brief End of file.
 		TPBRT_ERROR_END_OF_FILE								  = 1,
 		/// @brief Invalid token.
@@ -146,22 +146,29 @@ extern "C" {
 		TPBRT_ERROR_DUPLICATE_MEDIUM_NAME					  = 62,
 		/// @brief Invalid scattering builtin.
 		TPBRT_ERROR_INVALID_SCATTERING_BUILTIN				  = 63,
-		/// @brief Count of available error codes.
-		TPBRT_ERROR_MAX_NUM									  = 64,
-	} tpbrt_error_t;
+		/// @brief Invalid load options (unknown flag, too few segments or size smaller than the first two fields).
+		TPBRT_ERROR_INVALID_LOAD_OPTIONS					  = 64,
+		/// @brief The feature was left out when the library was built (e.g. TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES without
+		/// TINYPBRT_ENABLE_LOAD_IMAGES).
+		TPBRT_ERROR_FEATURE_DISABLED						  = 65,
+		/// @brief An image file has an unsupported format or is damaged.
+		TPBRT_ERROR_INVALID_IMAGE							  = 66,
+		/// @brief Count of available result codes.
+		TPBRT_RESULT_MAX_NUM								  = 67,
+	} tpbrt_result_t;
 
 	/**
-	 * @brief Writes error message to given buffer. (Preferred buffer size is 128 characters).
-	 * @param error Error code.
-	 * @param buffer Pointer to buffer in which error message will be stored.
+	 * @brief Writes the message of a result code to given buffer. (Preferred buffer size is 128 characters).
+	 * @param result Result code.
+	 * @param buffer Pointer to buffer in which the message will be stored.
 	 * @param buffer_size Size of buffer.
 	 * @return Size of actual message.
 	 * @ingroup error-public
 	 */
-	TPBRT_API tpbrt_size_t tpbrt_get_error_message(tpbrt_error_t error, tpbrt_char_t* buffer, tpbrt_size_t buffer_size);
+	TPBRT_API tpbrt_size_t tpbrt_get_result_message(tpbrt_result_t result, tpbrt_char_t* buffer, tpbrt_size_t buffer_size);
 
 #ifdef __cplusplus
 }
 #endif
 
-#endif // _TINYPBRT_ERROR_H_
+#endif // _TINYPBRT_RESULT_H_

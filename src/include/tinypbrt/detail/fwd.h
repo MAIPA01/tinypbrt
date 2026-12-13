@@ -7,6 +7,16 @@
 #include <stddef.h>
 #include <stdint.h>
 
+/**
+ *	@brief Declares array of type.
+ *	@ingroup common-public
+ */
+#define TPBRT_DECLARE_ARRAY(type)           \
+	typedef struct tpbrt_##type##_array_t { \
+		tpbrt_##type##_t* data;             \
+		tpbrt_size_t count;                 \
+	} tpbrt_##type##_array_t
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -55,6 +65,18 @@ extern "C" {
 	 */
 	typedef unsigned char tpbrt_uchar_t;
 
+	/**
+	 * @brief Bool type.
+	 * @ingroup common-public
+	 */
+	typedef uint8_t tpbrt_bool_t;
+
+	/**
+	 * @brief Byte type.
+	 * @ingroup common-public
+	 */
+	typedef uint8_t tpbrt_byte_t;
+
 	typedef struct tpbrt_string_t tpbrt_string_t;
 
 	typedef struct tpbrt_string_array_t tpbrt_string_array_t;
@@ -62,10 +84,15 @@ extern "C" {
 
 #pragma region MATH
 	/**
-	 * @brief Bool type.
+	 * @brief Short type.
 	 * @ingroup math-public
 	 */
-	typedef uint8_t tpbrt_bool_t;
+	typedef int16_t tpbrt_short_t;
+	/**
+	 * @brief Unsigned short type.
+	 * @ingroup math-public
+	 */
+	typedef uint16_t tpbrt_ushort_t;
 	/**
 	 * @brief Int type.
 	 * @ingroup math-public
@@ -105,12 +132,12 @@ extern "C" {
 	 * @brief Long long type.
 	 * @ingroup math-public
 	 */
-	typedef long long tpbrt_longlong_t;
+	typedef int64_t tpbrt_longlong_t;
 	/**
 	 * @brief Unsigned long long type.
 	 * @ingroup math-public
 	 */
-	typedef unsigned long long tpbrt_ulonglong_t;
+	typedef uint64_t tpbrt_ulonglong_t;
 
 	/**
 	 * @brief Index type.
@@ -266,6 +293,16 @@ extern "C" {
 
 #pragma region SCENE
 	typedef struct tpbrt_scene_t tpbrt_scene_t;
+
+	/**
+	 * @brief Private data of a scene (defined only inside the library).
+	 * @ingroup scene-public
+	 */
+	typedef struct tpbrt_scene_internal_t tpbrt_scene_internal_t;
+#pragma endregion
+
+#pragma region LOAD_OPTIONS
+	typedef struct tpbrt_load_options_t tpbrt_load_options_t;
 #pragma endregion
 
 #pragma region SAMPLER
@@ -407,6 +444,45 @@ extern "C" {
 
 #pragma region ACCELERATOR
 	typedef struct tpbrt_accelerator_t tpbrt_accelerator_t;
+#pragma endregion
+
+#pragma region EXTENSION
+	typedef struct tpbrt_scene_extension_t tpbrt_scene_extension_t;
+#pragma endregion
+
+#pragma region IMAGE
+	/**
+	 * @brief Image index type.
+	 * @ingroup image-public
+	 */
+	typedef tpbrt_idx_t tpbrt_image_idx_t;
+/**
+ * @brief Image index of an object without an image.
+ * @ingroup image-public
+ */
+#define TPBRT_IMAGE_IDX_INVALID TPBRT_IDX_INVALID
+
+	typedef struct tpbrt_image_handle_t tpbrt_image_handle_t;
+
+	typedef struct tpbrt_image_t tpbrt_image_t;
+
+	typedef struct tpbrt_scene_images_t tpbrt_scene_images_t;
+
+	typedef struct tpbrt_texture_image_handle_t tpbrt_texture_image_handle_t;
+
+	typedef struct tpbrt_scene_texture_images_t tpbrt_scene_texture_images_t;
+#pragma endregion
+
+#pragma region LOAD_OPTIONS
+	/**
+	 * @brief Combination of tpbrt_load_option_flag_t values.
+	 * @ingroup load-options-public
+	 */
+	typedef tpbrt_uint_t tpbrt_load_option_flags_t;
+
+	typedef struct tpbrt_allocator_t tpbrt_allocator_t;
+
+	typedef struct tpbrt_load_options_t tpbrt_load_options_t;
 #pragma endregion
 
 #ifdef __cplusplus

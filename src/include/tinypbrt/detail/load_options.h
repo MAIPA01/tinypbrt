@@ -1,0 +1,246 @@
+#pragma once
+#ifndef _TINYPBRT_LOAD_OPTIONS_H_
+#define _TINYPBRT_LOAD_OPTIONS_H_
+
+#include <tinypbrt/detail/fwd.h>
+
+#include <tinypbrt/detail/allocator.h>
+#include <tinypbrt/detail/common.h>
+#include <tinypbrt/detail/export.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+	/**
+	 * @defgroup load-options-public Load Options
+	 * @ingroup tinypbrt-public
+	 * @brief Options changing how a scene is loaded (tpbrt_scene_load_from_file_ex(), tpbrt_scene_load_from_memory_ex()).
+	 */
+
+	/**
+	 * @brief Flags of tpbrt_load_options_t::flags (combine with |).
+	 * @details Every shape produced by a conversion is a triangle mesh with positions, indices, normals and (except loop
+	 * subdivision) texture coordinates. Its winding gives the same geometric normal as the original shape, the other shape
+	 * values (transform, material, area light, media, alpha, reverse_orientation) are kept.
+	 * @ingroup load-options-public
+	 */
+	typedef enum tpbrt_load_option_flag_t {
+		/// @brief Default behavior.
+		TPBRT_LOAD_OPTION_FLAG_NONE									  = 0,
+		/// @brief Replace every bilinear mesh with an equivalent triangle mesh (two triangles per patch).
+		TPBRT_LOAD_OPTION_FLAG_CONVERT_BILINEAR_MESH_TO_TRIANGLE_MESH = 1u << 0,
+		/// @brief Replace every curve with a triangle mesh (see tpbrt_load_options_t::curve_segments). A "ribbon" becomes a
+		/// strip oriented by its normals; "flat" and "cylinder" curves, which always face the ray in pbrt-v4, become tubes
+		/// with the curve width as diameter (the only mesh with the same silhouette from every direction). Width and
+		/// texture coordinates follow pbrt-v4: u along every Bezier segment, v across the width (around a tube).
+		TPBRT_LOAD_OPTION_FLAG_CONVERT_CURVE_TO_TRIANGLE_MESH		  = 1u << 1,
+		/// @brief Replace every cylinder with an equivalent triangle mesh (see tpbrt_load_options_t::cylinder_u_segments).
+		TPBRT_LOAD_OPTION_FLAG_CONVERT_CYLINDER_TO_TRIANGLE_MESH	  = 1u << 2,
+		/// @brief Replace every disk with an equivalent triangle mesh (see tpbrt_load_options_t::disk_u_segments).
+		TPBRT_LOAD_OPTION_FLAG_CONVERT_DISK_TO_TRIANGLE_MESH		  = 1u << 3,
+		/// @brief Replace every sphere with an equivalent triangle mesh (see tpbrt_load_options_t::sphere_u_segments).
+		TPBRT_LOAD_OPTION_FLAG_CONVERT_SPHERE_TO_TRIANGLE_MESH		  = 1u << 4,
+		/// @brief Replace every loop subdivision surface with a triangle mesh subdivided "levels" times and moved to the
+		/// limit surface.
+		TPBRT_LOAD_OPTION_FLAG_APPLY_LOOP_SUBDIVISION				  = 1u << 5,
+		/// @brief Reverse the winding and the normals of triangle meshes (also those produced by the other flags) created
+		/// with ReverseOrientation, and clear their reverse_orientation. Other shapes keep reverse_orientation. Applied at
+		/// the end of loading, after TPBRT_LOAD_OPTION_FLAG_BAKE_TRANSFORMS.
+		TPBRT_LOAD_OPTION_FLAG_APPLY_REVERSE_ORIENTATION			  = 1u << 6,
+		/// @brief Replaces every ObjectInstance with copies of the object shapes in the scene shapes list (transform =
+		/// instance transform * shape transform), then removes all objects and instances. For renderers without
+		/// instancing; the last instance of every object takes its shapes without a copy.
+		TPBRT_LOAD_OPTION_FLAG_FLATTEN_INSTANCES					  = 1u << 7,
+		/// @brief Applies static transforms of meshes (triangle meshes, also converted shapes, bilinear meshes, loop
+		/// subdivision surfaces) to their vertices, normals and tangents; their transform becomes identity. Animated
+		/// transforms, other shapes and degenerate transforms are kept. Meshes without normals get reverse_orientation
+		/// toggled when the transform swaps handedness, so the geometric normal stays as in pbrt-v4 (with
+		/// TPBRT_LOAD_OPTION_FLAG_APPLY_REVERSE_ORIENTATION it then becomes reversed winding). Shapes of objects get their
+		/// own transform baked, instance transforms are kept (use TPBRT_LOAD_OPTION_FLAG_FLATTEN_INSTANCES to bake them).
+		TPBRT_LOAD_OPTION_FLAG_BAKE_TRANSFORMS						  = 1u << 8,
+		/// @brief Skips unknown directives (a capitalized word that is not a pbrt-v4 directive) with all their arguments up
+		/// to the next directive, instead of returning TPBRT_ERROR_INVALID_DIRECTIVE.
+		TPBRT_LOAD_OPTION_FLAG_IGNORE_UNKNOWN_DIRECTIVES			  = 1u << 9,
+		/// @brief Skips parameters of unknown type (e.g. "color Kd" from pbrt-v3) instead of returning
+		/// TPBRT_ERROR_INVALID_PARAM_TYPE. Parameters with unknown names are always ignored.
+		TPBRT_LOAD_OPTION_FLAG_IGNORE_UNKNOWN_PARAMETERS			  = 1u << 10,
+		/// @brief Replaces relative paths of input files (textures, PLY meshes, spectra, lens and aperture files, normal maps,
+		/// light images, measured materials, NanoVDB media, MSE reference image) with absolute normalized paths. They are
+		/// resolved against the directory of the main scene file, like Include (load from memory: working_directory). The
+		/// output image (Film "filename") is kept as written.
+		TPBRT_LOAD_OPTION_FLAG_RESOLVE_FILE_PATHS					  = 1u << 11,
+		/// @brief Replaces builtin spectra (e.g. "metal-Cu-eta", "stdillum-D65") with their samples from pbrt-v4
+		/// (TPBRT_SPECTRUM_TYPE_WAVELENGTHS, the same values pbrt-v4 uses, illuminants normalized to a luminance of 1).
+		TPBRT_LOAD_OPTION_FLAG_RESOLVE_BUILTIN_SPECTRA				  = 1u << 12,
+		/// @brief Reads spectrum files (pairs of wavelength and value, "#" comments) into TPBRT_SPECTRUM_TYPE_WAVELENGTHS.
+		/// Relative paths are resolved like with TPBRT_LOAD_OPTION_FLAG_RESOLVE_FILE_PATHS. A missing file is
+		/// TPBRT_ERROR_FILE_NOT_FOUND, an invalid one TPBRT_ERROR_PARSE_FLOAT or TPBRT_ERROR_INVALID_PARAM_VALUE.
+		TPBRT_LOAD_OPTION_FLAG_LOAD_WAVELENGTHS_FILES				  = 1u << 13,
+		/// @brief Converts every spectrum to rgb in the color space active where it was defined (implies
+		/// TPBRT_LOAD_OPTION_FLAG_RESOLVE_BUILTIN_SPECTRA and TPBRT_LOAD_OPTION_FLAG_LOAD_WAVELENGTHS_FILES), for rgb
+		/// renderers. Reflectances and other material and medium values (eta, k, sigma) are projected under the illuminant
+		/// of the color space (white = rgb(1, 1, 1)), light spectra are normalized to a luminance of 1 like pbrt-v4 does
+		/// (the light scale stays separate) and medium emission keeps its absolute value. Constant (float) values and rgb
+		/// values are kept. The result is an approximation of the color the spectrum would give in pbrt-v4.
+		TPBRT_LOAD_OPTION_FLAG_CONVERT_SPECTRA_TO_RGB = 1u << 14 | TPBRT_LOAD_OPTION_FLAG_RESOLVE_BUILTIN_SPECTRA |
+		  TPBRT_LOAD_OPTION_FLAG_LOAD_WAVELENGTHS_FILES,
+		/// @brief Replaces named measured scattering ("preset" of homogeneous and uniform grid media, "name" of subsurface
+		/// materials, e.g. "Apple", "Shampoo") with the rgb sigma_a and sigma_s pbrt-v4 uses for them (in mm^-1, given in
+		/// sRGB and converted to the color space active where the object is defined). Subsurface materials also get g = 0
+		/// like in pbrt-v4, the values are reduced scattering coefficients. Other spectrum options apply to the result.
+		TPBRT_LOAD_OPTION_FLAG_RESOLVE_BUILTIN_SCATTERING = 1u << 15,
+		/// @brief Skips Material and MakeNamedMaterial; material handles of shapes are invalid.
+		TPBRT_LOAD_OPTION_FLAG_SKIP_MATERIALS			  = 1u << 16,
+		/// @brief Skips Texture; references to named textures (in materials and shape alpha) are invalid texture handles.
+		TPBRT_LOAD_OPTION_FLAG_SKIP_TEXTURES			  = 1u << 17,
+		/// @brief Skips LightSource and AreaLightSource; area light handles of shapes are invalid.
+		TPBRT_LOAD_OPTION_FLAG_SKIP_LIGHTS				  = 1u << 18,
+		/// @brief Skips Shape and ObjectInstance, objects are not created (ObjectBegin and ObjectEnd still open and close a
+		/// scope like AttributeBegin and AttributeEnd).
+		TPBRT_LOAD_OPTION_FLAG_SKIP_SHAPES				  = 1u << 19,
+		/// @brief Skips MakeNamedMedium; MediumInterface sets no media, so the media handles of the camera, shapes and
+		/// lights are invalid.
+		TPBRT_LOAD_OPTION_FLAG_SKIP_MEDIAS				  = 1u << 20,
+		/// @brief Converts the scene from the left-handed pbrt-v4 convention to a right-handed one by mirroring the world over
+		/// the x-axis (x -> -x), so a right-handed renderer gives the same image as pbrt-v4. Every transform M becomes
+		/// S * M (S = diag(-1, 1, 1)): lights, media, texture transforms, spheres, cylinders, disks and PLY meshes (their
+		/// transforms get a negative determinant, which pbrt-v4 and TPBRT_LOAD_OPTION_FLAG_BAKE_TRANSFORMS handle).
+		/// Triangle meshes, bilinear meshes, loop subdivision surfaces and curves are mirrored in their own data (positions,
+		/// normals, tangents, reversed winding) and get S * M * S, so their handedness and outward normals stay; object
+		/// instances get S * M * S too. The camera to world transform becomes S * M * F (F = diag(1, 1, -1)): the camera
+		/// looks along -z with x right and y up (OpenGL, glTF). Texture space is kept. Applied at the end of loading,
+		/// before TPBRT_LOAD_OPTION_FLAG_FLATTEN_INSTANCES.
+		TPBRT_LOAD_OPTION_FLAG_CONVERT_TO_RHS			  = 1u << 21,
+		/// @brief Reads the images the scene refers to (image map textures, normal maps, light and area light images) into
+		/// the TPBRT_SCENE_EXTENSION_TYPE_IMAGES extension (tpbrt_scene_images_t). Every file is read once, relative paths
+		/// are resolved like with TPBRT_LOAD_OPTION_FLAG_RESOLVE_FILE_PATHS. Pixels are kept as stored in the file (8 or
+		/// 16-bit integers, or floats for EXR, PFM and HDR) unless TPBRT_LOAD_OPTION_FLAG_CONVERT_IMAGES_TO_LINEAR is set.
+		/// Needs a library built with TINYPBRT_ENABLE_LOAD_IMAGES, see tpbrt_supported_load_option_flags().
+		TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES				  = 1u << 22,
+		/// @brief Implies TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES. The images of tpbrt_scene_images_t become linear floats with
+		/// the encoding pbrt-v4 decodes them with: integer images of image map textures with the "encoding" of the
+		/// texture, images of lights as sRGB, normal maps as linear. Float images (EXR, PFM, HDR) are kept, alpha channels
+		/// are only converted to floats. "scale" and "invert" of textures are not applied here (see
+		/// TPBRT_LOAD_OPTION_FLAG_APPLY_IMAGE_TEXTURE_PARAMS). A file used with different encodings gives several images.
+		TPBRT_LOAD_OPTION_FLAG_CONVERT_IMAGES_TO_LINEAR	  = 1u << 23 | TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES,
+		/// @brief Implies TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES. Every image map texture gets an image in the
+		/// TPBRT_SCENE_EXTENSION_TYPE_TEXTURE_IMAGES extension (tpbrt_scene_texture_images_t) with the values pbrt-v4
+		/// evaluates: decoded with "encoding", sampled with the texture mapping, "wrap" and "filter" (bilinear or point,
+		/// always from the full resolution image), multiplied by "scale" and inverted when "invert" is set. Textures with a
+		/// mapping other than "uv" get no image. See tpbrt_scene_texture_images_t for the layout and the resolution.
+		TPBRT_LOAD_OPTION_FLAG_APPLY_IMAGE_TEXTURE_PARAMS = 1u << 24 | TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES,
+		/// @brief Renders procedural textures into the TPBRT_SCENE_EXTENSION_TYPE_TEXTURE_IMAGES extension
+		/// (tpbrt_scene_texture_images_t) with the formulas of pbrt-v4: "constant", "bilerp", 2D "checkerboard" (with its
+		/// antialiasing over the pixel), "dots", "mix" and "scale" (when their inputs can be rendered too; image map
+		/// inputs need TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES). Textures defined in 3D ("fbm", "wrinkled", "windy",
+		/// "marble", 3D "checkerboard"), "directionmix", "ptex" and textures with a mapping other than "uv" get no image.
+		/// Works without TINYPBRT_ENABLE_LOAD_IMAGES.
+		TPBRT_LOAD_OPTION_FLAG_GENERATE_TEXTURE_IMAGES	  = 1u << 25,
+		/// @brief All flags known by this version of the library.
+		TPBRT_LOAD_OPTION_FLAG_ALL						  = (1u << 26) - 1u,
+	} tpbrt_load_option_flag_t;
+
+	/**
+	 * @brief Callback choosing the resolution of the image of a texture in tpbrt_scene_texture_images_t.
+	 * @param user_data tpbrt_load_options_t::texture_image_user_data.
+	 * @param textures Textures of the scene (inputs of a texture have smaller indices).
+	 * @param texture_idx Index of the texture.
+	 * @param width In: resolution chosen by the rules of tpbrt_load_options_t::texture_image_width, out: the width.
+	 * @param height In: resolution chosen by the rules, out: the height.
+	 * @return TPBRT_FALSE when the texture should get no image (a width or height of 0 means the same).
+	 * @ingroup load-options-public
+	 */
+	typedef tpbrt_bool_t (*tpbrt_texture_image_resolution_t)(void* user_data, const tpbrt_textures_list_t* textures,
+	  tpbrt_size_t texture_idx, tpbrt_uint_t* width, tpbrt_uint_t* height);
+
+	/**
+	 * @brief Options for loading a scene.
+	 * @details Initialize with TPBRT_LOAD_OPTIONS_INIT. Every field equal to 0 means the default value. New fields are only
+	 * appended at the end, size tells the library which fields the caller knows (the others get their default values).
+	 *
+	 * The u and v segments follow the parameterization of pbrt-v4: u goes around the z axis (phi, up to phimax), v goes
+	 * along the height of a cylinder (zmin to zmax), from the outer to the inner radius of a disk and from zmin to zmax of
+	 * a sphere (theta). Segments are counted over the covered range, so a half sphere with 16 v segments gets 16 rows.
+	 * @ingroup load-options-public
+	 */
+	typedef struct tpbrt_load_options_t {
+		/// @brief Size of the structure in bytes (sizeof(tpbrt_load_options_t)), set by TPBRT_LOAD_OPTIONS_INIT.
+		tpbrt_uint_t size;
+		/// @brief Combination of tpbrt_load_option_flag_t values.
+		tpbrt_load_option_flags_t flags;
+		/// @brief Segments along every cubic Bezier segment of a converted curve, at least 1 (0 = 2^splitdepth of the
+		/// curve, the number of pieces pbrt-v4 splits it into, 8 by default).
+		tpbrt_uint_t curve_segments;
+		/// @brief Segments across a converted "ribbon" curve or around a tube made from a "flat" or "cylinder" curve, at
+		/// least 1 (0 = 1 for a ribbon, 6 for a tube; a tube gets at least 3).
+		tpbrt_uint_t curve_width_segments;
+		/// @brief Segments around the axis of a converted cylinder, at least 3 (0 = 32).
+		tpbrt_uint_t cylinder_u_segments;
+		/// @brief Segments along the height of a converted cylinder, at least 1 (0 = 1).
+		tpbrt_uint_t cylinder_v_segments;
+		/// @brief Segments around the center of a converted disk, at least 3 (0 = 32).
+		tpbrt_uint_t disk_u_segments;
+		/// @brief Rings between the outer and the inner radius of a converted disk, at least 1 (0 = 1).
+		tpbrt_uint_t disk_v_segments;
+		/// @brief Segments around the axis of a converted sphere, at least 3 (0 = 32).
+		tpbrt_uint_t sphere_u_segments;
+		/// @brief Segments from zmin to zmax of a converted sphere, at least 2 (0 = 16).
+		tpbrt_uint_t sphere_v_segments;
+		/// @brief Custom allocator, TPBRT_NULL for malloc/realloc/free. See tpbrt_allocator_t.
+		const tpbrt_allocator_t* allocator;
+		/// @brief Width of the images of procedural textures (0 = 512). Constant textures get 1 x 1, image maps the
+		/// resolution of the file times "uscale" and "vscale", "mix" and "scale" the largest resolution of their inputs.
+		tpbrt_uint_t texture_image_width;
+		/// @brief Height of the images of procedural textures (0 = 512), see texture_image_width.
+		tpbrt_uint_t texture_image_height;
+		/// @brief Optional callback changing the resolution of every texture image (TPBRT_NULL keeps the rules of
+		/// texture_image_width). Resolutions are limited to TPBRT_TEXTURE_IMAGE_MAX_SIZE on every side.
+		tpbrt_texture_image_resolution_t texture_image_resolution;
+		/// @brief Passed to texture_image_resolution.
+		void* texture_image_user_data;
+	} tpbrt_load_options_t;
+
+/**
+ * @brief Largest width and height of an image in tpbrt_scene_texture_images_t: larger values in the options are
+ * TPBRT_ERROR_INVALID_LOAD_OPTIONS, larger results of tpbrt_load_options_t::texture_image_resolution are clamped.
+ * @ingroup load-options-public
+ */
+#define TPBRT_TEXTURE_IMAGE_MAX_SIZE 16384u
+
+	/**
+	 * @brief Initializer of tpbrt_load_options_t with default values.
+	 * @ingroup load-options-public
+	 */
+	/**
+	 * @brief Returns the load option flags this build of the library supports: TPBRT_LOAD_OPTION_FLAG_ALL without
+	 * TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES and TPBRT_LOAD_OPTION_FLAG_APPLY_IMAGE_TEXTURE_PARAMS when it was built without
+	 * TINYPBRT_ENABLE_LOAD_IMAGES. Other flags fail with TPBRT_ERROR_FEATURE_DISABLED.
+	 * @return Supported flags.
+	 * @ingroup load-options-public
+	 */
+	TPBRT_API tpbrt_load_option_flags_t tpbrt_supported_load_option_flags(void);
+
+#define TPBRT_LOAD_OPTIONS_INIT       \
+	{                                 \
+		sizeof(tpbrt_load_options_t), \
+		TPBRT_LOAD_OPTION_FLAG_NONE,  \
+		0u,                           \
+		0u,                           \
+		0u,                           \
+		0u,                           \
+		0u,                           \
+		0u,                           \
+		0u,                           \
+		0u,                           \
+		TPBRT_NULL,                   \
+		0u,                           \
+		0u,                           \
+		TPBRT_NULL,                   \
+		TPBRT_NULL,                   \
+	}
+
+#ifdef __cplusplus
+}
+#endif
+#endif // _TINYPBRT_LOAD_OPTIONS_H_

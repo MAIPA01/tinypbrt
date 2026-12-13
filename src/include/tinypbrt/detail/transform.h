@@ -4,8 +4,8 @@
 
 #include <tinypbrt/detail/fwd.h>
 
-#include <tinypbrt/detail/error.h>
 #include <tinypbrt/detail/math.h>
+#include <tinypbrt/detail/result.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -52,10 +52,10 @@ extern "C" {
 	 * @param transforms List of transforms in which transform given by handle should be.
 	 * @param handle Handle to transform.
 	 * @param transform Pointer in which pointer to transform will be stored (if not found this will be TPBRT_NULL).
-	 * @return Returns error code (most possible TPBRT_ERROR_NOT_FOUND, TPBRT_ERROR_NONE).
+	 * @return Returns error code (most possible TPBRT_ERROR_NOT_FOUND).
 	 * @ingroup transform-public
 	 */
-	TPBRT_API tpbrt_error_t tpbrt_get_transform(const tpbrt_transforms_list_t* transforms, tpbrt_transform_handle_t handle,
+	TPBRT_API tpbrt_result_t tpbrt_get_transform(const tpbrt_transforms_list_t* transforms, tpbrt_transform_handle_t handle,
 	  const tpbrt_mat4_t** transform);
 
 #ifdef __cplusplus

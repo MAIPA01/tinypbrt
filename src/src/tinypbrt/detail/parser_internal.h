@@ -4,9 +4,8 @@
 
 #include <tinypbrt/detail/fwd_internal.h>
 
-#include <tinypbrt/detail/error.h>
-
 #include <tinypbrt/detail/param_internal.h>
+#include <tinypbrt/detail/result.h>
 #include <tinypbrt/detail/token_internal.h>
 #include <tinypbrt/detail/tokenizer_internal.h>
 
@@ -154,6 +153,10 @@ extern "C" {
 	typedef struct tpbrt_parser_t {
 		/// @brief Tokenizer data.
 		tpbrt_tokenizer_t tokenizer;
+		/// @brief TPBRT_TRUE to skip unknown directives (a capitalized word) with their arguments instead of an error.
+		tpbrt_bool_t ignore_unknown_directives;
+		/// @brief TPBRT_TRUE to skip parameters of unknown type instead of an error.
+		tpbrt_bool_t ignore_unknown_parameters;
 	} tpbrt_parser_t;
 
 	/**
@@ -167,19 +170,19 @@ extern "C" {
 	 * @brief Initializes parser.
 	 * @param parser Parser data.
 	 * @param str String to parse.
-	 * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NONE)
+	 * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER)
 	 * @ingroup parser-private
 	 */
-	tpbrt_error_t tpbrt_parser_init(tpbrt_parser_t* parser, tpbrt_string_t str);
+	tpbrt_result_t tpbrt_parser_init(tpbrt_parser_t* parser, tpbrt_string_t str);
 
 	/**
 	 * @brief Returns next parsed element.
 	 * @param parser Parser data.
 	 * @param out_element Output element data.
-	 * @return Error code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_INVALID_DIRECTIVE, TPBRT_ERROR_NONE).
+	 * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_INVALID_DIRECTIVE).
 	 * @ingroup parser-private
 	 */
-	tpbrt_error_t tpbrt_parser_next(tpbrt_parser_t* parser, tpbrt_element_t* out_element);
+	tpbrt_result_t tpbrt_parser_next(tpbrt_parser_t* parser, tpbrt_element_t* out_element);
 
 #ifdef __cplusplus
 }

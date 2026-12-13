@@ -107,5 +107,18 @@ if (TINYPBRT_ENABLE_CLANG_TIDY)
     foreach(EXAMPLE ${TINYPBRT_EXAMPLES})
         enable_clang_tidy(TARGET ${PROJECT_NAME}-example-${EXAMPLE} GROUP examples)
     endforeach()
+
+    if (TARGET tinypbrt_cpp)
+        foreach(EXAMPLE ${TINYPBRT_CPP_EXAMPLES})
+            enable_clang_tidy(
+                    TARGET ${PROJECT_NAME}-cpp-example-${EXAMPLE}
+                    GROUP cpp-examples
+                    CONFIG "${CMAKE_CURRENT_SOURCE_DIR}/cpp/.clang-tidy"
+                    CXX_STANDARD c++20
+                    HEADER_FILTER "^${CMAKE_CURRENT_SOURCE_DIR}[\\\\\/\\\\].*"
+                    EXCLUDE_HEADER_FILTER "^${PROJECT_SOURCE_DIR}[\\\\\/\\\\]third_party[\\\\\/\\\\].*"
+            )
+        endforeach()
+    endif()
 endif()
 # endregion

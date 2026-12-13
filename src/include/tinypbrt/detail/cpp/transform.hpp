@@ -18,21 +18,6 @@ namespace tpbrt {
 	 */
 
 	/**
-	 * @brief C++ wrapper for tpbrt_transform_handle_t.
-	 * @ingroup transform-cpp-public
-	 */
-	struct transform_handle : detail::wrapper<transform_handle, tpbrt_transform_handle_t> {
-		/// @brief Default wrapper constructor.
-		using wrapper::wrapper;
-
-		/// @brief Returns transform_idx value.
-		[[nodiscard]] constexpr transform_idx_t transform_idx() const noexcept { return _native->transform_idx; }
-
-		/// @brief Conversion to tuple.
-		[[nodiscard]] constexpr auto reflect() const noexcept { return std::make_tuple(transform_idx()); }
-	};
-
-	/**
 	 * @brief C++ wrapper for tpbrt_transform_animated_t.
 	 * @ingroup transform-cpp-public
 	 */
@@ -53,7 +38,7 @@ namespace tpbrt {
 	/**
 	 * @brief C++ wrapper for tpbrt_transforms_list_t.
 	 * @details Index access (operator[], at(size_t), iteration) works as in tpbrt::array, at(handle) use
-	 * the C lookups and return error::NOT_FOUND (or the C error code) when there is no such transform.
+	 * the C lookups and return result::NotFound (or the C error code) when there is no such transform.
 	 * @ingroup transform-cpp-public
 	 */
 	struct transforms_list : array<tpbrt_transforms_list_t, mat4, &tpbrt_transforms_list_t::transforms> {
@@ -67,22 +52,22 @@ namespace tpbrt {
 		using array::operator[];
 
 		/// @brief Returns transform pointed by given handle.
-		[[nodiscard]] result<element_type> at(const transform_handle handle) const noexcept {
+		[[nodiscard]] expected<element_type> at(const transform_handle handle) const noexcept {
 			return detail::find_in<element_type, tpbrt_mat4_t>(tpbrt_get_transform, _native, handle.native());
 		}
 
 		/// @brief Returns transform pointed by given handle.
-		[[nodiscard]] result<element_type> operator[](const transform_handle handle) const noexcept { return at(handle); }
+		[[nodiscard]] expected<element_type> operator[](const transform_handle handle) const noexcept { return at(handle); }
 	};
 
 	/**
 	 * @brief Returns transform to which handle is provided.
 	 * @param list List of transforms in which transform given by handle should be.
 	 * @param handle Handle to transform.
-	 * @return Result with the transform or with error code (most likely error::NOT_FOUND).
+	 * @return Result with the transform or with error code (most likely result::NotFound).
 	 * @ingroup transform-cpp-public
 	 */
-	[[nodiscard]] inline result<mat4> get_transform(const transforms_list list, const transform_handle handle) noexcept {
+	[[nodiscard]] inline expected<mat4> get_transform(const transforms_list list, const transform_handle handle) noexcept {
 		return list.at(handle);
 	}
 } // namespace tpbrt

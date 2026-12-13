@@ -21,13 +21,13 @@ namespace tpbrt {
 	 */
 	enum class film_type : uchar_t {
 		/// @copybrief TPBRT_FILM_TYPE_RGB
-		RGB		 = TPBRT_FILM_TYPE_RGB,
+		Rgb		 = TPBRT_FILM_TYPE_RGB,
 		/// @copybrief TPBRT_FILM_TYPE_GBUFFER
-		GBUFFER	 = TPBRT_FILM_TYPE_GBUFFER,
+		Gbuffer	 = TPBRT_FILM_TYPE_GBUFFER,
 		/// @copybrief TPBRT_FILM_TYPE_SPECTRAL
-		SPECTRAL = TPBRT_FILM_TYPE_SPECTRAL,
+		Spectral = TPBRT_FILM_TYPE_SPECTRAL,
 		/// @copybrief TPBRT_FILM_TYPE_MAX_NUM
-		MAX_NUM	 = TPBRT_FILM_TYPE_MAX_NUM,
+		MaxNum	 = TPBRT_FILM_TYPE_MAX_NUM,
 	};
 
 	/**
@@ -39,10 +39,10 @@ namespace tpbrt {
 	[[nodiscard]] constexpr std::string_view to_string(const film_type type) noexcept {
 		using enum film_type;
 			switch (type) {
-			case RGB:	   return "rgb";
-			case GBUFFER:  return "gbuffer";
-			case SPECTRAL: return "spectral";
-			case MAX_NUM:  return "maxnum";
+			case Rgb:	   return "rgb";
+			case Gbuffer:  return "gbuffer";
+			case Spectral: return "spectral";
+			case MaxNum:   return "maxnum";
 			default:	   return "UNKNOWN";
 			}
 	}
@@ -91,43 +91,43 @@ namespace tpbrt {
 	 */
 	enum class film_sensor : uchar_t {
 		/// @copybrief TPBRT_FILM_SENSOR_CIE_1931
-		CIE_1931			= TPBRT_FILM_SENSOR_CIE_1931,
+		Cie1931			 = TPBRT_FILM_SENSOR_CIE_1931,
 		/// @copybrief TPBRT_FILM_SENSOR_CANON_EOS_100D
-		CANON_EOS_100D		= TPBRT_FILM_SENSOR_CANON_EOS_100D,
+		CanonEos100d	 = TPBRT_FILM_SENSOR_CANON_EOS_100D,
 		/// @copybrief TPBRT_FILM_SENSOR_CANON_EOS_1DX_MKII
-		CANON_EOS_1DX_MKII	= TPBRT_FILM_SENSOR_CANON_EOS_1DX_MKII,
+		CanonEos1dxMkii	 = TPBRT_FILM_SENSOR_CANON_EOS_1DX_MKII,
 		/// @copybrief TPBRT_FILM_SENSOR_CANON_EOS_200D
-		CANON_EOS_200D		= TPBRT_FILM_SENSOR_CANON_EOS_200D,
+		CanonEos200d	 = TPBRT_FILM_SENSOR_CANON_EOS_200D,
 		/// @copybrief TPBRT_FILM_SENSOR_CANON_EOS_200D_MKII
-		CANON_EOS_200D_MKII = TPBRT_FILM_SENSOR_CANON_EOS_200D_MKII,
+		CanonEos200dMkii = TPBRT_FILM_SENSOR_CANON_EOS_200D_MKII,
 		/// @copybrief TPBRT_FILM_SENSOR_CANON_EOS_5D
-		CANON_EOS_5D		= TPBRT_FILM_SENSOR_CANON_EOS_5D,
+		CanonEos5d		 = TPBRT_FILM_SENSOR_CANON_EOS_5D,
 		/// @copybrief TPBRT_FILM_SENSOR_CANON_EOS_5D_MKII
-		CANON_EOS_5D_MKII	= TPBRT_FILM_SENSOR_CANON_EOS_5D_MKII,
+		CanonEos5dMkii	 = TPBRT_FILM_SENSOR_CANON_EOS_5D_MKII,
 		/// @copybrief TPBRT_FILM_SENSOR_CANON_EOS_5D_MKIII
-		CANON_EOS_5D_MKIII	= TPBRT_FILM_SENSOR_CANON_EOS_5D_MKIII,
+		CanonEos5dMkiii	 = TPBRT_FILM_SENSOR_CANON_EOS_5D_MKIII,
 		/// @copybrief TPBRT_FILM_SENSOR_CANON_EOS_5D_MKIV
-		CANON_EOS_5D_MKIV	= TPBRT_FILM_SENSOR_CANON_EOS_5D_MKIV,
+		CanonEos5dMkiv	 = TPBRT_FILM_SENSOR_CANON_EOS_5D_MKIV,
 		/// @copybrief TPBRT_FILM_SENSOR_CANON_EOS_5DS
-		CANON_EOS_5DS		= TPBRT_FILM_SENSOR_CANON_EOS_5DS,
+		CanonEos5ds		 = TPBRT_FILM_SENSOR_CANON_EOS_5DS,
 		/// @copybrief TPBRT_FILM_SENSOR_CANON_EOS_M
-		CANON_EOS_M			= TPBRT_FILM_SENSOR_CANON_EOS_M,
+		CanonEosM		 = TPBRT_FILM_SENSOR_CANON_EOS_M,
 		/// @copybrief TPBRT_FILM_SENSOR_HASSELBLAD_L1D_20C
-		HASSELBLAD_L1D_20C	= TPBRT_FILM_SENSOR_HASSELBLAD_L1D_20C,
+		HasselbladL1d20c = TPBRT_FILM_SENSOR_HASSELBLAD_L1D_20C,
 		/// @copybrief TPBRT_FILM_SENSOR_NIKON_D810
-		NIKON_D810			= TPBRT_FILM_SENSOR_NIKON_D810,
+		NikonD810		 = TPBRT_FILM_SENSOR_NIKON_D810,
 		/// @copybrief TPBRT_FILM_SENSOR_NIKON_D850
-		NIKON_D850			= TPBRT_FILM_SENSOR_NIKON_D850,
+		NikonD850		 = TPBRT_FILM_SENSOR_NIKON_D850,
 		/// @copybrief TPBRT_FILM_SENSOR_SONY_ILCE_6400
-		SONY_ILCE_6400		= TPBRT_FILM_SENSOR_SONY_ILCE_6400,
+		SonyIlce6400	 = TPBRT_FILM_SENSOR_SONY_ILCE_6400,
 		/// @copybrief TPBRT_FILM_SENSOR_SONY_ILCE_7M3
-		SONY_ILCE_7M3		= TPBRT_FILM_SENSOR_SONY_ILCE_7M3,
+		SonyIlce7m3		 = TPBRT_FILM_SENSOR_SONY_ILCE_7M3,
 		/// @copybrief TPBRT_FILM_SENSOR_SONY_ILCE_7RM3
-		SONY_ILCE_7RM3		= TPBRT_FILM_SENSOR_SONY_ILCE_7RM3,
+		SonyIlce7rm3	 = TPBRT_FILM_SENSOR_SONY_ILCE_7RM3,
 		/// @copybrief TPBRT_FILM_SENSOR_SONY_ILCE_9
-		SONY_ILCE_9			= TPBRT_FILM_SENSOR_SONY_ILCE_9,
+		SonyIlce9		 = TPBRT_FILM_SENSOR_SONY_ILCE_9,
 		/// @copybrief TPBRT_FILM_SENSOR_MAX_NUM
-		MAX_NUM				= TPBRT_FILM_SENSOR_MAX_NUM,
+		MaxNum			 = TPBRT_FILM_SENSOR_MAX_NUM,
 	};
 
 	/**
@@ -139,26 +139,26 @@ namespace tpbrt {
 	[[nodiscard]] constexpr std::string_view to_string(const film_sensor type) noexcept {
 		using enum film_sensor;
 			switch (type) {
-			case CIE_1931:			  return "cie1931";
-			case CANON_EOS_100D:	  return "canon_eos_100d";
-			case CANON_EOS_1DX_MKII:  return "canon_eos_1dx_mkii";
-			case CANON_EOS_200D:	  return "canon_eos_200d";
-			case CANON_EOS_200D_MKII: return "canon_eos_200d_mkii";
-			case CANON_EOS_5D:		  return "canon_eos_5d";
-			case CANON_EOS_5D_MKII:	  return "canon_eos_5d_mkii";
-			case CANON_EOS_5D_MKIII:  return "canon_eos_5d_mkiii";
-			case CANON_EOS_5D_MKIV:	  return "canon_eos_5d_mkiv";
-			case CANON_EOS_5DS:		  return "canon_eos_5ds";
-			case CANON_EOS_M:		  return "canon_eos_m";
-			case HASSELBLAD_L1D_20C:  return "hasselblad_l1d_20c";
-			case NIKON_D810:		  return "nikon_d810";
-			case NIKON_D850:		  return "nikon_d850";
-			case SONY_ILCE_6400:	  return "sony_ilce_6400";
-			case SONY_ILCE_7M3:		  return "sony_ilce_7m3";
-			case SONY_ILCE_7RM3:	  return "sony_ilce_7rm3";
-			case SONY_ILCE_9:		  return "sony_ilce_9";
-			case MAX_NUM:			  return "maxnum";
-			default:				  return "UNKNOWN";
+			case Cie1931:		   return "cie1931";
+			case CanonEos100d:	   return "canon_eos_100d";
+			case CanonEos1dxMkii:  return "canon_eos_1dx_mkii";
+			case CanonEos200d:	   return "canon_eos_200d";
+			case CanonEos200dMkii: return "canon_eos_200d_mkii";
+			case CanonEos5d:	   return "canon_eos_5d";
+			case CanonEos5dMkii:   return "canon_eos_5d_mkii";
+			case CanonEos5dMkiii:  return "canon_eos_5d_mkiii";
+			case CanonEos5dMkiv:   return "canon_eos_5d_mkiv";
+			case CanonEos5ds:	   return "canon_eos_5ds";
+			case CanonEosM:		   return "canon_eos_m";
+			case HasselbladL1d20c: return "hasselblad_l1d_20c";
+			case NikonD810:		   return "nikon_d810";
+			case NikonD850:		   return "nikon_d850";
+			case SonyIlce6400:	   return "sony_ilce_6400";
+			case SonyIlce7m3:	   return "sony_ilce_7m3";
+			case SonyIlce7rm3:	   return "sony_ilce_7rm3";
+			case SonyIlce9:		   return "sony_ilce_9";
+			case MaxNum:		   return "maxnum";
+			default:			   return "UNKNOWN";
 			}
 	}
 
@@ -214,10 +214,10 @@ namespace tpbrt {
 		[[nodiscard]] constexpr film_type type() const noexcept { return static_cast<film_type>(_native->type); }
 
 		/// @brief Returns true if type is gbuffer.
-		[[nodiscard]] constexpr bool_t is_gbuffer() const noexcept { return type() == film_type::GBUFFER; }
+		[[nodiscard]] constexpr bool_t is_gbuffer() const noexcept { return type() == film_type::Gbuffer; }
 
 		/// @brief Returns true if type is spectral.
-		[[nodiscard]] constexpr bool_t is_spectral() const noexcept { return type() == film_type::SPECTRAL; }
+		[[nodiscard]] constexpr bool_t is_spectral() const noexcept { return type() == film_type::Spectral; }
 
 		/// @brief Returns film parameters as gbuffer.
 		[[nodiscard]] constexpr std::optional<film_gbuffer_params> as_gbuffer() const noexcept {
@@ -235,9 +235,9 @@ namespace tpbrt {
 		[[nodiscard]] constexpr variant_type to_variant() const noexcept {
 			using enum film_type;
 				switch (type()) {
-				case GBUFFER:  return _native->as.gbuffer;
-				case SPECTRAL: return _native->as.spectral;
-				case MAX_NUM:  [[fallthrough]];
+				case Gbuffer:  return _native->as.gbuffer;
+				case Spectral: return _native->as.spectral;
+				case MaxNum:   [[fallthrough]];
 				default:	   break;
 				}
 			return std::nullopt;

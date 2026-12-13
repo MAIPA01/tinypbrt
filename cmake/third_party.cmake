@@ -3,13 +3,29 @@ set(DOWNLOAD_BENCHMARK ${TINYPBRT_BUILD_BENCHMARK})
 
 # GTEST
 if(DOWNLOAD_GTEST)
-    CPMAddPackage("gh:google/googletest#v1.17.0")
+    # INSTALL_GTEST OFF: cmake --install installs only tinypbrt (and mstd and fmt of the C++ wrapper)
+    CPMAddPackage(
+        NAME googletest
+        GITHUB_REPOSITORY google/googletest
+        GIT_TAG v1.17.0
+        OPTIONS "INSTALL_GTEST OFF"
+    )
+
+    if (CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+        include(CheckCXXCompilerFlag)
+        check_cxx_compiler_flag(-Wno-character-conversion TINYPBRT_HAS_NO_CHARACTER_CONVERSION)
+    endif()
 
     foreach(GTEST_TARGET gtest gtest_main gmock gmock_main)
         if (TARGET ${GTEST_TARGET})
             get_target_property(GTEST_TARGET_IMPORTED ${GTEST_TARGET} IMPORTED)
             if (NOT GTEST_TARGET_IMPORTED)
                 tinypbrt_enable_sanitizers(${GTEST_TARGET})
+                # googletest 1.17.0 converts char8_t to char32_t (google/googletest#4762), clang 21+ warns about it and
+                # googletest builds itself with -WX under clang-cl
+                if (TINYPBRT_HAS_NO_CHARACTER_CONVERSION)
+                    target_compile_options(${GTEST_TARGET} PRIVATE -Wno-character-conversion)
+                endif()
             endif()
         endif()
     endforeach()
