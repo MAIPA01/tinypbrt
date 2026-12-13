@@ -766,7 +766,8 @@ packages and the licenses. Like fmt in the package of mstd, mstd and fmt are not
 first and builds tinypbrt with `TINYPBRT_MSTD_EXTERNAL=ON`, install mstd next to the package to use it. Every
 package is checked by building [`tests/install`](tests/install) against it (with `import tinypbrt;` on Linux and
 Windows; Apple Clang has no `clang-scan-deps` for modules); point `CMAKE_PREFIX_PATH` at the unpacked directory and at
-mstd to use it.
+mstd to use it. The packages are built by [`.github/workflows/package.yml`](.github/workflows/package.yml), which CI also
+runs for every pull request, so a tag only publishes packages that were already built and checked.
 
 ## Examples
 
@@ -842,8 +843,8 @@ moves of `tpbrt::scene`, and that whole example scenes read through the wrapper 
 
 GitHub Actions (`.github/workflows/ci.yml`) check every pull request: clang-format; Debug and Release builds with the
 tests on GCC, Clang, Apple Clang, MSVC and clang-cl in C++20 and C++23 (and a shared library on GCC and MSVC); the
-module on Clang, MSVC and GCC 15; installation (with and without the module); clang-tidy; sanitizers (GCC and Clang)
-and the benchmarks (results as an artifact). Documentation and coverage are built by `.github/workflows/pages.yml`,
+module on Clang, MSVC and GCC 15; installation (with and without the module); the release packages for Linux, Windows
+and macOS; clang-tidy; sanitizers (GCC and Clang) and the benchmarks (results as an artifact). Documentation and coverage are built by `.github/workflows/pages.yml`,
 releases by `.github/workflows/release.yml` ([details](#releases)).
 
 ## Benchmarks

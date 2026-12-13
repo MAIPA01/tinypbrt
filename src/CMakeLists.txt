@@ -164,6 +164,9 @@ function(tinypbrt_configure_cpp_library TARGET C_LIBRARY)
     target_compile_definitions(${TARGET} ${CPP_TARGET_SCOPE}
             $<$<BOOL:${TINYPBRT_DISABLE_ASSERT_ON_RELEASE}>:TPBRT_DISABLE_ASSERT_ON_RELEASE>
     )
+    # tpbrt_assert and the asserts of mstd use __VA_OPT__, MSVC has it only with its conforming preprocessor: every program
+    # using the wrapper needs it (the installed mstd::mstd does not ask for it)
+    target_compile_options(${TARGET} ${CPP_TARGET_SCOPE} $<$<COMPILE_LANG_AND_ID:CXX,MSVC>:/Zc:preprocessor>)
     # the installed tinypbrt_cpp links mstd in tinypbrt_cppConfig.cmake (installed with tinypbrt or separately)
     target_link_libraries(${TARGET} ${CPP_TARGET_SCOPE} $<BUILD_INTERFACE:mstd::mstd>)
 

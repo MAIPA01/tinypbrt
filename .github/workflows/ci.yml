@@ -173,6 +173,10 @@ jobs:
           cmake --build build-install-test
           ctest --test-dir build-install-test --output-on-failure
 
+  # the packages of a release, built and used like after a tag (Release publishes the same build)
+  package:
+    uses: ./.github/workflows/package.yml
+
   clang-tidy:
     runs-on: ubuntu-24.04
     steps:
