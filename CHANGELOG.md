@@ -14,8 +14,9 @@ increased.
 - C++ wrapper: `tpbrt::result<T>` → `tpbrt::expected<T>`; every handle is `tpbrt::handle<T>` with `idx()` and `is_valid()`
   (instead of `material_idx()`, ...); `texture_noise_params` became `texture_fbm_params`, `texture_wrinkled_params`
   and `texture_windy_params`; `tpbrt::byte_t` is `std::byte`; `operator==` returns `bool`.
-- C++ wrapper requires [mstd](https://github.com/MAIPA01/mstd) 2.1.0 (with {fmt} 12.1.0, downloaded by CMake and
-  installed together with tinypbrt).
+- C++ wrapper requires [mstd](https://github.com/MAIPA01/mstd) 2.1.0 (with {fmt} 12.1.0): downloaded by CMake and installed
+  with tinypbrt, or an installed one (`TINYPBRT_MSTD_EXTERNAL`); an installed tinypbrt finds it with
+  `find_dependency(mstd)`.
 
 ### Added
 
@@ -34,6 +35,7 @@ increased.
   `tpbrt::array` over a pointer and a count or owning its elements, asserts (`tpbrt_assert`,
   `TINYPBRT_DISABLE_ASSERT_ON_RELEASE`).
 - C++23 (detected automatically, the API is the same) and the C++20 module `import tinypbrt;`
-  (`TINYPBRT_BUILD_MODULES`, `tinypbrt::modules`).
+  (`TINYPBRT_BUILD_MODULES` or `find_package(tinypbrt_cpp COMPONENTS modules)`, `tinypbrt::modules`).
 - GitHub Actions: CI on GCC, Clang, Apple Clang, MSVC and clang-cl in C++20 and C++23, modules, installation, clang-tidy
-  23, clang-format 23, sanitizers, benchmarks; releases with packages for Linux, Windows and macOS for every `vX.Y.Z` tag.
+  23, clang-format 23, sanitizers, benchmarks; releases with packages for Linux, Windows and macOS (the C library, the
+  headers and the interface of the module) for every `vX.Y.Z` tag.

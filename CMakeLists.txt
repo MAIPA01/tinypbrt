@@ -24,6 +24,8 @@ set(TINYPBRT_SANITIZERS "address;undefined" CACHE STRING "Sanitizers used when T
 option(TINYPBRT_INSTALL 					"Enables installation of this project"						${PROJECT_IS_TOP_LEVEL})
 option(TINYPBRT_INSTALL_TEST				"This is only to test if installation of tinypbrt works" 	OFF)
 
+option(TINYPBRT_MSTD_EXTERNAL 			"Use an installed mstd (find_package) instead of downloading it, it is not installed with tinypbrt then" 	OFF)
+
 option(TINYPBRT_DISABLE_ASSERT_ON_RELEASE 		"Turns the asserts of the C++ wrapper into (void)0 in release builds (NDEBUG)" 	OFF)
 
 option(TINYPBRT_SYNC_VERSION 				"Write PROJECT_VERSION into README.md and examples/cpm_project when configuring" 	${PROJECT_IS_TOP_LEVEL})

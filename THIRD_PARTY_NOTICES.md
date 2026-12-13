@@ -32,7 +32,7 @@ original licenses.
 ## tinyexr
 
 - Project: https://github.com/syoyo/tinyexr (v3.4.0, the pure C11 library; downloaded by CMake unless
-  `TINYPBRT_USE_EXTERNAL_TINYEXR=ON`)
+  `TINYPBRT_TINYEXR_EXTERNAL=ON`)
 - Copyright (C) 2014 - Present, Syoyo Fujita and many contributors
 - License: BSD 3-Clause License - [licenses/tinyexr-LICENSE.txt](licenses/tinyexr-LICENSE.txt). Parts of its DEFLATE
   code come from fpnge (Copyright 2021 Google LLC, Apache License 2.0, full text in

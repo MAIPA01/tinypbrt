@@ -2,17 +2,17 @@
 # stb_image for PNG, JPEG, TGA, BMP, HDR, ... and tinyexr (v3, pure C11) for EXR; PFM is read by tinypbrt itself. Without
 # the option none of it is compiled. Both libraries are downloaded with CPM by default and compiled into
 # tinypbrt with the allocator of the scene, or taken from the parent project:
-#   TINYPBRT_USE_EXTERNAL_STB_IMAGE  stb_image.h found with find_path (hint: TINYPBRT_STB_IMAGE_INCLUDE_DIR); tinypbrt
+#   TINYPBRT_STB_IMAGE_EXTERNAL      stb_image.h found with find_path (hint: TINYPBRT_STB_IMAGE_INCLUDE_DIR); tinypbrt
 #                                    compiles it with STB_IMAGE_STATIC, so another copy in the program does not clash.
-#   TINYPBRT_USE_EXTERNAL_TINYEXR    a target of tinyexr v3 (the exr.h API) in TINYPBRT_TINYEXR_TARGET, optionally from
+#   TINYPBRT_TINYEXR_EXTERNAL        a target of tinyexr v3 (the exr.h API) in TINYPBRT_TINYEXR_TARGET, optionally from
 #                                    find_package(${TINYPBRT_TINYEXR_PACKAGE} CONFIG). exr.h comes from the target, or
 #                                    from TINYPBRT_TINYEXR_INCLUDE_DIR.
 # The functions of tinyexr have C names (exr_*): a static tinypbrt with the built-in tinyexr cannot be linked with
-# another tinyexr v3, use TINYPBRT_USE_EXTERNAL_TINYEXR then (a shared tinypbrt hides it).
+# another tinyexr v3, use TINYPBRT_TINYEXR_EXTERNAL then (a shared tinypbrt hides it).
 
 option(TINYPBRT_ENABLE_LOAD_IMAGES      "Read images of the scene with stb_image and tinyexr (TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES)" OFF)
-option(TINYPBRT_USE_EXTERNAL_STB_IMAGE  "Use stb_image.h from the system or the parent project instead of downloading it"   OFF)
-option(TINYPBRT_USE_EXTERNAL_TINYEXR    "Use a tinyexr v3 target from the parent project instead of downloading tinyexr"   OFF)
+option(TINYPBRT_STB_IMAGE_EXTERNAL      "Use stb_image.h from the system or the parent project instead of downloading it"   OFF)
+option(TINYPBRT_TINYEXR_EXTERNAL        "Use a tinyexr v3 target from the parent project instead of downloading tinyexr"   OFF)
 
 set(TINYPBRT_STB_IMAGE_GIT_TAG  "6b5799bae8a1fe3792691ef4b72ae26434c3e799" CACHE STRING "Commit of nothings/stb downloaded for stb_image (v2.34)")
 # not a cache variable: the glue is written for this version (the pure C11 library, 3.x)
@@ -31,7 +31,7 @@ if (NOT TINYPBRT_ENABLE_LOAD_IMAGES)
 endif()
 
 # region STB_IMAGE
-if (TINYPBRT_USE_EXTERNAL_STB_IMAGE)
+if (TINYPBRT_STB_IMAGE_EXTERNAL)
     find_path(TINYPBRT_STB_IMAGE_INCLUDE_DIR stb_image.h PATH_SUFFIXES stb REQUIRED)
 else()
     CPMAddPackage(
@@ -45,12 +45,12 @@ endif()
 # endregion
 
 # region TINYEXR
-if (TINYPBRT_USE_EXTERNAL_TINYEXR)
+if (TINYPBRT_TINYEXR_EXTERNAL)
     if (TINYPBRT_TINYEXR_PACKAGE)
         find_package(${TINYPBRT_TINYEXR_PACKAGE} CONFIG REQUIRED)
     endif()
     if (NOT TINYPBRT_TINYEXR_TARGET OR NOT TARGET ${TINYPBRT_TINYEXR_TARGET})
-        message(FATAL_ERROR "tinypbrt: TINYPBRT_USE_EXTERNAL_TINYEXR is ON but TINYPBRT_TINYEXR_TARGET "
+        message(FATAL_ERROR "tinypbrt: TINYPBRT_TINYEXR_EXTERNAL is ON but TINYPBRT_TINYEXR_TARGET "
                             "('${TINYPBRT_TINYEXR_TARGET}') is not a target")
     endif()
     get_target_property(TINYPBRT_TINYEXR_TARGET_INCLUDES ${TINYPBRT_TINYEXR_TARGET} INTERFACE_INCLUDE_DIRECTORIES)
@@ -92,7 +92,7 @@ set(TINYPBRT_LOAD_IMAGES_QUIET_SOURCES ${TINYPBRT_LOAD_IMAGES_DIR}/image_decode_
 
 # licenses of the code compiled into the library, installed next to the license of tinypbrt
 set(TINYPBRT_LOAD_IMAGES_LICENSES ${PROJECT_SOURCE_DIR}/licenses/stb-LICENSE.txt)
-if (NOT TINYPBRT_USE_EXTERNAL_TINYEXR)
+if (NOT TINYPBRT_TINYEXR_EXTERNAL)
     list(APPEND TINYPBRT_LOAD_IMAGES_LICENSES
             ${PROJECT_SOURCE_DIR}/licenses/tinyexr-LICENSE.txt
             ${PROJECT_SOURCE_DIR}/licenses/tinyexr-NOTICE.txt
@@ -124,7 +124,7 @@ function(tinypbrt_configure_load_images TARGET)
     if (TINYPBRT_TINYEXR_INCLUDE_DIR)
         target_include_directories(${TARGET} SYSTEM PRIVATE ${TINYPBRT_TINYEXR_INCLUDE_DIR})
     endif()
-    if (TINYPBRT_USE_EXTERNAL_TINYEXR)
+    if (TINYPBRT_TINYEXR_EXTERNAL)
         target_link_libraries(${TARGET} PRIVATE ${TINYPBRT_TINYEXR_TARGET})
     endif()
 endfunction()

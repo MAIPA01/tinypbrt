@@ -164,7 +164,8 @@ function(tinypbrt_configure_cpp_library TARGET C_LIBRARY)
     target_compile_definitions(${TARGET} ${CPP_TARGET_SCOPE}
             $<$<BOOL:${TINYPBRT_DISABLE_ASSERT_ON_RELEASE}>:TPBRT_DISABLE_ASSERT_ON_RELEASE>
     )
-    target_link_libraries(${TARGET} ${CPP_TARGET_SCOPE} mstd::mstd)
+    # the installed tinypbrt_cpp links mstd in tinypbrt_cppConfig.cmake (installed with tinypbrt or separately)
+    target_link_libraries(${TARGET} ${CPP_TARGET_SCOPE} $<BUILD_INTERFACE:mstd::mstd>)
 
     if (CPP_TARGET_HEADER_ONLY)
         return()
@@ -202,7 +203,6 @@ if (TINYPBRT_BUILD_CPP_WRAPPER AND TINYPBRT_BUILD_MODULES)
     )
     target_compile_features(${MODULES_TARGET_NAME} PUBLIC cxx_std_20)
     target_link_libraries(${MODULES_TARGET_NAME} PUBLIC ${CPP_TARGET_ALIAS})
-    set_target_properties(${MODULES_TARGET_NAME} PROPERTIES EXPORT_NAME modules)
     tinypbrt_configure_cpp_compile_options(${MODULES_TARGET_NAME})
 endif()
 # endregion
@@ -318,7 +318,7 @@ endif()
 if(TINYPBRT_INSTALL)
     include(CMakePackageConfigHelpers)
 
-    if (TINYPBRT_ENABLE_LOAD_IMAGES AND TINYPBRT_USE_EXTERNAL_TINYEXR AND TINYPBRT_TINYEXR_PACKAGE
+    if (TINYPBRT_ENABLE_LOAD_IMAGES AND TINYPBRT_TINYEXR_EXTERNAL AND TINYPBRT_TINYEXR_PACKAGE
             AND NOT TINYPBRT_BUILD_SHARED)
         set(TINYPBRT_CONFIG_FIND_TINYEXR TRUE)
     else()
@@ -331,25 +331,17 @@ if(TINYPBRT_INSTALL)
                 FILES_MATCHING PATTERN "${HEADER_PATTERN}"
         )
 
-        # ARGN: targets with C++ modules installed into the same package (tinypbrt::modules)
-        if (ARGN)
-            set(MODULES_INSTALL FILE_SET CXX_MODULES DESTINATION ${INSTALL_HEADERS_DIR}/${C_TARGET_NAME}/modules)
-            set(MODULES_EXPORT CXX_MODULES_DIRECTORY modules)
-        endif()
-
-        install(TARGETS ${TARGET} ${ARGN} EXPORT ${TARGET}Targets
+        install(TARGETS ${TARGET} EXPORT ${TARGET}Targets
                 RUNTIME DESTINATION bin     # .dll
                 LIBRARY DESTINATION lib     # .so / .dylib
                 ARCHIVE DESTINATION lib     # .a / .lib
                 INCLUDES DESTINATION ${INSTALL_HEADERS_DIR}
-                ${MODULES_INSTALL}
         )
 
         install(EXPORT ${TARGET}Targets
                 FILE ${TARGET}Targets.cmake
                 NAMESPACE ${NAMESPACE}
                 DESTINATION cmake
-                ${MODULES_EXPORT}
         )
 
         configure_package_config_file(
@@ -372,26 +364,23 @@ if(TINYPBRT_INSTALL)
     endfunction()
 
     # licenses: tinypbrt and the third party code and data compiled into the library (pbrt-v4 spectra, Apache-2.0; stb_image,
-    # and tinyexr with TINYPBRT_ENABLE_LOAD_IMAGES) or installed with the C++ wrapper (mstd and fmt)
-    if (TINYPBRT_BUILD_CPP_WRAPPER)
-        set(TINYPBRT_CPP_LICENSES
-                "${PROJECT_SOURCE_DIR}/licenses/mstd-LICENSE.txt"
-                "${PROJECT_SOURCE_DIR}/licenses/fmt-LICENSE.txt"
-        )
-    endif()
+    # and tinyexr with TINYPBRT_ENABLE_LOAD_IMAGES)
     install(FILES
             "${PROJECT_SOURCE_DIR}/LICENSE"
             "${PROJECT_SOURCE_DIR}/THIRD_PARTY_NOTICES.md"
             "${PROJECT_SOURCE_DIR}/licenses/pbrt-v4-LICENSE.txt"
             ${TINYPBRT_LOAD_IMAGES_LICENSES}
-            ${TINYPBRT_CPP_LICENSES}
             DESTINATION share/doc/${PROJECT_NAME}
     )
 
     tinypbrt_install_package(${C_TARGET_NAME} "*.h")
     if (TINYPBRT_BUILD_CPP_WRAPPER)
-        # MODULES_TARGET_NAME is empty without TINYPBRT_BUILD_MODULES
-        tinypbrt_install_package(${CPP_TARGET_NAME} "*.hpp" ${MODULES_TARGET_NAME})
+        tinypbrt_install_package(${CPP_TARGET_NAME} "*.hpp")
+        # the module like a header: only its interface, compiled in the project that uses it (tinypbrt_cppConfig.cmake,
+        # find_package(tinypbrt_cpp COMPONENTS modules)), so also without TINYPBRT_BUILD_MODULES
+        install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/modules/${C_TARGET_NAME}.mpp
+                DESTINATION ${INSTALL_HEADERS_DIR}/${C_TARGET_NAME}/modules
+        )
     endif()
 endif()
 # endregion

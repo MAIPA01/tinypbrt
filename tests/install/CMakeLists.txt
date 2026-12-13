@@ -1,13 +1,18 @@
 # Program built against an installed tinypbrt (find_package): the C library, the C++ wrapper and, with
-# TINYPBRT_TEST_MODULES, its module (import tinypbrt;). Used by the install job of CI:
-#   cmake -S tests/install -B build-install-test -DCMAKE_PREFIX_PATH=<prefix> [-DTINYPBRT_TEST_MODULES=ON]
+# TINYPBRT_TEST_MODULES, its module (import tinypbrt;, compiled here from the installed interface). mstd and fmt are
+# installed with tinypbrt or separately (TINYPBRT_MSTD_EXTERNAL). Used by the install job of CI and by releases:
+#   cmake -S tests/install -B build-install-test -DCMAKE_PREFIX_PATH="<prefix>;<mstd prefix>" [-DTINYPBRT_TEST_MODULES=ON]
 cmake_minimum_required(VERSION 3.30)
 project(tinypbrt-install-test LANGUAGES C CXX)
 
 option(TINYPBRT_TEST_MODULES "Build also the program using import tinypbrt;" OFF)
 
 find_package(tinypbrt REQUIRED CONFIG)
-find_package(tinypbrt_cpp REQUIRED CONFIG)
+if (TINYPBRT_TEST_MODULES)
+    find_package(tinypbrt_cpp REQUIRED CONFIG COMPONENTS modules)
+else()
+    find_package(tinypbrt_cpp REQUIRED CONFIG)
+endif()
 
 enable_testing()
 

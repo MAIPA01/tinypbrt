@@ -134,29 +134,42 @@ jobs:
       - run: ctest --test-dir build --output-on-failure
 
   install:
-    name: install test (${{ matrix.modules == 'ON' && 'with modules' || 'headers' }})
+    name: install test (${{ matrix.modules == 'ON' && 'with modules' || 'headers' }}, ${{ matrix.mstd }} mstd)
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
         modules: ["OFF", "ON"]
+        # downloaded: mstd and fmt from CPM are installed with tinypbrt; external: installed before, like for releases
+        mstd: [downloaded, external]
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y ninja-build clang-tools-18
+      - name: Install mstd and fmt
+        if: matrix.mstd == 'external'
+        run: |
+          MSTD_VERSION=$(sed -nE 's/^set\(TINYPBRT_MSTD_VERSION ([0-9.]+)\)/\1/p' cmake/mstd.cmake)
+          git clone --depth 1 --branch "v${MSTD_VERSION}" https://github.com/MAIPA01/mstd.git mstd-src
+          cmake -S mstd-src -B mstd-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=clang++-18 \
+            -DMSTD_BUILD_TESTS=OFF -DMSTD_INSTALL=ON -DMSTD_ENABLE_CLANG_FORMAT=OFF
+          cmake --build mstd-build
+          cmake --install mstd-build --prefix "${GITHUB_WORKSPACE}/deps"
+      # only the C library is compiled, the C++ wrapper and the interface of its module are installed like headers
       - name: Build and install
         run: |
           cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang-18 \
             -DCMAKE_CXX_COMPILER=clang++-18 -DCMAKE_CXX_STANDARD=20 ${{ env.COMMON_OPTIONS }} \
-            -DTINYPBRT_BUILD_MODULES=${{ matrix.modules }} -DTINYPBRT_BUILD_TESTS=OFF -DTINYPBRT_BUILD_EXAMPLES=OFF \
-            -DTINYPBRT_BUILD_BENCHMARK=OFF -DTINYPBRT_ENABLE_CLANG_TIDY=OFF
+            -DTINYPBRT_BUILD_TESTS=OFF -DTINYPBRT_BUILD_EXAMPLES=OFF -DTINYPBRT_BUILD_BENCHMARK=OFF \
+            -DTINYPBRT_ENABLE_CLANG_TIDY=OFF -DTINYPBRT_MSTD_EXTERNAL=${{ matrix.mstd == 'external' && 'ON' || 'OFF' }} \
+            -DCMAKE_PREFIX_PATH="${GITHUB_WORKSPACE}/deps"
           cmake --build build
           cmake --install build --prefix "${GITHUB_WORKSPACE}/dist"
-      # find_package(tinypbrt), find_package(tinypbrt_cpp) (with mstd and fmt installed next to it) and import tinypbrt;
+      # find_package(tinypbrt), find_package(tinypbrt_cpp [COMPONENTS modules]) and import tinypbrt;
       - name: Build against the installed package
         run: |
           cmake -S tests/install -B build-install-test -G Ninja -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_C_COMPILER=clang-18 -DCMAKE_CXX_COMPILER=clang++-18 -DCMAKE_CXX_STANDARD=20 \
-            -DCMAKE_PREFIX_PATH="${GITHUB_WORKSPACE}/dist" -DTINYPBRT_TEST_MODULES=${{ matrix.modules }}
+            -DCMAKE_PREFIX_PATH="${GITHUB_WORKSPACE}/dist;${GITHUB_WORKSPACE}/deps" -DTINYPBRT_TEST_MODULES=${{ matrix.modules }}
           cmake --build build-install-test
           ctest --test-dir build-install-test --output-on-failure
 
