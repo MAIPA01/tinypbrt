@@ -76,12 +76,18 @@ function(_clang_tidy_build_args OUT_ARGS CXX_STANDARD HEADER_FILTER EXCLUDE_HEAD
         list(APPEND ARGS "--extra-arg=-std=${CXX_STANDARD}")
     endif()
 
+    # clang-tidy 19+ szuka konfiguracji z InheritParentConfig obok sprawdzanego pliku: źródła generowane w katalogu
+    # budowania (np. cmake_pch.hxx.cxx) nie mają wtedy żadnych checków, co bez tej opcji jest błędem
+    _clang_tidy_version(TIDY_MAJOR)
+    if(TIDY_MAJOR GREATER_EQUAL 19)
+        list(APPEND ARGS "--allow-no-checks")
+    endif()
+
     if(NOT HEADER_FILTER STREQUAL "")
         list(APPEND ARGS "--header-filter=${HEADER_FILTER}")
     endif()
 
     if(NOT EXCLUDE_HEADER_FILTER STREQUAL "")
-        _clang_tidy_version(TIDY_MAJOR)
         if(TIDY_MAJOR GREATER_EQUAL 19)
             list(APPEND ARGS "--exclude-header-filter=${EXCLUDE_HEADER_FILTER}")
         else()

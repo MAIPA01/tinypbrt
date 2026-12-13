@@ -87,7 +87,7 @@ namespace tpbrt {
 	 * @ingroup extension-cpp-public
 	 */
 	template<scene_extension_type Type>
-	using scene_extension_t = typename detail::scene_extension_of<Type>::type;
+	using scene_extension_t = detail::scene_extension_of<Type>::type;
 } // namespace tpbrt
 
 #endif // _TINYPBRT_EXTENSION_HPP_

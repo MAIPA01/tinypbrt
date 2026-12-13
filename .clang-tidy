@@ -4,6 +4,7 @@
 # misc-new-delete-overloads, misc-non-copyable-objects, misc-throw-by-value-catch-by-reference,
 # misc-unconventional-assign-operator, misc-uniqueptr-reset-release, mpi-buffer-deref, mpi-type-mismatch,
 # openmp-use-default-none, portability-simd-intrinsics.
+# readability-trailing-comma (clang-tidy 22+) is off: a trailing comma is allowed, not required.
 # (A YAML block is one string: a "#" inside it is not a comment and quotes are part of the check names.)
 Checks: >
   -*,
@@ -12,7 +13,8 @@ Checks: >
   readability-*,
   -readability-uppercase-literal-suffix,
   -readability-braces-around-statements,
-  -readability-named-parameter
+  -readability-named-parameter,
+  -readability-trailing-comma
 
 CheckOptions:
     # --- Classes, unions, enums, types ---

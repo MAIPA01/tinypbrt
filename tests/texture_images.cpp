@@ -92,7 +92,7 @@ namespace {
 
 	std::vector<tpbrt_float_t> values_of(const tpbrt_image_t& image) {
 		return std::vector<tpbrt_float_t>(image.f32_pixels,
-		  image.f32_pixels + static_cast<tpbrt_size_t>(image.width) * image.height * image.channels);
+		  image.f32_pixels + (static_cast<tpbrt_size_t>(image.width) * image.height * image.channels));
 	}
 } // namespace
 
@@ -125,7 +125,7 @@ TEST(texture_images, dots_are_the_dots_of_pbrt) {
 			std::string row;
 				for (tpbrt_uint_t x = 0u; x < 32u; ++x) {
 					// inside 1, outside 0 (the defaults)
-					row += image->f32_pixels[y * 32u + x] == 1.0f ? '#' : '.';
+					row += image->f32_pixels[(y * 32u) + x] == 1.0f ? '#' : '.';
 				}
 			EXPECT_EQ(row, PbrtDots[y]) << "row " << y;
 		}
@@ -186,12 +186,12 @@ TEST(texture_images, bilerp_constant_mix_and_scale) {
 	ASSERT_EQ(bilerp->width, 4u);
 	ASSERT_EQ(bilerp->height, 2u);
 	const auto bilerp_at = [](const tpbrt_float_t s, const tpbrt_float_t t) {
-		return (1 - s) * (1 - t) * 0.0f + s * (1 - t) * 1.0f + (1 - s) * t * 2.0f + s * t * 4.0f;
+		return ((1 - s) * (1 - t) * 0.0f) + (s * (1 - t) * 1.0f) + ((1 - s) * t * 2.0f) + (s * t * 4.0f);
 	};
 		for (tpbrt_uint_t y = 0u; y < 2u; ++y) {
 				for (tpbrt_uint_t x = 0u; x < 4u; ++x) {
 					const tpbrt_float_t u = (static_cast<tpbrt_float_t>(x) + 0.5f) / 4.0f;
-					const tpbrt_float_t v = 1.0f - (static_cast<tpbrt_float_t>(y) + 0.5f) / 2.0f;
+					const tpbrt_float_t v = 1.0f - ((static_cast<tpbrt_float_t>(y) + 0.5f) / 2.0f);
 					EXPECT_NEAR(bilerp->f32_pixels[y * 4u + x], bilerp_at(u, v), Eps) << x << ", " << y;
 				}
 		}

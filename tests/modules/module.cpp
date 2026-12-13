@@ -17,9 +17,9 @@ namespace {
 
 	constexpr tpbrt::load_options Options =
 	  tpbrt::load_options(tpbrt::load_option_flag::GenerateTextureImages)
-		.set_texture_image_size(mstd::ivec2(4, 2))
+		.set_texture_image_size(mstd::uvec2(4u, 2u))
 		.set_texture_image_resolution([](const tpbrt::texture& /*texture*/, const tpbrt::textures_list& /*textures*/,
-										const mstd::ivec2& size) -> std::optional<mstd::ivec2> { return size * 2; });
+										const mstd::uvec2& size) -> std::optional<mstd::uvec2> { return size * 2u; });
 } // namespace
 
 static_assert(std::ranges::borrowed_range<tpbrt::shapes_list>);

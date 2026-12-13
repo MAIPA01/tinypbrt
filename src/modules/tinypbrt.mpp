@@ -70,5 +70,5 @@ export namespace tpbrt {
 
 // the types of mstd used in the API (sizes, flags)
 export namespace mstd {
-	using mstd::flags, mstd::ivec2, mstd::vec;
+	using mstd::flags, mstd::uvec2, mstd::vec;
 } // namespace mstd

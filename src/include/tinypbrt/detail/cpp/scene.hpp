@@ -125,7 +125,7 @@ namespace tpbrt {
 				if (found == nullptr) { return std::nullopt; }
 			// the header is the first member of every extension
 			const auto* const extension = reinterpret_cast< // NOLINT(cppcoreguidelines-pro-type-reinterpret-cast)
-			  const typename Extension::native_type*
+			  const Extension::native_type*
 			>(found);
 			return Extension(*extension, *_native);
 		}

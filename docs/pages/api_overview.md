@@ -5,6 +5,7 @@
 | `tinypbrt/tinypbrt.h`            | everything (include this one)                                                                     |
 | `tinypbrt/detail/scene.h`        | `tpbrt_scene_t`, `tpbrt_scene_load_from_file`, `tpbrt_scene_load_from_memory`, `tpbrt_scene_free` |
 | `tinypbrt/detail/load_options.h` | `tpbrt_load_options_t`, `TPBRT_LOAD_OPTIONS_INIT`, flags for `tpbrt_scene_load_*_ex`              |
+| `tinypbrt/detail/allocator.h`    | `tpbrt_allocator_t` (custom allocator of a scene)                                                 |
 | `tinypbrt/detail/result.h`       | `tpbrt_result_t` (`TPBRT_SUCCESS`, `TPBRT_ERROR_*`), `tpbrt_get_result_message`                   |
 | `tinypbrt/detail/extension.h`    | `tpbrt_scene_extension_t`, `tpbrt_scene_find_extension`                                           |
 | `tinypbrt/detail/image.h`        | images and texture images extensions (`tpbrt_scene_images_t`, `tpbrt_scene_texture_images_t`)    |
@@ -18,7 +19,8 @@
 |----------------------------------------|-------------------------------------------------------------------------------------------------------------|
 | `tinypbrt/tinypbrt.hpp`                | everything (include this one), namespace `tpbrt`                                                            |
 | `tinypbrt/detail/cpp/scene.hpp`        | `tpbrt::scene` (owns the C scene), `tpbrt::scene_view`, `tpbrt::load_scene_from_file`/`_memory`             |
-| `tinypbrt/detail/cpp/load_options.hpp` | `tpbrt::load_options`, `tpbrt::load_option_flag(s)` (`mstd::flags`), `tpbrt::allocator` (sizes are `mstd::ivec2`) |
+| `tinypbrt/detail/cpp/load_options.hpp` | `tpbrt::load_options`, `tpbrt::load_option_flag(s)` (`mstd::flags`), sizes as `mstd::uvec2` |
+| `tinypbrt/detail/cpp/allocator.hpp`    | `tpbrt::allocator` (wrapper of `tpbrt_allocator_t` and of standard allocators)                              |
 | `tinypbrt/detail/cpp/extension.hpp`    | `tpbrt::scene_extension`, `tpbrt::scene_extension_type`                                                     |
 | `tinypbrt/detail/cpp/image.hpp`        | `tpbrt::image`, `tpbrt::scene_images`, `tpbrt::scene_texture_images`                                        |
 | `tinypbrt/detail/cpp/result.hpp`       | `tpbrt::result`, `tpbrt::expected<T>`, `tpbrt::to_string(result)`                                           |

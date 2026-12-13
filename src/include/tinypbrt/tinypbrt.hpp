@@ -13,6 +13,7 @@
 #include <tinypbrt/detail/cpp/fwd.hpp>
 
 #include <tinypbrt/detail/cpp/accelerator.hpp>
+#include <tinypbrt/detail/cpp/allocator.hpp>
 #include <tinypbrt/detail/cpp/assert.hpp>
 #include <tinypbrt/detail/cpp/camera.hpp>
 #include <tinypbrt/detail/cpp/color.hpp>

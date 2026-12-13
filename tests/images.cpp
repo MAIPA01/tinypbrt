@@ -228,7 +228,7 @@ namespace {
 			if constexpr (std::is_same_v<T, tpbrt_uchar_t>) { data = image.u8_pixels; }
 			else if constexpr (std::is_same_v<T, tpbrt_ushort_t>) { data = image.u16_pixels; }
 			else { data = image.f32_pixels; }
-		return std::vector<T>(data, data + static_cast<tpbrt_size_t>(image.width) * image.height * image.channels);
+		return std::vector<T>(data, data + (static_cast<tpbrt_size_t>(image.width) * image.height * image.channels));
 	}
 
 	// the values as vectors (a braced list inside a test macro needs a function call around it)
@@ -510,7 +510,7 @@ TEST(images, image_maps_get_texture_images_with_their_parameters) {
 	// u = 0.25 and 0.75 become s = 0.35 and 0.85: 0.2 of the way to the next texel (repeated)
 	const tpbrt_float_t t0 = 1.0f / 3.0f;
 	const tpbrt_float_t t1 = (half + 1.0f) / 3.0f;
-	expect_values(6, { 0.8f * t0 + 0.2f * t1, 0.8f * t1 + 0.2f * t0 });
+	expect_values(6, { (0.8f * t0) + (0.2f * t1), (0.8f * t1) + (0.2f * t0) });
 	expect_values(7, { t0, t1 });
 	expect_values(8, { 128.5f / 64.0f, 64.5f / 64.0f, 32.5f / 64.0f });
 	EXPECT_EQ(images->textures[9].image_idx, TPBRT_IMAGE_IDX_INVALID);

@@ -30,6 +30,9 @@ namespace tpbrt {
 	 */
 
 	namespace detail {
+		/// @brief Type without state (e.g. a lambda without captures or std::allocator): a new object behaves the same.
+		template<class T> concept stateless = std::is_empty_v<T> && std::is_default_constructible_v<T>;
+
 		/// @brief Optional variant (empty when the C tagged union holds an unknown type).
 		template<class... Ts>
 		using optional_variant = std::optional<std::variant<Ts...>>;

@@ -30,37 +30,37 @@ namespace {
 											   "Texture \"k\" \"float\" \"constant\"\n";
 
 	/// @brief Resolution of the images of procedural textures in the tests.
-	constexpr mstd::ivec2 ImageSize(6, 3);
+	constexpr mstd::uvec2 ImageSize(6u, 3u);
 
 	/// @brief Every procedural texture gets an image twice as wide (a callback without state).
 	constexpr tpbrt::load_options WideImages =
 	  tpbrt::load_options(tpbrt::load_option_flag::GenerateTextureImages)
 		.set_texture_image_size(ImageSize)
 		.set_texture_image_resolution([](const tpbrt::texture& /*texture*/, const tpbrt::textures_list& /*textures*/,
-										const mstd::ivec2& size) -> std::optional<mstd::ivec2> {
-			return mstd::ivec2(2 * size.width(), size.height());
+										const mstd::uvec2& size) -> std::optional<mstd::uvec2> {
+			return mstd::uvec2(2u * size.width(), size.height());
 		});
 
-	/// @brief Callback with state: remembers the asked textures, gives no image to "skipped" and a negative size to "k".
+	/// @brief Callback with state: remembers the asked textures, gives no image to "skipped" and a width of 0 to "k".
 	struct resolution_log {
 		std::vector<std::string> names;
 
-		std::optional<mstd::ivec2> operator()(const tpbrt::texture& texture, const tpbrt::textures_list& textures,
-		  const mstd::ivec2& size) {
+		std::optional<mstd::uvec2> operator()(const tpbrt::texture& texture, const tpbrt::textures_list& textures,
+		  const mstd::uvec2& size) {
 			EXPECT_EQ(textures.size(), 3u);
 			names.emplace_back(texture.name().to_string_view());
 				if (names.back() == "skipped") { return std::nullopt; }
-				if (names.back() == "k") { return mstd::ivec2(-1, size.height()); }
+				if (names.back() == "k") { return mstd::uvec2(0u, size.height()); }
 			return size;
 		}
 	};
 
 	/// @brief Width of the image of a texture (0 for a texture without an image).
-	int image_width(const tpbrt::scene& scene, const tpbrt::size_t texture) {
+	tpbrt::uint_t image_width(const tpbrt::scene& scene, const tpbrt::size_t texture) {
 		const auto images = scene.texture_images();
-			if (!images) { return 0; }
+			if (!images) { return 0u; }
 		const auto image = images->at(images->textures()[texture]);
-		return image ? static_cast<int>(image->width()) : 0;
+		return image ? image->width() : 0u;
 	}
 
 	/// @brief Number of shapes that make the lists of a scene grow.
@@ -137,7 +137,7 @@ TEST(cpp_load_options, defaults_are_load_options_init) {
 	EXPECT_EQ(options.native.size, init.size);
 	EXPECT_EQ(options.flags(), tpbrt::load_option_flags());
 	EXPECT_EQ(options.sphere_u_segments(), 0u);
-	EXPECT_EQ(options.allocator(), nullptr);
+	EXPECT_FALSE(options.allocator().has_value()) << "malloc, realloc and free of the library";
 	EXPECT_EQ(&static_cast<const tpbrt_load_options_t&>(options), &options.native);
 }
 
@@ -200,8 +200,8 @@ TEST(cpp_load_options, texture_image_resolution_callbacks) {
 	// without state: also in options checked at compile time
 	const auto wide = tpbrt::load_scene_from_memory<WideImages>(TexturesScene.data());
 	ASSERT_TRUE(wide);
-	EXPECT_EQ(image_width(*wide, 0), 2 * ImageSize.width());
-	EXPECT_EQ(image_width(*wide, 2), 2) << "the rules give a constant texture 1 x 1, the callback doubles it";
+	EXPECT_EQ(image_width(*wide, 0), 2u * ImageSize.width());
+	EXPECT_EQ(image_width(*wide, 2), 2u) << "the rules give a constant texture 1 x 1, the callback doubles it";
 
 	// with state: by reference
 	resolution_log log;
@@ -213,8 +213,8 @@ TEST(cpp_load_options, texture_image_resolution_callbacks) {
 	const std::vector<std::string> asked { "dots", "skipped", "k" };
 	EXPECT_EQ(log.names, asked);
 	EXPECT_EQ(image_width(*logged, 0), ImageSize.width());
-	EXPECT_EQ(image_width(*logged, 1), 0) << "std::nullopt: no image";
-	EXPECT_EQ(image_width(*logged, 2), 0) << "a negative size: no image";
+	EXPECT_EQ(image_width(*logged, 1), 0u) << "std::nullopt: no image";
+	EXPECT_EQ(image_width(*logged, 2), 0u) << "a width of 0: no image";
 	EXPECT_EQ(WideImages.texture_image_size(), ImageSize);
 }
 
@@ -224,8 +224,12 @@ TEST(cpp_load_options, allocators) {
 	{
 		counting_allocator<std::byte> counting(counted);
 		const tpbrt::allocator adapter(counting);
-		EXPECT_EQ(adapter.native().reallocate, nullptr) << "standard allocators cannot resize a block";
-		const auto loaded = tpbrt::load_scene_from_memory(SphereScene.data(), ".", tpbrt::load_options().set_allocator(adapter));
+		EXPECT_FALSE(adapter.has_reallocate()) << "standard allocators cannot resize a block";
+		EXPECT_EQ(adapter.user_data(), &counting);
+		const auto options = tpbrt::load_options().set_allocator(adapter);
+		EXPECT_EQ(options.allocator(), adapter);
+		EXPECT_FALSE(tpbrt::load_options(options).set_allocator(std::nullopt).allocator().has_value());
+		const auto loaded = tpbrt::load_scene_from_memory(SphereScene.data(), ".", options);
 		ASSERT_TRUE(loaded);
 		EXPECT_GT(counted.allocated, 0u);
 	}
@@ -238,7 +242,7 @@ TEST(cpp_load_options, allocators) {
 	{
 		reallocating_allocator<std::byte> reallocating(resized);
 		const tpbrt::allocator adapter(reallocating);
-		EXPECT_NE(adapter.native().reallocate, nullptr);
+		EXPECT_TRUE(adapter.has_reallocate());
 		const auto loaded = tpbrt::load_scene_from_memory(many_shapes, ".", tpbrt::load_options().set_allocator(adapter));
 		ASSERT_TRUE(loaded);
 		EXPECT_EQ(loaded->shapes().size(), static_cast<tpbrt::size_t>(ManyShapes));
@@ -252,9 +256,37 @@ TEST(cpp_load_options, allocators) {
 	const tpbrt::allocator pmr_adapter(polymorphic);
 	EXPECT_TRUE(tpbrt::load_scene_from_memory(SphereScene.data(), ".", tpbrt::load_options().set_allocator(pmr_adapter)));
 
-	// without state
-	static constexpr tpbrt::allocator<std::allocator<std::byte>> Standard;
+	// without state: also in options checked at compile time
+	static constexpr tpbrt::allocator Standard	  = tpbrt::allocator::of<std::allocator<std::byte>>();
 	constexpr tpbrt::load_options StandardOptions = tpbrt::load_options().set_allocator(Standard);
 	EXPECT_TRUE(tpbrt::load_scene_from_memory<StandardOptions>(SphereScene.data()));
-	EXPECT_EQ(StandardOptions.allocator(), &Standard.native());
+	EXPECT_EQ(StandardOptions.allocator(), Standard);
+	EXPECT_EQ(Standard.user_data(), nullptr);
+}
+
+TEST(cpp_load_options, allocator_functions) {
+	counters counted;
+	reallocating_allocator<std::byte> reallocating(counted);
+	counting_allocator<std::byte> counting(counted);
+	constexpr tpbrt::size_t Size = 3u * sizeof(std::max_align_t);
+
+		// with and without reallocate of the standard allocator: the data is kept
+		for (const tpbrt::allocator allocator : { tpbrt::allocator(reallocating), tpbrt::allocator(counting) }) {
+			auto* const block = static_cast<unsigned char*>(allocator.allocate(Size));
+			ASSERT_NE(block, nullptr);
+			block[0]			= 'a';
+			block[Size - 1u]	= 'z';
+			auto* const resized = static_cast<unsigned char*>(allocator.reallocate(block, Size, 2u * Size));
+			ASSERT_NE(resized, nullptr);
+			EXPECT_EQ(resized[0], 'a');
+			EXPECT_EQ(resized[Size - 1u], 'z');
+			allocator.deallocate(resized, 2u * Size);
+		}
+	EXPECT_EQ(counted.reallocated, 1u);
+	EXPECT_EQ(counted.freed, counted.allocated);
+
+	// a C allocator
+	const tpbrt::allocator c_allocator(tpbrt::allocator::of<std::allocator<int>>().native());
+	EXPECT_EQ(c_allocator, tpbrt::allocator::of<std::allocator<int>>());
+	EXPECT_NE(c_allocator, tpbrt::allocator(counting));
 }

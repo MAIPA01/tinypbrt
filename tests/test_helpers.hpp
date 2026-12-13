@@ -112,7 +112,7 @@ namespace tpbrt_test {
 	  const tpbrt_float_t z) {
 		std::array<tpbrt_float_t, 3> out {};
 			for (tpbrt_int_t r = 0; r < 3; ++r) {
-				out[r] = m.m[r * 4 + 0] * x + m.m[r * 4 + 1] * y + m.m[r * 4 + 2] * z + m.m[r * 4 + 3];
+				out[r] = (m.m[(r * 4) + 0] * x) + (m.m[(r * 4) + 1] * y) + (m.m[(r * 4) + 2] * z) + m.m[(r * 4) + 3];
 			}
 		return out;
 	}

@@ -12,6 +12,7 @@ concurrency:
 
 env:
   CLANG_FORMAT_VERSION: "23.1.5"
+  CLANG_TIDY_VERSION: "23.1.6"
   # every job: no documentation, no coverage (Docs & coverage workflow) and no writing of the version into README.md
   COMMON_OPTIONS: >-
     -DCMAKE_C_STANDARD=11 -DCMAKE_C_STANDARD_REQUIRED=ON -DCMAKE_C_EXTENSIONS=OFF
@@ -163,16 +164,16 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      # the checks of .clang-tidy are written for clang-tidy 18 (the one of the runner)
-      - run: sudo apt-get update && sudo apt-get install -y ninja-build clang-tidy-18
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build && pip install clang-tidy==${{ env.CLANG_TIDY_VERSION }}
       # clang-tidy runs while building the library, the tests, the examples and the benchmarks; the header-only wrapper
-      # is checked through tinypbrt_cpp_header_check
+      # is checked through tinypbrt_cpp_header_check (the tests are built without PCH: Clang 18 writes it)
       - name: Configure
         run: >
           cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_C_COMPILER=clang-18
           -DCMAKE_CXX_COMPILER=clang++-18 -DCMAKE_CXX_STANDARD=20 ${{ env.COMMON_OPTIONS }}
           -DTINYPBRT_ENABLE_LOAD_IMAGES=ON -DTINYPBRT_ENABLE_CLANG_TIDY=ON
-          -DCLANG_TIDY_EXE=/usr/bin/clang-tidy-18
+          -DCLANG_TIDY_EXE=$(which clang-tidy)
+      - run: clang-tidy --version
       - run: cmake --build build
       - run: cmake --build build --target tinypbrt_cpp_header_check
 

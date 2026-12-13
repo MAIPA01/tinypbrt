@@ -284,10 +284,27 @@ if (TINYPBRT_ENABLE_CLANG_TIDY)
         endif()
 
         if (TARGET ${CLANG_TIDY_CPP_TARGET})
+            set(CLANG_TIDY_CPP_CONFIG "${BUILD_PUBLIC_HEADERS_DIR}/${C_TARGET_NAME}/detail/cpp/.clang-tidy")
+            if (CPP_TARGET_HEADER_ONLY)
+                # clang-tidy looks for the configurations of InheritParentConfig next to the checked source, which is
+                # generated in the build directory: the merged configuration of the wrapper is written there instead
+                find_program(CLANG_TIDY_EXE clang-tidy REQUIRED)
+                execute_process(
+                        COMMAND ${CLANG_TIDY_EXE} --config-file=${CLANG_TIDY_CPP_CONFIG} --dump-config
+                                ${BUILD_PUBLIC_HEADERS_DIR}/${C_TARGET_NAME}/${C_TARGET_NAME}.hpp --
+                        OUTPUT_VARIABLE CLANG_TIDY_CPP_DUMP
+                        COMMAND_ERROR_IS_FATAL ANY
+                )
+                # the dump lists the default of every option, also HungarianPrefix of the kinds that have none (warnings)
+                string(REGEX REPLACE "\n[^\n]*HungarianPrefix: Off" "" CLANG_TIDY_CPP_DUMP "${CLANG_TIDY_CPP_DUMP}")
+                set(CLANG_TIDY_CPP_CONFIG "${CPP_HEADER_CHECK_DIR}/.clang-tidy")
+                file(WRITE ${CLANG_TIDY_CPP_CONFIG} "${CLANG_TIDY_CPP_DUMP}")
+            endif()
+
             # the filter does not end with "$": a Makefile reads "$" and the next character as a variable
             enable_clang_tidy(
                     TARGET ${CLANG_TIDY_CPP_TARGET}
-                    CONFIG "${BUILD_PUBLIC_HEADERS_DIR}/${C_TARGET_NAME}/detail/cpp/.clang-tidy"
+                    CONFIG "${CLANG_TIDY_CPP_CONFIG}"
                     CXX_STANDARD c++20
                     HEADER_FILTER "^${CMAKE_CURRENT_SOURCE_DIR}[\\\\\/\\\\].*\\.hpp"
                     EXCLUDE_HEADER_FILTER "^${PROJECT_SOURCE_DIR}[\\\\\/\\\\]third_party[\\\\\/\\\\].*"

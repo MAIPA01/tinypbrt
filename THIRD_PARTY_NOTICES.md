@@ -55,7 +55,7 @@ original licenses.
 - Copyright (c) 2025, Patryk Antosik (MAIPA01)
 - License: BSD 3-Clause License with Attribution Requirement - [licenses/mstd-LICENSE.txt](licenses/mstd-LICENSE.txt)
 - Used in: the C++ wrapper (`src/include/tinypbrt/detail/cpp/mstd.hpp`): `mstd::flags` (load option flags),
-  `mstd::ivec2` (sizes), `mstd::unique_types` and the assert macros (`tpbrt_assert`). Nothing of mstd is compiled into
+  `mstd::uvec2` (sizes), `mstd::unique_types` and the assert macros (`tpbrt_assert`). Nothing of mstd is compiled into
   the C library.
 
 ## {fmt}

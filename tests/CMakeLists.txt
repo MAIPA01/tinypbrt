@@ -76,7 +76,10 @@ endif()
 target_include_directories(${C_TARGET_TEST} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} "${TINYPBRT_SOURCE_DIR}/src")
 
 # Konfiguracja PCH
-target_precompile_headers(${C_TARGET_TEST} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/pch.hpp")
+# clang-tidy cannot read a PCH of another clang version (e.g. clang-tidy 23 and Clang 18), so not with clang-tidy
+if (NOT TINYPBRT_ENABLE_CLANG_TIDY)
+    target_precompile_headers(${C_TARGET_TEST} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/pch.hpp")
+endif()
 
 # Optimizations
 target_compile_options(${C_TARGET_TEST} PRIVATE
@@ -197,5 +200,15 @@ if (TINYPBRT_ENABLE_CLANG_TIDY)
             HEADER_FILTER "^${CMAKE_CURRENT_SOURCE_DIR}[\\\\\/\\\\].*"
             EXCLUDE_HEADER_FILTER "^${PROJECT_SOURCE_DIR}[\\\\\/\\\\]third_party[\\\\\/\\\\].*"
     )
+
+    if (TARGET ${PROJECT_NAME}-cpp-tests)
+        enable_clang_tidy(
+                TARGET ${PROJECT_NAME}-cpp-tests
+                CONFIG "${CMAKE_CURRENT_SOURCE_DIR}/cpp/.clang-tidy"
+                CXX_STANDARD c++20
+                HEADER_FILTER "^${CMAKE_CURRENT_SOURCE_DIR}[\\\\\/\\\\].*"
+                EXCLUDE_HEADER_FILTER "^${PROJECT_SOURCE_DIR}[\\\\\/\\\\]third_party[\\\\\/\\\\].*"
+        )
+    endif()
 endif()
 # endregion

@@ -31,25 +31,27 @@ namespace {
 
 	vec3 sub(const vec3& a, const vec3& b) { return { a.x - b.x, a.y - b.y, a.z - b.z }; }
 
-	vec3 cross(const vec3& a, const vec3& b) { return { a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x }; }
+	vec3 cross(const vec3& a, const vec3& b) {
+		return { (a.y * b.z) - (a.z * b.y), (a.z * b.x) - (a.x * b.z), (a.x * b.y) - (a.y * b.x) };
+	}
 
-	tpbrt_double_t dot(const vec3& a, const vec3& b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
+	tpbrt_double_t dot(const vec3& a, const vec3& b) { return (a.x * b.x) + (a.y * b.y) + (a.z * b.z); }
 
 	tpbrt_double_t length(const vec3& a) { return std::sqrt(dot(a, a)); }
 
 	/// Geometric normal of triangle t as pbrt-v4 computes it (cross(p0 - p2, p1 - p2) == cross(p1 - p0, p2 - p0)).
 	vec3 face_normal(const tpbrt_shape_triangle_mesh_params_t& m, const tpbrt_size_t t) {
 		const vec3 p0 = to_vec(m.p.data[m.indices.data[t * 3]]);
-		const vec3 p1 = to_vec(m.p.data[m.indices.data[t * 3 + 1]]);
-		const vec3 p2 = to_vec(m.p.data[m.indices.data[t * 3 + 2]]);
+		const vec3 p1 = to_vec(m.p.data[m.indices.data[(t * 3) + 1]]);
+		const vec3 p2 = to_vec(m.p.data[m.indices.data[(t * 3) + 2]]);
 		return cross(sub(p1, p0), sub(p2, p0));
 	}
 
 	vec3 face_center(const tpbrt_shape_triangle_mesh_params_t& m, const tpbrt_size_t t) {
 		vec3 c { 0, 0, 0 };
 			for (tpbrt_size_t k = 0; k < 3; ++k) {
-				const vec3 p = to_vec(m.p.data[m.indices.data[t * 3 + k]]);
-				c			 = { c.x + p.x / 3, c.y + p.y / 3, c.z + p.z / 3 };
+				const vec3 p = to_vec(m.p.data[m.indices.data[(t * 3) + k]]);
+				c			 = { c.x + (p.x / 3), c.y + (p.y / 3), c.z + (p.z / 3) };
 			}
 		return c;
 	}
@@ -840,7 +842,7 @@ namespace {
 	bool is_identity(const tpbrt_mat4_t& m) {
 			for (tpbrt_int_t r = 0; r < 4; ++r) {
 					for (tpbrt_int_t c = 0; c < 4; ++c) {
-							if (m.m[r * 4 + c] != (r == c ? 1.0f : 0.0f)) { return false; }
+							if (m.m[(r * 4) + c] != (r == c ? 1.0f : 0.0f)) { return false; }
 					}
 			}
 		return true;
@@ -1061,7 +1063,7 @@ TEST(load_options, ribbon_curve_to_strip) {
 	// side = cross(N, tangent) = cross(z, x) = y, v = 0 at -width / 2
 		for (tpbrt_size_t k = 0; k < 4; ++k) {
 				for (tpbrt_size_t j = 0; j < 3; ++j) {
-					const tpbrt_size_t i = k * 3 + j;
+					const tpbrt_size_t i = (k * 3) + j;
 					EXPECT_NEAR(m.p.data[i].x, static_cast<tpbrt_float_t>(k), EPS);
 					EXPECT_NEAR(m.p.data[i].y, -0.25f + 0.25f * static_cast<tpbrt_float_t>(j), EPS);
 					EXPECT_NEAR(m.p.data[i].z, 0.0f, EPS);
@@ -1145,9 +1147,9 @@ TEST(load_options, curve_bases_follow_pbrt) {
 	const auto center = [](const tpbrt_shape_triangle_mesh_params_t& m, const tpbrt_size_t row) {
 		std::array<tpbrt_float_t, 3> sum {};
 			for (tpbrt_size_t j = 0; j < 3; ++j) {
-				sum[0] += m.p.data[row * 4 + j].x / 3.0f;
-				sum[1] += m.p.data[row * 4 + j].y / 3.0f;
-				sum[2] += m.p.data[row * 4 + j].z / 3.0f;
+				sum[0] += m.p.data[(row * 4) + j].x / 3.0f;
+				sum[1] += m.p.data[(row * 4) + j].y / 3.0f;
+				sum[2] += m.p.data[(row * 4) + j].z / 3.0f;
 			}
 		return sum;
 	};
@@ -1192,7 +1194,7 @@ TEST(load_options, multi_segment_curves) {
 	EXPECT_NEAR(m.n.data[10].z, 1.0f, EPS);
 	// width along the whole curve: 1 at x = 0, 2 at x = 3, 3 at x = 6 (strip across y or z)
 	const auto width = [&m](const tpbrt_size_t row) {
-		return length(sub(to_vec(m.p.data[row * 2 + 1]), to_vec(m.p.data[row * 2])));
+		return length(sub(to_vec(m.p.data[(row * 2) + 1]), to_vec(m.p.data[row * 2])));
 	};
 	EXPECT_NEAR(width(0), 1.0, 1e-5);
 	EXPECT_NEAR(width(2), 2.0, 1e-5);
@@ -1261,12 +1263,12 @@ TEST(load_options, converted_curve_keeps_shape_values) {
 // region CONVERT_TO_RHS
 namespace {
 	tpbrt_double_t determinant3(const tpbrt_mat4_t& m) {
-		return static_cast<tpbrt_double_t>(m.m00) *
-				 (static_cast<tpbrt_double_t>(m.m11) * m.m22 - static_cast<tpbrt_double_t>(m.m12) * m.m21) -
-			   static_cast<tpbrt_double_t>(m.m01) *
-				 (static_cast<tpbrt_double_t>(m.m10) * m.m22 - static_cast<tpbrt_double_t>(m.m12) * m.m20) +
-			   static_cast<tpbrt_double_t>(m.m02) *
-				 (static_cast<tpbrt_double_t>(m.m10) * m.m21 - static_cast<tpbrt_double_t>(m.m11) * m.m20);
+		return (static_cast<tpbrt_double_t>(m.m00) *
+				 ((static_cast<tpbrt_double_t>(m.m11) * m.m22) - (static_cast<tpbrt_double_t>(m.m12) * m.m21))) -
+			   (static_cast<tpbrt_double_t>(m.m01) *
+				 ((static_cast<tpbrt_double_t>(m.m10) * m.m22) - (static_cast<tpbrt_double_t>(m.m12) * m.m20))) +
+			   (static_cast<tpbrt_double_t>(m.m02) *
+				 ((static_cast<tpbrt_double_t>(m.m10) * m.m21) - (static_cast<tpbrt_double_t>(m.m11) * m.m20)));
 	}
 
 	std::array<tpbrt_float_t, 3> world_point(const tpbrt_scene_t& scene, const tpbrt_shape_t& shape, const tpbrt_vec3_t p) {
@@ -1275,7 +1277,8 @@ namespace {
 
 	std::array<tpbrt_float_t, 3> world_direction(const tpbrt_mat4_t& m, const tpbrt_float_t x, const tpbrt_float_t y,
 	  const tpbrt_float_t z) {
-		return { m.m00 * x + m.m01 * y + m.m02 * z, m.m10 * x + m.m11 * y + m.m12 * z, m.m20 * x + m.m21 * y + m.m22 * z };
+		return { (m.m00 * x) + (m.m01 * y) + (m.m02 * z), (m.m10 * x) + (m.m11 * y) + (m.m12 * z),
+			(m.m20 * x) + (m.m21 * y) + (m.m22 * z) };
 	}
 
 	/// World space geometric normal of triangle t (from the winding) of a mesh shape.
@@ -1283,7 +1286,7 @@ namespace {
 		const tpbrt_shape_triangle_mesh_params_t& m = shape.as.triangle_mesh;
 		std::array<vec3, 3> p {};
 			for (tpbrt_size_t k = 0; k < 3; ++k) {
-				const std::array<tpbrt_float_t, 3> w = world_point(scene, shape, m.p.data[m.indices.data[t * 3 + k]]);
+				const std::array<tpbrt_float_t, 3> w = world_point(scene, shape, m.p.data[m.indices.data[(t * 3) + k]]);
 				p[k]						 = { w[0], w[1], w[2] };
 			}
 		const vec3 n   = cross(sub(p[1], p[0]), sub(p[2], p[0]));

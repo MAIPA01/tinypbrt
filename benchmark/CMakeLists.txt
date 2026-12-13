@@ -65,5 +65,15 @@ if (TINYPBRT_ENABLE_CLANG_TIDY)
             HEADER_FILTER "^${CMAKE_CURRENT_SOURCE_DIR}[\\\\\/\\\\].*"
             EXCLUDE_HEADER_FILTER "^${PROJECT_SOURCE_DIR}[\\\\\/\\\\]third_party[\\\\\/\\\\].*"
     )
+
+    if (TARGET ${PROJECT_NAME}-cpp-benchmark)
+        enable_clang_tidy(
+                TARGET ${PROJECT_NAME}-cpp-benchmark
+                CONFIG "${CMAKE_CURRENT_SOURCE_DIR}/.clang-tidy"
+                CXX_STANDARD c++20
+                HEADER_FILTER "^${CMAKE_CURRENT_SOURCE_DIR}[\\\\\/\\\\].*"
+                EXCLUDE_HEADER_FILTER "^${PROJECT_SOURCE_DIR}[\\\\\/\\\\]third_party[\\\\\/\\\\].*"
+        )
+    endif()
 endif()
 # endregion

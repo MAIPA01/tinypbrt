@@ -11,6 +11,7 @@
 #include <tinypbrt/detail/fwd.h>
 
 #include <tinypbrt/detail/accelerator.h>
+#include <tinypbrt/detail/allocator.h>
 #include <tinypbrt/detail/camera.h>
 #include <tinypbrt/detail/color.h>
 #include <tinypbrt/detail/common.h>
