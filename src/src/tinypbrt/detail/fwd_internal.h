@@ -14,6 +14,18 @@ extern "C" {
 	 * More info about pbrt-v4 file format you can find here: https://pbrt.org/fileformat-v4
 	 */
 
+/**
+ * @brief Value of a type made from a braced initializer: a compound literal in C, a functional cast in C++ (compound
+ * literals are an extension there, MSVC rejects them with C4576; the internal headers are also used by the tests).
+ * @param type Type of the value.
+ * @ingroup tinypbrt-private
+ */
+#ifdef __cplusplus
+#define TPBRT_LITERAL(type, ...) type __VA_ARGS__
+#else
+#define TPBRT_LITERAL(type, ...) (type) __VA_ARGS__
+#endif
+
 #pragma region TOKENIZER
 	/**
 	 * @brief Tokenizer type.

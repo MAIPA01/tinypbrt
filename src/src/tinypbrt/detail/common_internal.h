@@ -97,7 +97,7 @@ extern "C" {
 	 * @param value Static string value.
 	 * @ingroup common-private
 	 */
-#define TPBRT_STRING(value) (tpbrt_string_t) TPBRT_STRING_INIT(value)
+#define TPBRT_STRING(value) TPBRT_LITERAL(tpbrt_string_t, TPBRT_STRING_INIT(value))
 	/**
 	 * @brief Initializes empty string value.
 	 * @ingroup common-private
@@ -107,7 +107,7 @@ extern "C" {
 	 * @brief Initializes empty string value with type conversion.
 	 * @ingroup common-private
 	 */
-#define TPBRT_EMPTY_STRING (tpbrt_string_t) TPBRT_EMPTY_STRING_INIT
+#define TPBRT_EMPTY_STRING TPBRT_LITERAL(tpbrt_string_t, TPBRT_EMPTY_STRING_INIT)
 
 	/**
 	 * @brief Copies chars from one buffer to another.
@@ -200,7 +200,7 @@ extern "C" {
 	 * @brief Initializes empty strings array with type conversion.
 	 * @ingroup common-private
 	 */
-#define TPBRT_EMPTY_STRING_ARRAY (tpbrt_string_array_t) TPBRT_EMPTY_STRING_ARRAY_INIT
+#define TPBRT_EMPTY_STRING_ARRAY TPBRT_LITERAL(tpbrt_string_array_t, TPBRT_EMPTY_STRING_ARRAY_INIT)
 
 	/**
 	 * @brief Frees string array data.

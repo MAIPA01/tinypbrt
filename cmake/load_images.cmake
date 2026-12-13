@@ -111,6 +111,10 @@ function(tinypbrt_configure_load_images TARGET)
         set_source_files_properties(${TINYPBRT_TINYEXR_SOURCES} PROPERTIES
                 INCLUDE_DIRECTORIES "${TINYPBRT_TINYEXR_PRIVATE_INCLUDE_DIRS}"
         )
+        # the GCC builtins tinyexr calls without a guard, for MSVC (clang-cl has them)
+        set_property(SOURCE ${TINYPBRT_TINYEXR_SOURCES} APPEND PROPERTY COMPILE_OPTIONS
+                "$<$<C_COMPILER_ID:MSVC>:/FI${TINYPBRT_LOAD_IMAGES_DIR}/tinyexr_msvc.h>"
+        )
     endif()
     if (TINYPBRT_ENABLE_CLANG_TIDY)
         foreach(QUIET_SOURCE ${TINYPBRT_LOAD_IMAGES_QUIET_SOURCES})

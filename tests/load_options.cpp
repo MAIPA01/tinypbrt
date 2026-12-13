@@ -439,6 +439,9 @@ namespace {
 	std::string expected_path(const std::filesystem::path& directory, const std::string& relative) {
 		return (std::filesystem::absolute(directory) / relative).lexically_normal().string();
 	}
+
+	/// Path with the native separator ('\\' on Windows) like the library produces it.
+	std::string native_path(const std::string& path) { return std::filesystem::path(path).make_preferred().string(); }
 } // namespace
 
 TEST(load_options, resolve_file_paths) {
@@ -474,7 +477,8 @@ TEST(load_options, resolve_file_paths) {
 	EXPECT_EQ(to_std(scene.textures.textures[0].as.image_map.file_name), expected_path(scenes, "tex/wood.png"));
 	EXPECT_EQ(to_std(scene.textures.textures[1].as.image_map.file_name), expected_path(scenes, "tex/array.png"));
 	EXPECT_EQ(to_std(scene.textures.textures[2].as.image_map.file_name), expected_path(dir.path(), "shared/up.png"));
-	EXPECT_EQ(to_std(scene.textures.textures[3].as.image_map.file_name), "/data/abs.png") << "absolute paths are kept";
+	EXPECT_EQ(to_std(scene.textures.textures[3].as.image_map.file_name), native_path("/data/abs.png"))
+	  << "absolute paths are kept (with the native separator)";
 
 	ASSERT_EQ(scene.materials.count, 2u);
 	const tpbrt_texture_handle_t& eta = scene.materials.materials[0].as.dielectric.eta;
@@ -505,7 +509,7 @@ TEST(load_options, resolve_file_paths_from_memory_uses_working_directory) {
 	const test_scene absolute("WorldBegin\nShape \"plymesh\" \"string filename\" \"meshes\\\\a.ply\"\n", &options,
 	  "/scenes/x/..");
 	ASSERT_TRUE(absolute.ok()) << absolute.error();
-	EXPECT_EQ(to_std(absolute->shapes.shapes[0].as.ply_mesh.file_name), "/scenes/meshes/a.ply")
+	EXPECT_EQ(to_std(absolute->shapes.shapes[0].as.ply_mesh.file_name), native_path("/scenes/meshes/a.ply"))
 	  << "both separators are accepted, the result uses the native one";
 }
 

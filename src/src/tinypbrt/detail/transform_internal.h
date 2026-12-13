@@ -24,7 +24,7 @@ extern "C" {
  * @brief Invalid transform handle initialization with type conversion.
  * @ingroup transform-private
  */
-#define TPBRT_TRANSFORM_HANDLE_INVALID (tpbrt_transform_handle_t) TPBRT_TRANSFORM_HANDLE_INVALID_INIT
+#define TPBRT_TRANSFORM_HANDLE_INVALID TPBRT_LITERAL(tpbrt_transform_handle_t, TPBRT_TRANSFORM_HANDLE_INVALID_INIT)
 
 #pragma region TRANSFORMS_LIST
 	/**
