@@ -80,7 +80,7 @@ namespace {
 
 		counters* counted;
 
-		explicit counting_allocator(counters& counted) noexcept : counted(&counted) {}
+		explicit counting_allocator(counters& counters_of) noexcept : counted(&counters_of) {}
 
 		template<class U>
 		explicit counting_allocator(const counting_allocator<U>& other) noexcept : counted(other.counted) {}

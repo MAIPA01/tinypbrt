@@ -18,7 +18,7 @@ static void report(const tpbrt_char_t* const format, ...) {
 	va_list args;
 	va_start(args, format);
 #if defined(__STDC_LIB_EXT1__) || defined(_MSC_VER)
-	vreport(format, args);
+	vfprintf_s(stderr, format, args);
 #else
 	vfprintf(stderr, format, args);
 #endif

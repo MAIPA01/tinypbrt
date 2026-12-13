@@ -403,7 +403,7 @@ static tpbrt_result_t tpbrt_texgen_make_source(tpbrt_texgen_node_t* const node) 
 
 	// pbrt-v4 keeps the alpha of an RGBA image only when it is not all 1, a float texture then returns it
 	source->use_alpha = TPBRT_FALSE;
-		if (node->texture->type == TPBRT_TEXTURE_TYPE_FLOAT && source->linear.channels == RGBA) {
+		if (node->texture->type == TPBRT_TEXTURE_TYPE_FLOAT && source->linear.channels == TPBRT_IMAGE_CHANNELS_RGB_ALPHA) {
 			const tpbrt_size_t count		  = (tpbrt_size_t)source->linear.width * source->linear.height;
 			const tpbrt_float_t* const pixels = source->linear.f32_pixels;
 				for (tpbrt_size_t i = 0u; i < count && source->use_alpha == TPBRT_FALSE; ++i) {
@@ -645,6 +645,17 @@ static tpbrt_texgen_value_t tpbrt_texgen_pattern(const tpbrt_texgen_t* const gen
 }
 
 /**
+ * @brief First channel of an input at a point (the value of a float input).
+ * @ingroup texture-image-private
+ */
+static tpbrt_float_t tpbrt_texgen_input_float(const tpbrt_texgen_t* const gen, const tpbrt_texgen_input_t* const input,
+  const tpbrt_texgen_point_t* const point) {
+	// a copy: indexing the array of a returned struct (tpbrt_texgen_input(...).c[0]) is an MSVC extension in C (C4223)
+	const tpbrt_texgen_value_t value = tpbrt_texgen_input(gen, input, point);
+	return value.c[0];
+}
+
+/**
  * @brief Value of a texture combining others (mix, scale).
  * @ingroup texture-image-private
  */
@@ -654,13 +665,13 @@ static tpbrt_texgen_value_t tpbrt_texgen_combine(const tpbrt_texgen_t* const gen
 		{ 0.0f, 0.0f, 0.0f }
 	};
 		if (node->texture->tex_class == TPBRT_TEXTURE_CLASS_MIX) {
-			const tpbrt_float_t amount		= tpbrt_texgen_input(gen, &node->inputs[2], point).c[0];
+			const tpbrt_float_t amount		= tpbrt_texgen_input_float(gen, &node->inputs[2], point);
 			const tpbrt_texgen_value_t tex1 = amount != 1.0f ? tpbrt_texgen_input(gen, &node->inputs[0], point) : zero;
 			const tpbrt_texgen_value_t tex2 = amount != 0.0f ? tpbrt_texgen_input(gen, &node->inputs[1], point) : zero;
 			return tpbrt_texgen_lerp(amount, tex1, tex2);
 		}
 
-	const tpbrt_float_t scale = tpbrt_texgen_input(gen, &node->inputs[1], point).c[0];
+	const tpbrt_float_t scale = tpbrt_texgen_input_float(gen, &node->inputs[1], point);
 		if (scale == 0.0f) { return zero; }
 	tpbrt_texgen_value_t value = tpbrt_texgen_input(gen, &node->inputs[0], point);
 		for (tpbrt_uint_t c = 0u; c < TPBRT_TEXGEN_CHANNELS; ++c) { value.c[c] *= scale; }

@@ -209,7 +209,7 @@ tpbrt_result_t tpbrt_path_resolve(const tpbrt_string_t absolute_directory, const
 static FILE* tpbrt_fopen(const tpbrt_char_t* const path, const tpbrt_char_t* const mode) {
 #if TPBRT_HAS_SECURE_CRT
 	FILE* f = TPBRT_NULL;
-	return fopen_s(&f, path, mode) == 0u ? f : TPBRT_NULL;
+	return fopen_s(&f, path, mode) == 0 ? f : TPBRT_NULL;
 #else
 	return fopen(path, mode);
 #endif
