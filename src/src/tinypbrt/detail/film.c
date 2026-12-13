@@ -284,9 +284,9 @@ tpbrt_result_t tpbrt_film_init(const tpbrt_string_t type_str, const tpbrt_params
 	res = tpbrt_params_list_get_uints_of_size(params, PIXEL_BOUNDS_STR, 4u, &pixel_bounds);
 
 		if (res == TPBRT_ERROR_NOT_FOUND) {
-			film->pixel_bounds[0] = 0.0f;
+			film->pixel_bounds[0] = 0u;
 			film->pixel_bounds[1] = film->x_resolution;
-			film->pixel_bounds[2] = 0.0f;
+			film->pixel_bounds[2] = 0u;
 			film->pixel_bounds[3] = film->y_resolution;
 		}
 		else if (res == TPBRT_SUCCESS) {

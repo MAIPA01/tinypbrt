@@ -9,7 +9,7 @@ tpbrt_int_t example_fprintf(FILE* const out, const tpbrt_char_t* const format, .
 	va_list args;
 	va_start(args, format);
 #if defined(__STDC_LIB_EXT1__) || defined(_MSC_VER)
-	const tpbrt_int_t written = vexample_fprintf(out, format, args);
+	const tpbrt_int_t written = vfprintf_s(out, format, args);
 #else
 	const tpbrt_int_t written = vfprintf(out, format, args);
 #endif
