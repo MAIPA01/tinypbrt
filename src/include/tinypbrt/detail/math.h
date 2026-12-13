@@ -48,6 +48,12 @@ extern "C" {
 	 */
 	TPBRT_DECLARE_ARRAY(float);
 
+// anonymous structs of the vectors and matrices are standard C11 but an extension in C++ (MSVC C4201, level 4)
+#if defined(_MSC_VER)
+#pragma warning(push)
+#pragma warning(disable : 4201)
+#endif
+
 	/**
 	 * @brief 2 component vector.
 	 * @ingroup math-public
@@ -181,6 +187,10 @@ extern "C" {
 			// NOLINTEND(readability-magic-numbers)
 		};
 	} tpbrt_mat4_t;
+
+#if defined(_MSC_VER)
+#pragma warning(pop)
+#endif
 
 	/**
 	 * @brief Two 4 by 4 row-major matrices used for animations.

@@ -74,7 +74,6 @@ function(tinypbrt_configure_c_library TARGET)
             $<$<OR:$<C_COMPILER_ID:MSVC>,$<AND:$<C_COMPILER_ID:Clang>,$<C_COMPILER_FRONTEND_VARIANT:MSVC>>>:
                 $<$<CONFIG:Release>:
                     /O2
-                    /fp:fast
                 >
                 $<$<CONFIG:Debug>:
                     $<$<NOT:$<BOOL:${TINYPBRT_ENABLE_SANITIZERS}>>:/RTC1>
@@ -126,7 +125,6 @@ function(tinypbrt_configure_cpp_compile_options TARGET)
             $<$<OR:$<CXX_COMPILER_ID:MSVC>,$<AND:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_FRONTEND_VARIANT:MSVC>>>:
                 $<$<CONFIG:Release>:
                     /O2
-                    /fp:fast
                 >
                 $<$<CONFIG:Debug>:
                     $<$<NOT:$<BOOL:${TINYPBRT_ENABLE_SANITIZERS}>>:/RTC1>

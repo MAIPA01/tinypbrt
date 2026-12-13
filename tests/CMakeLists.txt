@@ -89,7 +89,6 @@ target_compile_options(${C_TARGET_TEST} PRIVATE
             /O2
             # link-time code generation of MSVC (clang-cl does not use it)
             $<$<CXX_COMPILER_ID:MSVC>:/GL>
-            /fp:fast
         >
         $<$<CONFIG:Debug>:
             $<$<NOT:$<BOOL:${TINYPBRT_ENABLE_SANITIZERS}>>:/RTC1>

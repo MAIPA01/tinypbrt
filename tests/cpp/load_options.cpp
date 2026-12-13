@@ -259,7 +259,10 @@ TEST(cpp_load_options, allocators) {
 	// without state: also in options checked at compile time
 	static constexpr tpbrt::allocator Standard	  = tpbrt::allocator::of<std::allocator<std::byte>>();
 	constexpr tpbrt::load_options StandardOptions = tpbrt::load_options().set_allocator(Standard);
+#if !defined(_MSC_VER) || defined(__clang__)
+	// MSVC 19.52 crashes (C1001) on load options with an allocator as a template argument
 	EXPECT_TRUE(tpbrt::load_scene_from_memory<StandardOptions>(SphereScene.data()));
+#endif
 	EXPECT_EQ(StandardOptions.allocator(), Standard);
 	EXPECT_EQ(Standard.user_data(), nullptr);
 }
