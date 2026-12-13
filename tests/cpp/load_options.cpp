@@ -1,8 +1,15 @@
-// tpbrt::load_options: defaults like TPBRT_LOAD_OPTIONS_INIT, mstd::flags, compile time checks and both ways of passing
-// the options to the load functions. Also the values of the enums of images, extensions and load options.
+// tpbrt::load_options: defaults like TPBRT_LOAD_OPTIONS_INIT, mstd::flags, compile time checks, both ways of passing
+// the options to the load functions, texture image resolution callbacks and allocators. Also the values of the enums of
+// images, extensions and load options.
 #include <cpp_test_helpers.hpp>
 
+#include <cstddef>
+#include <memory>
+#include <memory_resource>
+#include <optional>
+#include <string>
 #include <string_view>
+#include <vector>
 
 using namespace tpbrt_cpp_test;
 
@@ -15,6 +22,75 @@ namespace {
 	constexpr tpbrt::uint_t SphereVSegments	 = 4u;
 	constexpr tpbrt::load_options SphereMesh = tpbrt::load_options(tpbrt::load_option_flag::ConvertSphereToTriangleMesh)
 												 .set_sphere_segments(SphereUSegments, SphereVSegments);
+
+	constexpr std::string_view TexturesScene = "WorldBegin\n"
+											   "Texture \"dots\" \"float\" \"dots\"\n"
+											   "Texture \"skipped\" \"float\" \"checkerboard\"\n"
+											   "Texture \"k\" \"float\" \"constant\"\n";
+
+	/// @brief Resolution of the images of procedural textures in the tests.
+	constexpr tpbrt::texture_image_size ImageSize { 6u, 3u };
+
+	/// @brief Every procedural texture gets an image twice as wide (a callback without state).
+	constexpr tpbrt::load_options WideImages =
+	  tpbrt::load_options(tpbrt::load_option_flag::GenerateTextureImages)
+		.set_texture_image_size(ImageSize)
+		.set_texture_image_resolution([](const tpbrt::texture& /*texture*/, const tpbrt::textures_list& /*textures*/,
+										const tpbrt::texture_image_size size) -> std::optional<tpbrt::texture_image_size> {
+			return tpbrt::texture_image_size { 2u * size.width, size.height };
+		});
+
+	/// @brief Callback with state: remembers the asked textures and gives no image to "skipped".
+	struct resolution_log {
+		std::vector<std::string> names;
+
+		std::optional<tpbrt::texture_image_size> operator()(const tpbrt::texture& texture, const tpbrt::textures_list& textures,
+		  const tpbrt::texture_image_size size) {
+			EXPECT_EQ(textures.size(), 3u);
+			names.emplace_back(texture.name().to_string_view());
+				if (names.back() == "skipped") { return std::nullopt; }
+			return size;
+		}
+	};
+
+	/// @brief Width of the image of a texture (0 for a texture without an image).
+	tpbrt::uint_t image_width(const tpbrt::scene& scene, const tpbrt::size_t texture) {
+		const auto images = scene.texture_images();
+			if (!images) { return 0u; }
+		const auto image = images->at(images->textures()[texture]);
+		return image ? image->width() : 0u;
+	}
+
+	/// @brief Numbers of the allocated and the freed blocks.
+	struct counters {
+		tpbrt::size_t allocated = 0u;
+		tpbrt::size_t freed		= 0u;
+	};
+
+	/// @brief Standard allocator with state: counts the allocated and the freed blocks.
+	template<class T>
+	struct counting_allocator {
+		using value_type = T;
+
+		counters* counted;
+
+		explicit counting_allocator(counters& counted) noexcept : counted(&counted) {}
+
+		template<class U>
+		explicit counting_allocator(const counting_allocator<U>& other) noexcept : counted(other.counted) {}
+
+		T* allocate(const std::size_t count) {
+			++counted->allocated;
+			return std::allocator<T>().allocate(count);
+		}
+
+		void deallocate(T* const ptr, const std::size_t count) noexcept {
+			++counted->freed;
+			std::allocator<T>().deallocate(ptr, count);
+		}
+
+		bool operator==(const counting_allocator& other) const noexcept { return counted == other.counted; }
+	};
 } // namespace
 
 // the C++ enums have the values of the C enums
@@ -93,4 +169,50 @@ TEST(cpp_load_options, handles) {
 	EXPECT_FALSE(loaded.shapes()[0].interior_media_handle().is_valid());
 	EXPECT_EQ(loaded.shapes()[0].interior_media_handle().idx(), tpbrt::MediaInvalidIdx);
 	EXPECT_EQ(loaded.shapes()[1].material(), material);
+}
+
+TEST(cpp_load_options, texture_image_resolution_callbacks) {
+	// without state: also in options checked at compile time
+	const auto wide = tpbrt::load_scene_from_memory<WideImages>(TexturesScene.data());
+	ASSERT_TRUE(wide);
+	EXPECT_EQ(image_width(*wide, 0), 2u * ImageSize.width);
+	EXPECT_EQ(image_width(*wide, 2), 2u) << "the rules give a constant texture 1 x 1, the callback doubles it";
+
+	// with state: by reference
+	resolution_log log;
+	const auto logged = tpbrt::load_scene_from_memory(TexturesScene.data(), ".",
+	  tpbrt::load_options(tpbrt::load_option_flag::GenerateTextureImages)
+		.set_texture_image_size(ImageSize)
+		.set_texture_image_resolution(log));
+	ASSERT_TRUE(logged);
+	const std::vector<std::string> asked { "dots", "skipped", "k" };
+	EXPECT_EQ(log.names, asked);
+	EXPECT_EQ(image_width(*logged, 0), ImageSize.width);
+	EXPECT_EQ(image_width(*logged, 1), 0u) << "std::nullopt: no image";
+	EXPECT_EQ(WideImages.texture_image_size(), ImageSize);
+}
+
+TEST(cpp_load_options, allocators) {
+	// with state: lives until the scene is freed
+	counters counted;
+	{
+		counting_allocator<std::byte> counting(counted);
+		const tpbrt::allocator adapter(counting);
+		const auto loaded = tpbrt::load_scene_from_memory(SphereScene.data(), ".", tpbrt::load_options().set_allocator(adapter));
+		ASSERT_TRUE(loaded);
+		EXPECT_GT(counted.allocated, 0u);
+	}
+	EXPECT_EQ(counted.freed, counted.allocated);
+
+	// std::pmr: every block comes from the memory resource
+	std::pmr::monotonic_buffer_resource resource;
+	std::pmr::polymorphic_allocator<std::byte> polymorphic(&resource);
+	const tpbrt::allocator pmr_adapter(polymorphic);
+	EXPECT_TRUE(tpbrt::load_scene_from_memory(SphereScene.data(), ".", tpbrt::load_options().set_allocator(pmr_adapter)));
+
+	// without state
+	static constexpr tpbrt::allocator<std::allocator<std::byte>> Standard;
+	constexpr tpbrt::load_options StandardOptions = tpbrt::load_options().set_allocator(Standard);
+	EXPECT_TRUE(tpbrt::load_scene_from_memory<StandardOptions>(SphereScene.data()));
+	EXPECT_EQ(StandardOptions.allocator(), &Standard.native());
 }

@@ -164,7 +164,7 @@ function(tinypbrt_configure_cpp_library TARGET C_LIBRARY)
     target_compile_definitions(${TARGET} ${CPP_TARGET_SCOPE}
             $<$<BOOL:${TINYPBRT_DISABLE_ASSERT_ON_RELEASE}>:TPBRT_DISABLE_ASSERT_ON_RELEASE>
     )
-    tinypbrt_link_mstd(${TARGET} ${CPP_TARGET_SCOPE})
+    target_link_libraries(${TARGET} ${CPP_TARGET_SCOPE} mstd::mstd)
 
     if (CPP_TARGET_HEADER_ONLY)
         return()

@@ -30,14 +30,6 @@ namespace tpbrt {
 	 */
 
 	namespace detail {
-		/// @brief True when every type in the pack is different from all the others.
-		template<class... Ts>
-		inline constexpr bool are_distinct_v = true; // NOLINT
-
-		/// @brief True when every type in the pack is different from all the others.
-		template<class T, class... Ts>
-		inline constexpr bool are_distinct_v<T, Ts...> = (!std::is_same_v<T, Ts> && ...) && are_distinct_v<Ts...>; // NOLINT
-
 		/// @brief Optional variant (empty when the C tagged union holds an unknown type).
 		template<class... Ts>
 		using optional_variant = std::optional<std::variant<Ts...>>;
@@ -108,7 +100,7 @@ namespace tpbrt {
 		struct with_variant {
 			// clang-format off
 			static_assert(
-			  are_distinct_v<Ts...>,
+			  std::is_same_v<mstd::unique_types<Ts...>, mstd::types_holder<Ts...>>,
 			  "Variant alternatives must be distinct types, otherwise std::visit cannot tell them apart "
 			  "(use a separate wrapper type, e.g. tagged_params, instead of a type alias)"
 			);
@@ -464,7 +456,7 @@ namespace tpbrt {
 		/**
 		 * @brief Members of every kind of tpbrt::array: size, iterators, element access and comparisons over the span
 		 * Derived::_raw_span() returns.
-		 * @details Behaves like std::span: operator[] is unchecked (TPBRT_ASSERT in debug), at() returns
+		 * @details Behaves like std::span: operator[] is unchecked (tpbrt_assert in debug), at() returns
 		 * result::IndexOutOfRange. Iterators of views stay valid after the array object itself is destroyed (borrowed
 		 * range), as long as the scene lives; iterators and converted elements of an owning array live as long as it.
 		 * @tparam Derived Array type (CRTP).
@@ -529,7 +521,7 @@ namespace tpbrt {
 
 			/// @brief Returns element on given index (unchecked like std::span, asserted).
 			[[nodiscard]] constexpr reference operator[](const size_t index) const noexcept {
-				TPBRT_ASSERT(index < size(), "index {} of an array of {} elements", index, size());
+				tpbrt_assert(index < size(), "index {} of an array of {} elements", index, size());
 					if constexpr (IsIdentity) { return _span()[index]; }
 					else { return static_cast<element_type>(_span()[index]); }
 			}
@@ -647,7 +639,7 @@ namespace tpbrt {
 
 		/// @brief Array with the first count elements of data.
 		constexpr array(const storage_type& data, const size_t count = Capacity) noexcept : _data(data), _count(count) {
-			TPBRT_ASSERT(count <= Capacity, "{} elements in an array of capacity {}", count, Capacity);
+			tpbrt_assert(count <= Capacity, "{} elements in an array of capacity {}", count, Capacity);
 		}
 
 	private:

@@ -187,7 +187,7 @@ namespace tpbrt {
 		/// @brief Loads scene with given C loader (called with the C options and the output scene).
 		template<class Loader>
 		[[nodiscard]] static expected<scene> _load(const load_options& options, const Loader& loader) {
-			TPBRT_ASSERT(options.validate() == result::Success, "invalid load options (see tpbrt::load_options::validate)");
+			tpbrt_assert(options.validate() == result::Success, "invalid load options (see tpbrt::load_options::validate)");
 			auto owned = std::unique_ptr<tpbrt_scene_t, deleter>(new tpbrt_scene_t {}); // NOLINT
 				// on error the C loader already freed everything it allocated, only the struct itself is left
 				if (const auto res = static_cast<result>(loader(&options.native, owned.get())); res != result::Success) {

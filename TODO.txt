@@ -1,2 +1,0 @@
-- Texture image resolution jakoś zamienić by było bardziej c++ może coś z biblioteki mstd pomoże.
-- A i fajnie by było by allocator też był bardziej c++ zrobiony.

@@ -31,9 +31,9 @@ namespace tpbrt_bench {
 	};
 
 	inline void append_float(std::string& out, const float value) {
-		static constexpr uint32_t BUFFER_SIZE = 32u;
+		static constexpr uint32_t BufferSize = 32u;
 
-		char buffer[BUFFER_SIZE];
+		char buffer[BufferSize];
 		const int n = std::snprintf(buffer, sizeof(buffer), "%.6g", static_cast<double>(value));
 		out.append(buffer, static_cast<std::size_t>(n));
 	}

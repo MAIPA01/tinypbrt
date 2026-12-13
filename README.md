@@ -111,7 +111,7 @@ if (const auto scene = tpbrt::load_scene_from_file("scene.pbrt")) {
 - CMake 3.30 or newer
 - no runtime dependencies (only the C standard library; `libm` is linked automatically where needed)
 - for the optional C++ wrapper: a C++20 compiler (tested with GCC 13 and Clang 18) and
-  [mstd](https://github.com/MAIPA01/mstd) 1.5.6 with [{fmt}](https://github.com/fmtlib/fmt) 12.1.0 (header-only for the
+  [mstd](https://github.com/MAIPA01/mstd) 2.0.0 with [{fmt}](https://github.com/fmtlib/fmt) 12.1.0 (header-only for the
   wrapper, downloaded with CPM; an installed `tinypbrt_cpp` looks them up with `find_dependency(mstd)`)
 
 ## Adding tinypbrt to your project
@@ -606,6 +606,7 @@ int main(int argc, char** argv) {
 |---------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------|
 | `tpbrt_scene_t` + `tpbrt_scene_free`              | `tpbrt::scene` (RAII, move-only) or `tpbrt::scene_view` over a scene you own                                                                |
 | `tpbrt_load_options_t`, `TPBRT_LOAD_OPTIONS_INIT` | `tpbrt::load_options` (defaults in the constructor, setters checked by asserts)                                                             |
+| `tpbrt_allocator_t`, `tpbrt_texture_image_resolution_t` | `tpbrt::allocator<A>` (any standard allocator), any callable returning `std::optional<tpbrt::texture_image_size>` |
 | `tpbrt_scene_find_extension`                      | `find_extension(type)`, `find_extension<type>()`, `find_extension<tpbrt::scene_images>()`, `images()`, `texture_images()` → `std::optional` |
 | `tpbrt_material_handle_t`, ...                    | `tpbrt::material_handle` = `tpbrt::handle<...>`: `idx()`, `is_valid()`                                                                      |
 | `tpbrt_result_t` + output parameter               | `tpbrt::expected<T>` (`if (r)`, `*r`, `r->`, `get_error()`, `value_or()`, `visit()`)                                                        |
@@ -648,8 +649,30 @@ Things worth knowing:
   }
   ```
 
+- **Callbacks and allocators.** The resolution of texture images is chosen by any callable returning
+  `std::optional<tpbrt::texture_image_size>` (`std::nullopt` = no image). A lambda without captures is passed by value
+  and also works in options given as a template argument, a callable with state is passed by reference and has to live
+  until the loading ends. `tpbrt::allocator` adapts any standard allocator (`std::allocator`,
+  `std::pmr::polymorphic_allocator`, ...); an allocator with state has to live until the scene is freed:
+
+  ```cpp
+  std::pmr::monotonic_buffer_resource resource;
+  std::pmr::polymorphic_allocator<std::byte> polymorphic(&resource);
+  const tpbrt::allocator allocator(polymorphic);
+
+  const auto options = tpbrt::load_options(GenerateTextureImages)
+                           .set_texture_image_size({ 256, 256 })
+                           .set_texture_image_resolution([](const tpbrt::texture& texture, const tpbrt::textures_list&,
+                                                            tpbrt::texture_image_size size) -> std::optional<tpbrt::texture_image_size> {
+                               if (texture.name().to_string_view() == "sky") { return std::nullopt; }
+                               return size;
+                           })
+                           .set_allocator(allocator);
+  auto d = tpbrt::load_scene_from_file("scene.pbrt", options);
+  ```
+
 - **Asserts.** Mistakes of the program (an index out of range in `operator[]`, invalid load options) stop it with a
-  message from `TPBRT_ASSERT` (an assert of [mstd](https://github.com/MAIPA01/mstd)); in a constant expression they are
+  message from `tpbrt_assert` (an assert of [mstd](https://github.com/MAIPA01/mstd)); in a constant expression they are
   compile errors. With `TINYPBRT_DISABLE_ASSERT_ON_RELEASE` they are removed from release builds (`NDEBUG`). The C
   library has no asserts: everything it checks comes from files or the caller and is returned as a `tpbrt_result_t`.
 

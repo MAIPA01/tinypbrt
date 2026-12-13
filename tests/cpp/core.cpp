@@ -173,13 +173,13 @@ TEST(cpp_error, messages) {
 TEST(cpp_core, arrays_made_on_the_fly) {
 	static constexpr std::array<tpbrt::float_t, 3> Values = { 1.0f, 2.0f, 3.0f };
 
-	constexpr tpbrt::array<std::span<const tpbrt::float_t>> view(Values.data(), Values.size());
-	EXPECT_EQ(view.size(), Values.size());
-	EXPECT_EQ(view[1], Values[1]);
+	constexpr tpbrt::array<std::span<const tpbrt::float_t>> View(Values.data(), Values.size());
+	EXPECT_EQ(View.size(), Values.size());
+	EXPECT_EQ(View[1], Values[1]);
 	EXPECT_TRUE(tpbrt::array<std::span<const tpbrt::float_t>>(nullptr, Values.size()).empty());
 
 	constexpr tpbrt::array<std::array<tpbrt::float_t, Values.size()>> Owned(Values, 2);
 	static_assert(Owned.size() == 2 && Owned.back() == Values[1], "only the first count elements are used");
 	EXPECT_EQ(Owned.at(2).get_error(), tpbrt::result::IndexOutOfRange);
-	EXPECT_TRUE(std::ranges::equal(Owned, view.to_span().first(2)));
+	EXPECT_TRUE(std::ranges::equal(Owned, View.to_span().first(2)));
 }

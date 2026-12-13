@@ -6,12 +6,18 @@
 
 #include <tinypbrt/detail/load_options.h>
 
+#include <algorithm>
+#include <cstddef>
+#include <functional>
+#include <memory>
+#include <optional>
 #include <string_view>
 #include <type_traits>
 
 #include <tinypbrt/detail/cpp/assert.hpp>
 #include <tinypbrt/detail/cpp/mstd.hpp>
 #include <tinypbrt/detail/cpp/result.hpp>
+#include <tinypbrt/detail/cpp/texture.hpp>
 
 namespace tpbrt {
 	/**
@@ -151,7 +157,105 @@ namespace tpbrt {
 		return load_option_flags(tpbrt_supported_load_option_flags());
 	}
 
-	using texture_image_resolution_t = tpbrt_texture_image_resolution_t;
+	namespace detail {
+		/// @brief Type without state (e.g. a lambda without captures or std::allocator): a new object behaves the same.
+		template<class T> concept stateless = std::is_empty_v<T> && std::is_default_constructible_v<T>;
+	} // namespace detail
+
+	/**
+	 * @brief Width and height of a texture image (tpbrt_load_options_t::texture_image_width and texture_image_height,
+	 * values of tpbrt_texture_image_resolution_t).
+	 * @ingroup load-options-cpp-public
+	 */
+	struct texture_image_size {
+		/// @brief Width in pixels.
+		uint_t width {};
+		/// @brief Height in pixels.
+		uint_t height {};
+
+		/// @brief Equality operator.
+		[[nodiscard]] constexpr bool operator==(const texture_image_size&) const noexcept = default;
+	};
+
+	/**
+	 * @brief Callback choosing the resolution of the image of a texture (see tpbrt_texture_image_resolution_t):
+	 * std::optional<texture_image_size>(texture texture, textures_list textures, texture_image_size size). size is the
+	 * resolution chosen by the rules of the options, std::nullopt (or a width or height of 0) means no image. textures are
+	 * all textures of the scene, the inputs of a texture have smaller indices.
+	 * @ingroup load-options-cpp-public
+	 */
+	template<class Callback>
+	concept texture_image_resolution_callback =
+	  std::is_object_v<Callback> &&
+	  std::is_invocable_r_v<std::optional<texture_image_size>, Callback&, texture, textures_list, texture_image_size>;
+
+	/**
+	 * @brief Adapter of a standard allocator (std::allocator, std::pmr::polymorphic_allocator or any type supported by
+	 * std::allocator_traits) to tpbrt_allocator_t, see load_options::set_allocator().
+	 * @details Blocks are allocated as arrays of std::max_align_t, so they are aligned like malloc. An allocator without
+	 * state (e.g. std::allocator) is created in every call; an allocator with state is used by reference and has to live
+	 * until the scene is freed (destructor of tpbrt::scene). The adapter is copied into the scene, so it has to live only
+	 * until the loading ends. An exception of the allocator is a failed allocation (result::OutOfMemory).
+	 * @tparam Allocator Standard allocator of any value type (it is rebound to std::max_align_t).
+	 * @ingroup load-options-cpp-public
+	 */
+	template<class Allocator>
+	class allocator {
+	public:
+		/// @brief Adapted allocator type.
+		using allocator_type = Allocator;
+
+		/// @brief Adapter of an allocator without state.
+		constexpr allocator() noexcept requires detail::stateless<Allocator>
+			: _native { &_allocate, nullptr, &_deallocate, nullptr } {}
+
+		/// @brief Adapter of an allocator that has to live until the scene is freed.
+		constexpr explicit allocator(Allocator& allocator) noexcept
+			: _native { &_allocate, nullptr, &_deallocate, std::addressof(allocator) } {}
+
+		/// @brief A temporary allocator would not live until the scene is freed.
+		allocator(Allocator&&) = delete;
+
+		/// @brief Returns the C allocator.
+		[[nodiscard]] constexpr const tpbrt_allocator_t& native() const noexcept { return _native; }
+
+	private:
+		/// @brief Traits of the allocator of the blocks.
+		using block_traits = typename std::allocator_traits<Allocator>::template rebind_traits<std::max_align_t>;
+
+		/// @brief Returns the allocator of the blocks.
+		[[nodiscard]] static constexpr block_traits::allocator_type _get(void* const user_data) noexcept {
+				if constexpr (detail::stateless<Allocator>) { return typename block_traits::allocator_type(Allocator {}); }
+				else { return typename block_traits::allocator_type(*static_cast<Allocator*>(user_data)); }
+		}
+
+		/// @brief Returns the number of blocks of size bytes (at least 1).
+		[[nodiscard]] static constexpr size_t _blocks(const size_t size) noexcept {
+			return std::max<size_t>(1u, (size + sizeof(std::max_align_t) - 1u) / sizeof(std::max_align_t));
+		}
+
+		/// @brief tpbrt_allocator_t::allocate.
+		[[nodiscard]] static void* _allocate(void* const user_data, const tpbrt_size_t size) noexcept {
+				try {
+					auto blocks = _get(user_data);
+					return std::to_address(block_traits::allocate(blocks, _blocks(size)));
+				}
+				catch (...) {
+					return nullptr;
+				}
+		}
+
+		/// @brief tpbrt_allocator_t::deallocate.
+		static void _deallocate(void* const user_data, void* const ptr, const tpbrt_size_t size) noexcept {
+			auto blocks = _get(user_data);
+			block_traits::deallocate(blocks,
+			  std::pointer_traits<typename block_traits::pointer>::pointer_to(*static_cast<std::max_align_t*>(ptr)),
+			  _blocks(size));
+		}
+
+		/// @brief C allocator.
+		tpbrt_allocator_t _native;
+	};
 
 	/**
 	 * @brief C++ wrapper for tpbrt_load_options_t: a value (not a view) initialized like TPBRT_LOAD_OPTIONS_INIT.
@@ -251,40 +355,59 @@ namespace tpbrt {
 		/// @brief Returns allocator value.
 		[[nodiscard]] constexpr const tpbrt_allocator_t* allocator() const noexcept { return native.allocator; }
 
-		/// @brief Sets the allocator (nullptr for malloc, realloc and free).
+		/// @brief Sets the allocator (nullptr for malloc, realloc and free), it has to live until the loading ends.
 		constexpr load_options& set_allocator(const tpbrt_allocator_t* const allocator) noexcept {
 			native.allocator = allocator;
 			return _checked();
 		}
 
-		/// @brief Returns texture_image_width value.
-		[[nodiscard]] constexpr uint_t texture_image_width() const noexcept { return native.texture_image_width; }
+		/// @brief Sets the adapter of a standard allocator, it has to live until the loading ends.
+		template<class Allocator>
+		constexpr load_options& set_allocator(const tpbrt::allocator<Allocator>& allocator) noexcept {
+			return set_allocator(&allocator.native());
+		}
 
-		/// @brief Returns texture_image_height value.
-		[[nodiscard]] constexpr uint_t texture_image_height() const noexcept { return native.texture_image_height; }
+		/// @brief A temporary adapter would not live until the loading ends.
+		template<class Allocator>
+		load_options& set_allocator(const tpbrt::allocator<Allocator>&&) = delete;
+
+		/// @brief Returns the resolution of the images of procedural textures (0 = the default of C).
+		[[nodiscard]] constexpr tpbrt::texture_image_size texture_image_size() const noexcept {
+			return { native.texture_image_width, native.texture_image_height };
+		}
 
 		/// @brief Sets the resolution of the images of procedural textures (at most TPBRT_TEXTURE_IMAGE_MAX_SIZE).
-		constexpr load_options& set_texture_image_size(const uint_t width, const uint_t height) noexcept {
-			native.texture_image_width	= width;
-			native.texture_image_height = height;
+		constexpr load_options& set_texture_image_size(const tpbrt::texture_image_size size) noexcept {
+			native.texture_image_width	= size.width;
+			native.texture_image_height = size.height;
 			return _checked();
 		}
 
-		/// @brief Returns texture_image_resolution value.
-		[[nodiscard]] constexpr texture_image_resolution_t texture_image_resolution() const noexcept {
-			return native.texture_image_resolution;
-		}
-
-		/// @brief Returns texture_image_user_data value.
-		[[nodiscard]] constexpr void* texture_image_user_data() const noexcept { return native.texture_image_user_data; }
-
-		/// @brief Sets the callback choosing the resolution of every texture image and its user data.
-		constexpr load_options& set_texture_image_resolution(const texture_image_resolution_t callback,
-		  void* const user_data) noexcept {
-			native.texture_image_resolution = callback;
-			native.texture_image_user_data	= user_data;
+		/**
+		 * @brief Sets the callback choosing the resolution of every texture image, without state (e.g. a lambda without
+		 * captures), so it also works in options given as a template argument.
+		 */
+		template<texture_image_resolution_callback Callback>
+		requires detail::stateless<Callback>
+		constexpr load_options& set_texture_image_resolution(Callback /*callback*/) noexcept {
+			native.texture_image_resolution = &_texture_image_resolution<Callback>;
+			native.texture_image_user_data	= nullptr;
 			return *this;
 		}
+
+		/// @brief Sets the callback choosing the resolution of every texture image, it has to live until the loading ends.
+		template<texture_image_resolution_callback Callback>
+		requires (!detail::stateless<std::remove_const_t<Callback>>)
+		constexpr load_options& set_texture_image_resolution(Callback& callback) noexcept {
+			native.texture_image_resolution = &_texture_image_resolution<Callback>;
+			native.texture_image_user_data	= const_cast<void*>(static_cast<const void*>(std::addressof(callback))); // NOLINT
+			return *this;
+		}
+
+		/// @brief A temporary callback with state would not live until the loading ends.
+		template<class Callback>
+		requires (!std::is_lvalue_reference_v<Callback> && !detail::stateless<std::remove_cvref_t<Callback>>)
+		load_options& set_texture_image_resolution(Callback&&) = delete;
 
 		/**
 		 * @brief Checks the options like tpbrt_scene_load_from_file_ex does (except flags of features left out of the
@@ -315,9 +438,27 @@ namespace tpbrt {
 		[[nodiscard]] constexpr operator const tpbrt_load_options_t&() const noexcept { return native; } // NOLINT
 
 	private:
+		/// @brief tpbrt_texture_image_resolution_t calling the C++ callback.
+		template<class Callback>
+		static tpbrt_bool_t _texture_image_resolution(void* const user_data, const tpbrt_textures_list_t* const textures,
+		  const tpbrt_size_t texture_idx, tpbrt_uint_t* const width, tpbrt_uint_t* const height) noexcept {
+			const textures_list list(*textures);
+			const tpbrt::texture_image_size size { *width, *height };
+			std::optional<tpbrt::texture_image_size> chosen;
+				if constexpr (detail::stateless<Callback>) {
+					Callback callback {};
+					chosen = std::invoke(callback, list[texture_idx], list, size);
+				}
+				else { chosen = std::invoke(*static_cast<Callback*>(user_data), list[texture_idx], list, size); }
+				if (!chosen) { return TPBRT_FALSE; }
+			*width	= chosen->width;
+			*height = chosen->height;
+			return TPBRT_TRUE;
+		}
+
 		/// @brief Asserts valid options after a setter.
 		constexpr load_options& _checked() noexcept {
-			TPBRT_ASSERT(validate() == result::Success, "invalid load options (see tpbrt::load_options::validate)");
+			tpbrt_assert(validate() == result::Success, "invalid load options (see tpbrt::load_options::validate)");
 			return *this;
 		}
 	};
