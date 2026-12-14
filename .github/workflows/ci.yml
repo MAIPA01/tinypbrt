@@ -189,7 +189,7 @@ jobs:
           cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_C_COMPILER=clang-18
           -DCMAKE_CXX_COMPILER=clang++-18 -DCMAKE_CXX_STANDARD=20 ${{ env.COMMON_OPTIONS }}
           -DTINYPBRT_ENABLE_LOAD_IMAGES=ON -DTINYPBRT_ENABLE_CLANG_TIDY=ON
-          -DCLANG_TIDY_EXE=$(which clang-tidy)
+          -DTINYPBRT_CLANG_TIDY_EXE=$(which clang-tidy)
       - run: clang-tidy --version
       - run: cmake --build build
       - run: cmake --build build --target tinypbrt_cpp_header_check

@@ -58,7 +58,7 @@ endif()
 if (TINYPBRT_ENABLE_CLANG_TIDY)
     set(CLANG_TIDY_CXX_STANDARD c++17)
 
-    enable_clang_tidy(
+    tinypbrt_enable_clang_tidy(
             TARGET ${C_TARGET_BENCHMARK}
             CONFIG "${CMAKE_CURRENT_SOURCE_DIR}/.clang-tidy"
             CXX_STANDARD ${CLANG_TIDY_CXX_STANDARD}
@@ -67,7 +67,7 @@ if (TINYPBRT_ENABLE_CLANG_TIDY)
     )
 
     if (TARGET ${PROJECT_NAME}-cpp-benchmark)
-        enable_clang_tidy(
+        tinypbrt_enable_clang_tidy(
                 TARGET ${PROJECT_NAME}-cpp-benchmark
                 CONFIG "${CMAKE_CURRENT_SOURCE_DIR}/.clang-tidy"
                 CXX_STANDARD c++20

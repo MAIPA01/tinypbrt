@@ -95,7 +95,7 @@ endif()
 if (TINYPBRT_ENABLE_CLANG_TIDY)
     set(CLANG_TIDY_C_STANDARD c11)
 
-    enable_clang_tidy(
+    tinypbrt_enable_clang_tidy(
             TARGET ${PROJECT_NAME}-example-utils
             GROUP examples
             CONFIG "${PROJECT_SOURCE_DIR}/.clang-tidy"
@@ -105,12 +105,12 @@ if (TINYPBRT_ENABLE_CLANG_TIDY)
     )
 
     foreach(EXAMPLE ${TINYPBRT_EXAMPLES})
-        enable_clang_tidy(TARGET ${PROJECT_NAME}-example-${EXAMPLE} GROUP examples)
+        tinypbrt_enable_clang_tidy(TARGET ${PROJECT_NAME}-example-${EXAMPLE} GROUP examples)
     endforeach()
 
     if (TARGET tinypbrt_cpp)
         foreach(EXAMPLE ${TINYPBRT_CPP_EXAMPLES})
-            enable_clang_tidy(
+            tinypbrt_enable_clang_tidy(
                     TARGET ${PROJECT_NAME}-cpp-example-${EXAMPLE}
                     GROUP cpp-examples
                     CONFIG "${CMAKE_CURRENT_SOURCE_DIR}/cpp/.clang-tidy"

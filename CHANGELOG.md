@@ -3,6 +3,23 @@
 Every release has a `## X.Y.Z` section here: pushing the tag `vX.Y.Z` publishes a GitHub release with that section as
 its description (`.github/workflows/release.yml`).
 
+## 2.0.1
+
+### Fixed
+
+- The C++ wrapper requires [mstd](https://github.com/MAIPA01/mstd) 2.1.1: mstd 2.1.0 included its `cmake/third_party.cmake`
+  by name, so a project with a module of the same name in `CMAKE_MODULE_PATH` replaced it and tinypbrt (with the C++
+  wrapper) did not configure as its subproject.
+- CMake helpers of tinypbrt no longer share names with the helpers of the project that includes tinypbrt: the include
+  guards are `include_guard(GLOBAL)` and the functions, global properties, cache variables and targets start with
+  `tinypbrt` (`tinypbrt_enable_clang_tidy`, `tinypbrt_setup_coverage_report`, `tinypbrt_clang_tidy_<target>`,
+  `TINYPBRT_CLANG_TIDY_EXE`, ...). Before, a parent project with a helper of the same name (e.g. its own
+  `coverage_report.cmake`) stopped the configuration of tinypbrt or had its functions replaced by tinypbrt's.
+
+### Changed
+
+- A GitHub release is named after its tag (`vX.Y.Z`).
+
 ## 2.0.0
 
 The API changed in many places (`tpbrt_error_t` → `tpbrt_result_t`, the C++ wrapper), so the major version was

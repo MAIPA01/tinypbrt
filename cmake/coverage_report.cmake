@@ -4,7 +4,7 @@
 #   cmake --build build --target coverage          # testy -> merge -> raport HTML + podsumowanie w konsoli
 #
 # tinypbrt_enable_coverage(<target>)   - instrumentuje cel (wołane dla biblioteki, testów i przykładów)
-# setup_coverage_report(
+# tinypbrt_setup_coverage_report(
 #     TEST_TARGET <exe>                - główny plik testów (wymagany)
 #     [EXE_TARGETS <exe>...]           - inne programy, których pokrycie ma być w raporcie (np. test C API)
 #     [DEPENDS <target>...]            - cele bez instrumentacji, które ctest też uruchamia (muszą być zbudowane)
@@ -17,10 +17,9 @@
 # .profraw (LLVM_PROFILE_FILE=%p), więc nic się nie nadpisuje. Działa tylko z Clangiem z frontendem GNU
 # (clang/clang++, także clang.exe na Windows); dla innych kompilatorów cel `coverage` nie jest tworzony.
 
-if(DEFINED _COVERAGE_REPORT_HELPER_INCLUDED)
-    return()
-endif()
-set(_COVERAGE_REPORT_HELPER_INCLUDED TRUE)
+# every name here starts with tinypbrt (the targets with the name of the test target): tinypbrt can be a subproject of a
+# project with its own helper of the same names
+include_guard(GLOBAL)
 
 set(_TINYPBRT_COVERAGE_SCRIPTS_DIR ${CMAKE_CURRENT_LIST_DIR})
 
@@ -54,7 +53,7 @@ function(tinypbrt_enable_coverage TARGET)
     endif()
 endfunction()
 
-function(setup_coverage_report)
+function(tinypbrt_setup_coverage_report)
     _tinypbrt_coverage_supported(SUPPORTED)
     if (NOT SUPPORTED)
         if (TINYPBRT_BUILD_COVERAGE)
@@ -69,15 +68,15 @@ function(setup_coverage_report)
     cmake_parse_arguments(PARSE_ARGV 0 COVERAGE "${options}" "${oneValueArgs}" "${multiValueArgs}")
 
     if (NOT DEFINED COVERAGE_TEST_TARGET)
-        message(FATAL_ERROR "setup_coverage_report: TEST_TARGET is required")
+        message(FATAL_ERROR "tinypbrt_setup_coverage_report: TEST_TARGET is required")
     endif()
     foreach(EXE_TARGET ${COVERAGE_TEST_TARGET} ${COVERAGE_EXE_TARGETS})
         if (NOT TARGET ${EXE_TARGET})
-            message(FATAL_ERROR "setup_coverage_report: '${EXE_TARGET}' is not a target")
+            message(FATAL_ERROR "tinypbrt_setup_coverage_report: '${EXE_TARGET}' is not a target")
         endif()
         get_target_property(TARGET_TYPE ${EXE_TARGET} TYPE)
         if (NOT TARGET_TYPE STREQUAL "EXECUTABLE")
-            message(FATAL_ERROR "setup_coverage_report: '${EXE_TARGET}' must be an executable")
+            message(FATAL_ERROR "tinypbrt_setup_coverage_report: '${EXE_TARGET}' must be an executable")
         endif()
     endforeach()
 
@@ -85,7 +84,7 @@ function(setup_coverage_report)
         set(COVERAGE_FORMAT html)
     endif()
     if (NOT COVERAGE_FORMAT MATCHES "^(html|text)$")
-        message(FATAL_ERROR "setup_coverage_report: FORMAT must be html or text")
+        message(FATAL_ERROR "tinypbrt_setup_coverage_report: FORMAT must be html or text")
     endif()
     if (NOT DEFINED COVERAGE_OUTPUT_DIR)
         set(COVERAGE_OUTPUT_DIR ${CMAKE_BINARY_DIR}/coverage_report)

@@ -187,7 +187,7 @@ if (TINYPBRT_ENABLE_CLANG_TIDY)
     set(CLANG_TIDY_CPP_STANDARD c++17)
     set(CLANG_TIDY_C_STANDARD c11)
 
-    enable_clang_tidy(
+    tinypbrt_enable_clang_tidy(
             TARGET ${C_TARGET_TEST}
             CONFIG "${CMAKE_CURRENT_SOURCE_DIR}/.clang-tidy"
             CXX_STANDARD ${CLANG_TIDY_CPP_STANDARD}
@@ -195,7 +195,7 @@ if (TINYPBRT_ENABLE_CLANG_TIDY)
             EXCLUDE_HEADER_FILTER "^${PROJECT_SOURCE_DIR}[\\\\\/\\\\]third_party[\\\\\/\\\\].*"
     )
 
-    enable_clang_tidy(
+    tinypbrt_enable_clang_tidy(
             TARGET ${C_TARGET_C_API_TEST}
             CONFIG "${CMAKE_CURRENT_SOURCE_DIR}/c_api/.clang-tidy"
             CXX_STANDARD ${CLANG_TIDY_C_STANDARD}
@@ -204,7 +204,7 @@ if (TINYPBRT_ENABLE_CLANG_TIDY)
     )
 
     if (TARGET ${PROJECT_NAME}-cpp-tests)
-        enable_clang_tidy(
+        tinypbrt_enable_clang_tidy(
                 TARGET ${PROJECT_NAME}-cpp-tests
                 CONFIG "${CMAKE_CURRENT_SOURCE_DIR}/cpp/.clang-tidy"
                 CXX_STANDARD c++20

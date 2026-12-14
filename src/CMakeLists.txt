@@ -269,8 +269,8 @@ endif()
 
 # region CLANG_TIDY
 if (TINYPBRT_ENABLE_CLANG_TIDY)
-    disable_clang_tidy_for_file(${CMAKE_CURRENT_SOURCE_DIR}/src/${C_TARGET_NAME}/pch.h)
-    enable_clang_tidy(
+    tinypbrt_disable_clang_tidy_for_file(${CMAKE_CURRENT_SOURCE_DIR}/src/${C_TARGET_NAME}/pch.h)
+    tinypbrt_enable_clang_tidy(
             TARGET ${C_TARGET_NAME}
             CONFIG "${PROJECT_SOURCE_DIR}/.clang-tidy"
             CXX_STANDARD c11
@@ -283,7 +283,7 @@ if (TINYPBRT_ENABLE_CLANG_TIDY)
             set(CLANG_TIDY_CPP_TARGET ${CPP_HEADER_CHECK_TARGET})
         else()
             set(CLANG_TIDY_CPP_TARGET ${CPP_TARGET_NAME})
-            disable_clang_tidy_for_file(${CMAKE_CURRENT_SOURCE_DIR}/src/${C_TARGET_NAME}/pch.hpp)
+            tinypbrt_disable_clang_tidy_for_file(${CMAKE_CURRENT_SOURCE_DIR}/src/${C_TARGET_NAME}/pch.hpp)
         endif()
 
         if (TARGET ${CLANG_TIDY_CPP_TARGET})
@@ -291,9 +291,9 @@ if (TINYPBRT_ENABLE_CLANG_TIDY)
             if (CPP_TARGET_HEADER_ONLY)
                 # clang-tidy looks for the configurations of InheritParentConfig next to the checked source, which is
                 # generated in the build directory: the merged configuration of the wrapper is written there instead
-                find_program(CLANG_TIDY_EXE clang-tidy REQUIRED)
+                find_program(TINYPBRT_CLANG_TIDY_EXE clang-tidy REQUIRED)
                 execute_process(
-                        COMMAND ${CLANG_TIDY_EXE} --config-file=${CLANG_TIDY_CPP_CONFIG} --dump-config
+                        COMMAND ${TINYPBRT_CLANG_TIDY_EXE} --config-file=${CLANG_TIDY_CPP_CONFIG} --dump-config
                                 ${BUILD_PUBLIC_HEADERS_DIR}/${C_TARGET_NAME}/${C_TARGET_NAME}.hpp --
                         OUTPUT_VARIABLE CLANG_TIDY_CPP_DUMP
                         COMMAND_ERROR_IS_FATAL ANY
@@ -305,7 +305,7 @@ if (TINYPBRT_ENABLE_CLANG_TIDY)
             endif()
 
             # the filter does not end with "$": a Makefile reads "$" and the next character as a variable
-            enable_clang_tidy(
+            tinypbrt_enable_clang_tidy(
                     TARGET ${CLANG_TIDY_CPP_TARGET}
                     CONFIG "${CLANG_TIDY_CPP_CONFIG}"
                     CXX_STANDARD c++20

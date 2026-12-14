@@ -28,7 +28,7 @@ extern const tpbrt_char_t* const EXAMPLE_TEXTURE_CLASS_NAMES[TPBRT_TEXTURE_CLASS
 extern const tpbrt_char_t* const EXAMPLE_LIGHT_NAMES[TPBRT_LIGHT_SOURCE_TYPE_MAX_NUM];
 extern const tpbrt_char_t* const EXAMPLE_MEDIA_NAMES[TPBRT_MEDIA_TYPE_MAX_NUM];
 
-#if defined(__GNUC__)
+#ifdef __GNUC__
 #define EXAMPLE_PRINTF_FORMAT(format_index, args_index) __attribute__((format(printf, format_index, args_index)))
 #else
 #define EXAMPLE_PRINTF_FORMAT(format_index, args_index)

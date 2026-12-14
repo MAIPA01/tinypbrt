@@ -113,7 +113,7 @@ if (const auto scene = tpbrt::load_scene_from_file("scene.pbrt")) {
 - no runtime dependencies (only the C standard library; `libm` is linked automatically where needed)
 - for the optional C++ wrapper: a C++20 or newer compiler (CI: GCC 14, Clang 18, Apple Clang, MSVC and clang-cl in
   C++20 and C++23) and
-  [mstd](https://github.com/MAIPA01/mstd) 2.1.0 with [{fmt}](https://github.com/fmtlib/fmt) 12.1.0 (header-only for the
+  [mstd](https://github.com/MAIPA01/mstd) 2.1.1 with [{fmt}](https://github.com/fmtlib/fmt) 12.1.0 (header-only for the
   wrapper, downloaded with CPM and installed together with tinypbrt, or an installed mstd with
   `TINYPBRT_MSTD_EXTERNAL`; an installed `tinypbrt_cpp` looks them up with `find_dependency(mstd)`)
 - for the C++ module (`import tinypbrt;`, optional): CMake 3.28+ with Ninja or Visual Studio and Clang 17+ (with
@@ -136,7 +136,7 @@ project(my_renderer LANGUAGES C)
 # https://github.com/cpm-cmake/CPM.cmake#adding-cpm
 include(cmake/CPM.cmake)
 
-CPMAddPackage("gh:MAIPA01/tinypbrt@v2.0.0")
+CPMAddPackage("gh:MAIPA01/tinypbrt@v2.0.1")
 
 add_executable(my_renderer main.c)
 target_link_libraries(my_renderer PRIVATE tinypbrt::tinypbrt)
@@ -146,7 +146,7 @@ target_link_libraries(my_renderer PRIVATE tinypbrt::tinypbrt)
 # target_link_libraries(my_renderer PRIVATE tinypbrt::tinypbrt_cpp)
 ```
 
-`gh:MAIPA01/tinypbrt@v2.0.0` fetches the git tag `v2.0.0`. To follow a branch or pin a commit, or to pass options, use
+`gh:MAIPA01/tinypbrt@v2.0.1` fetches the git tag `v2.0.1`. To follow a branch or pin a commit, or to pass options, use
 the long form:
 
 ```cmake
@@ -179,7 +179,7 @@ projects.
 include(FetchContent)
 FetchContent_Declare(tinypbrt
         GIT_REPOSITORY https://github.com/MAIPA01/tinypbrt.git
-        GIT_TAG v2.0.0
+        GIT_TAG v2.0.1
 )
 FetchContent_MakeAvailable(tinypbrt)
 
@@ -222,7 +222,7 @@ with mstd. With `TINYPBRT_MSTD_EXTERNAL=ON` tinypbrt uses an installed mstd (`fi
 mstd (it installs fmt) next to them:
 
 ```sh
-git clone --branch v2.1.0 https://github.com/MAIPA01/mstd.git
+git clone --branch v2.1.1 https://github.com/MAIPA01/mstd.git
 cmake -S mstd -B mstd/build -DCMAKE_BUILD_TYPE=Release -DMSTD_BUILD_TESTS=OFF -DMSTD_INSTALL=ON
 cmake --build mstd/build && cmake --install mstd/build --prefix /opt/mstd
 ```
@@ -726,7 +726,7 @@ Things worth knowing:
 | `TINYPBRT_BUILD_EXAMPLES`            | top-level only      | build examples                                                                         |
 | `TINYPBRT_BUILD_DOCUMENTATION`       | top-level only      | Doxygen documentation: `docs` target ([details](#documentation))                       |
 | `TINYPBRT_BUILD_COVERAGE`            | top-level only      | LLVM coverage instrumentation and the `coverage` target (Clang) ([details](#coverage)) |
-| `TINYPBRT_ENABLE_CLANG_TIDY`         | top-level only      | `clang_tidy_*` targets ([details](#clang-tidy))                                        |
+| `TINYPBRT_ENABLE_CLANG_TIDY`         | top-level only      | `tinypbrt_clang_tidy_*` targets ([details](#clang-tidy))                               |
 | `TINYPBRT_WARNINGS_AS_ERRORS`        | top-level only      | treat compiler warnings as errors when building tinypbrt                               |
 | `TINYPBRT_ENABLE_PEDANTIC`           | `ON`                | build tinypbrt with `-Wpedantic` (GCC/Clang): only ISO C11, no compiler extensions     |
 | `TINYPBRT_ENABLE_SANITIZERS`         | `OFF`               | build the library and tests with sanitizers                                            |
@@ -900,19 +900,20 @@ The report for the latest commit on `main` is published at <https://maipa01.gith
 
 ## clang-tidy
 
-With `TINYPBRT_ENABLE_CLANG_TIDY=ON` every checked target gets two targets: `clang_tidy_<target>` checks only the files
-that changed (or still had warnings) since the last run, `clang_tidy_<target>_full` checks everything. Targets added
-with the same `GROUP` share one configuration and one run, `clang_tidy_<group>` / `clang_tidy_<group>_full`:
+With `TINYPBRT_ENABLE_CLANG_TIDY=ON` every checked target gets two targets: `tinypbrt_clang_tidy_<target>` checks only
+the files that changed (or still had warnings) since the last run, `tinypbrt_clang_tidy_<target>_full` checks everything.
+Targets added with the same `GROUP` share one configuration and one run, `tinypbrt_clang_tidy_<group>` /
+`tinypbrt_clang_tidy_<group>_full`:
 
 ```cmake
-enable_clang_tidy(TARGET tinypbrt-example-utils GROUP examples
-                  CONFIG "${PROJECT_SOURCE_DIR}/.clang-tidy" CXX_STANDARD c11 HEADER_FILTER "...")
-enable_clang_tidy(TARGET tinypbrt-example-quickstart GROUP examples)   # settings inherited from the group
+tinypbrt_enable_clang_tidy(TARGET tinypbrt-example-utils GROUP examples
+                           CONFIG "${PROJECT_SOURCE_DIR}/.clang-tidy" CXX_STANDARD c11 HEADER_FILTER "...")
+tinypbrt_enable_clang_tidy(TARGET tinypbrt-example-quickstart GROUP examples)   # settings inherited from the group
 ```
 
 ```sh
-cmake --build build --target clang_tidy_tinypbrt     # library
-cmake --build build --target clang_tidy_examples     # all examples in one run
+cmake --build build --target tinypbrt_clang_tidy_tinypbrt   # library
+cmake --build build --target tinypbrt_clang_tidy_examples   # all examples in one run
 ```
 
 The C and the C++ code have their own naming rules: the [`.clang-tidy`](.clang-tidy) of the repository is for C (static

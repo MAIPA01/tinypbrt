@@ -118,7 +118,7 @@ function(tinypbrt_configure_load_images TARGET)
     endif()
     if (TINYPBRT_ENABLE_CLANG_TIDY)
         foreach(QUIET_SOURCE ${TINYPBRT_LOAD_IMAGES_QUIET_SOURCES})
-            disable_clang_tidy_for_file(${QUIET_SOURCE})
+            tinypbrt_disable_clang_tidy_for_file(${QUIET_SOURCE})
         endforeach()
     endif()
 

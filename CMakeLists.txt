@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.30)
 # The only place where the version of tinypbrt is set. README.md and examples/cpm_project are updated from it
 # (TINYPBRT_SYNC_VERSION, cmake/version_sync.cmake), everything else reads PROJECT_VERSION.
-project(tinypbrt VERSION 2.0.0 LANGUAGES C CXX)
+project(tinypbrt VERSION 2.0.1 LANGUAGES C CXX)
 
 option(BUILD_SHARED_LIBS 					"Build shared library" 			OFF)
 option(TINYPBRT_BUILD_SHARED 				"Build tinypbrt as a shared library" 	${BUILD_SHARED_LIBS})
@@ -121,7 +121,7 @@ if (TINYPBRT_BUILD_COVERAGE AND TARGET tinypbrt-tests)
 	endforeach()
 	message(STATUS "tinypbrt coverage: tinypbrt-tests ${TINYPBRT_COVERAGE_EXE_TARGETS}")
 
-	setup_coverage_report(
+	tinypbrt_setup_coverage_report(
 			TEST_TARGET tinypbrt-tests
 			EXE_TARGETS ${TINYPBRT_COVERAGE_EXE_TARGETS}
 			DEPENDS ${TINYPBRT_COVERAGE_DEPENDS}
