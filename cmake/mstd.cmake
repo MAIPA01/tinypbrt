@@ -3,7 +3,7 @@
 # mstd and fmt downloaded with CPM are installed together with tinypbrt, with TINYPBRT_MSTD_EXTERNAL an installed
 # mstd is used (find_package) and not installed with tinypbrt (the packages of releases are built like that). An
 # installed tinypbrt_cpp finds mstd with find_dependency(mstd) in both cases.
-set(TINYPBRT_MSTD_VERSION 2.1.1)
+set(TINYPBRT_MSTD_VERSION 2.1.2)
 
 if (TINYPBRT_BUILD_CPP_WRAPPER AND NOT TARGET mstd::mstd)
     if (TINYPBRT_MSTD_EXTERNAL)
