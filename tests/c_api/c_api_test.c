@@ -54,6 +54,11 @@ static void print_error(const tpbrt_result_t res) {
 }
 
 int main(void) {
+	// the version macros (in C) equal project() of CMakeLists.txt
+	CHECK(strcmp(TPBRT_VERSION_STRING, TINYPBRT_PROJECT_VERSION) == 0);
+	CHECK(strcmp(TPBRT_VERSION, TPBRT_VERSION_STRING) == 0);
+	CHECK(TPBRT_VERSION_INT == (TPBRT_VERSION_MAJOR * 10000) + (TPBRT_VERSION_MINOR * 100) + TPBRT_VERSION_PATCH);
+
 	tpbrt_scene_t scene;
 	const tpbrt_result_t res = tpbrt_scene_load_from_memory(SCENE_STR, ".", &scene);
 		if (res != TPBRT_SUCCESS) {

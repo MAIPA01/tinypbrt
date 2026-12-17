@@ -3,6 +3,21 @@
 Every release has a `## X.Y.Z` section here: pushing the tag `vX.Y.Z` publishes a GitHub release with that section as
 its description (`.github/workflows/release.yml`).
 
+## 2.1.0
+
+### Added
+
+- Version macros in `tinypbrt/detail/version.h` (included by every header): `TPBRT_VERSION_MAJOR`, `TPBRT_VERSION_MINOR`,
+  `TPBRT_VERSION_PATCH`, `TPBRT_VERSION_STRING` / `TPBRT_VERSION` (`"x.y.z"`) and `TPBRT_VERSION_INT`
+  (`x * 10000 + y * 100 + z`, e.g. `#if TPBRT_VERSION_INT >= 20100`), in C and C++.
+- `tools/update_version.py vX.Y.Z`: sets the version in every place that holds it (`project()`, the version macros,
+  README, `examples/cpm_project`) and adds its section to this file.
+
+### Changed
+
+- The C++ wrapper requires [mstd](https://github.com/MAIPA01/mstd) 2.1.2 (fixes of `mstd::event_handler`, the module
+  interface units of mstd are installed to `include/mstd/modules`).
+
 ## 2.0.1
 
 ### Fixed

@@ -3,6 +3,7 @@
 #define _TINYPBRT_FWD_H_
 
 #include <tinypbrt/detail/export.h>
+#include <tinypbrt/detail/version.h>
 
 #include <stddef.h>
 #include <stdint.h>

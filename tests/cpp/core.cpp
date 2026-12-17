@@ -55,6 +55,15 @@ static_assert(!std::same_as<tpbrt::texture_fbm_params, tpbrt::texture_windy_para
 static_assert(!std::same_as<tpbrt::texture_mapping_spherical_params, tpbrt::texture_mapping_cylindrical_params>);
 static_assert(!std::same_as<tpbrt::blackbody, tpbrt::float_t>);
 
+TEST(cpp_version, macros_equal_project_version) {
+	EXPECT_EQ(std::string_view(TPBRT_VERSION_STRING), TINYPBRT_PROJECT_VERSION);
+	EXPECT_EQ(std::string_view(TPBRT_VERSION), TPBRT_VERSION_STRING);
+	constexpr tpbrt::int_t MajorWeight = 10'000;
+	constexpr tpbrt::int_t MinorWeight = 100;
+	static_assert(TPBRT_VERSION_INT ==
+				  (TPBRT_VERSION_MAJOR * MajorWeight) + (TPBRT_VERSION_MINOR * MinorWeight) + TPBRT_VERSION_PATCH);
+}
+
 TEST(cpp_string, compares_characters_not_pointers) {
 	constexpr tpbrt::char_t AText[] = "glass";
 	constexpr tpbrt::char_t BText[] = "glass";

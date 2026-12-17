@@ -113,7 +113,7 @@ if (const auto scene = tpbrt::load_scene_from_file("scene.pbrt")) {
 - no runtime dependencies (only the C standard library; `libm` is linked automatically where needed)
 - for the optional C++ wrapper: a C++20 or newer compiler (CI: GCC 14, Clang 18, Apple Clang, MSVC and clang-cl in
   C++20 and C++23) and
-  [mstd](https://github.com/MAIPA01/mstd) 2.1.1 with [{fmt}](https://github.com/fmtlib/fmt) 12.1.0 (header-only for the
+  [mstd](https://github.com/MAIPA01/mstd) 2.1.2 with [{fmt}](https://github.com/fmtlib/fmt) 12.1.0 (header-only for the
   wrapper, downloaded with CPM and installed together with tinypbrt, or an installed mstd with
   `TINYPBRT_MSTD_EXTERNAL`; an installed `tinypbrt_cpp` looks them up with `find_dependency(mstd)`)
 - for the C++ module (`import tinypbrt;`, optional): CMake 3.28+ with Ninja or Visual Studio and Clang 17+ (with
@@ -136,7 +136,7 @@ project(my_renderer LANGUAGES C)
 # https://github.com/cpm-cmake/CPM.cmake#adding-cpm
 include(cmake/CPM.cmake)
 
-CPMAddPackage("gh:MAIPA01/tinypbrt@v2.0.1")
+CPMAddPackage("gh:MAIPA01/tinypbrt@v2.1.0")
 
 add_executable(my_renderer main.c)
 target_link_libraries(my_renderer PRIVATE tinypbrt::tinypbrt)
@@ -146,7 +146,7 @@ target_link_libraries(my_renderer PRIVATE tinypbrt::tinypbrt)
 # target_link_libraries(my_renderer PRIVATE tinypbrt::tinypbrt_cpp)
 ```
 
-`gh:MAIPA01/tinypbrt@v2.0.1` fetches the git tag `v2.0.1`. To follow a branch or pin a commit, or to pass options, use
+`gh:MAIPA01/tinypbrt@v2.1.0` fetches the git tag `v2.1.0`. To follow a branch or pin a commit, or to pass options, use
 the long form:
 
 ```cmake
@@ -179,7 +179,7 @@ projects.
 include(FetchContent)
 FetchContent_Declare(tinypbrt
         GIT_REPOSITORY https://github.com/MAIPA01/tinypbrt.git
-        GIT_TAG v2.0.1
+        GIT_TAG v2.1.0
 )
 FetchContent_MakeAvailable(tinypbrt)
 
@@ -202,15 +202,15 @@ cmake --install build --prefix /opt/tinypbrt
 ```
 
 ```cmake
-find_package(tinypbrt 2.0 REQUIRED CONFIG)   # -DCMAKE_PREFIX_PATH=/opt/tinypbrt
+find_package(tinypbrt 2.1 REQUIRED CONFIG)   # -DCMAKE_PREFIX_PATH=/opt/tinypbrt
 target_link_libraries(my_renderer PRIVATE tinypbrt::tinypbrt)
 
 # C++ wrapper (finds tinypbrt and mstd by itself)
-find_package(tinypbrt_cpp 2.0 REQUIRED CONFIG)
+find_package(tinypbrt_cpp 2.1 REQUIRED CONFIG)
 target_link_libraries(my_cpp_renderer PRIVATE tinypbrt::tinypbrt_cpp)
 
 # import tinypbrt; (the installed interface is compiled in this project: CMake 3.28+, Ninja or Visual Studio)
-find_package(tinypbrt_cpp 2.0 REQUIRED CONFIG COMPONENTS modules)
+find_package(tinypbrt_cpp 2.1 REQUIRED CONFIG COMPONENTS modules)
 target_link_libraries(my_module_renderer PRIVATE tinypbrt::modules)
 ```
 
@@ -222,7 +222,7 @@ with mstd. With `TINYPBRT_MSTD_EXTERNAL=ON` tinypbrt uses an installed mstd (`fi
 mstd (it installs fmt) next to them:
 
 ```sh
-git clone --branch v2.1.1 https://github.com/MAIPA01/mstd.git
+git clone --branch v2.1.2 https://github.com/MAIPA01/mstd.git
 cmake -S mstd -B mstd/build -DCMAKE_BUILD_TYPE=Release -DMSTD_BUILD_TESTS=OFF -DMSTD_INSTALL=ON
 cmake --build mstd/build && cmake --install mstd/build --prefix /opt/mstd
 ```
@@ -742,21 +742,32 @@ targets. Link-time optimization and static linking are left to your project (e.g
 
 ### Versioning
 
-The version is set in one place only: `project(tinypbrt VERSION x.y.z ...)` in the main `CMakeLists.txt`. The library
-(`VERSION`/`SOVERSION`), the installed package version files and the Doxygen documentation read it from there, and
-configuring tinypbrt as the top-level project writes it into this README (`@vx.y.z`, `GIT_TAG vx.y.z`,
-`find_package(tinypbrt x.y)`) and into [`examples/cpm_project`](examples/cpm_project)
-([`cmake/version_sync.cmake`](cmake/version_sync.cmake)). With `TINYPBRT_SYNC_VERSION=OFF` run
-`cmake --build build --target tinypbrt-sync-version` instead; the `tinypbrt-version-check` test fails when the files
-are out of date. Push the matching `vx.y.z` git tag when releasing, so the CPM and FetchContent snippets work.
+`python3 tools/update_version.py vx.y.z` sets the version everywhere at once: `project(tinypbrt VERSION x.y.z ...)` in
+the main `CMakeLists.txt`, the version macros, this README (`@vx.y.z`, `GIT_TAG vx.y.z`, `find_package(tinypbrt x.y)`)
+and [`examples/cpm_project`](examples/cpm_project), and it adds a `## x.y.z` section to [`CHANGELOG.md`](CHANGELOG.md).
+The library (`VERSION`/`SOVERSION`), the installed package version files and the Doxygen documentation read
+`PROJECT_VERSION`. Configuring tinypbrt as the top-level project also writes the version of `project()` into the other
+files ([`cmake/version_sync.cmake`](cmake/version_sync.cmake), or `cmake --build build --target tinypbrt-sync-version`
+with `TINYPBRT_SYNC_VERSION=OFF`); the `tinypbrt-version-check` test fails when they are out of date. Push the matching
+`vx.y.z` git tag when releasing, so the CPM and FetchContent snippets work.
+
+The version is also available in C and C++ code (`tinypbrt/detail/version.h`, included by every header of tinypbrt):
+
+```c
+#if TPBRT_VERSION_INT >= 20100 /* x * 10000 + y * 100 + z */
+printf("tinypbrt %s (%d.%d.%d)\n", TPBRT_VERSION, TPBRT_VERSION_MAJOR, TPBRT_VERSION_MINOR, TPBRT_VERSION_PATCH);
+#endif
+```
+
+Macros are not exported by `import tinypbrt;`: include `<tinypbrt/detail/version.h>` next to the import.
 
 ### Releases
 
 A pushed `vx.y.z` tag publishes a GitHub release ([`.github/workflows/release.yml`](.github/workflows/release.yml)):
 
-1. set the version in `project(tinypbrt VERSION x.y.z ...)` and configure (or build `tinypbrt-sync-version`), so README
-   and `examples/cpm_project` mention it too,
-2. add a `## x.y.z` section to [`CHANGELOG.md`](CHANGELOG.md) - it becomes the description of the release,
+1. `python3 tools/update_version.py vx.y.z` (the version in `project()`, the version macros, README and
+   `examples/cpm_project`),
+2. fill in the new `## x.y.z` section of [`CHANGELOG.md`](CHANGELOG.md) - it becomes the description of the release,
 3. `git tag vx.y.z && git push origin vx.y.z` (a tag with `-`, e.g. `v2.1.0-rc1`, is a pre-release).
 
 The workflow fails when the tag, `CMakeLists.txt`, the versioned files or `CHANGELOG.md` do not match. The release has a

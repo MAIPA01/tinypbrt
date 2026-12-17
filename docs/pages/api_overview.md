@@ -12,6 +12,7 @@
 | `tinypbrt/detail/material.h`     | materials, `tpbrt_get_material_by_name`, `tpbrt_get_material_by_handle`                           |
 | `tinypbrt/detail/texture.h`      | textures and texture handles                                                                      |
 | `tinypbrt/detail/transform.h`    | the shared matrix pool, `tpbrt_get_transform`                                                     |
+| `tinypbrt/detail/version.h`      | `TPBRT_VERSION` ("x.y.z"), `TPBRT_VERSION_INT`, `TPBRT_VERSION_MAJOR`/`MINOR`/`PATCH`             |
 
 ## C++20 wrapper
 

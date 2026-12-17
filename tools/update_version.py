@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Sets the mstd version in every place that holds it and adds its section to CHANGELOG.md.
+"""Sets the tinypbrt version in every place that holds it and adds its section to CHANGELOG.md.
 
 Usage: python3 tools/update_version.py vX.Y.Z (or X.Y.Z)
-Changes CMakeLists.txt, src/include/main/mstd/config.hpp, Doxyfile, README.md (CPM and FetchContent examples) and
-tests/management/assert_tests.cpp. The new CHANGELOG.md section gets Added, Changed and Fixed headings: fill them in and
-remove the empty ones before the release (the release notes are taken from this section).
+Changes CMakeLists.txt (project()), src/include/tinypbrt/detail/version.h (TPBRT_VERSION_MAJOR/MINOR/PATCH), README.md
+and examples/cpm_project/CMakeLists.txt (the CPM, FetchContent and find_package examples, like cmake/version_sync.cmake
+does when configuring). The new CHANGELOG.md section gets Added, Changed and Fixed headings: fill them in and remove
+the empty ones before the release (the release notes are taken from this section).
 """
 import pathlib, re, sys
 
@@ -23,11 +24,11 @@ def write(path, text):
 
 
 def replace(path, pattern, value, count=1):
-    """Replaces group 1 of every match of pattern (exactly count matches) by value."""
+    """Replaces group 1 of every match of pattern by value: exactly count matches, or at least one for count=None."""
     text = read(path)
     matches = list(re.finditer(pattern, text, flags=re.MULTILINE))
-    if len(matches) != count:
-        sys.exit(f'{path}: expected {count} match(es) of {pattern!r}, found {len(matches)}')
+    if (len(matches) != count) if count is not None else not matches:
+        sys.exit(f'{path}: expected {count or "some"} match(es) of {pattern!r}, found {len(matches)}')
     for match in reversed(matches):
         text = text[:match.start(1)] + value + text[match.end(1):]
     write(path, text)
@@ -39,16 +40,17 @@ def main():
         sys.exit('usage: python3 tools/update_version.py vX.Y.Z')
     major, minor, patch = (int(part) for part in match.groups())
     version = f'{major}.{minor}.{patch}'
+    major_minor = f'{major}.{minor}'
 
-    replace('CMakeLists.txt', r'^\s*VERSION (\d+\.\d+\.\d+)\s*$', version)
+    replace('CMakeLists.txt', r'^project\(tinypbrt VERSION (\d+\.\d+\.\d+)', version)
     for name, value in (('MAJOR', major), ('MINOR', minor), ('PATCH', patch)):
-        replace('src/include/main/mstd/config.hpp', rf'#define MSTD_VERSION_{name} (\d+)', str(value))
-    replace('Doxyfile', r'^PROJECT_NUMBER\s*= (\S+)', version)
-    replace('README.md', r'mstd@(\d+\.\d+\.\d+)', version)
-    replace('README.md', r'GIT_TAG v(\d+\.\d+\.\d+)', version)
-    replace('tests/management/assert_tests.cpp', r'MSTD_VERSION_STRING, "(\d+\.\d+\.\d+)"', version)
-    replace('tests/management/assert_tests.cpp', r"MSTD_VERSION_INT == ([\d']+)",
-            f'{major * 10000 + minor * 100 + patch:_}'.replace('_', "'"))
+        replace('src/include/tinypbrt/detail/version.h', rf'^#define TPBRT_VERSION_{name} (\d+)$', str(value))
+    # the same forms as cmake/version_sync.cmake (GIT_TAG main or a commit hash is left alone)
+    replace('README.md', r'tinypbrt@v(\d+\.\d+\.\d+)', version, None)
+    replace('README.md', r'GIT_TAG\s+v(\d+\.\d+\.\d+)', version, None)
+    replace('README.md', r'git tag `v(\d+\.\d+\.\d+)', version, None)
+    replace('README.md', r'find_package\(tinypbrt(?:_cpp)?\s+(\d+\.\d+(?:\.\d+)?)', major_minor, None)
+    replace('examples/cpm_project/CMakeLists.txt', r'GIT_TAG\s+v(\d+\.\d+\.\d+)', version)
 
     text = read('CHANGELOG.md')
     if re.search(rf'^## {re.escape(version)}\r?$', text, flags=re.MULTILINE):
