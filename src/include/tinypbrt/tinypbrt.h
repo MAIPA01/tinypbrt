@@ -35,5 +35,6 @@
 #include <tinypbrt/detail/scene.h>
 #include <tinypbrt/detail/shape.h>
 #include <tinypbrt/detail/texture.h>
+#include <tinypbrt/detail/version.h>
 
 #endif // _TINYPBRT_H_

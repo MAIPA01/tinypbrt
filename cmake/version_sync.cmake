@@ -1,12 +1,16 @@
 # The version of tinypbrt is set in exactly one place: project(tinypbrt VERSION x.y.z) in the main CMakeLists.txt.
 # Everything built by CMake reads it from there (PROJECT_VERSION: library VERSION/SOVERSION, package version files,
-# Doxygen PROJECT_NUMBER). This file keeps the version written in plain text files (README, CPM example) equal to it.
+# Doxygen PROJECT_NUMBER). This file keeps the version written in plain text files (README, CPM example) and in the
+# version macros (version.h) equal to it.
 #
 # Recognized forms (x.y.z = full version, x.y = major.minor):
 #   tinypbrt@vx.y.z             CPM shorthand "gh:MAIPA01/tinypbrt@vx.y.z"
 #   git tag `vx.y.z`            README text
 #   GIT_TAG vx.y.z              CPMAddPackage / FetchContent_Declare (GIT_TAG main or a commit hash is left alone)
 #   find_package(tinypbrt x.y   also find_package(tinypbrt_cpp x.y
+#   #define TPBRT_VERSION_MAJOR x   also MINOR and PATCH (src/include/tinypbrt/detail/version.h)
+#
+# tools/update_version.py vx.y.z sets the version in project() and in all these files at once.
 #
 # Usage:
 #   include(cmake/version_sync.cmake)
@@ -20,6 +24,7 @@ include_guard(GLOBAL)
 set(TINYPBRT_VERSIONED_FILES
         README.md
         examples/cpm_project/CMakeLists.txt
+        src/include/tinypbrt/detail/version.h
 )
 
 function(tinypbrt_sync_version)
@@ -29,6 +34,9 @@ function(tinypbrt_sync_version)
     endif ()
     set(FULL "${ARG_VERSION}")
     set(MAJOR_MINOR "${CMAKE_MATCH_1}.${CMAKE_MATCH_2}")
+    set(MAJOR ${CMAKE_MATCH_1})
+    set(MINOR ${CMAKE_MATCH_2})
+    set(PATCH ${CMAKE_MATCH_3})
     set(V "[0-9]+\\.[0-9]+\\.[0-9]+")
 
     set(OUTDATED "")
@@ -43,6 +51,9 @@ function(tinypbrt_sync_version)
         string(REGEX REPLACE "(git tag `v)${V}" "\\1${FULL}" NEW "${NEW}")
         string(REGEX REPLACE "(GIT_TAG[ \t]+v)${V}" "\\1${FULL}" NEW "${NEW}")
         string(REGEX REPLACE "(find_package\\(tinypbrt(_cpp)?[ \t]+)[0-9]+\\.[0-9]+(\\.[0-9]+)?" "\\1${MAJOR_MINOR}" NEW "${NEW}")
+        string(REGEX REPLACE "(#define TPBRT_VERSION_MAJOR )[0-9]+" "\\1${MAJOR}" NEW "${NEW}")
+        string(REGEX REPLACE "(#define TPBRT_VERSION_MINOR )[0-9]+" "\\1${MINOR}" NEW "${NEW}")
+        string(REGEX REPLACE "(#define TPBRT_VERSION_PATCH )[0-9]+" "\\1${PATCH}" NEW "${NEW}")
 
         if (NOT "${NEW}" STREQUAL "${OLD}")
             list(APPEND OUTDATED "${FILE}")
