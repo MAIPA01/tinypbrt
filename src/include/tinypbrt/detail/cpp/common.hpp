@@ -669,8 +669,9 @@ namespace tpbrt {
 		/// @brief Empty array.
 		constexpr array() noexcept	   = default;
 
-		/// @brief Array with the first count elements of data.
-		constexpr array(const storage_type& data, const size_t count = Capacity) noexcept : _data(data), _count(count) {
+		/// @brief Array with the first count elements of data (at most Capacity, more is asserted).
+		constexpr array(const storage_type& data, const size_t count = Capacity) noexcept
+			: _data(data), _count(std::min(count, Capacity)) {
 			tpbrt_assert(count <= Capacity, "{} elements in an array of capacity {}", count, Capacity);
 		}
 
