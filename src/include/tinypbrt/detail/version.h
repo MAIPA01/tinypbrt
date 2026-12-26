@@ -34,4 +34,24 @@
  */
 #define TPBRT_VERSION TPBRT_VERSION_STRING
 
+/**
+ * @brief Date of the last update of tinypbrt (day, month, year), set by tools/update_version.py.
+ * @ingroup tinypbrt-public
+ * @{
+ */
+#define TPBRT_LAST_UPDATE_DAY	26
+#define TPBRT_LAST_UPDATE_MONTH 12
+#define TPBRT_LAST_UPDATE_YEAR	2026
+/** @} */
+
+#define _TPBRT_LAST_UPDATE_DATE_HELPER(day, month, year)                                              \
+	_TPBRT_STRINGIFY_HELPER(day) "." _TPBRT_STRINGIFY_HELPER(month) "." _TPBRT_STRINGIFY_HELPER(year)
+
+/**
+ * @brief Date of the last update as "day.month.year".
+ * @ingroup tinypbrt-public
+ */
+#define TPBRT_LAST_UPDATE_DATE                                                                             \
+	_TPBRT_LAST_UPDATE_DATE_HELPER(TPBRT_LAST_UPDATE_DAY, TPBRT_LAST_UPDATE_MONTH, TPBRT_LAST_UPDATE_YEAR)
+
 #endif // _TINYPBRT_VERSION_H_

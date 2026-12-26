@@ -62,6 +62,9 @@ TEST(cpp_version, macros_equal_project_version) {
 	constexpr tpbrt::int_t MinorWeight = 100;
 	static_assert(TPBRT_VERSION_INT ==
 				  (TPBRT_VERSION_MAJOR * MajorWeight) + (TPBRT_VERSION_MINOR * MinorWeight) + TPBRT_VERSION_PATCH);
+	EXPECT_EQ(std::string_view(TPBRT_LAST_UPDATE_DATE), std::to_string(TPBRT_LAST_UPDATE_DAY) + "." +
+														  std::to_string(TPBRT_LAST_UPDATE_MONTH) + "." +
+														  std::to_string(TPBRT_LAST_UPDATE_YEAR));
 }
 
 TEST(cpp_string, compares_characters_not_pointers) {
