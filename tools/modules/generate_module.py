@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generates the C++20 module interface unit of the C++ wrapper (src/modules/tinypbrt.mpp): import tinypbrt;
+"""Generates the C++20 module interface unit of the C++ wrapper (src/module/tinypbrt.mpp): import tinypbrt;
 
 The names are taken from the clang AST of tinypbrt/tinypbrt.hpp: every declaration placed directly in namespace tpbrt
 (tpbrt::detail is internal). The C API and the macros (tpbrt_assert, TPBRT_*) are not exported, include their headers.
@@ -10,7 +10,7 @@ import glob, json, os, pathlib, re, shutil, subprocess, sys, tempfile, textwrap
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 INCLUDE = ROOT / 'src' / 'include'
-MODULE = ROOT / 'src' / 'modules' / 'tinypbrt.mpp'
+MODULE = ROOT / 'src' / 'module' / 'tinypbrt.mpp'
 # names of mstd used in the API of the wrapper (also exported by import mstd; when mstd is built with modules)
 MSTD_NAMES = ['flags', 'uvec2', 'vec']
 

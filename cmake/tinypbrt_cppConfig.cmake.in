@@ -22,7 +22,7 @@ foreach(_tinypbrt_cpp_component ${@PROJECT_NAME@_cpp_FIND_COMPONENTS})
     endif()
 
     if(NOT TARGET @PROJECT_NAME@::modules)
-        set(_tinypbrt_cpp_module "${PACKAGE_PREFIX_DIR}/@INSTALL_HEADERS_DIR@/@PROJECT_NAME@/modules/@PROJECT_NAME@.mpp")
+        set(_tinypbrt_cpp_module "${PACKAGE_PREFIX_DIR}/@INSTALL_HEADERS_DIR@/@PROJECT_NAME@/module/@PROJECT_NAME@.mpp")
         set_source_files_properties(${_tinypbrt_cpp_module} PROPERTIES LANGUAGE CXX)
 
         add_library(@PROJECT_NAME@_modules STATIC)

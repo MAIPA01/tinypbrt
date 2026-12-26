@@ -14,7 +14,7 @@
         "BUILD_SHARED_LIBS": "OFF",
         "TINYPBRT_INSTALL_TEST": "OFF",
         "TINYPBRT_BUILD_TESTS": "ON",
-        "TINYPBRT_BUILD_BENCHMARK": "ON",
+        "TINYPBRT_BUILD_BENCHMARKS": "ON",
         "TINYPBRT_BUILD_COVERAGE": "ON",
         "TINYPBRT_BUILD_DOCUMENTATION": "ON",
         "TINYPBRT_BUILD_EXAMPLES": "ON",
@@ -121,7 +121,7 @@
         "TINYPBRT_ENABLE_SANITIZERS": "ON",
         "TINYPBRT_SANITIZERS": "address;undefined",
         "TINYPBRT_BUILD_COVERAGE": "OFF",
-        "TINYPBRT_BUILD_BENCHMARK": "OFF"
+        "TINYPBRT_BUILD_BENCHMARKS": "OFF"
       }
     },
     {
@@ -173,7 +173,7 @@
       "inherits": ["linux-base", "c11", "debug"],
       "cacheVariables": {
         "TINYPBRT_BUILD_COVERAGE": "ON",
-        "TINYPBRT_BUILD_BENCHMARK": "OFF",
+        "TINYPBRT_BUILD_BENCHMARKS": "OFF",
         "TINYPBRT_BUILD_EXAMPLES": "ON"
       }
     },
@@ -183,7 +183,7 @@
       "inherits": ["linux-base", "c11", "release"],
       "cacheVariables": {
         "TINYPBRT_BUILD_COVERAGE": "OFF",
-        "TINYPBRT_BUILD_BENCHMARK": "ON",
+        "TINYPBRT_BUILD_BENCHMARKS": "ON",
         "TINYPBRT_BUILD_EXAMPLES": "ON"
       }
     },

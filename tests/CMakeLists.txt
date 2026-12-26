@@ -2,8 +2,8 @@ set(C_TARGET_TEST ${PROJECT_NAME}-tests)
 
 # source files
 set(C_TARGET_TEST_SOURCES ${C_TARGET_TEST}_TEST_SOURCES)
-# tylko ten katalog - testy wrappera C++ (cpp/) mają osobny cel z C++20
-file(GLOB ${C_TARGET_TEST_SOURCES} CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/*.cpp)
+# tests of the C library (c/), the tests of the C++ wrapper (cpp/) have their own target with C++20
+file(GLOB ${C_TARGET_TEST_SOURCES} CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/c/*.cpp)
 
 # region INSTALL_TESTING
 if (TINYPBRT_INSTALL_TEST)
@@ -30,7 +30,7 @@ tinypbrt_set_sanitizers_test_environment(${C_TARGET_TEST}_TEST)
 
 # region C_API_TEST
 set(C_TARGET_C_API_TEST ${PROJECT_NAME}-c-api-tests)
-add_executable(${C_TARGET_C_API_TEST} ${CMAKE_CURRENT_SOURCE_DIR}/c_api/c_api_test.c)
+add_executable(${C_TARGET_C_API_TEST} ${CMAKE_CURRENT_SOURCE_DIR}/c_api/c_api_tests.c)
 add_test(NAME ${C_TARGET_C_API_TEST}_TEST COMMAND ${C_TARGET_C_API_TEST})
 set_target_properties(${C_TARGET_C_API_TEST} PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
 target_compile_definitions(${C_TARGET_C_API_TEST} PRIVATE TINYPBRT_PROJECT_VERSION="${PROJECT_VERSION}")
@@ -167,7 +167,7 @@ endif()
 # the wrapper through import tinypbrt; (TINYPBRT_BUILD_MODULES)
 if (TARGET tinypbrt::modules AND NOT TINYPBRT_INSTALL_TEST)
     set(MODULE_TARGET_TEST ${PROJECT_NAME}-module-tests)
-    add_executable(${MODULE_TARGET_TEST} ${CMAKE_CURRENT_SOURCE_DIR}/modules/module.cpp)
+    add_executable(${MODULE_TARGET_TEST} ${CMAKE_CURRENT_SOURCE_DIR}/modules/module_tests.cpp)
     add_test(NAME ${MODULE_TARGET_TEST}_TEST COMMAND ${MODULE_TARGET_TEST})
     target_link_libraries(${MODULE_TARGET_TEST} PRIVATE tinypbrt::modules gtest_main)
     set_target_properties(${MODULE_TARGET_TEST} PROPERTIES CXX_SCAN_FOR_MODULES ON) # import tinypbrt;

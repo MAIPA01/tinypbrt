@@ -1,7 +1,7 @@
 set(C_TARGET_BENCHMARK ${PROJECT_NAME}-benchmark)
 
 add_executable(${C_TARGET_BENCHMARK}
-        ${CMAKE_CURRENT_SOURCE_DIR}/benchmark.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/c_api_benchmarks.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/scene_generators.hpp
 )
 target_compile_features(${C_TARGET_BENCHMARK} PRIVATE cxx_std_17)
@@ -32,7 +32,7 @@ if (TINYPBRT_BUILD_CPP_WRAPPER AND TARGET tinypbrt_cpp)
     set(CPP_TARGET_BENCHMARK ${PROJECT_NAME}-cpp-benchmark)
 
     add_executable(${CPP_TARGET_BENCHMARK}
-            ${CMAKE_CURRENT_SOURCE_DIR}/benchmark_cpp.cpp
+            ${CMAKE_CURRENT_SOURCE_DIR}/wrapper_benchmarks.cpp
             ${CMAKE_CURRENT_SOURCE_DIR}/scene_generators.hpp
     )
     target_compile_features(${CPP_TARGET_BENCHMARK} PRIVATE cxx_std_20)

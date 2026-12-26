@@ -57,7 +57,7 @@ jobs:
           cmake -S . -B build/docs -G Ninja \
             -DTINYPBRT_BUILD_DOCUMENTATION=ON \
             -DTINYPBRT_DOCUMENTATION_OUTPUT_DIR="${GITHUB_WORKSPACE}/build/docs-out" \
-            -DTINYPBRT_BUILD_TESTS=OFF -DTINYPBRT_BUILD_BENCHMARK=OFF -DTINYPBRT_BUILD_EXAMPLES=OFF \
+            -DTINYPBRT_BUILD_TESTS=OFF -DTINYPBRT_BUILD_BENCHMARKS=OFF -DTINYPBRT_BUILD_EXAMPLES=OFF \
             -DTINYPBRT_BUILD_COVERAGE=OFF -DTINYPBRT_ENABLE_CLANG_TIDY=OFF -DTINYPBRT_INSTALL=OFF
           cmake --build build/docs --target docs
           test -f build/docs-out/html/index.html

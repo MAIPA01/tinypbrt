@@ -7,7 +7,7 @@ option(BUILD_SHARED_LIBS 					"Build shared library" 			OFF)
 option(TINYPBRT_BUILD_SHARED 				"Build tinypbrt as a shared library" 	${BUILD_SHARED_LIBS})
 option(TINYPBRT_BUILD_CPP_WRAPPER 			"Build the C++ wrapper (tinypbrt::tinypbrt_cpp)" 	ON)
 option(TINYPBRT_BUILD_TESTS 				"Build tests"			 		${PROJECT_IS_TOP_LEVEL})
-option(TINYPBRT_BUILD_BENCHMARK  			"Build benchmark" 				${PROJECT_IS_TOP_LEVEL})
+option(TINYPBRT_BUILD_BENCHMARKS  			"Build benchmarks"				${PROJECT_IS_TOP_LEVEL})
 option(TINYPBRT_BUILD_COVERAGE 				"Enable coverage reporting" 	${PROJECT_IS_TOP_LEVEL})
 option(TINYPBRT_BUILD_DOCUMENTATION	 		"Build documentation"	 		${PROJECT_IS_TOP_LEVEL})
 option(TINYPBRT_BUILD_EXAMPLES				"Build examples"				${PROJECT_IS_TOP_LEVEL})
@@ -85,8 +85,8 @@ if (TINYPBRT_BUILD_TESTS OR TINYPBRT_BUILD_COVERAGE)
 	endif()
 endif()
 
-if (TINYPBRT_BUILD_BENCHMARK)
-	add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/benchmark)
+if (TINYPBRT_BUILD_BENCHMARKS)
+	add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/benchmarks)
 endif()
 
 if (TINYPBRT_BUILD_EXAMPLES)
@@ -95,13 +95,13 @@ endif()
 
 if (TINYPBRT_BUILD_COVERAGE AND TARGET tinypbrt-tests)
 	# cmake --build <build> --target coverage  -> <build>/coverage_report/index.html
-	# The target runs every ctest test, so it has to build every program from tests/, examples/ and benchmark/
+	# The target runs every ctest test, so it has to build every program from tests/, examples/ and benchmarks/
 	# (C and C++ tests, C and C++ examples, benchmark smoke tests). The list is collected from the directories,
 	# so new tests and examples are picked up automatically. Instrumented programs also go to llvm-cov.
 	set(TINYPBRT_COVERAGE_EXE_TARGETS)
 	set(TINYPBRT_COVERAGE_DEPENDS)
 	get_property(TINYPBRT_SUBDIRECTORIES DIRECTORY PROPERTY SUBDIRECTORIES)
-	foreach(DIR tests examples benchmark)
+	foreach(DIR tests examples benchmarks)
 		if (NOT "${CMAKE_CURRENT_SOURCE_DIR}/${DIR}" IN_LIST TINYPBRT_SUBDIRECTORIES)
 			continue()
 		endif()
