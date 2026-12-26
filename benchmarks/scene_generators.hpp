@@ -121,13 +121,12 @@ namespace tpbrt_bench {
 		s.reserve(s.size() + (count * 400u)); // NOLINT(readability-magic-numbers)
 			for (std::size_t i = 0; i < count; ++i) {
 				const std::string id = std::to_string(i);
-				s += "Texture \"checks" + id +
-					 "\" \"spectrum\" \"checkerboard\" \"float uscale\" 8 \"float vscale\" 8 \"rgb tex1\" [ ";
+				s += "Texture \"checks" + id + R"(" "spectrum" "checkerboard" "float uscale" 8 "float vscale" 8 "rgb tex1" [ )";
 				append_float(s, rng.next01());
 				s += " .1 .1 ] \"rgb tex2\" [ .9 .9 .9 ]\n";
 				s += "Texture \"rough" + id + "\" \"float\" \"fbm\" \"integer octaves\" 4\n";
-				s += "MakeNamedMaterial \"mat" + id + "\" \"string type\" \"coateddiffuse\" \"texture reflectance\" \"checks" +
-					 id + "\" \"texture roughness\" \"rough" + id + "\"\n";
+				s += "MakeNamedMaterial \"mat" + id + R"(" "string type" "coateddiffuse" "texture reflectance" "checks)" + id +
+					 R"(" "texture roughness" "rough)" + id + "\"\n";
 			}
 			for (std::size_t i = 0; i < count; ++i) {
 				// NOLINTBEGIN(readability-magic-numbers)

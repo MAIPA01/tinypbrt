@@ -1,8 +1,11 @@
 ---
 # tests intentionally use moved-from objects, copies of small types, many literals, test framework macros and objects
-# used only for their type (decltype), values of enums without a name, values of the C API (pointers and C arrays)
+# used only for their type (decltype), values of enums without a name, flags of the C API (int enumerators) and random
+# data with a fixed seed (the same in every run)
 InheritParentConfig: true
 Checks: >-
+  -bugprone-random-generator-seed,
+  -bugprone-signed-bitwise,
   -bugprone-use-after-move,
   -bugprone-unchecked-optional-access,
   -clang-analyzer-deadcode.DeadStores,

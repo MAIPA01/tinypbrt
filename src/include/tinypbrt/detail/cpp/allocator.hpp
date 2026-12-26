@@ -1,3 +1,11 @@
+/*
+ * tinypbrt - pbrt-v4 scene loader in C11 with a header-only C++20 wrapper
+ *
+ * Licensed under the BSD 3-Clause License with Attribution Requirement.
+ * See the LICENSE file for details: https://github.com/MAIPA01/tinypbrt/blob/main/LICENSE
+ *
+ * Copyright (c) 2025, Patryk Antosik (MAIPA01)
+ */
 #pragma once
 #ifndef _TINYPBRT_ALLOCATOR_HPP_
 #define _TINYPBRT_ALLOCATOR_HPP_
@@ -6,13 +14,14 @@
 
 #include <tinypbrt/detail/allocator.h>
 
+#include <tinypbrt/detail/cpp/common.hpp>
+#include <tinypbrt/detail/cpp/mstd.hpp>
+
 #include <algorithm>
 #include <concepts>
 #include <cstddef>
 #include <memory>
 #include <type_traits>
-
-#include <tinypbrt/detail/cpp/common.hpp>
 
 namespace tpbrt {
 	/**
@@ -42,7 +51,7 @@ namespace tpbrt {
 		 * like malloc). Exceptions of the allocator are failed allocations.
 		 */
 		template<class Allocator>
-		struct allocator_functions {
+		class allocator_functions {
 			/// @brief Traits of the allocator of the blocks.
 			using block_traits = std::allocator_traits<Allocator>::template rebind_traits<std::max_align_t>;
 
@@ -64,25 +73,21 @@ namespace tpbrt {
 
 			/// @brief tpbrt_allocator_t::allocate.
 			[[nodiscard]] static void* _allocate(void* const user_data, const tpbrt_size_t size) noexcept {
-					try {
-						auto blocks = _get(user_data);
-						return std::to_address(block_traits::allocate(blocks, _blocks(size)));
-					}
-					catch (...) {
-						return nullptr;
-					}
+				_MSTD_TRY {
+					auto blocks = _get(user_data);
+					return std::to_address(block_traits::allocate(blocks, _blocks(size)));
+				}
+				_MSTD_CATCH_ALL { return nullptr; }
 			}
 
 			/// @brief tpbrt_allocator_t::reallocate (only for an allocator with reallocate).
 			[[nodiscard]] static void* _reallocate(void* const user_data, void* const ptr, const tpbrt_size_t old_size,
 			  const tpbrt_size_t new_size) noexcept {
-					try {
-						auto blocks = _get(user_data);
-						return std::to_address(blocks.reallocate(_pointer(ptr), _blocks(old_size), _blocks(new_size)));
-					}
-					catch (...) {
-						return nullptr;
-					}
+				_MSTD_TRY {
+					auto blocks = _get(user_data);
+					return std::to_address(blocks.reallocate(_pointer(ptr), _blocks(old_size), _blocks(new_size)));
+				}
+				_MSTD_CATCH_ALL { return nullptr; }
 			}
 
 			/// @brief Returns tpbrt_allocator_t::reallocate: _reallocate for an allocator with reallocate, nullptr otherwise.
@@ -142,7 +147,7 @@ namespace tpbrt {
 		/// @brief A temporary standard allocator would not live until the scene is freed.
 		template<class Allocator>
 		requires (!std::is_lvalue_reference_v<Allocator> && detail::standard_allocator<std::remove_cvref_t<Allocator>>)
-		allocator(Allocator&&) = delete;
+		allocator(Allocator&&) = _TPBRT_DELETE("a temporary standard allocator would not live until the scene is freed");
 
 		/// @brief Wrapper of a standard allocator without state (e.g. std::allocator<std::byte>), it can be constexpr.
 		template<detail::standard_allocator Allocator>

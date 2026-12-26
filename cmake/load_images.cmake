@@ -103,7 +103,6 @@ endif()
 function(tinypbrt_configure_load_images TARGET)
     set_source_files_properties(${TINYPBRT_LOAD_IMAGES_QUIET_SOURCES} PROPERTIES
             SKIP_PRECOMPILE_HEADERS ON
-            SKIP_LINTING ON
             COMPILE_OPTIONS "$<IF:$<C_COMPILER_ID:MSVC>,/w,-w>"
     )
     if (TINYPBRT_TINYEXR_PRIVATE_INCLUDE_DIRS)

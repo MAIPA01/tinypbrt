@@ -395,7 +395,7 @@ TEST(cpp_accessors, every_shape) {
 
 TEST(cpp_accessors, every_medium) {
 		for (tpbrt::int_t i = 0; i < static_cast<tpbrt::int_t>(tpbrt::media_type::MaxNum); ++i) {
-			touch_scene("MakeNamedMedium \"m\" \"string type\" \"" + name_of<tpbrt::media_type>(i) + "\"\nWorldBegin\n");
+			touch_scene(R"(MakeNamedMedium "m" "string type" ")" + name_of<tpbrt::media_type>(i) + "\"\nWorldBegin\n");
 		}
 }
 

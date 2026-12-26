@@ -1,3 +1,11 @@
+/*
+ * tinypbrt - pbrt-v4 scene loader in C11 with a header-only C++20 wrapper
+ *
+ * Licensed under the BSD 3-Clause License with Attribution Requirement.
+ * See the LICENSE file for details: https://github.com/MAIPA01/tinypbrt/blob/main/LICENSE
+ *
+ * Copyright (c) 2025, Patryk Antosik (MAIPA01)
+ */
 #pragma once
 #ifndef _TINYPBRT_LOAD_OPTIONS_HPP_
 #define _TINYPBRT_LOAD_OPTIONS_HPP_
@@ -6,17 +14,17 @@
 
 #include <tinypbrt/detail/load_options.h>
 
-#include <functional>
-#include <memory>
-#include <optional>
-#include <string_view>
-#include <type_traits>
-
 #include <tinypbrt/detail/cpp/allocator.hpp>
 #include <tinypbrt/detail/cpp/assert.hpp>
 #include <tinypbrt/detail/cpp/mstd.hpp>
 #include <tinypbrt/detail/cpp/result.hpp>
 #include <tinypbrt/detail/cpp/texture.hpp>
+
+#include <functional>
+#include <memory>
+#include <optional>
+#include <string_view>
+#include <type_traits>
 
 namespace tpbrt {
 	/**
@@ -178,11 +186,7 @@ namespace tpbrt {
 	private:
 		/// @brief Checks the allocator (only at run time: its functions are not known in a constant expression).
 		[[nodiscard]] constexpr bool_t _valid_allocator() const noexcept {
-#if TPBRT_HAS_IF_CONSTEVAL
-				if consteval { return true; }
-#else
 				if (std::is_constant_evaluated()) { return true; }
-#endif
 			return native.allocator == nullptr ||
 				   (native.allocator->allocate != nullptr && native.allocator->deallocate != nullptr);
 		}
@@ -313,7 +317,9 @@ namespace tpbrt {
 		}
 
 		/// @brief A temporary allocator would not live until the loading ends.
-		load_options& set_allocator(const tpbrt::allocator&&) = delete;
+		load_options& set_allocator(const tpbrt::allocator&&) = _TPBRT_DELETE(
+		  "a temporary allocator would not live until the loading ends"
+		);
 
 		/// @brief Sets malloc, realloc and free of the library.
 		constexpr load_options& set_allocator(std::nullopt_t /*default_allocator*/) noexcept {
@@ -357,7 +363,9 @@ namespace tpbrt {
 		/// @brief A temporary callback with state would not live until the loading ends.
 		template<class Callback>
 		requires (!std::is_lvalue_reference_v<Callback> && !detail::stateless<std::remove_cvref_t<Callback>>)
-		load_options& set_texture_image_resolution(Callback&&) = delete;
+		load_options& set_texture_image_resolution(Callback&&) = _TPBRT_DELETE(
+		  "a temporary callback with state would not live until the loading ends"
+		);
 
 		/**
 		 * @brief Checks the options like tpbrt_scene_load_from_file_ex does (except flags of features left out of the

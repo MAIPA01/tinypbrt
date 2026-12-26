@@ -47,8 +47,8 @@ int main(const int argc, const char* const* const argv) {
 	std::printf("%zu materials, %zu named:\n", static_cast<std::size_t>(scene->materials().size()),
 	  static_cast<std::size_t>(std::ranges::distance(named)));
 		for (const tpbrt::material material : named) {
-			std::printf("  %-8.*s %s\n", static_cast<tpbrt::int_t>(material.name().size()), material.name().data(),
-			  tpbrt::to_string(material.type()).data());
+			const std::string material_name(material.name().to_string_view());
+			std::printf("  %-8s %s\n", material_name.c_str(), std::string(tpbrt::to_string(material.type())).c_str());
 		}
 
 	const std::string name = argc > 2 ? argv[2] : "gold";
@@ -57,7 +57,7 @@ int main(const int argc, const char* const* const argv) {
 			std::printf("no material \"%s\": %s\n", name.c_str(), tpbrt::to_string(material.get_error()).c_str());
 			return 0;
 		}
-	std::printf("\n\"%s\" is %s\n", name.c_str(), tpbrt::to_string(material->type()).data());
+	std::printf("\n\"%s\" is %s\n", name.c_str(), std::string(tpbrt::to_string(material->type())).c_str());
 		if (const auto diffuse = material->as_diffuse()) {
 			std::printf("  reflectance: %s\n", describe(scene->textures(), diffuse->reflectance()).c_str());
 		}

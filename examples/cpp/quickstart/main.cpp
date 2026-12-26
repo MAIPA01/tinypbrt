@@ -20,6 +20,8 @@ namespace {
 	overloaded(Fs...) -> overloaded<Fs...>;
 } // namespace
 
+// std::visit throws only for a variant without a value: the variants of the wrapper always have one
+// NOLINTNEXTLINE(bugprone-exception-escape)
 int main(const int argc, const char* const* const argv) {
 		if (argc < 2) {
 			std::fprintf(stderr, "usage: %s <scene.pbrt>\n", argv[0]);

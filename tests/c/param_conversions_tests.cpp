@@ -272,56 +272,62 @@ namespace {
 		EXPECT_EQ(family.one(&list, str("v"), Value {}, &value), TPBRT_SUCCESS);
 	}
 
-	const std::string WrongString = R"( "string wrong" "x")";
+	/// @brief A parameter of another type than the families read (the error of every family).
+	// a std::string: the scenes of the tests are concatenated with it
+	// NOLINTNEXTLINE(modernize-use-string-view)
+	std::string wrong_string() { return R"( "string wrong" "x")"; }
 } // namespace
 
 TEST(param_conversions, list_arrays) {
 	check(list_family<tpbrt_string_array_t> { "strings", tpbrt_params_list_get_strings, tpbrt_params_list_get_strings_of_size,
 		tpbrt_string_array_free, R"("string v" [ "a" "b" ] "float wrong" 1)" });
 	check(list_family<tpbrt_bool_array_t> { "bools", tpbrt_params_list_get_bools, tpbrt_params_list_get_bools_of_size,
-		tpbrt_bool_array_free, R"("bool v" [ true false ])" + WrongString });
+		tpbrt_bool_array_free, R"("bool v" [ true false ])" + wrong_string() });
 	check(list_family<tpbrt_float_array_t> { "floats", tpbrt_params_list_get_floats, tpbrt_params_list_get_floats_of_size,
-		tpbrt_float_array_free, R"("float v" [ 1 2 ])" + WrongString });
+		tpbrt_float_array_free, R"("float v" [ 1 2 ])" + wrong_string() });
 	check(list_family<tpbrt_int_array_t> { "ints", tpbrt_params_list_get_ints, tpbrt_params_list_get_ints_of_size,
-		tpbrt_int_array_free, R"("integer v" [ 1 2 ])" + WrongString });
+		tpbrt_int_array_free, R"("integer v" [ 1 2 ])" + wrong_string() });
 	check(list_family<tpbrt_uint_array_t> { "uints", tpbrt_params_list_get_uints, tpbrt_params_list_get_uints_of_size,
-		tpbrt_uint_array_free, R"("integer v" [ 1 2 ])" + WrongString });
+		tpbrt_uint_array_free, R"("integer v" [ 1 2 ])" + wrong_string() });
 	check(list_family<tpbrt_rgb_array_t> { "rgbs", tpbrt_params_list_get_rgbs, tpbrt_params_list_get_rgbs_of_size,
-		tpbrt_rgb_array_free, R"("rgb v" [ 1 2 3 4 5 6 ])" + WrongString });
+		tpbrt_rgb_array_free, R"("rgb v" [ 1 2 3 4 5 6 ])" + wrong_string() });
 	check(list_family<tpbrt_wavelength_array_t> { "wavelengths", tpbrt_params_list_get_wavelengths,
 		tpbrt_params_list_get_wavelengths_of_size, tpbrt_wavelength_array_free,
-		R"("spectrum v" [ 400 1 500 2 ])" + WrongString });
+		R"("spectrum v" [ 400 1 500 2 ])" + wrong_string() });
 	check(list_family<tpbrt_vec2_array_t> { "vec2s", tpbrt_params_list_get_vec2s, tpbrt_params_list_get_vec2s_of_size,
-		tpbrt_vec2_array_free, R"("vector2 v" [ 1 2 3 4 ])" + WrongString });
+		tpbrt_vec2_array_free, R"("vector2 v" [ 1 2 3 4 ])" + wrong_string() });
 	check(list_family<tpbrt_point2_array_t> { "point2s", tpbrt_params_list_get_point2s, tpbrt_params_list_get_point2s_of_size,
-		tpbrt_vec2_array_free, R"("point2 v" [ 1 2 3 4 ])" + WrongString });
+		tpbrt_vec2_array_free, R"("point2 v" [ 1 2 3 4 ])" + wrong_string() });
 	check(list_family<tpbrt_vec3_array_t> { "vec3s", tpbrt_params_list_get_vec3s, tpbrt_params_list_get_vec3s_of_size,
-		tpbrt_vec3_array_free, R"("vector3 v" [ 1 2 3 4 5 6 ])" + WrongString });
+		tpbrt_vec3_array_free, R"("vector3 v" [ 1 2 3 4 5 6 ])" + wrong_string() });
 	check(list_family<tpbrt_vec_array_t> { "vecs", tpbrt_params_list_get_vecs, tpbrt_params_list_get_vecs_of_size,
-		tpbrt_vec3_array_free, R"("vector v" [ 1 2 3 4 5 6 ])" + WrongString });
+		tpbrt_vec3_array_free, R"("vector v" [ 1 2 3 4 5 6 ])" + wrong_string() });
 	check(list_family<tpbrt_point3_array_t> { "point3s", tpbrt_params_list_get_point3s, tpbrt_params_list_get_point3s_of_size,
-		tpbrt_vec3_array_free, R"("point3 v" [ 1 2 3 4 5 6 ])" + WrongString });
+		tpbrt_vec3_array_free, R"("point3 v" [ 1 2 3 4 5 6 ])" + wrong_string() });
 	check(list_family<tpbrt_point_array_t> { "points", tpbrt_params_list_get_points, tpbrt_params_list_get_points_of_size,
-		tpbrt_vec3_array_free, R"("point v" [ 1 2 3 4 5 6 ])" + WrongString });
+		tpbrt_vec3_array_free, R"("point v" [ 1 2 3 4 5 6 ])" + wrong_string() });
 	check(list_family<tpbrt_normal3_array_t> { "normal3s", tpbrt_params_list_get_normal3s, tpbrt_params_list_get_normal3s_of_size,
-		tpbrt_vec3_array_free, R"("normal3 v" [ 1 2 3 4 5 6 ])" + WrongString });
+		tpbrt_vec3_array_free, R"("normal3 v" [ 1 2 3 4 5 6 ])" + wrong_string() });
 	check(list_family<tpbrt_normal_array_t> { "normals", tpbrt_params_list_get_normals, tpbrt_params_list_get_normals_of_size,
-		tpbrt_vec3_array_free, R"("normal v" [ 1 2 3 4 5 6 ])" + WrongString });
+		tpbrt_vec3_array_free, R"("normal v" [ 1 2 3 4 5 6 ])" + wrong_string() });
 }
 
 TEST(param_conversions, list_single_values) {
-	check(list_single_family<tpbrt_bool_t> { "bool", tpbrt_params_list_get_bool, R"("bool v" true)" + WrongString });
-	check(list_single_family<tpbrt_float_t> { "float", tpbrt_params_list_get_float, R"("float v" 1)" + WrongString });
-	check(list_single_family<tpbrt_int_t> { "int", tpbrt_params_list_get_int, R"("integer v" 1)" + WrongString });
-	check(list_single_family<tpbrt_uint_t> { "uint", tpbrt_params_list_get_uint, R"("integer v" 1)" + WrongString });
-	check(list_single_family<tpbrt_rgb_t> { "rgb", tpbrt_params_list_get_rgb, R"("rgb v" [ 1 2 3 ])" + WrongString });
-	check(list_single_family<tpbrt_vec2_t> { "vec2", tpbrt_params_list_get_vec2, R"("vector2 v" [ 1 2 ])" + WrongString });
-	check(list_single_family<tpbrt_point2_t> { "point2", tpbrt_params_list_get_point2, R"("point2 v" [ 1 2 ])" + WrongString });
-	check(list_single_family<tpbrt_vec3_t> { "vec3", tpbrt_params_list_get_vec3, R"("vector3 v" [ 1 2 3 ])" + WrongString });
-	check(list_single_family<tpbrt_vec_t> { "vec", tpbrt_params_list_get_vec, R"("vector v" [ 1 2 3 ])" + WrongString });
-	check(list_single_family<tpbrt_point3_t> { "point3", tpbrt_params_list_get_point3, R"("point3 v" [ 1 2 3 ])" + WrongString });
-	check(list_single_family<tpbrt_point_t> { "point", tpbrt_params_list_get_point, R"("point v" [ 1 2 3 ])" + WrongString });
+	check(list_single_family<tpbrt_bool_t> { "bool", tpbrt_params_list_get_bool, R"("bool v" true)" + wrong_string() });
+	check(list_single_family<tpbrt_float_t> { "float", tpbrt_params_list_get_float, R"("float v" 1)" + wrong_string() });
+	check(list_single_family<tpbrt_int_t> { "int", tpbrt_params_list_get_int, R"("integer v" 1)" + wrong_string() });
+	check(list_single_family<tpbrt_uint_t> { "uint", tpbrt_params_list_get_uint, R"("integer v" 1)" + wrong_string() });
+	check(list_single_family<tpbrt_rgb_t> { "rgb", tpbrt_params_list_get_rgb, R"("rgb v" [ 1 2 3 ])" + wrong_string() });
+	check(list_single_family<tpbrt_vec2_t> { "vec2", tpbrt_params_list_get_vec2, R"("vector2 v" [ 1 2 ])" + wrong_string() });
+	check(list_single_family<tpbrt_point2_t> { "point2", tpbrt_params_list_get_point2,
+		R"("point2 v" [ 1 2 ])" + wrong_string() });
+	check(list_single_family<tpbrt_vec3_t> { "vec3", tpbrt_params_list_get_vec3, R"("vector3 v" [ 1 2 3 ])" + wrong_string() });
+	check(list_single_family<tpbrt_vec_t> { "vec", tpbrt_params_list_get_vec, R"("vector v" [ 1 2 3 ])" + wrong_string() });
+	check(list_single_family<tpbrt_point3_t> { "point3", tpbrt_params_list_get_point3,
+		R"("point3 v" [ 1 2 3 ])" + wrong_string() });
+	check(list_single_family<tpbrt_point_t> { "point", tpbrt_params_list_get_point, R"("point v" [ 1 2 3 ])" + wrong_string() });
 	check(list_single_family<tpbrt_normal3_t> { "normal3", tpbrt_params_list_get_normal3,
-		R"("normal3 v" [ 1 2 3 ])" + WrongString });
-	check(list_single_family<tpbrt_normal_t> { "normal", tpbrt_params_list_get_normal, R"("normal v" [ 1 2 3 ])" + WrongString });
+		R"("normal3 v" [ 1 2 3 ])" + wrong_string() });
+	check(list_single_family<tpbrt_normal_t> { "normal", tpbrt_params_list_get_normal,
+		R"("normal v" [ 1 2 3 ])" + wrong_string() });
 }

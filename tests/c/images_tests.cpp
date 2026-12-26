@@ -209,7 +209,7 @@ namespace {
 		tpbrt_load_options_t options = TPBRT_LOAD_OPTIONS_INIT;
 		options.flags				 = flags;
 		options.allocator			 = allocator;
-		return test_scene("Camera \"perspective\"\nWorldBegin\n" + world, &options, files.path().c_str());
+		return { "Camera \"perspective\"\nWorldBegin\n" + world, &options, files.path().c_str() };
 	}
 
 	const tpbrt_scene_images_t* images_of(const tpbrt_scene_t& scene) {
@@ -550,7 +550,7 @@ TEST(images, missing_and_damaged_files_are_reported) {
 	files.write("short.pfm", "PF\n4 4\n-1.0\n0123");
 	files.write("short.exr", std::string(reinterpret_cast<const char*>(RgbaExr), sizeof(RgbaExr) / 2));
 	const auto load_texture = [&files](const std::string& file) {
-		return load(files, "Texture \"t\" \"float\" \"imagemap\" \"string filename\" \"" + file + "\"\n", LoadImages).error();
+		return load(files, R"(Texture "t" "float" "imagemap" "string filename" ")" + file + "\"\n", LoadImages).error();
 	};
 	EXPECT_EQ(load_texture("missing.png"), TPBRT_ERROR_FILE_NOT_FOUND);
 	EXPECT_EQ(load_texture("text.png"), TPBRT_ERROR_INVALID_IMAGE);
@@ -580,7 +580,7 @@ TEST(images, every_truncated_file_is_reported_without_crashing) {
 					const std::string name = "cut." + std::string(file.name);
 					files.write(name, file.data, size);
 					const test_scene scene =
-					  load(files, "Texture \"t\" \"float\" \"imagemap\" \"string filename\" \"" + name + "\"\n", LoadImages);
+					  load(files, R"(Texture "t" "float" "imagemap" "string filename" ")" + name + "\"\n", LoadImages);
 					EXPECT_TRUE(scene.ok() || scene.error() == TPBRT_ERROR_INVALID_IMAGE)
 					  << file.name << " cut at " << size << ": " << scene.error();
 				}

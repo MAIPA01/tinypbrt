@@ -73,6 +73,8 @@ TEST(numbers, float_matches_strtof) {
 			tpbrt_float_t ours = 0.0f;
 			ASSERT_TRUE(read_float(text, ours)) << text;
 			const tpbrt_float_t expected = std::strtof(text, nullptr);
+				// the bits have to be the same (also of -0 and of the last digit)
+				// NOLINTNEXTLINE(bugprone-suspicious-memory-comparison)
 				if (std::memcmp(&ours, &expected, sizeof(tpbrt_float_t)) != 0) { ++mismatches; }
 		}
 	EXPECT_EQ(mismatches, 0);

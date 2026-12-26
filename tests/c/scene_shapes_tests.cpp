@@ -125,17 +125,17 @@ TEST(scene_shapes, curve_control_points_follow_pbrt) {
 		{ "\"point3 P\" [ 0 0 0  1 0 0  2 0 0  3 0 0  4 0 0  5 0 0  6 0 0 ]", TPBRT_SUCCESS, 2u },
 		{ "\"point3 P\" [ 0 0 0  1 0 0  2 0 0  3 0 0  4 0 0 ]", TPBRT_ERROR_INVALID_PARAM_VALUE, 0u },
 		{ "\"point3 P\" [ 0 0 0  1 0 0  2 0 0 ]", TPBRT_ERROR_INVALID_PARAM_VALUE, 0u },
-		{ "\"integer degree\" 2 \"point3 P\" [ 0 0 0  1 0 0  2 0 0  3 0 0  4 0 0 ]", TPBRT_SUCCESS, 2u },
-		{ "\"integer degree\" 2 \"point3 P\" [ 0 0 0  1 0 0  2 0 0  3 0 0 ]", TPBRT_ERROR_INVALID_PARAM_VALUE, 0u },
-		{ "\"string basis\" \"bspline\" \"point3 P\" [ 0 0 0  1 0 0  2 0 0  3 0 0  4 0 0 ]", TPBRT_SUCCESS, 2u },
-		{ "\"string basis\" \"bspline\" \"integer degree\" 2 \"point3 P\" [ 0 0 0  1 0 0  2 0 0 ]", TPBRT_SUCCESS, 1u },
-		{ "\"string basis\" \"bspline\" \"integer degree\" 2 \"point3 P\" [ 0 0 0  1 0 0 ]", TPBRT_ERROR_INVALID_PARAM_VALUE, 0u },
+		{ R"("integer degree" 2 "point3 P" [ 0 0 0  1 0 0  2 0 0  3 0 0  4 0 0 ])", TPBRT_SUCCESS, 2u },
+		{ R"("integer degree" 2 "point3 P" [ 0 0 0  1 0 0  2 0 0  3 0 0 ])", TPBRT_ERROR_INVALID_PARAM_VALUE, 0u },
+		{ R"("string basis" "bspline" "point3 P" [ 0 0 0  1 0 0  2 0 0  3 0 0  4 0 0 ])", TPBRT_SUCCESS, 2u },
+		{ R"("string basis" "bspline" "integer degree" 2 "point3 P" [ 0 0 0  1 0 0  2 0 0 ])", TPBRT_SUCCESS, 1u },
+		{ R"("string basis" "bspline" "integer degree" 2 "point3 P" [ 0 0 0  1 0 0 ])", TPBRT_ERROR_INVALID_PARAM_VALUE, 0u },
 		{ "\"float width\" 1", TPBRT_ERROR_MISSING_REQUIRED_PARAMETER, 0u },
 		{ "\"string type\" \"ribbon\" \"point3 P\" [ 0 0 0  1 0 0  2 0 0  3 0 0  4 0 0  5 0 0  6 0 0 ]"
 		  " \"normal N\" [ 0 0 1  0 1 0  0 0 1 ]", TPBRT_SUCCESS, 2u },
 		{ "\"string type\" \"ribbon\" \"point3 P\" [ 0 0 0  1 0 0  2 0 0  3 0 0  4 0 0  5 0 0  6 0 0 ]"
 		  " \"normal N\" [ 0 0 1  0 0 1 ]", TPBRT_ERROR_INVALID_PARAM_VALUE, 0u },
-		{ "\"string type\" \"ribbon\" \"point3 P\" [ 0 0 0  1 0 0  2 0 0  3 0 0 ]", TPBRT_ERROR_MISSING_REQUIRED_PARAMETER, 0u },
+		{ R"("string type" "ribbon" "point3 P" [ 0 0 0  1 0 0  2 0 0  3 0 0 ])", TPBRT_ERROR_MISSING_REQUIRED_PARAMETER, 0u },
 	};
 	/* clang-format on */
 		for (const curve_case& c : cases) {

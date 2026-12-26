@@ -1,3 +1,11 @@
+/*
+ * tinypbrt - pbrt-v4 scene loader in C11 with a header-only C++20 wrapper
+ *
+ * Licensed under the BSD 3-Clause License with Attribution Requirement.
+ * See the LICENSE file for details: https://github.com/MAIPA01/tinypbrt/blob/main/LICENSE
+ *
+ * Copyright (c) 2025, Patryk Antosik (MAIPA01)
+ */
 #pragma once
 #ifndef _TINYPBRT_EXTENSION_HPP_
 #define _TINYPBRT_EXTENSION_HPP_
@@ -6,10 +14,10 @@
 
 #include <tinypbrt/detail/extension.h>
 
+#include <tinypbrt/detail/cpp/common.hpp>
+
 #include <optional>
 #include <string_view>
-
-#include <tinypbrt/detail/cpp/common.hpp>
 
 namespace tpbrt {
 	/**
@@ -21,6 +29,8 @@ namespace tpbrt {
 	 * @copybrief tpbrt_scene_extension_type_t
 	 * @ingroup extension-cpp-public
 	 */
+	// 32 bits like tpbrt_scene_extension_type_t: the chain can have types of a newer library
+	// NOLINTNEXTLINE(performance-enum-size)
 	enum class scene_extension_type : uint_t {
 		/// @copybrief TPBRT_SCENE_EXTENSION_TYPE_NONE
 		None		  = TPBRT_SCENE_EXTENSION_TYPE_NONE,

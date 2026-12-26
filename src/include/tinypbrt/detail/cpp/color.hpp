@@ -1,3 +1,11 @@
+/*
+ * tinypbrt - pbrt-v4 scene loader in C11 with a header-only C++20 wrapper
+ *
+ * Licensed under the BSD 3-Clause License with Attribution Requirement.
+ * See the LICENSE file for details: https://github.com/MAIPA01/tinypbrt/blob/main/LICENSE
+ *
+ * Copyright (c) 2025, Patryk Antosik (MAIPA01)
+ */
 #pragma once
 #ifndef _TINYPBRT_COLOR_HPP_
 #define _TINYPBRT_COLOR_HPP_
@@ -6,11 +14,11 @@
 
 #include <tinypbrt/detail/color.h>
 
-#include <optional>
-#include <tuple>
-
 #include <tinypbrt/detail/cpp/common.hpp>
 #include <tinypbrt/detail/cpp/math.hpp>
+
+#include <optional>
+#include <tuple>
 
 namespace tpbrt {
 	/**
@@ -24,6 +32,8 @@ namespace tpbrt {
 	 */
 	enum class color_space : uchar_t {
 		/// @copybrief TPBRT_COLOR_SPACE_ACES_2065_1
+		// the name of the color space (ACES2065-1), digits next to digits keep an underscore
+		// NOLINTNEXTLINE(readability-identifier-naming)
 		Aces2065_1 = TPBRT_COLOR_SPACE_ACES_2065_1,
 		/// @copybrief TPBRT_COLOR_SPACE_REC_2020
 		Rec2020	   = TPBRT_COLOR_SPACE_REC_2020,

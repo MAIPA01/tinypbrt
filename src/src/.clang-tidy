@@ -1,6 +1,6 @@
 ---
-# Configuration of the C code (the library, tests/c_api, C examples), CMake passes it with --config-file
-# (cmake/clang_tidy.cmake). The C++ code uses the .clang-tidy file of the repository.
+# Configuration of the C code of the library (for editors, the build checks only the C++ code, cmake/clang_tidy.cmake).
+# The C++ code uses the .clang-tidy file of the repository.
 # Not enabled for now: bugprone-*, cert-*, cppcoreguidelines-*, modernize-*, performance-*, google-default-arguments,
 # google-runtime-operator, hicpp-exception-baseclass, hicpp-multiway-paths-covered, misc-misplaced-const,
 # misc-new-delete-overloads, misc-non-copyable-objects, misc-throw-by-value-catch-by-reference,

@@ -12,10 +12,9 @@ namespace {
 		std::ostringstream s;
 		s << "WorldBegin\n";
 			for (tpbrt_int_t i = 0; i < count; ++i) {
-				s << "Texture \"tex" << i << "\" \"spectrum\" \"constant\" \"rgb value\" [ " << i << " 0 0 ]\n";
-				s << "Texture \"tex" << i << "\" \"float\" \"constant\" \"float value\" " << i << "\n"; // osobna przestrzeń nazw
-				s << "MakeNamedMaterial \"mat" << i << "\" \"string type\" \"diffuse\" \"texture reflectance\" \"tex" << i
-				  << "\"\n";
+				s << "Texture \"tex" << i << R"(" "spectrum" "constant" "rgb value" [ )" << i << " 0 0 ]\n";
+				s << "Texture \"tex" << i << R"(" "float" "constant" "float value" )" << i << "\n"; // osobna przestrzeń nazw
+				s << "MakeNamedMaterial \"mat" << i << R"(" "string type" "diffuse" "texture reflectance" "tex)" << i << "\"\n";
 				s << "MakeNamedMedium \"med" << i << "\" \"string type\" \"homogeneous\"\n";
 				s << "ObjectBegin \"obj" << i << "\"\nShape \"sphere\" \"float radius\" " << (i + 1) << "\nObjectEnd\n";
 				s << "Material \"diffuse\"\n"; // nienazwane materiały przeplatają się z nazwanymi

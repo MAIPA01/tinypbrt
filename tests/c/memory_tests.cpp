@@ -122,6 +122,7 @@ TEST(memory, threads_use_their_own_allocators) {
 	std::vector<counting_allocator> counters(Threads);
 	std::vector<tpbrt_result_t> errors(Threads, TPBRT_SUCCESS);
 	std::vector<std::thread> threads;
+	threads.reserve(Threads);
 		for (tpbrt_int_t t = 0; t < Threads; ++t) {
 			threads.emplace_back([&counters, &errors, t] {
 				for (tpbrt_int_t i = 0; i < 20 && errors[t] == TPBRT_SUCCESS; ++i) {

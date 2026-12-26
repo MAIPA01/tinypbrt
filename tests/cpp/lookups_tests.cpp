@@ -67,7 +67,7 @@ TEST(cpp_lookups, by_handle) {
 TEST(cpp_lookups, by_name) {
 	const tpbrt::scene s = load(NamedScene);
 	EXPECT_EQ(s.materials().at("gold")->type(), tpbrt::material_type::Conductor);
-	EXPECT_EQ(s.materials().at(std::string("wall"))->type(), tpbrt::material_type::Diffuse);
+	EXPECT_EQ(s.materials().at("wall")->type(), tpbrt::material_type::Diffuse);
 	EXPECT_EQ(s.materials().at(std::string_view("glass")).get_error(), tpbrt::result::NotFound);
 	EXPECT_EQ(tpbrt::get_material(s.materials(), "gold")->name(), "gold");
 	EXPECT_EQ(s.textures().at("checks")->type(), tpbrt::texture_type::Spectrum);

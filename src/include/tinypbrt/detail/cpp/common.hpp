@@ -1,3 +1,11 @@
+/*
+ * tinypbrt - pbrt-v4 scene loader in C11 with a header-only C++20 wrapper
+ *
+ * Licensed under the BSD 3-Clause License with Attribution Requirement.
+ * See the LICENSE file for details: https://github.com/MAIPA01/tinypbrt/blob/main/LICENSE
+ *
+ * Copyright (c) 2025, Patryk Antosik (MAIPA01)
+ */
 #pragma once
 #ifndef _TINYPBRT_COMMON_HPP_
 #define _TINYPBRT_COMMON_HPP_
@@ -5,6 +13,9 @@
 #include <tinypbrt/detail/cpp/fwd.hpp>
 
 #include <tinypbrt/detail/common.h>
+
+#include <tinypbrt/detail/cpp/assert.hpp>
+#include <tinypbrt/detail/cpp/result.hpp>
 
 #include <algorithm>
 #include <array>
@@ -19,9 +30,6 @@
 #include <type_traits>
 #include <utility>
 #include <variant>
-
-#include <tinypbrt/detail/cpp/assert.hpp>
-#include <tinypbrt/detail/cpp/result.hpp>
 
 namespace tpbrt {
 	/**
@@ -70,7 +78,7 @@ namespace tpbrt {
 			constexpr wrapper(const native_type& native) noexcept : _native(&native) {} // NOLINT
 
 			/// @brief Binding a view to a temporary C struct would leave it dangling.
-			wrapper(const native_type&&) = delete; // NOLINT
+			wrapper(const native_type&&) = _TPBRT_DELETE("a view of a temporary C struct would dangle"); // NOLINT
 
 			/// @brief Returns the viewed C struct.
 			[[nodiscard]] constexpr const native_type& native() const noexcept { return *_native; }
@@ -79,6 +87,8 @@ namespace tpbrt {
 			[[nodiscard]] constexpr operator const native_type&() const noexcept { return *_native; } // NOLINT
 
 			/// @brief Three-way comparison operator (compares the values, not the addresses).
+			// comparing a std::variant throws only when it has no value: the variants of the wrapper always have one
+			// NOLINTNEXTLINE(bugprone-exception-escape)
 			[[nodiscard]] constexpr auto operator<=>(const wrapper& rhs) const noexcept
 			  requires requires (const Derived& d) { d.reflect(); }
 			{
@@ -89,6 +99,8 @@ namespace tpbrt {
 			}
 
 			/// @brief Equality operator (compares the values, not the addresses).
+			// comparing a std::variant throws only when it has no value: the variants of the wrapper always have one
+			// NOLINTNEXTLINE(bugprone-exception-escape)
 			[[nodiscard]] constexpr bool operator==(const wrapper& rhs) const noexcept
 			  requires requires (const Derived& d) { d.reflect(); }
 			{
@@ -109,6 +121,13 @@ namespace tpbrt {
 			);
 			// clang-format on
 
+		private:
+			friend Derived;
+
+			/// @brief Only the derived wrapper (CRTP) is a with_variant.
+			constexpr with_variant() noexcept = default;
+
+		public:
 			/// @brief Type used for better reading tagged union of parameters.
 			using variant_type = optional_variant<Ts...>;
 
@@ -400,7 +419,7 @@ namespace tpbrt {
 		[[nodiscard]] constexpr std::string_view to_string_view() const noexcept {
 			const char_t* data_ptr = data();
 				if (data_ptr == nullptr) { return {}; }
-			return std::string_view(data_ptr, size());
+			return { data_ptr, size() };
 		}
 
 		/// @brief Conversion operator to std::string_view.
@@ -470,6 +489,13 @@ namespace tpbrt {
 		 */
 		template<class Derived, class NativeElement, class Element, size_t ArrayExtent>
 		struct array_methods : array_base {
+		private:
+			friend Derived;
+
+			/// @brief Only the derived array (CRTP) has the methods.
+			constexpr array_methods() noexcept = default;
+
+		public:
 			/// @brief Native C library array element type.
 			using native_element_type		   = NativeElement;
 

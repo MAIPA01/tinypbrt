@@ -1,3 +1,11 @@
+/*
+ * tinypbrt - pbrt-v4 scene loader in C11 with a header-only C++20 wrapper
+ *
+ * Licensed under the BSD 3-Clause License with Attribution Requirement.
+ * See the LICENSE file for details: https://github.com/MAIPA01/tinypbrt/blob/main/LICENSE
+ *
+ * Copyright (c) 2025, Patryk Antosik (MAIPA01)
+ */
 #pragma once
 #ifndef _TINYPBRT_SCENE_HPP_
 #define _TINYPBRT_SCENE_HPP_
@@ -5,12 +13,6 @@
 #include <tinypbrt/detail/cpp/fwd.hpp>
 
 #include <tinypbrt/detail/scene.h>
-
-#include <memory>
-#include <optional>
-#include <string>
-#include <tuple>
-#include <utility>
 
 #include <tinypbrt/detail/cpp/accelerator.hpp>
 #include <tinypbrt/detail/cpp/camera.hpp>
@@ -32,6 +34,12 @@
 #include <tinypbrt/detail/cpp/shape.hpp>
 #include <tinypbrt/detail/cpp/texture.hpp>
 #include <tinypbrt/detail/cpp/transform.hpp>
+
+#include <memory>
+#include <optional>
+#include <string>
+#include <tuple>
+#include <utility>
 
 namespace tpbrt {
 	/**

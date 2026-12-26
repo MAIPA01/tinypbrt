@@ -15,7 +15,7 @@
 using namespace tpbrt_cpp_test;
 
 namespace {
-	constexpr std::string_view SphereScene	 = "WorldBegin\nShape \"sphere\"\n";
+	constexpr const char* SphereScene		 = "WorldBegin\nShape \"sphere\"\n";
 
 	/// @brief Sphere as a triangle mesh with 8 x 4 segments (valid options, checked at compile time when used as a
 	/// template argument).
@@ -167,13 +167,12 @@ TEST(cpp_load_options, validate_like_the_c_library) {
 
 	// the C library gives the same answer
 	tpbrt_scene_t c_scene {};
-	EXPECT_EQ(tpbrt_scene_load_from_memory_ex(SphereScene.data(), ".", &options.native, &c_scene),
-	  TPBRT_ERROR_INVALID_LOAD_OPTIONS);
+	EXPECT_EQ(tpbrt_scene_load_from_memory_ex(SphereScene, ".", &options.native, &c_scene), TPBRT_ERROR_INVALID_LOAD_OPTIONS);
 }
 
 TEST(cpp_load_options, template_argument_and_function_parameter) {
-	const auto from_template  = tpbrt::load_scene_from_memory<SphereMesh>(SphereScene.data());
-	const auto from_parameter = tpbrt::load_scene_from_memory(SphereScene.data(), ".", SphereMesh);
+	const auto from_template  = tpbrt::load_scene_from_memory<SphereMesh>(SphereScene);
+	const auto from_parameter = tpbrt::load_scene_from_memory(SphereScene, ".", SphereMesh);
 	const auto from_scene	  = tpbrt::scene::load_from_memory<SphereMesh>(std::string(SphereScene));
 	ASSERT_TRUE(from_template && from_parameter && from_scene);
 	ASSERT_EQ(from_template->shapes()[0].type(), tpbrt::shape_type::TriangleMesh);
@@ -229,7 +228,7 @@ TEST(cpp_load_options, allocators) {
 		const auto options = tpbrt::load_options().set_allocator(adapter);
 		EXPECT_EQ(options.allocator(), adapter);
 		EXPECT_FALSE(tpbrt::load_options(options).set_allocator(std::nullopt).allocator().has_value());
-		const auto loaded = tpbrt::load_scene_from_memory(SphereScene.data(), ".", options);
+		const auto loaded = tpbrt::load_scene_from_memory(SphereScene, ".", options);
 		ASSERT_TRUE(loaded);
 		EXPECT_GT(counted.allocated, 0u);
 	}
@@ -254,14 +253,14 @@ TEST(cpp_load_options, allocators) {
 	std::pmr::monotonic_buffer_resource resource;
 	std::pmr::polymorphic_allocator<std::byte> polymorphic(&resource);
 	const tpbrt::allocator pmr_adapter(polymorphic);
-	EXPECT_TRUE(tpbrt::load_scene_from_memory(SphereScene.data(), ".", tpbrt::load_options().set_allocator(pmr_adapter)));
+	EXPECT_TRUE(tpbrt::load_scene_from_memory(SphereScene, ".", tpbrt::load_options().set_allocator(pmr_adapter)));
 
 	// without state: also in options checked at compile time
 	static constexpr tpbrt::allocator Standard	  = tpbrt::allocator::of<std::allocator<std::byte>>();
 	constexpr tpbrt::load_options StandardOptions = tpbrt::load_options().set_allocator(Standard);
 #if !defined(_MSC_VER) || defined(__clang__)
 	// MSVC 19.52 crashes (C1001) on load options with an allocator as a template argument
-	EXPECT_TRUE(tpbrt::load_scene_from_memory<StandardOptions>(SphereScene.data()));
+	EXPECT_TRUE(tpbrt::load_scene_from_memory<StandardOptions>(SphereScene));
 #endif
 	EXPECT_EQ(StandardOptions.allocator(), Standard);
 	EXPECT_EQ(Standard.user_data(), nullptr);

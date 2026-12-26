@@ -1,3 +1,11 @@
+/*
+ * tinypbrt - pbrt-v4 scene loader in C11 with a header-only C++20 wrapper
+ *
+ * Licensed under the BSD 3-Clause License with Attribution Requirement.
+ * See the LICENSE file for details: https://github.com/MAIPA01/tinypbrt/blob/main/LICENSE
+ *
+ * Copyright (c) 2025, Patryk Antosik (MAIPA01)
+ */
 #pragma once
 #ifndef _TINYPBRT_MATH_HPP_
 #define _TINYPBRT_MATH_HPP_
@@ -6,10 +14,10 @@
 
 #include <tinypbrt/detail/math.h>
 
+#include <tinypbrt/detail/cpp/common.hpp>
+
 #include <algorithm>
 #include <optional>
-
-#include <tinypbrt/detail/cpp/common.hpp>
 
 namespace tpbrt {
 	/**
@@ -230,9 +238,7 @@ namespace tpbrt {
 		[[nodiscard]] constexpr size_t length() const noexcept { return size(); }
 
 		/// @brief Conversion to values span.
-		[[nodiscard]] constexpr std::span<const float_t, ValuesCount> to_values_span() const noexcept {
-			return std::span(_native->m);
-		}
+		[[nodiscard]] constexpr std::span<const float_t, ValuesCount> to_values_span() const noexcept { return { _native->m }; }
 
 		/// @brief Returns element at given index.
 		[[nodiscard]] constexpr float_t value_at(const size_t index) const noexcept { return _native->m[index]; }

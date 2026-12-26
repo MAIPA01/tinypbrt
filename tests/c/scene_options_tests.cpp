@@ -112,18 +112,18 @@ TEST(scene_options, film_parameters) {
 	EXPECT_EQ(gbuffer->film.as.gbuffer.coordinate_system, TPBRT_COORD_SYSTEM_TYPE_WORLD);
 
 	const std::pair<const tpbrt_char_t*, tpbrt_result_t> errors[] = {
-		{ "\"string coordinatesystem\" \"screen\"", TPBRT_ERROR_INVALID_COORD_SYSTEM_TYPE  },
-		{ "\"integer xresolution\" -1",				TPBRT_ERROR_PARSE_UINT				   },
-		{ "\"integer yresolution\" -1",				TPBRT_ERROR_PARSE_UINT				   },
-		{ "\"float cropwindow\" [ 0 1 ]",			TPBRT_ERROR_MISSING_REQUIRED_PARAMETER },
-		{ "\"integer pixelbounds\" [ 0 1 ]",		TPBRT_ERROR_MISSING_REQUIRED_PARAMETER },
-		{ "\"float diagonal\" x",					TPBRT_ERROR_PARSE_FLOAT				   },
-		{ "\"string filename\" [ \"a\" \"b\" ]",	TPBRT_ERROR_TOO_MANY_VALUES			   },
-		{ "\"bool savefp16\" maybe",				TPBRT_ERROR_PARSE_BOOL				   },
-		{ "\"float iso\" x",						TPBRT_ERROR_PARSE_FLOAT				   },
-		{ "\"float whitebalance\" x",				TPBRT_ERROR_PARSE_FLOAT				   },
-		{ "\"string sensor\" \"phone\"",			TPBRT_ERROR_INVALID_FILM_SENSOR		   },
-		{ "\"float maxcomponentvalue\" x",			TPBRT_ERROR_PARSE_FLOAT				   },
+		{ R"("string coordinatesystem" "screen")", TPBRT_ERROR_INVALID_COORD_SYSTEM_TYPE  },
+		{ "\"integer xresolution\" -1",			   TPBRT_ERROR_PARSE_UINT				  },
+		{ "\"integer yresolution\" -1",			   TPBRT_ERROR_PARSE_UINT				  },
+		{ "\"float cropwindow\" [ 0 1 ]",		   TPBRT_ERROR_MISSING_REQUIRED_PARAMETER },
+		{ "\"integer pixelbounds\" [ 0 1 ]",	   TPBRT_ERROR_MISSING_REQUIRED_PARAMETER },
+		{ "\"float diagonal\" x",				   TPBRT_ERROR_PARSE_FLOAT				  },
+		{ R"("string filename" [ "a" "b" ])",	   TPBRT_ERROR_TOO_MANY_VALUES			  },
+		{ "\"bool savefp16\" maybe",			   TPBRT_ERROR_PARSE_BOOL				  },
+		{ "\"float iso\" x",					   TPBRT_ERROR_PARSE_FLOAT				  },
+		{ "\"float whitebalance\" x",			   TPBRT_ERROR_PARSE_FLOAT				  },
+		{ R"("string sensor" "phone")",			   TPBRT_ERROR_INVALID_FILM_SENSOR		  },
+		{ "\"float maxcomponentvalue\" x",		   TPBRT_ERROR_PARSE_FLOAT				  },
 	};
 		for (const auto& [params, error] : errors) {
 			EXPECT_EQ(test_scene(std::string("Film \"gbuffer\" ") + params + "\nWorldBegin\n").error(), error) << params;

@@ -1231,7 +1231,7 @@ TEST(load_options, degenerate_curves_have_finite_vertices) {
 	const tpbrt_char_t* const curves[] = {
 		"\"point3 P\" [ 0 0 0  0 0 0  1 1 1  1 1 1 ]", // zero derivative at both ends
 		"\"point3 P\" [ 2 2 2  2 2 2  2 2 2  2 2 2 ]", // a single point
-		"\"string type\" \"ribbon\" \"point3 P\" [ 0 0 0  1 0 0  2 0 0  3 0 0 ] \"normal N\" [ 1 0 0  -1 0 0 ]",
+		R"("string type" "ribbon" "point3 P" [ 0 0 0  1 0 0  2 0 0  3 0 0 ] "normal N" [ 1 0 0  -1 0 0 ])",
 	};
 		for (const tpbrt_char_t* const curve : curves) {
 			const test_scene s(std::string("WorldBegin\nShape \"curve\" ") + curve + "\n", &options);

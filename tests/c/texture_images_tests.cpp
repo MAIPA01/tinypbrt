@@ -75,7 +75,7 @@ namespace {
 		options.flags				 = flags;
 		options.texture_image_width	 = width;
 		options.texture_image_height = height;
-		return test_scene("WorldBegin\n" + world, &options);
+		return { "WorldBegin\n" + world, &options };
 	}
 
 	const tpbrt_scene_texture_images_t* texture_images_of(const tpbrt_scene_t& scene) {
@@ -91,8 +91,7 @@ namespace {
 	}
 
 	std::vector<tpbrt_float_t> values_of(const tpbrt_image_t& image) {
-		return std::vector<tpbrt_float_t>(image.f32_pixels,
-		  image.f32_pixels + (static_cast<tpbrt_size_t>(image.width) * image.height * image.channels));
+		return { image.f32_pixels, image.f32_pixels + (static_cast<tpbrt_size_t>(image.width) * image.height * image.channels) };
 	}
 } // namespace
 
