@@ -13,7 +13,11 @@ if(CMAKE_C_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC" OR MSVC)
 		$<$<AND:$<COMPILE_LANG_AND_ID:CXX,MSVC>,$<VERSION_LESS:$<CXX_COMPILER_VERSION>,19.50>>:/wd4127>
 	)
 else()
-	target_compile_options(tinypbrt_warnings INTERFACE -Wall -Wextra -Wpedantic -Werror $<$<COMPILE_LANGUAGE:C>:-Wvla>)
+	target_compile_options(tinypbrt_warnings INTERFACE -Wall -Wextra -Wpedantic -Werror
+		$<$<COMPILE_LANGUAGE:C>:-Wvla>
+		# #pragma region of the C headers is known since GCC 13 (the C library supports older ones)
+		$<$<AND:$<COMPILE_LANG_AND_ID:C,GNU>,$<VERSION_LESS:$<C_COMPILER_VERSION>,13>>:-Wno-unknown-pragmas>
+	)
 endif()
 
 if(TINYPBRT_ENABLE_SANITIZERS OR TINYPBRT_ENABLE_THREAD_SANITIZER)

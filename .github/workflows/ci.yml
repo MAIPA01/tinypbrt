@@ -111,6 +111,31 @@ jobs:
       - run: cmake --build build --config Release -- -k 0
       - run: ctest --test-dir build -C Release --output-on-failure
 
+  # the oldest compilers of the C library from README.md (the tests are C++: g++-14), the C library of every other job is
+  # built by the compiler of the job
+  c-oldest:
+    name: c11 ${{ matrix.cc }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc-9, clang-14]
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build g++-14 ${{ matrix.cc }}
+      - uses: actions/cache@v4
+        with:
+          path: third_party
+          key: cpm-${{ runner.os }}-${{ hashFiles('cmake/third_party.cmake', 'cmake/load_images.cmake', 'cmake/get_cpm.cmake') }}
+      - name: Configure
+        run: >
+          cmake -S . -B build -G "Ninja Multi-Config" -DCMAKE_C_COMPILER=${{ matrix.cc }} -DCMAKE_CXX_COMPILER=g++-14
+          -DCMAKE_CXX_STANDARD=20 ${{ env.COMMON_OPTIONS }} -DTINYPBRT_BUILD_CPP_WRAPPER=OFF
+      - run: cmake --build build --config Debug -- -k 0
+      - run: ctest --test-dir build -C Debug --output-on-failure
+      - run: cmake --build build --config Release -- -k 0
+      - run: ctest --test-dir build -C Release --output-on-failure
+
   # the compilers of the build job accept -std=c++26, but they have only a part of its features
   cxx26:
     name: c++26 ${{ matrix.name }}

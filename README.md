@@ -18,6 +18,17 @@
 Tiny but powerful [pbrt-v4](https://pbrt.org/fileformat-v4) scene file loader written in C11, with an optional
 header-only C++20 wrapper (C++23 and C++26 are used when available, also as a module: `import tinypbrt;`).
 
+The repository has two libraries, and the C++ one is built on the C one:
+
+| Library | What it is | CMake target | Include | Names |
+|:--------|:-----------|:-------------|:--------|:------|
+| **tinypbrt** | the loader, C11, compiled (static or shared), no dependencies | `tinypbrt::tinypbrt` | `<tinypbrt/tinypbrt.h>` | `tpbrt_*`, `TPBRT_*` |
+| **tinypbrt_cpp** (optional) | C++20/23/26 wrapper of the C library: header-only, also a module | `tinypbrt::tinypbrt_cpp`, `tinypbrt::modules` | `<tinypbrt/tinypbrt.hpp>`, `import tinypbrt;` | namespace `tpbrt` |
+
+The C library is usable on its own from C or any language with a C FFI. The C++ wrapper follows the standard of the C++
+libraries of MAIPA01 (like [mstd](https://github.com/MAIPA01/mstd)): views over the C structures, RAII, `std::variant`,
+ranges and `tpbrt::expected<T>`, with the same speed as the C API.
+
 tinypbrt parses `.pbrt` scene descriptions (cameras, film, samplers, integrators, shapes, materials, textures, lights,
 participating media, object instancing, animated transforms, `Include`/`Import`)
 into plain C structures that you can feed into your own renderer. It does not render anything and it does not load
@@ -44,16 +55,35 @@ report of the tests at <https://maipa01.github.io/tinypbrt/coverage/>.
 
 ## Requirements
 
-- the C library: an ISO C11 compiler, it builds warning-free with `-Wall -Wextra -Wpedantic`; no runtime dependencies
-  (only the C standard library, `libm` is linked automatically where needed)
 - CMake 3.23 or newer (3.28 for the C++ module)
-- the C++ wrapper (optional, `TINYPBRT_BUILD_CPP_WRAPPER`): C++20, C++23 or C++26 and
+- image loading (optional, `TINYPBRT_ENABLE_LOAD_IMAGES`): stb_image (v2.34) and tinyexr (3.4.0), downloaded with CPM
+
+### For the C library
+
+- an ISO C11 compiler, it builds warning-free with `-Wall -Wextra -Wpedantic`; no runtime dependencies (only the C
+  standard library, `libm` is linked automatically where needed)
+
+The oldest compilers of the C library (built and tested by CI, Debug and Release):
+
+| Compiler | C11 |
+|:---------|:---:|
+| GCC | 9 |
+| Clang | 14 |
+| Apple Clang (Xcode) | 16 |
+| MSVC 19.44, toolset 14.44 (Visual Studio 2022 17.14) | ✓ |
+
+The tests of the C library are written in C++ (GoogleTest), so building them needs a compiler of the C++ wrapper too
+(CI builds the C library with GCC 9 and Clang 14 and its tests with GCC 14). GCC older than 13 does not know
+`#pragma region` of the headers (`-Wunknown-pragmas`, only with `-Wall`).
+
+### For the C++ wrapper
+
+- optional (`TINYPBRT_BUILD_CPP_WRAPPER`): C++20, C++23 or C++26 and
   [mstd](https://github.com/MAIPA01/mstd) 3.0.0 with [{fmt}](https://github.com/fmtlib/fmt) 12.1.0 (header-only for the
   wrapper, downloaded with CPM and installed together with tinypbrt, or an installed mstd with
   `TINYPBRT_MSTD_EXTERNAL`; an installed `tinypbrt_cpp` looks them up with `find_dependency(mstd)`)
 - the C++ module (optional, `import tinypbrt;`): CMake 3.28+ with Ninja or Visual Studio and Clang 17+ (with
   `clang-scan-deps`), MSVC or GCC 15+ (in Release, GCC bug 108080)
-- image loading (optional, `TINYPBRT_ENABLE_LOAD_IMAGES`): stb_image (v2.34) and tinyexr (3.4.0), downloaded with CPM
 
 The oldest compilers of the C++ wrapper (every one is built and tested by CI in each standard, Debug and Release):
 
@@ -67,8 +97,7 @@ The oldest compilers of the C++ wrapper (every one is built and tested by CI in 
 clang-cl has no version of its own: the oldest one is set by the STL of the installed Visual Studio. GCC 11 and 12 do not
 accept `load_options` with a callback as a template argument, and Clang 15 needs `typename` that C++20 made optional.
 Clang 16 with C++23 needs libstdc++ 12 or libc++ (its `<ranges>` from libstdc++ 13 does not compile). C++26 is used
-only as far as the compiler implements it, the API is the same in every standard. The C library needs only C11, so it
-builds with older compilers too.
+only as far as the compiler implements it, the API is the same in every standard.
 
 ## Options
 
@@ -279,6 +308,9 @@ int main() {
 
 ## Features
 
+The loader is the C library; the C++ wrapper gives the same scene in C++ ([C++ wrapper](#c-wrapper)). The sections below
+show the C API and then the wrapper.
+
 - **The whole pbrt-v4 scene language**
     - transforms: `Identity`, `Translate`, `Scale`, `Rotate`, `LookAt`, `Transform`, `ConcatTransform`,
       `CoordinateSystem`, `CoordSysTransform` (including the built-in `"camera"` system),
@@ -298,7 +330,8 @@ int main() {
   may come after `Camera`; `uroughness`/`vroughness` default to `roughness`; the explicit parameter wins over
   `Attribute`; string escapes (`\n`, `\t`, `\\`, escaped quotes, ...) are decoded
 - **Validation**: unknown types, wrong parameter types, out-of-range mesh indices, mismatched
-  `AttributeBegin`/`ObjectBegin` nesting, include cycles - every problem is reported as an error code
+  `AttributeBegin`/`ObjectBegin` nesting, unknown targets of `Attribute`, the end of the file inside a directive,
+  include cycles - every problem is reported as an error code
 - **Compact output**: identical matrices are stored once and referenced by handles
 - **Optional image loading** (`TINYPBRT_ENABLE_LOAD_IMAGES`): PNG, JPEG, TGA, BMP, HDR, ... (stb_image), OpenEXR
   (tinyexr) and PFM, raw or converted to linear floats

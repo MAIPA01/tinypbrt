@@ -37,6 +37,9 @@ the major version was increased.
   - the installed packages are in `lib/cmake/tinypbrt` and `lib/cmake/tinypbrt_cpp` (were in `cmake`), the interface of
     the module in `include/tinypbrt/module` (was `include/tinypbrt/modules`);
   - `TPBRT_DISABLE_ASSERT_ON_RELEASE` of an installed `tinypbrt_cpp` comes from the component `no_assert_on_release`.
+- The oldest compilers of the C++ wrapper are GCC 13 and Clang 16 (C++20 and C++23), GCC 14 and Clang 17 (C++26).
+- Scenes which pbrt-v4 rejects fail: the end of the file inside a directive (e.g. an unclosed `[`) is
+  `TPBRT_ERROR_UNEXPECTED_END_OF_FILE` and an `Attribute` with an unknown target `TPBRT_ERROR_INVALID_ATTRIBUTE_TARGET`.
 - The files of the repository: the module is `src/module/tinypbrt.mpp`, the benchmarks are in `benchmarks/`, the Doxygen
   configuration is the `Doxyfile` of the repository (was `docs/Doxyfile.in`), the presets are named
   `<platform>-<compiler>-<debug|release>-cpp<20|23|26>` and the checks (`linux-clang-coverage`, `linux-clang-tidy`, ...).
@@ -48,6 +51,8 @@ the major version was increased.
 - `TPBRT_LAST_UPDATE_DAY`, `TPBRT_LAST_UPDATE_MONTH`, `TPBRT_LAST_UPDATE_YEAR` and `TPBRT_LAST_UPDATE_DATE`
   (`"day.month.year"`) in `tinypbrt/detail/version.h`; `tools/update_version.py --keep-date`.
 - `tpbrt::get_result_message(tpbrt::result)` (`std::string`).
+- Result codes `TPBRT_ERROR_UNEXPECTED_END_OF_FILE` and `TPBRT_ERROR_INVALID_ATTRIBUTE_TARGET`
+  (`tpbrt::result::UnexpectedEndOfFile` and `tpbrt::result::InvalidAttributeTarget`).
 - The component `no_assert_on_release` of the package `tinypbrt_cpp`.
 - CMake options `TINYPBRT_BUILD_FUZZERS`, `TINYPBRT_ENABLE_THREAD_SANITIZER` and `TINYPBRT_ENABLE_CLANG_FORMAT`
   (targets `tinypbrt_format` and `tinypbrt_format_check`).
@@ -65,13 +70,19 @@ the major version was increased.
   headers have a license header and include `config.hpp` first; every public entity of the C and C++ headers is
   documented (Doxygen with `EXTRACT_ALL = NO` and no warnings, groups `tinypbrt`, `tinypbrt_c_<file>` and
   `tinypbrt_cpp_<file>`).
-- The README follows the order of the README of mstd and has a table of the oldest compilers.
+- The README follows the order of the README of mstd, describes both libraries (C and C++) and has tables of the oldest
+  compilers of the C library and of the C++ wrapper.
 - The documentation and the coverage report are published by `docs.yml` (was `pages.yml`).
 
 ### Fixed
 
 - An owning `tpbrt::array` made with more elements than its capacity (a failed assert) keeps the capacity as its size,
   before its size was the given count and the elements after the capacity were read from outside the array.
+- `operator[]` of the arrays of the C++ wrapper accepts an index of every integer type: an `int` index of `tpbrt::mat4`
+  and of fixed-size arrays (e.g. `screen_window()`) was ambiguous on 32-bit targets.
+- The end of the file inside a directive was the normal end: `Shape "sphere" "float radius" [ 1` loaded without the
+  shape.
+- `Attribute` with a target other than `shape`, `light`, `material`, `medium` and `texture` was ignored.
 
 ## 2.1.0
 
