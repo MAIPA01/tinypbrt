@@ -65,9 +65,10 @@ TEST(cpp_asserts, owning_array_with_more_elements_than_its_capacity_keeps_the_ca
 TEST(cpp_asserts, index_out_of_range_is_reported) {
 	static constexpr std::array<tpbrt::float_t, 2> Values = { 1.0f, 2.0f };
 	const tpbrt::array<std::array<tpbrt::float_t, 2>> owned(Values);
-	// only reported: operator[] is unchecked like std::span after the assert
+	// only reported: operator[] is unchecked like std::span after the assert (EXPECT_DEATH is called through the
+	// template: MSVC does not compile its labels in a discarded statement)
 		if constexpr (Mode == assert_mode::Stops) {
-			EXPECT_DEATH(static_cast<void>(owned[2]), "index 2 of an array of 2 elements");
+			expect_failed_assert([&] { return owned[2]; }, "index 2 of an array of 2 elements", [](tpbrt::float_t) {});
 		}
 		else { GTEST_SKIP() << "operator[] reads outside of the array after the assert"; }
 }
