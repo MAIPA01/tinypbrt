@@ -13,11 +13,7 @@ if(CMAKE_C_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC" OR MSVC)
 		$<$<AND:$<COMPILE_LANG_AND_ID:CXX,MSVC>,$<VERSION_LESS:$<CXX_COMPILER_VERSION>,19.50>>:/wd4127>
 	)
 else()
-	target_compile_options(tinypbrt_warnings INTERFACE -Wall -Wextra -Wpedantic -Werror
-		$<$<COMPILE_LANGUAGE:C>:-Wvla>
-		# #pragma region is known since GCC 13
-		$<$<AND:$<COMPILE_LANG_AND_ID:CXX,GNU>,$<VERSION_LESS:$<CXX_COMPILER_VERSION>,13>>:-Wno-unknown-pragmas>
-	)
+	target_compile_options(tinypbrt_warnings INTERFACE -Wall -Wextra -Wpedantic -Werror $<$<COMPILE_LANGUAGE:C>:-Wvla>)
 endif()
 
 if(TINYPBRT_ENABLE_SANITIZERS OR TINYPBRT_ENABLE_THREAD_SANITIZER)

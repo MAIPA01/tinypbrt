@@ -59,13 +59,14 @@ The oldest compilers of the C++ wrapper (every one is built and tested by CI in 
 
 | Compiler | C++20 | C++23 | C++26 |
 |:-----------|:-----:|:-----:|:-----:|
-| GCC | 11 | 11 | 14 |
-| Clang | 15 | 16 | 17 |
+| GCC | 13 | 13 | 14 |
+| Clang | 16 | 16 | 17 |
 | Apple Clang (Xcode) | 16 | 16 | 16 |
 | MSVC 19.44, toolset 14.44 (Visual Studio 2022 17.14) | ✓ | ✓ | ✓ |
 
 clang-cl has no version of its own: the oldest one is set by the STL of the installed Visual Studio. GCC 11 and 12 do not
-know `#pragma region` (`-Wunknown-pragmas`): add tinypbrt as `SYSTEM` (CMake 3.25+) or turn the warning off. C++26 is used
+accept `load_options` with a callback as a template argument, and Clang 15 needs `typename` that C++20 made optional.
+Clang 16 with C++23 needs libstdc++ 12 or libc++ (its `<ranges>` from libstdc++ 13 does not compile). C++26 is used
 only as far as the compiler implements it, the API is the same in every standard. The C library needs only C11, so it
 builds with older compilers too.
 
