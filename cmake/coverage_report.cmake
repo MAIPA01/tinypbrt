@@ -52,6 +52,8 @@ function(tinypbrt_setup_coverage_report)
 			-output-dir=${COVERAGE_OUTPUT_DIR} "${IGNORE_REGEX}" -show-mcdc -show-line-counts-or-regions -show-expansions
 			-show-instantiations -show-directory-coverage -show-branches=percent
 		COMMAND ${LLVM_COV} report ${EXE_FILES} -instr-profile=${PROFDATA_FILE} "${IGNORE_REGEX}"
+		# the merged data is kept (tools/coverage/check_coverage.py), the data of every process is not
+		COMMAND ${CMAKE_COMMAND} -E rm -rf ${PROFRAW_DIR}
 		DEPENDS ${EXE_TARGETS}
 		WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
 		COMMENT "Generating coverage report (format: ${COVERAGE_FORMAT}) in ${COVERAGE_OUTPUT_DIR}"

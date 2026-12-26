@@ -21,12 +21,17 @@ jobs:
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
           BASE="${VERSION%%-*}"
-          CMAKE_VERSION=$(sed -nE 's/^project\(tinypbrt VERSION ([0-9]+\.[0-9]+\.[0-9]+).*/\1/p' CMakeLists.txt)
-          echo "tag: $VERSION, CMakeLists.txt: $CMAKE_VERSION"
-          if [ "$BASE" != "$CMAKE_VERSION" ]; then echo "::error::Tag version differs from CMakeLists.txt"; exit 1; fi
+          CMAKE_VERSION=$(sed -nE 's/^\s*VERSION ([0-9]+\.[0-9]+\.[0-9]+)\s*$/\1/p' CMakeLists.txt | head -1)
+          part() { sed -nE "s/^#define TPBRT_VERSION_$1 +([0-9]+)$/\1/p" src/include/tinypbrt/detail/version.h; }
+          HEADER_VERSION="$(part MAJOR).$(part MINOR).$(part PATCH)"
+          echo "tag: $VERSION, CMakeLists.txt: $CMAKE_VERSION, version.h: $HEADER_VERSION"
+          if [ "$BASE" != "$CMAKE_VERSION" ] || [ "$BASE" != "$HEADER_VERSION" ]; then
+            echo "::error::Tag version differs from CMakeLists.txt or version.h"; exit 1
+          fi
           grep -qx "## $BASE" CHANGELOG.md || { echo "::error::CHANGELOG.md has no '## $BASE' section"; exit 1; }
-          # README.md and examples/cpm_project mention the same version (cmake --build <build> --target tinypbrt-sync-version)
-          cmake -DTINYPBRT_SOURCE_DIR=. -DTINYPBRT_VERSION="$BASE" -DTINYPBRT_CHECK_ONLY=ON -P cmake/version_sync.cmake
+          # README.md, Doxyfile and examples/cpm_project have the same version (tools/update_version.py changes nothing)
+          python3 tools/update_version.py "$BASE" --keep-date
+          git diff --exit-code || { echo "::error::run tools/update_version.py $BASE and commit the changes"; exit 1; }
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
       - name: Release notes
         run: awk -v header="## ${GITHUB_REF_NAME#v}" 'BEGIN { sub(/-.*/, "", header) } $0 == header { found = 1; next } found && /^## / { exit } found' CHANGELOG.md > notes.md

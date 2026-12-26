@@ -13,11 +13,19 @@ concurrency:
 env:
   CLANG_FORMAT_VERSION: "23.1.5"
   CLANG_TIDY_VERSION: "23.1.6"
-  # every job: no documentation, no coverage (Docs & coverage workflow) and no writing of the version into README.md
+  # CMake knows no option of MSVC for C++26 (cmake/msvc_cxx26.cmake). The quotes are for PowerShell: it splits an option
+  # with a dot into two arguments (...msvc_cxx26 and .cmake)
+  MSVC_CXX26: "-DCMAKE_CXX_STANDARD=23 '-DCMAKE_PROJECT_tinypbrt_INCLUDE=cmake/msvc_cxx26.cmake'"
+  # every job: images too, the C code as strict C11, no writing of the version into README.md
   COMMON_OPTIONS: >-
-    -DCMAKE_C_STANDARD=11 -DCMAKE_C_STANDARD_REQUIRED=ON -DCMAKE_C_EXTENSIONS=OFF
-    -DCMAKE_CXX_STANDARD_REQUIRED=ON -DCMAKE_CXX_EXTENSIONS=OFF
-    -DTINYPBRT_BUILD_DOCUMENTATION=OFF -DTINYPBRT_BUILD_COVERAGE=OFF -DTINYPBRT_SYNC_VERSION=OFF
+    -DCMAKE_C_STANDARD=11 -DCMAKE_C_STANDARD_REQUIRED=ON -DCMAKE_C_EXTENSIONS=OFF -DCMAKE_CXX_STANDARD_REQUIRED=ON
+    -DCMAKE_CXX_EXTENSIONS=OFF -DTINYPBRT_ENABLE_LOAD_IMAGES=ON -DTINYPBRT_SYNC_VERSION=OFF
+  # minimal coverage of the library code (lines and functions of the library, branches of the C++ wrapper and of the C
+  # library in %), the coverage job fails below them
+  COVERAGE_MIN_LINES: "95"
+  COVERAGE_MIN_FUNCTIONS: "95"
+  COVERAGE_MIN_BRANCHES: "90"
+  COVERAGE_MIN_C_BRANCHES: "80"
 
 jobs:
   format:
@@ -28,13 +36,24 @@ jobs:
       - run: pip install clang-format==${{ env.CLANG_FORMAT_VERSION }}
       - run: clang-format --dry-run --Werror $(git ls-files '*.h' '*.c' '*.hpp' '*.cpp' '*.mpp')
 
+  version:
+    name: version is the same everywhere
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      # tools/update_version.py with the version of CMakeLists.txt must not change anything (version.h, Doxyfile,
+      # README.md, examples/cpm_project, CHANGELOG.md section)
+      - run: python3 tools/update_version.py "$(sed -nE 's/^\s*VERSION ([0-9]+\.[0-9]+\.[0-9]+)\s*$/\1/p' CMakeLists.txt | head -1)" --keep-date
+      - name: Check
+        run: git diff --exit-code || (echo "::error::run tools/update_version.py vX.Y.Z and commit the changes" && exit 1)
+
   build:
     name: ${{ matrix.name }} c++${{ matrix.std }}${{ matrix.shared == 'ON' && ' shared' || '' }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        std: [20, 23]
+        std: [20, 23, 26]
         name: [gcc, clang, apple-clang, msvc, clang-cl]
         shared: ["OFF"]
         include:
@@ -46,6 +65,21 @@ jobs:
           # shared library (export of symbols, DLLs next to the tests)
           - { name: gcc,  os: ubuntu-24.04,   cc: gcc-14, cxx: g++-14, std: 20, shared: "ON" }
           - { name: msvc, os: windows-latest, cc: cl,     cxx: cl,     std: 20, shared: "ON" }
+          # the oldest versions from README.md (GCC 14 for C++26 is the gcc job), Clang 15-17 cannot compile C++20 of the
+          # newest libstdc++
+          - { name: gcc-11,   std: 20, os: ubuntu-22.04, cc: gcc-11,   cxx: g++-11,     package: g++-11 }
+          - { name: gcc-11,   std: 23, os: ubuntu-22.04, cc: gcc-11,   cxx: g++-11,     package: g++-11 }
+          - { name: clang-15, std: 20, os: ubuntu-24.04, cc: clang-15, cxx: clang++-15, package: clang-15, libstdcxx: 13 }
+          - { name: clang-16, std: 23, os: ubuntu-24.04, cc: clang-16, cxx: clang++-16, package: clang-16, libstdcxx: 13 }
+          - { name: clang-17, std: 26, os: ubuntu-24.04, cc: clang-17, cxx: clang++-17, package: clang-17, libstdcxx: 13 }
+          - { name: apple-clang-16, std: 20, os: macos-15, cc: clang, cxx: clang++, xcode: "16.0" }
+          - { name: apple-clang-16, std: 23, os: macos-15, cc: clang, cxx: clang++, xcode: "16.0" }
+          - { name: apple-clang-16, std: 26, os: macos-15, cc: clang, cxx: clang++, xcode: "16.0" }
+          - { name: msvc-2022, std: 20, os: windows-2022, cc: cl, cxx: cl }
+          - { name: msvc-2022, std: 23, os: windows-2022, cc: cl, cxx: cl }
+          - { name: msvc-2022, std: 26, os: windows-2022, cc: cl, cxx: cl }
+    env:
+      CXXFLAGS: ${{ matrix.libstdcxx && format('-nostdinc++ -isystem/usr/include/c++/{0} -isystem/usr/include/x86_64-linux-gnu/c++/{0}', matrix.libstdcxx) || '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: ilammy/msvc-dev-cmd@v1
@@ -58,17 +92,58 @@ jobs:
           clang-cl --version
       - name: Install Ninja
         if: runner.os != 'Windows'
-        run: ${{ runner.os == 'macOS' && 'brew install ninja' || 'sudo apt-get update && sudo apt-get install -y ninja-build g++-14' }}
+        run: ${{ runner.os == 'macOS' && 'brew install ninja' || format('sudo apt-get update && sudo apt-get install -y ninja-build {0}', matrix.package || 'g++-14') }}
+      - name: Select Xcode
+        if: matrix.xcode
+        run: sudo xcode-select -s /Applications/Xcode_${{ matrix.xcode }}.app
+      - uses: actions/cache@v4
+        with:
+          path: third_party
+          key: cpm-${{ runner.os }}-${{ hashFiles('cmake/third_party.cmake', 'cmake/load_images.cmake', 'cmake/get_cpm.cmake') }}
       - name: Configure
         run: >
           cmake -S . -B build -G "Ninja Multi-Config" -DCMAKE_C_COMPILER=${{ matrix.cc }}
-          -DCMAKE_CXX_COMPILER=${{ matrix.cxx }} -DCMAKE_CXX_STANDARD=${{ matrix.std }} ${{ env.COMMON_OPTIONS }}
-          -DTINYPBRT_BUILD_SHARED=${{ matrix.shared }} -DTINYPBRT_ENABLE_LOAD_IMAGES=ON
-          -DTINYPBRT_ENABLE_CLANG_TIDY=OFF -DTINYPBRT_BUILD_BENCHMARKS=OFF
-      - run: cmake --build build --config Debug
+          -DCMAKE_CXX_COMPILER=${{ matrix.cxx }} ${{ matrix.cxx == 'cl' && matrix.std == 26 && env.MSVC_CXX26 || format('-DCMAKE_CXX_STANDARD={0}', matrix.std) }}
+          ${{ env.COMMON_OPTIONS }} -DTINYPBRT_BUILD_SHARED=${{ matrix.shared }}
+      # -k 0: the log has the errors of every file, not only of the first one
+      - run: cmake --build build --config Debug -- -k 0
       - run: ctest --test-dir build -C Debug --output-on-failure
-      - run: cmake --build build --config Release
+      - run: cmake --build build --config Release -- -k 0
       - run: ctest --test-dir build -C Release --output-on-failure
+
+  # the compilers of the build job accept -std=c++26, but they have only a part of its features
+  cxx26:
+    name: c++26 ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    container: ${{ matrix.container }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: gcc-16,   container: "gcc:16", cc: gcc,      cxx: g++ }
+          - { name: clang-23, container: "",       cc: clang-23, cxx: clang++-23 }
+    env:
+      CMAKE_VERSION: "3.31.6"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install CMake and Ninja
+        if: matrix.container != ''
+        run: |
+          apt-get update && apt-get install -y ninja-build
+          curl -sSL https://github.com/Kitware/CMake/releases/download/v${CMAKE_VERSION}/cmake-${CMAKE_VERSION}-linux-x86_64.tar.gz | tar -xz -C /opt
+          echo "/opt/cmake-${CMAKE_VERSION}-linux-x86_64/bin" >> $GITHUB_PATH
+      - name: Install Clang and Ninja
+        if: matrix.container == ''
+        run: |
+          sudo apt-get update && sudo apt-get install -y ninja-build
+          curl -sSL https://apt.llvm.org/llvm.sh -o "$RUNNER_TEMP/llvm.sh"
+          sudo bash "$RUNNER_TEMP/llvm.sh" 23
+      - name: Configure
+        run: >
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=${{ matrix.cc }}
+          -DCMAKE_CXX_COMPILER=${{ matrix.cxx }} -DCMAKE_CXX_STANDARD=26 ${{ env.COMMON_OPTIONS }}
+      - run: cmake --build build -- -k 0
+      - run: ctest --test-dir build --output-on-failure
 
   modules:
     name: modules ${{ matrix.name }} c++${{ matrix.std }}
@@ -80,8 +155,10 @@ jobs:
           # GCC is tested in the modules-gcc job (GCC 15 is not available on GitHub runners)
           - { name: clang, os: ubuntu-24.04,   cc: clang-18, cxx: clang++-18, std: 20 }
           - { name: clang, os: ubuntu-24.04,   cc: clang-18, cxx: clang++-18, std: 23 }
+          - { name: clang, os: ubuntu-24.04,   cc: clang-18, cxx: clang++-18, std: 26 }
           - { name: msvc,  os: windows-latest, cc: cl,       cxx: cl,        std: 20 }
           - { name: msvc,  os: windows-latest, cc: cl,       cxx: cl,        std: 23 }
+          - { name: msvc,  os: windows-latest, cc: cl,       cxx: cl,        std: 26 }
     steps:
       - uses: actions/checkout@v4
       - uses: ilammy/msvc-dev-cmd@v1
@@ -93,23 +170,10 @@ jobs:
       - name: Configure
         run: >
           cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_C_COMPILER=${{ matrix.cc }}
-          -DCMAKE_CXX_COMPILER=${{ matrix.cxx }} -DCMAKE_CXX_STANDARD=${{ matrix.std }} ${{ env.COMMON_OPTIONS }}
-          -DTINYPBRT_BUILD_MODULES=ON -DTINYPBRT_ENABLE_CLANG_TIDY=OFF -DTINYPBRT_BUILD_BENCHMARKS=OFF
-          -DTINYPBRT_BUILD_EXAMPLES=OFF
-      - run: cmake --build build
+          -DCMAKE_CXX_COMPILER=${{ matrix.cxx }} ${{ matrix.cxx == 'cl' && matrix.std == 26 && env.MSVC_CXX26 || format('-DCMAKE_CXX_STANDARD={0}', matrix.std) }}
+          ${{ env.COMMON_OPTIONS }} -DTINYPBRT_BUILD_MODULES=ON
+      - run: cmake --build build -- -k 0
       - run: ctest --test-dir build --output-on-failure
-
-  module-interface:
-    name: module interface is up to date
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-      - run: sudo apt-get update && sudo apt-get install -y ninja-build && pip install clang-format==${{ env.CLANG_FORMAT_VERSION }}
-      # the configuration downloads mstd and fmt into third_party, the generator reads their headers
-      - run: cmake -S . -B build -G Ninja ${{ env.COMMON_OPTIONS }} -DTINYPBRT_ENABLE_CLANG_TIDY=OFF
-      - run: python3 tools/modules/generate_module.py clang++-18
-      - name: Check
-        run: git diff --exit-code src/module || (echo "::error::run tools/modules/generate_module.py and commit src/module" && exit 1)
 
   modules-gcc:
     name: modules gcc-15 c++20
@@ -129,51 +193,37 @@ jobs:
         run: >
           cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++
           -DCMAKE_CXX_STANDARD=20 ${{ env.COMMON_OPTIONS }} -DTINYPBRT_BUILD_MODULES=ON
-          -DTINYPBRT_ENABLE_CLANG_TIDY=OFF -DTINYPBRT_BUILD_BENCHMARKS=OFF -DTINYPBRT_BUILD_EXAMPLES=OFF
-      - run: cmake --build build
+      - run: cmake --build build -- -k 0
       - run: ctest --test-dir build --output-on-failure
 
+  module-interface:
+    name: module interface is up to date
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build && pip install clang-format==${{ env.CLANG_FORMAT_VERSION }}
+      # the configuration downloads mstd and fmt into third_party, the generator reads their headers
+      - run: cmake -S . -B build -G Ninja -DCMAKE_C_COMPILER=clang-18 -DCMAKE_CXX_COMPILER=clang++-18 ${{ env.COMMON_OPTIONS }}
+      - run: python3 tools/modules/generate_module.py clang++-18
+      - name: Check
+        run: git diff --exit-code src/module || (echo "::error::run tools/modules/generate_module.py and commit src/module" && exit 1)
+
   install:
-    name: install test (${{ matrix.modules == 'ON' && 'with modules' || 'headers' }}, ${{ matrix.mstd }} mstd)
+    name: install test (${{ matrix.modules == 'ON' && 'with modules' || 'without modules' }})
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
         modules: ["OFF", "ON"]
-        # downloaded: mstd and fmt from CPM are installed with tinypbrt; external: installed before, like for releases
-        mstd: [downloaded, external]
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y ninja-build clang-tools-18
-      - name: Install mstd and fmt
-        if: matrix.mstd == 'external'
-        run: |
-          MSTD_VERSION=$(sed -nE 's/^set\(TINYPBRT_MSTD_VERSION ([0-9.]+)\)/\1/p' cmake/mstd.cmake)
-          git clone --depth 1 --branch "v${MSTD_VERSION}" https://github.com/MAIPA01/mstd.git mstd-src
-          cmake -S mstd-src -B mstd-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=clang++-18 \
-            -DMSTD_BUILD_TESTS=OFF -DMSTD_INSTALL=ON -DMSTD_ENABLE_CLANG_FORMAT=OFF
-          cmake --build mstd-build
-          cmake --install mstd-build --prefix "${GITHUB_WORKSPACE}/deps"
-      # only the C library is compiled, the C++ wrapper and the interface of its module are installed like headers
-      - name: Build and install
-        run: |
-          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang-18 \
-            -DCMAKE_CXX_COMPILER=clang++-18 -DCMAKE_CXX_STANDARD=20 ${{ env.COMMON_OPTIONS }} \
-            -DTINYPBRT_BUILD_TESTS=OFF -DTINYPBRT_BUILD_EXAMPLES=OFF -DTINYPBRT_BUILD_BENCHMARKS=OFF \
-            -DTINYPBRT_ENABLE_CLANG_TIDY=OFF -DTINYPBRT_MSTD_EXTERNAL=${{ matrix.mstd == 'external' && 'ON' || 'OFF' }} \
-            -DCMAKE_PREFIX_PATH="${GITHUB_WORKSPACE}/deps"
-          cmake --build build
-          cmake --install build --prefix "${GITHUB_WORKSPACE}/dist"
-      # find_package(tinypbrt), find_package(tinypbrt_cpp [COMPONENTS modules]) and import tinypbrt;
-      - name: Build against the installed package
-        run: |
-          cmake -S tests/install -B build-install-test -G Ninja -DCMAKE_BUILD_TYPE=Release \
-            -DCMAKE_C_COMPILER=clang-18 -DCMAKE_CXX_COMPILER=clang++-18 -DCMAKE_CXX_STANDARD=20 \
-            -DCMAKE_PREFIX_PATH="${GITHUB_WORKSPACE}/dist;${GITHUB_WORKSPACE}/deps" -DTINYPBRT_TEST_MODULES=${{ matrix.modules }}
-          cmake --build build-install-test
-          ctest --test-dir build-install-test --output-on-failure
+      # bash: works also when the executable bit of the script was lost (e.g. commits from Windows)
+      - run: >
+          bash ./install_test.sh -DCMAKE_C_COMPILER=clang-18 -DCMAKE_CXX_COMPILER=clang++-18 -DCMAKE_CXX_STANDARD=20
+          ${{ env.COMMON_OPTIONS }} -DTINYPBRT_BUILD_MODULES=${{ matrix.modules }}
 
-  # the packages of a release, built and used like after a tag (Release publishes the same build)
+  # the packages of a release (.github/workflows/package.yml), so a tag only publishes what was already built
   package:
     uses: ./.github/workflows/package.yml
 
@@ -182,17 +232,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y ninja-build && pip install clang-tidy==${{ env.CLANG_TIDY_VERSION }}
-      # clang-tidy runs while building the library, the tests, the examples and the benchmarks; the header-only wrapper
-      # is checked through tinypbrt_cpp_header_check (the tests are built without PCH: Clang 18 writes it)
-      - name: Configure
-        run: >
+      - run: >
           cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_C_COMPILER=clang-18
           -DCMAKE_CXX_COMPILER=clang++-18 -DCMAKE_CXX_STANDARD=20 ${{ env.COMMON_OPTIONS }}
-          -DTINYPBRT_ENABLE_LOAD_IMAGES=ON -DTINYPBRT_ENABLE_CLANG_TIDY=ON
-          -DTINYPBRT_CLANG_TIDY_EXE=$(which clang-tidy)
-      - run: clang-tidy --version
-      - run: cmake --build build
-      - run: cmake --build build --target tinypbrt_cpp_header_check
+          -DTINYPBRT_ENABLE_CLANG_TIDY=ON -DTINYPBRT_BUILD_BENCHMARKS=ON
+      # every public header on its own (tinypbrt_header_check), also checked by clang-tidy
+      - run: cmake --build build --target all tinypbrt_header_check -- -k 0
 
   sanitizers:
     name: sanitizers (${{ matrix.cxx }})
@@ -206,35 +251,103 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y ninja-build g++-14 libclang-rt-18-dev
-      - name: Configure
-        run: >
+      - run: >
           cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_C_COMPILER=${{ matrix.cc }}
           -DCMAKE_CXX_COMPILER=${{ matrix.cxx }} -DCMAKE_CXX_STANDARD=20 ${{ env.COMMON_OPTIONS }}
-          -DTINYPBRT_ENABLE_LOAD_IMAGES=ON -DTINYPBRT_ENABLE_SANITIZERS=ON
-          -DTINYPBRT_ENABLE_CLANG_TIDY=OFF -DTINYPBRT_BUILD_BENCHMARKS=OFF
-      - run: cmake --build build
+          -DTINYPBRT_ENABLE_SANITIZERS=ON
+      - run: cmake --build build -- -k 0
       - run: ctest --test-dir build --output-on-failure
+
+  thread-sanitizer:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build libclang-rt-18-dev
+      # ThreadSanitizer of clang 18 does not support the 32 random bits of mmap of the runner kernel
+      - run: sudo sysctl vm.mmap_rnd_bits=28
+      - run: >
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_C_COMPILER=clang-18
+          -DCMAKE_CXX_COMPILER=clang++-18 -DCMAKE_CXX_STANDARD=20 ${{ env.COMMON_OPTIONS }}
+          -DTINYPBRT_ENABLE_THREAD_SANITIZER=ON
+      - run: cmake --build build -- -k 0
+      - run: ctest --test-dir build --output-on-failure
+        env:
+          TSAN_OPTIONS: halt_on_error=1
+
+  fuzz:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build libclang-rt-18-dev
+      - run: >
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_C_COMPILER=clang-18
+          -DCMAKE_CXX_COMPILER=clang++-18 -DCMAKE_CXX_STANDARD=20 ${{ env.COMMON_OPTIONS }} -DTINYPBRT_BUILD_FUZZERS=ON
+      - run: cmake --build build --target fuzz_scene -- -k 0
+      # the scenes of the examples are the first inputs, the dictionary has the words of pbrt-v4 scenes
+      - name: Fuzz (2 minutes)
+        working-directory: build/tests
+        run: |
+          mkdir -p corpus && cp ../../examples/scenes/*.pbrt corpus/
+          ./fuzz_scene corpus -dict=../../tests/fuzz/fuzz_scene.dict -max_total_time=120 -timeout=10 -print_final_stats=1
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: fuzz-crashes
+          path: |
+            build/tests/crash-*
+            build/tests/timeout-*
+            build/tests/oom-*
 
   benchmarks:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y ninja-build
-      - name: Configure
-        run: >
+      - run: >
           cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang-18
-          -DCMAKE_CXX_COMPILER=clang++-18 -DCMAKE_CXX_STANDARD=20 ${{ env.COMMON_OPTIONS }}
-          -DTINYPBRT_BUILD_BENCHMARKS=ON -DTINYPBRT_BUILD_TESTS=OFF -DTINYPBRT_BUILD_EXAMPLES=OFF
-          -DTINYPBRT_ENABLE_CLANG_TIDY=OFF
-      - run: cmake --build build --target tinypbrt-benchmark tinypbrt-cpp-benchmark
+          -DCMAKE_CXX_COMPILER=clang++-18 -DCMAKE_CXX_STANDARD=20 ${{ env.COMMON_OPTIONS }} -DTINYPBRT_BUILD_TESTS=OFF
+          -DTINYPBRT_BUILD_EXAMPLES=OFF -DTINYPBRT_BUILD_BENCHMARKS=ON
+      - run: cmake --build build --target tinypbrt-benchmarks -- -k 0
       # shared runners are noisy, results are only for orientation (compare locally for real numbers)
-      - name: Run
-        run: |
-          ./build/benchmarks/tinypbrt-benchmark --benchmark_min_time=0.05s \
-            --benchmark_out=benchmark-c.json --benchmark_out_format=json
-          ./build/benchmarks/tinypbrt-cpp-benchmark --benchmark_min_time=0.05s \
-            --benchmark_out=benchmark-cpp.json --benchmark_out_format=json
+      - run: >
+          ./build/benchmarks/tinypbrt-benchmarks --benchmark_min_time=0.05s --benchmark_out=benchmarks.json
+          --benchmark_out_format=json examples/scenes/forest.pbrt examples/scenes/cornell_box.pbrt
       - uses: actions/upload-artifact@v4
         with:
           name: benchmarks
-          path: benchmark-*.json
+          path: benchmarks.json
+
+  coverage:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build llvm-18 libclang-rt-18-dev clang-tools-18
+      - run: >
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_C_COMPILER=clang-18
+          -DCMAKE_CXX_COMPILER=clang++-18 -DCMAKE_CXX_STANDARD=20 ${{ env.COMMON_OPTIONS }} -DTINYPBRT_BUILD_COVERAGE=ON
+          -DTINYPBRT_BUILD_MODULES=ON
+      # the report target runs the tests, but does not build them
+      - run: cmake --build build -- -k 0
+      - run: cmake --build build --target coverage_report_tinypbrt-tests
+      - name: Check coverage
+        run: >
+          LLVM_COV=llvm-cov-18 python3 tools/coverage/check_coverage.py build ${{ env.COVERAGE_MIN_LINES }}
+          ${{ env.COVERAGE_MIN_FUNCTIONS }} ${{ env.COVERAGE_MIN_BRANCHES }} --c-branches ${{ env.COVERAGE_MIN_C_BRANCHES }}
+          >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage-report
+          path: build/coverage_report
+
+  docs:
+    name: documentation
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ssciwr/doxygen-install@v1
+        with:
+          version: "1.16.1"
+      - run: sudo apt-get update && sudo apt-get install -y graphviz
+      # doxygen creates only the last folder of OUTPUT_DIRECTORY; every warning is an error
+      - run: mkdir -p build/docs && (cat Doxyfile; echo "WARN_AS_ERROR = FAIL_ON_WARNINGS") | doxygen -
