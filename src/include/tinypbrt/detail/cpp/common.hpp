@@ -20,6 +20,7 @@
 #include <algorithm>
 #include <array>
 #include <compare>
+#include <concepts>
 #include <cstddef>
 #include <iterator>
 #include <optional>
@@ -549,11 +550,18 @@ namespace tpbrt {
 					else { return iterator(_span().data() + _span().size()); }
 			}
 
-			/// @brief Returns element on given index (unchecked like std::span, asserted).
-			[[nodiscard]] constexpr reference operator[](const size_t index) const noexcept {
-				tpbrt_assert(index < size(), "index {} of an array of {} elements", index, size());
-					if constexpr (IsIdentity) { return _span()[index]; }
-					else { return static_cast<element_type>(_span()[index]); }
+			/**
+			 * @brief Returns element on given index (unchecked like std::span, asserted).
+			 * @details A template, so an index of every integer type is an exact match: the built-in subscript of the
+			 * conversion to the C array or pointer would be as good (an int index on 32-bit targets).
+			 */
+			template<std::integral Index>
+			[[nodiscard]] constexpr reference operator[](const Index index) const noexcept {
+				tpbrt_assert(std::in_range<size_t>(index) && static_cast<size_t>(index) < size(),
+				  "index {} of an array of {} elements", index, size());
+				const auto idx = static_cast<size_t>(index);
+					if constexpr (IsIdentity) { return _span()[idx]; }
+					else { return static_cast<element_type>(_span()[idx]); }
 			}
 
 			/// @brief Returns element on given index or result::IndexOutOfRange.
