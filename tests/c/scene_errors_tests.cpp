@@ -50,6 +50,47 @@ TEST(scene_errors, tokens_and_parameters) {
 	expect_results(std::begin(Cases), std::end(Cases));
 }
 
+TEST(scene_errors, end_of_file_inside_a_directive) {
+	/* clang-format off */
+	static constexpr scene_case Cases[] = {
+		{ "WorldBegin\nShape \"sphere\" \"float radius\" [ 1",     TPBRT_ERROR_UNEXPECTED_END_OF_FILE },
+		{ "WorldBegin\nShape \"sphere\" \"float radius\" [",       TPBRT_ERROR_UNEXPECTED_END_OF_FILE },
+		{ "WorldBegin\nShape \"sphere\" \"float radius\"",         TPBRT_ERROR_UNEXPECTED_END_OF_FILE },
+		{ "WorldBegin\nShape",                                        TPBRT_ERROR_UNEXPECTED_END_OF_FILE },
+		{ "Translate 1 2",                                            TPBRT_ERROR_UNEXPECTED_END_OF_FILE },
+		{ "Transform [ 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0",                TPBRT_ERROR_UNEXPECTED_END_OF_FILE },
+		{ "Texture \"t\" \"float\"",                                 TPBRT_ERROR_UNEXPECTED_END_OF_FILE },
+		{ "Option \"bool disablepixeljitter\"",                       TPBRT_ERROR_UNEXPECTED_END_OF_FILE },
+		{ "Include",                                                  TPBRT_ERROR_UNEXPECTED_END_OF_FILE },
+		// the end of the file between directives is the normal end
+		{ "WorldBegin\nShape \"sphere\" \"float radius\" [ 1 ]\n",  TPBRT_SUCCESS                      },
+		{ "",                                                         TPBRT_SUCCESS                      },
+	};
+	/* clang-format on */
+	expect_results(std::begin(Cases), std::end(Cases));
+	// an unknown directive is skipped up to the next one, also at the end of the file
+	static constexpr scene_case Skipped[] = {
+		{ "WorldBegin\nUnknown \"x\" [ 1", TPBRT_SUCCESS },
+	};
+	expect_results(std::begin(Skipped), std::end(Skipped), TPBRT_LOAD_OPTION_FLAG_IGNORE_UNKNOWN_DIRECTIVES);
+}
+
+TEST(scene_errors, attribute_targets) {
+	/* clang-format off */
+	static constexpr scene_case Cases[] = {
+		{ "WorldBegin\nAttribute \"shape\" \"float radius\" 2",    TPBRT_SUCCESS                       },
+		{ "WorldBegin\nAttribute \"light\" \"float scale\" 2",     TPBRT_SUCCESS                       },
+		{ "WorldBegin\nAttribute \"material\" \"float roughness\" 0.5", TPBRT_SUCCESS                  },
+		{ "WorldBegin\nAttribute \"medium\" \"float scale\" 2",    TPBRT_SUCCESS                       },
+		{ "WorldBegin\nAttribute \"texture\" \"float scale\" 2",   TPBRT_SUCCESS                       },
+		{ "WorldBegin\nAttribute \"camera\" \"float fov\" 30",     TPBRT_ERROR_INVALID_ATTRIBUTE_TARGET },
+		{ "WorldBegin\nAttribute \"Shape\" \"float radius\" 2",    TPBRT_ERROR_INVALID_ATTRIBUTE_TARGET },
+		{ "WorldBegin\nAttribute \"\"",                              TPBRT_ERROR_INVALID_ATTRIBUTE_TARGET },
+	};
+	/* clang-format on */
+	expect_results(std::begin(Cases), std::end(Cases));
+}
+
 TEST(scene_errors, values_of_shapes_and_media) {
 	/* clang-format off */
 	static constexpr scene_case Cases[] = {

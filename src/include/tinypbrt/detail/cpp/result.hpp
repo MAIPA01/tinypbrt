@@ -166,6 +166,10 @@ namespace tpbrt {
 		FeatureDisabled						  = TPBRT_ERROR_FEATURE_DISABLED,
 		/// @copybrief TPBRT_ERROR_INVALID_IMAGE
 		InvalidImage						  = TPBRT_ERROR_INVALID_IMAGE,
+		/// @copybrief TPBRT_ERROR_UNEXPECTED_END_OF_FILE
+		UnexpectedEndOfFile					  = TPBRT_ERROR_UNEXPECTED_END_OF_FILE,
+		/// @copybrief TPBRT_ERROR_INVALID_ATTRIBUTE_TARGET
+		InvalidAttributeTarget				  = TPBRT_ERROR_INVALID_ATTRIBUTE_TARGET,
 		/// @copybrief TPBRT_RESULT_MIN_NUM
 		MinNum								  = TPBRT_RESULT_MIN_NUM,
 		/// @copybrief TPBRT_RESULT_MAX_NUM
@@ -368,6 +372,8 @@ namespace tpbrt {
 			case InvalidLoadOptions:					return "InvalidLoadOptions";
 			case FeatureDisabled:						return "FeatureDisabled";
 			case InvalidImage:							return "InvalidImage";
+			case UnexpectedEndOfFile:					return "UnexpectedEndOfFile";
+			case InvalidAttributeTarget:				return "InvalidAttributeTarget";
 			}
 		return "UNKNOWN";
 	}

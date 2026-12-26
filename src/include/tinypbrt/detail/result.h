@@ -154,10 +154,14 @@ extern "C" {
 		TPBRT_ERROR_FEATURE_DISABLED						  = 65,
 		/// @brief An image file has an unsupported format or is damaged.
 		TPBRT_ERROR_INVALID_IMAGE							  = 66,
+		/// @brief The file ends inside a directive (e.g. an unclosed [ or a missing argument).
+		TPBRT_ERROR_UNEXPECTED_END_OF_FILE					  = 67,
+		/// @brief Target of Attribute other than "shape", "light", "material", "medium" and "texture".
+		TPBRT_ERROR_INVALID_ATTRIBUTE_TARGET				  = 68,
 		/// @brief Lowest value.
 		TPBRT_RESULT_MIN_NUM								  = TPBRT_SUCCESS,
 		/// @brief Highest value.
-		TPBRT_RESULT_MAX_NUM								  = TPBRT_ERROR_INVALID_IMAGE,
+		TPBRT_RESULT_MAX_NUM								  = TPBRT_ERROR_INVALID_ATTRIBUTE_TARGET,
 	} tpbrt_result_t;
 
 	/**

@@ -79,6 +79,8 @@ tpbrt_size_t tpbrt_get_result_message(const tpbrt_result_t result, tpbrt_char_t*
 		TPBRT_STRING_INIT("Invalid load options"),			 // TPBRT_ERROR_INVALID_LOAD_OPTIONS
 		TPBRT_STRING_INIT("Feature disabled in this build"), // TPBRT_ERROR_FEATURE_DISABLED
 		TPBRT_STRING_INIT("Unsupported or damaged image"),	 // TPBRT_ERROR_INVALID_IMAGE
+		TPBRT_STRING_INIT("Unexpected end of file"),		 // TPBRT_ERROR_UNEXPECTED_END_OF_FILE
+		TPBRT_STRING_INIT("Unknown attribute target"),		 // TPBRT_ERROR_INVALID_ATTRIBUTE_TARGET
 		TPBRT_STRING_INIT("Unknown result"),				 // DEFAULT
 	};
 
