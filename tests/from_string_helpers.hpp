@@ -70,11 +70,11 @@ namespace tpbrt_test {
 				EXPECT_TRUE(texts.insert(c.text).second) << "zdublowany napis \"" << c.text << "\"";
 			}
 
-		const auto sentinel = static_cast<E>(max_num + 1);
-
 			for (const from_string_case<E>& c : cases) {
 				SCOPED_TRACE(c.text);
 				const std::string text = c.text;
+				// a value of the enum other than the expected one (a value outside of the enum is undefined in C++)
+				const E sentinel	   = c.value == max_num ? static_cast<E>(0) : max_num;
 
 				E out				   = sentinel;
 				EXPECT_EQ(call_from_string(fn, text, &out), TPBRT_SUCCESS);
@@ -109,7 +109,7 @@ namespace tpbrt_test {
 				EXPECT_EQ(call_from_string<E>(fn, text, nullptr), TPBRT_ERROR_INVALID_POINTER);
 			}
 
-		E out = sentinel;
+		E out = max_num;
 		EXPECT_EQ(call_from_string(fn, std::string(), &out), invalid_error);
 		tpbrt_string_t null_str;
 		null_str.data = nullptr;
@@ -118,7 +118,7 @@ namespace tpbrt_test {
 		EXPECT_EQ(fn(null_str, nullptr), TPBRT_ERROR_INVALID_POINTER);
 
 		EXPECT_EQ(call_from_string(fn, "definitely-not-a-pbrt-name", &out), invalid_error);
-		EXPECT_EQ(static_cast<tpbrt_int_t>(out), static_cast<tpbrt_int_t>(sentinel));
+		EXPECT_EQ(static_cast<tpbrt_int_t>(out), static_cast<tpbrt_int_t>(max_num));
 	}
 
 } // namespace tpbrt_test

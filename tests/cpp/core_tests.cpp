@@ -28,9 +28,9 @@ template<class Array>
 concept indexable_by_every_integer = requires (const Array& array) {
 	array[0];
 	array[0u];
-	array[std::ptrdiff_t {0}];
-	array[std::size_t {0}];
-	array[short {0}];
+	array[std::ptrdiff_t { 0 }];
+	array[std::size_t { 0 }];
+	array[short { 0 }];
 };
 static_assert(indexable_by_every_integer<tpbrt::mat4>);
 static_assert(indexable_by_every_integer<tpbrt::array<tpbrt_float_t[4], tpbrt::float_t>>);
