@@ -818,7 +818,8 @@ static tpbrt_result_t tpbrt_scene_directive_transform_end(tpbrt_state_t* const c
  * @brief Process attribute directive.
  * @param current_state Current state.
  * @param element Parsed element data.
- * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_OUT_OF_MEMORY,
+ * TPBRT_ERROR_INVALID_ATTRIBUTE_TARGET).
  * @ingroup scene-private
  */
 static tpbrt_result_t tpbrt_scene_directive_attribute(tpbrt_state_t* const current_state, const tpbrt_element_t* const element) {
@@ -850,7 +851,7 @@ static tpbrt_result_t tpbrt_scene_directive_attribute(tpbrt_state_t* const curre
 			return tpbrt_params_list_extend(&current_state->medium_params, &element->as.attribute.params);
 		}
 
-	return TPBRT_SUCCESS;
+	return TPBRT_ERROR_INVALID_ATTRIBUTE_TARGET;
 }
 
 /**
