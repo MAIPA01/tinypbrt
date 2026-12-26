@@ -130,7 +130,8 @@ def step_coverage(log, args):
     preset(log, args, 'linux-clang-coverage', test=False, options=options)
     preset(log, args, 'linux-clang-coverage', 'coverage_report_tinypbrt-tests', test=False, options=options)
     run(log, ['env', f'LLVM_COV={LLVM_COV}', sys.executable, 'tools/coverage/check_coverage.py', build,
-              *(ci_value(f'COVERAGE_MIN_{kind}') for kind in ('LINES', 'FUNCTIONS', 'BRANCHES'))])
+              *(ci_value(f'COVERAGE_MIN_{kind}') for kind in ('LINES', 'FUNCTIONS', 'BRANCHES')),
+              '--c-branches', ci_value('COVERAGE_MIN_C_BRANCHES')])
 
 
 def step_tidy(log, args):

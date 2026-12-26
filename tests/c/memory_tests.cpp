@@ -46,25 +46,6 @@ namespace {
 		return source;
 	}
 
-	/// Fails the n-th call of the allocator until loading succeeds: every error path has to free what it allocated.
-	void expect_no_leaks_when_memory_runs_out(const tpbrt_char_t* const source, const tpbrt_uint_t flags) {
-		bool loaded = false;
-			for (tpbrt_longlong_t fail_after = 0; fail_after < 100'000 && !loaded; ++fail_after) {
-				counting_allocator counter;
-				counter.fail_after				   = fail_after;
-				const tpbrt_load_options_t options = options_with_allocator(&counter.native, flags);
-				tpbrt_scene_t scene;
-				const tpbrt_result_t res = tpbrt_scene_load_from_memory_ex(source, ".", &options, &scene);
-					if (res == TPBRT_SUCCESS) {
-						loaded = true;
-						tpbrt_scene_free(&scene);
-					}
-					else { ASSERT_EQ(res, TPBRT_ERROR_OUT_OF_MEMORY) << "failing call " << fail_after; }
-				ASSERT_EQ(counter.blocks.load(), 0) << "failing call " << fail_after;
-				ASSERT_EQ(counter.bytes.load(), 0) << "failing call " << fail_after;
-			}
-		EXPECT_TRUE(loaded);
-	}
 } // namespace
 
 TEST(memory, custom_allocator_gets_every_block_back_with_its_size) {

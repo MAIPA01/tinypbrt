@@ -91,7 +91,7 @@ namespace tpbrt_test {
 				}
 
 					if (const std::string prefix = text.substr(0u, text.size() - 1u);
-					  !prefix.empty() && texts.count(prefix) == 0u) {
+					  !prefix.empty() && !texts.contains(prefix)) {
 						out = sentinel;
 						EXPECT_EQ(call_from_string(fn, prefix, &out), invalid_error) << "prefiks \"" << prefix << "\"";
 						EXPECT_EQ(static_cast<tpbrt_int_t>(out), static_cast<tpbrt_int_t>(sentinel))
@@ -99,7 +99,7 @@ namespace tpbrt_test {
 					}
 
 					for (const std::string& bad : { text + "x", text + " ", " " + text, toggle_case(text) }) {
-							if (texts.count(bad) != 0u) { continue; }
+							if (texts.contains(bad)) { continue; }
 						out = sentinel;
 						EXPECT_EQ(call_from_string(fn, bad, &out), invalid_error) << "\"" << bad << "\"";
 						EXPECT_EQ(static_cast<tpbrt_int_t>(out), static_cast<tpbrt_int_t>(sentinel))

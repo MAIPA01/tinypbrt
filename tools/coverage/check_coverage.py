@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
 """Summary of the coverage report of tinypbrt (target coverage_report_tinypbrt-tests) and the check of minimal values.
 
-Usage: python3 tools/coverage/check_coverage.py <build dir> [min lines] [min functions] [min branches] [--badge <file>]
-Prints a Markdown table (lines, functions, branches, regions in % of the library code) and fails when a value is
-below its minimum. --badge writes the shields.io endpoint JSON of the line coverage.
+Usage: python3 tools/coverage/check_coverage.py <build dir> [min lines] [min functions] [min branches] [--c-branches <min>]
+  [--badge <file>]
+Prints a Markdown table (lines, functions, branches, regions in % of the code of the library, of the C++ wrapper and of the
+C library) and fails when a value is below its minimum: lines and functions of the whole library, branches of the C++
+wrapper, branches of the C library (--c-branches, by default the same as of the wrapper: the C library checks every
+pointer also in its internal functions, which no test reaches). --badge writes the shields.io endpoint JSON of the line
+coverage.
 """
-import argparse, glob, json, os, pathlib, shutil, subprocess, sys
+import argparse, glob, json, os, pathlib, re, shutil, subprocess, sys
 
 IGNORE = r'[\\/](tests|examples|benchmarks|third_party|_deps)[\\/]'
 
@@ -21,6 +25,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('build')
     parser.add_argument('minimums', nargs='*', type=float, default=[])
+    parser.add_argument('--c-branches', type=float)
     parser.add_argument('--badge')
     args = parser.parse_args()
 
@@ -37,22 +42,36 @@ def main():
     summary = json.loads(subprocess.run([llvm_cov(), 'export', '-summary-only', f'-instr-profile={profdata}',
                                          f'-ignore-filename-regex={IGNORE}', *objects],
                                         capture_output=True, text=True, check=True).stdout)
-    totals = summary['data'][0]['totals']
-    values = {kind: totals[kind]['percent'] for kind in ('lines', 'functions', 'branches', 'regions')}
+    kinds = ('lines', 'functions', 'branches', 'regions')
+    parts = {'Library': '', 'C++ wrapper': r'[\\/]detail[\\/]cpp[\\/]', 'C library': r'[\\/](src[\\/]src|detail)[\\/][^\\/]+\.[ch]$'}
+    values = {}
+    for part, pattern in parts.items():
+        files = [f for f in summary['data'][0]['files'] if re.search(pattern, f['filename'])]
+        covered = {kind: sum(f['summary'][kind]['covered'] for f in files) for kind in kinds}
+        count = {kind: sum(f['summary'][kind]['count'] for f in files) for kind in kinds}
+        values[part] = {kind: 100.0 * covered[kind] / count[kind] if count[kind] else 100.0 for kind in kinds}
 
     print('### Coverage\n')
-    print('| Lines | Functions | Branches | Regions |')
-    print('|---|---|---|---|')
-    print('| ' + ' | '.join(f'{values[k]:.1f}%' for k in ('lines', 'functions', 'branches', 'regions')) + ' |')
+    print('| | Lines | Functions | Branches | Regions |')
+    print('|---|---|---|---|---|')
+    for part, part_values in values.items():
+        print(f'| {part} | ' + ' | '.join(f'{part_values[k]:.1f}%' for k in kinds) + ' |')
 
     if args.badge:
-        percent = values['lines']
+        percent = values['Library']['lines']
         color = 'brightgreen' if percent >= 90 else 'green' if percent >= 75 else 'yellow' if percent >= 60 else 'red'
         pathlib.Path(args.badge).write_text(json.dumps(
             {'schemaVersion': 1, 'label': 'coverage', 'message': f'{percent:.1f}%', 'color': color}))
 
-    failed = [f'{kind} {values[kind]:.1f}% < {minimum}%'
-              for kind, minimum in zip(('lines', 'functions', 'branches'), args.minimums) if values[kind] < minimum]
+    minimums = dict(zip(('lines', 'functions', 'branches'), args.minimums))
+    checks = [('Library', 'lines'), ('Library', 'functions'), ('C++ wrapper', 'branches'), ('C library', 'branches')]
+    if args.c_branches is not None:
+        minimums['c branches'] = args.c_branches
+    failed = []
+    for part, kind in checks:
+        minimum = minimums.get('c branches' if part == 'C library' and 'c branches' in minimums else kind)
+        if minimum is not None and values[part][kind] < minimum:
+            failed.append(f'{part} {kind} {values[part][kind]:.1f}% < {minimum}%')
     if failed:
         print('\n**Coverage below the minimum:** ' + ', '.join(failed))
         print('::error::Coverage below the minimum: ' + ', '.join(failed), file=sys.stderr)

@@ -26,11 +26,11 @@ endif()
 # endregion
 
 # region C_TESTS
-# tests of the C library (c/, C++17 with GoogleTest)
+# tests of the C library (c/, C++20 with GoogleTest)
 file(GLOB TINYPBRT_TEST_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/c/*_tests.cpp)
 add_executable(tinypbrt-tests ${TINYPBRT_TEST_SOURCES} ${CMAKE_CURRENT_SOURCE_DIR}/test_environment.cpp)
 target_link_libraries(tinypbrt-tests PRIVATE ${TINYPBRT_TESTED} GTest::gtest_main)
-target_compile_features(tinypbrt-tests PRIVATE cxx_std_17)
+target_compile_features(tinypbrt-tests PRIVATE cxx_std_20)
 target_include_directories(tinypbrt-tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/src/src)
 # clang-tidy does not read a PCH of another version of Clang, Clang has no coverage mapping of code from a PCH
 if(NOT TINYPBRT_ENABLE_CLANG_TIDY AND NOT TINYPBRT_BUILD_COVERAGE)
@@ -54,13 +54,48 @@ if(DEFINED TINYPBRT_CPP_TESTED)
 	file(GLOB TINYPBRT_CPP_TEST_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/cpp/*_tests.cpp)
 	add_executable(tinypbrt-cpp-tests ${TINYPBRT_CPP_TEST_SOURCES} ${CMAKE_CURRENT_SOURCE_DIR}/test_environment.cpp)
 	target_link_libraries(tinypbrt-cpp-tests PRIVATE ${TINYPBRT_CPP_TESTED} GTest::gtest_main)
-	target_include_directories(tinypbrt-cpp-tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/cpp ${PROJECT_SOURCE_DIR}/src/src)
+	target_include_directories(tinypbrt-cpp-tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/cpp ${CMAKE_CURRENT_SOURCE_DIR}
+		${PROJECT_SOURCE_DIR}/src/src
+	)
 	target_compile_definitions(tinypbrt-cpp-tests PRIVATE
 		TINYPBRT_EXAMPLE_SCENES_DIR="${PROJECT_SOURCE_DIR}/examples/scenes" TINYPBRT_PROJECT_VERSION="${PROJECT_VERSION}"
 	)
 	tinypbrt_configure_program(tinypbrt-cpp-tests COVERAGE)
 	# NO_PRETTY_TYPES: the typed tests of enums have long type names
 	gtest_discover_tests(tinypbrt-cpp-tests DISCOVERY_MODE PRE_TEST TEST_PREFIX "cpp:" NO_PRETTY_TYPES)
+endif()
+# endregion
+
+# region NO_EXCEPTIONS_TEST
+# the wrapper compiles and works without exceptions
+if(DEFINED TINYPBRT_CPP_TESTED AND NOT MSVC)
+	add_executable(tinypbrt-no-exceptions-test ${CMAKE_CURRENT_SOURCE_DIR}/no_exceptions/no_exceptions.cpp)
+	target_link_libraries(tinypbrt-no-exceptions-test PRIVATE ${TINYPBRT_CPP_TESTED})
+	target_compile_options(tinypbrt-no-exceptions-test PRIVATE -fno-exceptions)
+	tinypbrt_configure_program(tinypbrt-no-exceptions-test COVERAGE)
+	add_test(NAME tinypbrt-no-exceptions-test COMMAND tinypbrt-no-exceptions-test)
+endif()
+# endregion
+
+# region FUZZERS
+# libFuzzer targets, every one is also a short ctest (run them longer with: <target> -max_total_time=120)
+if(TINYPBRT_BUILD_FUZZERS)
+	file(GLOB TINYPBRT_FUZZ_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/fuzz/fuzz_*.cpp)
+	foreach(TINYPBRT_FUZZ_SOURCE ${TINYPBRT_FUZZ_SOURCES})
+		get_filename_component(TINYPBRT_FUZZ_NAME ${TINYPBRT_FUZZ_SOURCE} NAME_WE)
+		add_executable(${TINYPBRT_FUZZ_NAME} ${TINYPBRT_FUZZ_SOURCE})
+		target_link_libraries(${TINYPBRT_FUZZ_NAME} PRIVATE ${TINYPBRT_TESTED})
+		target_compile_options(${TINYPBRT_FUZZ_NAME} PRIVATE -fsanitize=fuzzer)
+		target_link_options(${TINYPBRT_FUZZ_NAME} PRIVATE -fsanitize=fuzzer)
+		tinypbrt_configure_program(${TINYPBRT_FUZZ_NAME})
+		# fuzz_<name>.dict: words of the input (libFuzzer dictionary)
+		set(TINYPBRT_FUZZ_DICT ${CMAKE_CURRENT_SOURCE_DIR}/fuzz/${TINYPBRT_FUZZ_NAME}.dict)
+		if(EXISTS ${TINYPBRT_FUZZ_DICT})
+			add_test(NAME ${TINYPBRT_FUZZ_NAME} COMMAND ${TINYPBRT_FUZZ_NAME} -runs=20000 -dict=${TINYPBRT_FUZZ_DICT})
+		else()
+			add_test(NAME ${TINYPBRT_FUZZ_NAME} COMMAND ${TINYPBRT_FUZZ_NAME} -runs=20000)
+		endif()
+	endforeach()
 endif()
 # endregion
 

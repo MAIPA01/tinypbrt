@@ -6,6 +6,8 @@
 
 #include <gtest/gtest.h>
 
+#include <functional>
+#include <map>
 #include <ostream>
 #include <string>
 
@@ -27,6 +29,24 @@ namespace tpbrt_cpp_test {
 				return std::move(*empty);
 			}
 		return std::move(*loaded);
+	}
+
+	/// @brief Parameters some types require.
+	inline std::string required_params(const std::string& name) {
+		static const std::map<std::string, std::string, std::less<>> Params = {
+			{ "measured",	  R"("string filename" "brdf.bsdf")"										},
+			{ "mix",		  R"("string materials" [ "a" "b" ])"										},
+			{ "imagemap",	  R"("string filename" "image.png")"										},
+			{ "goniometric",  R"("string filename" "light.exr")"										},
+			{ "projection",	  R"("string filename" "light.exr")"										},
+			{ "plymesh",	  R"("string filename" "mesh.ply")"											},
+			{ "trianglemesh", R"("point3 P" [ 0 0 0 1 0 0 0 1 0 ] "integer indices" [ 0 1 2 ])"			},
+			{ "loopsubdiv",	  R"("point3 P" [ 0 0 0 1 0 0 0 1 0 ] "integer indices" [ 0 1 2 ])"			},
+			{ "bilinearmesh", R"("point3 P" [ 0 0 0 1 0 0 0 1 0 1 1 0 ] "integer indices" [ 0 1 2 3 ])" },
+			{ "curve",		  R"("point3 P" [ 0 0 0 1 0 0 1 1 0 0 1 0 ])"								},
+		};
+		const auto found = Params.find(name);
+		return found == Params.end() ? std::string() : " " + found->second;
 	}
 
 	/// @brief Error returned when loading given scene text.

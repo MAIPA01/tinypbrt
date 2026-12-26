@@ -36,6 +36,15 @@ if(TINYPBRT_ENABLE_SANITIZERS OR TINYPBRT_ENABLE_THREAD_SANITIZER)
 	target_link_options(tinypbrt_warnings INTERFACE ${TINYPBRT_SANITIZER_FLAGS})
 endif()
 
+# libFuzzer gets the coverage of the library too (the fuzzers link -fsanitize=fuzzer, tests/CMakeLists.txt)
+if(TINYPBRT_BUILD_FUZZERS)
+	if(NOT CMAKE_C_COMPILER_ID MATCHES "Clang" OR NOT CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+		message(FATAL_ERROR "TINYPBRT_BUILD_FUZZERS requires clang (libFuzzer) for C and C++")
+	endif()
+	target_compile_options(tinypbrt_warnings INTERFACE -fsanitize=fuzzer-no-link,address,undefined -fno-sanitize-recover=all)
+	target_link_options(tinypbrt_warnings INTERFACE -fsanitize=address,undefined)
+endif()
+
 # the code of the library is compiled in its own targets, so they are instrumented like the programs which run it
 if(TINYPBRT_BUILD_COVERAGE)
 	if(NOT CMAKE_C_COMPILER_ID MATCHES "Clang" OR NOT CMAKE_CXX_COMPILER_ID MATCHES "Clang")

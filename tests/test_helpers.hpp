@@ -5,12 +5,15 @@
 
 #include <tinypbrt/tinypbrt.h>
 
+#include <gtest/gtest.h>
+
 #include <array>
 #include <atomic>
 #include <cstdlib>
 #include <cstring>
 #include <filesystem>
 #include <fstream>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -46,6 +49,14 @@ namespace tpbrt_test {
 	}
 
 	inline std::string to_std(const tpbrt_string_t s) { return s.data == nullptr ? std::string() : std::string(s.data, s.size); }
+
+	/// @brief Contents of a file (empty when it cannot be read).
+	inline std::string read_file(const std::string& path) {
+		const std::ifstream in(path, std::ios::binary);
+		std::ostringstream text;
+		text << in.rdbuf();
+		return text.str();
+	}
 
 	class test_scene {
 	public:
@@ -245,6 +256,34 @@ namespace tpbrt_test {
 		options.flags				 = flags;
 		options.allocator			 = allocator;
 		return options;
+	}
+
+	/**
+	 * @brief Fails every allocation from the n-th one for every n of a successful load: every error path has to return
+	 * TPBRT_ERROR_OUT_OF_MEMORY and free what it allocated.
+	 */
+	inline void expect_no_leaks_when_memory_runs_out(const tpbrt_char_t* const source, const tpbrt_uint_t flags,
+	  const tpbrt_char_t* const working_directory = ".") {
+		tpbrt_longlong_t calls = 0;
+		{
+			counting_allocator counter;
+			const tpbrt_load_options_t options = options_with_allocator(&counter.native, flags);
+			tpbrt_scene_t scene;
+			ASSERT_EQ(tpbrt_scene_load_from_memory_ex(source, working_directory, &options, &scene), TPBRT_SUCCESS) << source;
+			tpbrt_scene_free(&scene);
+			calls = counter.calls.load();
+		}
+			for (tpbrt_longlong_t fail_after = 0; fail_after < calls; ++fail_after) {
+				counting_allocator counter;
+				counter.fail_after				   = fail_after;
+				const tpbrt_load_options_t options = options_with_allocator(&counter.native, flags);
+				tpbrt_scene_t scene;
+				const tpbrt_result_t res = tpbrt_scene_load_from_memory_ex(source, working_directory, &options, &scene);
+					if (res == TPBRT_SUCCESS) { tpbrt_scene_free(&scene); }
+					else { ASSERT_EQ(res, TPBRT_ERROR_OUT_OF_MEMORY) << "failing call " << fail_after; }
+				ASSERT_EQ(counter.blocks.load(), 0) << "failing call " << fail_after;
+				ASSERT_EQ(counter.bytes.load(), 0) << "failing call " << fail_after;
+			}
 	}
 } // namespace tpbrt_test
 
