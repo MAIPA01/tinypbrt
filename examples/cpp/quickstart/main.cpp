@@ -1,5 +1,9 @@
 // C++ quickstart: load a scene, walk over its shapes and print what each one is made of.
 //   tinypbrt-cpp-example-quickstart <scene.pbrt>
+// Run by ctest with examples/scenes/cornell_box.pbrt
+// Output:
+// film 512x512, 8 shapes, 7 materials, 1 lights
+//   bilinearmesh                 material: floor
 #include <tinypbrt/tinypbrt.hpp>
 
 #include <cstdio>

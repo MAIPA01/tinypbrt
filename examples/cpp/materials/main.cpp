@@ -1,5 +1,10 @@
 // C++ materials: list every material, then look one up by name and follow its texture handles.
 //   tinypbrt-cpp-example-materials <scene.pbrt> [material name]
+// Run by ctest with examples/scenes/cornell_box.pbrt gold
+// Output:
+// "gold" is conductor
+//   eta: builtin "metal-Au-eta"
+//   k:   builtin "metal-Au-k"
 #include <tinypbrt/tinypbrt.hpp>
 
 #include <algorithm>

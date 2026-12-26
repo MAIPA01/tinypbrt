@@ -1,3 +1,5 @@
+include_guard(GLOBAL)
+
 # Image loading (TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES, the code sees TPBRT_LOAD_IMAGES): reading image files with
 # stb_image for PNG, JPEG, TGA, BMP, HDR, ... and tinyexr (v3, pure C11) for EXR; PFM is read by tinypbrt itself. Without
 # the option none of it is compiled. Both libraries are downloaded with CPM by default and compiled into
@@ -9,10 +11,6 @@
 #                                    from TINYPBRT_TINYEXR_INCLUDE_DIR.
 # The functions of tinyexr have C names (exr_*): a static tinypbrt with the built-in tinyexr cannot be linked with
 # another tinyexr v3, use TINYPBRT_TINYEXR_EXTERNAL then (a shared tinypbrt hides it).
-
-option(TINYPBRT_ENABLE_LOAD_IMAGES      "Read images of the scene with stb_image and tinyexr (TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES)" OFF)
-option(TINYPBRT_STB_IMAGE_EXTERNAL      "Use stb_image.h from the system or the parent project instead of downloading it"   OFF)
-option(TINYPBRT_TINYEXR_EXTERNAL        "Use a tinyexr v3 target from the parent project instead of downloading tinyexr"   OFF)
 
 set(TINYPBRT_STB_IMAGE_GIT_TAG  "6b5799bae8a1fe3792691ef4b72ae26434c3e799" CACHE STRING "Commit of nothings/stb downloaded for stb_image (v2.34)")
 # not a cache variable: the glue is written for this version (the pure C11 library, 3.x)
@@ -105,6 +103,7 @@ endif()
 function(tinypbrt_configure_load_images TARGET)
     set_source_files_properties(${TINYPBRT_LOAD_IMAGES_QUIET_SOURCES} PROPERTIES
             SKIP_PRECOMPILE_HEADERS ON
+            SKIP_LINTING ON
             COMPILE_OPTIONS "$<IF:$<C_COMPILER_ID:MSVC>,/w,-w>"
     )
     if (TINYPBRT_TINYEXR_PRIVATE_INCLUDE_DIRS)
@@ -115,11 +114,6 @@ function(tinypbrt_configure_load_images TARGET)
         set_property(SOURCE ${TINYPBRT_TINYEXR_SOURCES} APPEND PROPERTY COMPILE_OPTIONS
                 "$<$<C_COMPILER_ID:MSVC>:/FI${TINYPBRT_LOAD_IMAGES_DIR}/tinyexr_msvc.h>"
         )
-    endif()
-    if (TINYPBRT_ENABLE_CLANG_TIDY)
-        foreach(QUIET_SOURCE ${TINYPBRT_LOAD_IMAGES_QUIET_SOURCES})
-            tinypbrt_disable_clang_tidy_for_file(${QUIET_SOURCE})
-        endforeach()
     endif()
 
     target_sources(${TARGET} PRIVATE ${TINYPBRT_LOAD_IMAGES_SOURCES} ${TINYPBRT_TINYEXR_SOURCES})

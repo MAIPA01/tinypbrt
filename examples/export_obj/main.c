@@ -1,3 +1,8 @@
+// C export: write every triangle and bilinear mesh of a scene to a Wavefront OBJ file.
+//   tinypbrt-example-export_obj <scene.pbrt> <output.obj>
+// Run by ctest with examples/scenes/forest.pbrt forest.obj
+// Output:
+// exported 1129 vertices, 1874 triangles
 #include <math.h>
 #include <stdio.h>
 

@@ -40,56 +40,56 @@ namespace {
 		state.counters["scene_MiB"] = static_cast<tpbrt_double_t>(source.size()) / (OneKb * OneKb);
 	}
 
-	void bm_load_spheres(benchmark::State& state) {
+	void BM_load_spheres_c(benchmark::State& state) {
 		const tpbrt_size_t n = static_cast<tpbrt_size_t>(state.range(0));
 		run_load(state, tpbrt_bench::spheres(n), state.range(0));
 	}
 
-	BENCHMARK(bm_load_spheres)->RangeMultiplier(10)->Range(100, 100'000)->Unit(benchmark::kMillisecond);
+	BENCHMARK(BM_load_spheres_c)->RangeMultiplier(10)->Range(100, 100'000)->Unit(benchmark::kMillisecond);
 
-	void bm_load_triangle_mesh(benchmark::State& state) {
+	void BM_load_triangle_mesh_c(benchmark::State& state) {
 		const tpbrt_size_t n = static_cast<tpbrt_size_t>(state.range(0));
 		run_load(state, tpbrt_bench::triangle_mesh(n), state.range(0));
 	}
 
-	BENCHMARK(bm_load_triangle_mesh)->RangeMultiplier(10)->Range(1000, 1'000'000)->Unit(benchmark::kMillisecond);
+	BENCHMARK(BM_load_triangle_mesh_c)->RangeMultiplier(10)->Range(1000, 1'000'000)->Unit(benchmark::kMillisecond);
 
-	void bm_load_named_materials(benchmark::State& state) {
+	void BM_load_named_materials_c(benchmark::State& state) {
 		const tpbrt_size_t n = static_cast<tpbrt_size_t>(state.range(0));
 		run_load(state, tpbrt_bench::named_materials(n), state.range(0));
 	}
 
-	BENCHMARK(bm_load_named_materials)->RangeMultiplier(10)->Range(10, 10000)->Unit(benchmark::kMillisecond);
+	BENCHMARK(BM_load_named_materials_c)->RangeMultiplier(10)->Range(10, 10000)->Unit(benchmark::kMillisecond);
 
-	void bm_load_instances(benchmark::State& state) {
+	void BM_load_instances_c(benchmark::State& state) {
 		const tpbrt_size_t n = static_cast<tpbrt_size_t>(state.range(0));
 		run_load(state, tpbrt_bench::instances(n), state.range(0));
 	}
 
-	BENCHMARK(bm_load_instances)->RangeMultiplier(10)->Range(100, 100'000)->Unit(benchmark::kMillisecond);
+	BENCHMARK(BM_load_instances_c)->RangeMultiplier(10)->Range(100, 100'000)->Unit(benchmark::kMillisecond);
 
-	void bm_load_shared_transforms(benchmark::State& state) {
+	void BM_load_shared_transforms_c(benchmark::State& state) {
 		const tpbrt_size_t n = static_cast<tpbrt_size_t>(state.range(0));
 		run_load(state, tpbrt_bench::shared_transforms(n), state.range(0));
 	}
 
-	BENCHMARK(bm_load_shared_transforms)->RangeMultiplier(10)->Range(100, 100'000)->Unit(benchmark::kMillisecond);
+	BENCHMARK(BM_load_shared_transforms_c)->RangeMultiplier(10)->Range(100, 100'000)->Unit(benchmark::kMillisecond);
 
-	void bm_load_nested_attributes(benchmark::State& state) {
+	void BM_load_nested_attributes_c(benchmark::State& state) {
 		const tpbrt_size_t n = static_cast<tpbrt_size_t>(state.range(0));
 		run_load(state, tpbrt_bench::nested_attributes(n), state.range(0));
 	}
 
-	BENCHMARK(bm_load_nested_attributes)->RangeMultiplier(10)->Range(10, 10000)->Unit(benchmark::kMillisecond);
+	BENCHMARK(BM_load_nested_attributes_c)->RangeMultiplier(10)->Range(10, 10000)->Unit(benchmark::kMillisecond);
 
-	void bm_load_mixed(benchmark::State& state) {
+	void BM_load_mixed_c(benchmark::State& state) {
 		const tpbrt_size_t n = static_cast<tpbrt_size_t>(state.range(0));
 		run_load(state, tpbrt_bench::mixed(n), state.range(0));
 	}
 
-	BENCHMARK(bm_load_mixed)->Arg(100)->Arg(1000)->Arg(10000)->Unit(benchmark::kMillisecond);
+	BENCHMARK(BM_load_mixed_c)->Arg(100)->Arg(1000)->Arg(10000)->Unit(benchmark::kMillisecond);
 
-	void bm_load_from_file(benchmark::State& state) {
+	void BM_load_from_file_c(benchmark::State& state) {
 		const std::string source = tpbrt_bench::spheres(static_cast<tpbrt_size_t>(state.range(0)));
 		const std::string path	 = "tinypbrt_benchmark_scene.pbrt";
 		{
@@ -108,7 +108,7 @@ namespace {
 		state.SetBytesProcessed(state.iterations() * static_cast<tpbrt_longlong_t>(source.size()));
 	}
 
-	BENCHMARK(bm_load_from_file)->Arg(10000)->Unit(benchmark::kMillisecond);
+	BENCHMARK(BM_load_from_file_c)->Arg(10000)->Unit(benchmark::kMillisecond);
 
 	class loaded_scene : public benchmark::Fixture {
 	public:

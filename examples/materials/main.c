@@ -1,3 +1,10 @@
+// C materials: print the material of every shape, then look one up by name.
+//   tinypbrt-example-materials <scene.pbrt> [material name]
+// Run by ctest with examples/scenes/cornell_box.pbrt gold
+// Output:
+// material "gold" found by name:
+//     conductor "gold"
+//       eta: builtin #11
 #include <stdio.h>
 #include <string.h>
 

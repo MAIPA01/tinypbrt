@@ -1,3 +1,11 @@
+// C scene summary: camera, film, sampler, integrator, filter, shapes, materials, textures, media and lights.
+//   tinypbrt-example-scene_info <scene.pbrt>
+// Run by ctest with examples/scenes/forest.pbrt
+// Output:
+// sampler:     halton pixelsamples=64 seed=0
+// integrator:  volpath maxdepth=5
+// filter:      gaussian radius=(1.5, 1.5)
+// accelerator: bvh
 #include <stdio.h>
 
 #include <tinypbrt/tinypbrt.h>

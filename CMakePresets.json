@@ -1,52 +1,144 @@
-﻿{
-  "version": 3,
+{
+  "version": 6,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 25,
+    "patch": 0
+  },
   "configurePresets": [
     {
       "name": "base",
       "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "installDir": "${sourceDir}/install/${presetName}",
       "cacheVariables": {
-        "CMAKE_C_COMPILER": "clang.exe",
-        "CMAKE_CXX_COMPILER": "clang++.exe",
-        "CMAKE_C_STANDARD_REQUIRED": "ON",
         "CMAKE_CXX_STANDARD_REQUIRED": "ON",
-        "CMAKE_C_EXTENSIONS": "OFF",
         "CMAKE_CXX_EXTENSIONS": "OFF",
-        "BUILD_SHARED_LIBS": "OFF",
-        "TINYPBRT_INSTALL_TEST": "OFF",
+        "CMAKE_C_EXTENSIONS": "OFF",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
         "TINYPBRT_BUILD_TESTS": "ON",
-        "TINYPBRT_BUILD_BENCHMARKS": "ON",
-        "TINYPBRT_BUILD_COVERAGE": "ON",
-        "TINYPBRT_BUILD_DOCUMENTATION": "ON",
-        "TINYPBRT_BUILD_EXAMPLES": "ON",
-        "TINYPBRT_ENABLE_CLANG_TIDY": "ON",
         "TINYPBRT_ENABLE_LOAD_IMAGES": "ON"
       }
     },
     {
-      "name": "windows-base",
-      "description": "System Windows ze środowiskiem programistycznym programu Visual Studio jako element docelowy.",
-      "inherits": "base",
+      "name": "windows",
       "hidden": true,
-      "generator": "Ninja",
-      "binaryDir": "${sourceDir}/build/${presetName}",
-      "installDir": "${sourceDir}/install/${presetName}",
-	  "vendor": {
-		"microsoft.com/VisualStudioSettings/CMake/1.0": {
-		  "enableMicrosoftCodeAnalysis": false,
-		  "enableClangTidyCodeAnalysis": true
-		}
-	  },
+      "inherits": "base",
       "condition": {
         "type": "equals",
         "lhs": "${hostSystemName}",
         "rhs": "Windows"
+      },
+      "vendor": {
+        "microsoft.com/VisualStudioSettings/CMake/1.0": {
+          "enableMicrosoftCodeAnalysis": false,
+          "enableClangTidyCodeAnalysis": true
+        }
       }
     },
     {
-      "name": "c11",
+      "name": "linux",
+      "hidden": true,
+      "inherits": "base",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      }
+    },
+    {
+      "name": "macos",
+      "hidden": true,
+      "inherits": "base",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Darwin"
+      }
+    },
+    {
+      "name": "x64",
+      "hidden": true,
+      "architecture": {
+        "value": "x64",
+        "strategy": "external"
+      },
+      "vendor": {
+        "microsoft.com/VisualStudioSettings/CMake/1.0": {
+          "intelliSenseMode": "windows-clang-x64"
+        }
+      }
+    },
+    {
+      "name": "x86",
+      "hidden": true,
+      "architecture": {
+        "value": "x86",
+        "strategy": "external"
+      },
+      "vendor": {
+        "microsoft.com/VisualStudioSettings/CMake/1.0": {
+          "intelliSenseMode": "windows-clang-x86"
+        }
+      }
+    },
+    {
+      "name": "msvc",
       "hidden": true,
       "cacheVariables": {
-        "CMAKE_C_STANDARD": "11"
+        "CMAKE_C_COMPILER": "cl",
+        "CMAKE_CXX_COMPILER": "cl"
+      },
+      "vendor": {
+        "microsoft.com/VisualStudioSettings/CMake/1.0": {
+          "intelliSenseMode": "windows-msvc-x64"
+        }
+      }
+    },
+    {
+      "name": "clang",
+      "hidden": true,
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "clang",
+        "CMAKE_CXX_COMPILER": "clang++"
+      }
+    },
+    {
+      "name": "gcc",
+      "hidden": true,
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "gcc",
+        "CMAKE_CXX_COMPILER": "g++"
+      }
+    },
+    {
+      "name": "cpp20",
+      "hidden": true,
+      "cacheVariables": {
+        "CMAKE_CXX_STANDARD": "20"
+      }
+    },
+    {
+      "name": "cpp23",
+      "hidden": true,
+      "cacheVariables": {
+        "CMAKE_CXX_STANDARD": "23"
+      }
+    },
+    {
+      "name": "cpp26",
+      "hidden": true,
+      "cacheVariables": {
+        "CMAKE_CXX_STANDARD": "26"
+      }
+    },
+    {
+      "name": "msvc-cpp26",
+      "hidden": true,
+      "cacheVariables": {
+        "CMAKE_CXX_STANDARD": "23",
+        "CMAKE_PROJECT_tinypbrt_INCLUDE": "cmake/msvc_cxx26.cmake"
       }
     },
     {
@@ -60,75 +152,15 @@
       "name": "release",
       "hidden": true,
       "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Release",
-        "TINYPBRT_BUILD_COVERAGE": "OFF"
+        "CMAKE_BUILD_TYPE": "Release"
       }
     },
     {
-      "name": "x64",
-      "hidden": true,
-	  "vendor": {
-		"microsoft.com/VisualStudioSettings/CMake/1.0": {
-			"intelliSenseMode": "windows-clang-x64"
-		}
-	},
-      "architecture": {
-        "value": "x64",
-        "strategy": "external"
-      }
-    },
-    {
-      "name": "x86",
-      "hidden": true,
-	  "vendor": {
-		"microsoft.com/VisualStudioSettings/CMake/1.0": {
-			"intelliSenseMode": "windows-clang-x86"
-		}
-	},
-      "architecture": {
-        "value": "x86",
-        "strategy": "external"
-      }
-    },
-    {
-      "name": "x64-debug-c11",
-      "displayName": "x64 Debug C11",
-      "description": "Docelowy system Windows (64-bitowy). (Debug)",
-      "inherits": ["windows-base", "c11", "x64", "debug"]
-    },
-    {
-      "name": "x64-release-c11",
-      "displayName": "x64 Release C11",
-      "description": "Docelowy system Windows (64-bitowy). (RelWithDebInfo)",
-      "inherits": ["release", "x64-debug-c11"]
-    },
-    {
-      "name": "x86-debug-c11",
-      "displayName": "x86 Debug C11",
-      "description": "Docelowy system Windows (32-bitowy). (Debug)",
-      "inherits": ["windows-base", "x86", "c11", "debug"]
-    },
-    {
-      "name": "x86-release-c11",
-      "displayName": "x86 Release C11",
-      "description": "Docelowy systemu Windows (32-bitowy). (RelWithDebInfo)",
-      "inherits": ["release", "x86-debug-c11"]
-    },
-    {
-      "name": "sanitizers",
+      "name": "modules",
       "hidden": true,
       "cacheVariables": {
-        "TINYPBRT_ENABLE_SANITIZERS": "ON",
-        "TINYPBRT_SANITIZERS": "address;undefined",
-        "TINYPBRT_BUILD_COVERAGE": "OFF",
-        "TINYPBRT_BUILD_BENCHMARKS": "OFF"
+        "TINYPBRT_BUILD_MODULES": "ON"
       }
-    },
-    {
-      "name": "x64-debug-c11-sanitizers",
-      "displayName": "x64 Debug C11 + ASan/UBSan",
-      "description": "Docelowy system Windows (64-bitowy). (Debug, AddressSanitizer + UndefinedBehaviorSanitizer)",
-      "inherits": ["sanitizers", "x64-debug-c11"]
     },
     {
       "name": "shared",
@@ -138,86 +170,1028 @@
       }
     },
     {
-      "name": "x64-debug-c11-shared",
-      "displayName": "x64 Debug C11 (DLL)",
-      "description": "Docelowy system Windows (64-bitowy). (Debug, tinypbrt.dll)",
-      "inherits": ["shared", "x64-debug-c11"]
-    },
-    {
-      "name": "linux-base",
+      "name": "coverage",
       "hidden": true,
-      "inherits": "base",
-      "generator": "Ninja",
-      "binaryDir": "${sourceDir}/build/${presetName}",
       "cacheVariables": {
-        "CMAKE_C_COMPILER": "clang",
-        "CMAKE_CXX_COMPILER": "clang++",
-        "TINYPBRT_BUILD_DOCUMENTATION": "OFF",
-        "TINYPBRT_BUILD_EXAMPLES": "OFF",
-        "TINYPBRT_ENABLE_CLANG_TIDY": "OFF"
-      },
-      "condition": {
-        "type": "notEquals",
-        "lhs": "${hostSystemName}",
-        "rhs": "Windows"
+        "TINYPBRT_BUILD_COVERAGE": "ON"
       }
     },
     {
-      "name": "linux-debug-sanitizers",
-      "displayName": "Linux/macOS Debug + ASan/UBSan/LSan",
-      "inherits": ["sanitizers", "linux-base", "c11", "debug"]
-    },
-    {
-      "name": "linux-debug-coverage",
-      "displayName": "Linux/macOS Debug + coverage (cmake --build --target coverage)",
-      "inherits": ["linux-base", "c11", "debug"],
+      "name": "tidy",
+      "hidden": true,
       "cacheVariables": {
-        "TINYPBRT_BUILD_COVERAGE": "ON",
-        "TINYPBRT_BUILD_BENCHMARKS": "OFF",
-        "TINYPBRT_BUILD_EXAMPLES": "ON"
+        "TINYPBRT_ENABLE_CLANG_TIDY": "ON",
+        "TINYPBRT_BUILD_BENCHMARKS": "ON"
       }
     },
     {
-      "name": "linux-release",
-      "displayName": "Linux/macOS Release (benchmark, examples)",
-      "inherits": ["linux-base", "c11", "release"],
+      "name": "docs",
+      "hidden": true,
       "cacheVariables": {
-        "TINYPBRT_BUILD_COVERAGE": "OFF",
-        "TINYPBRT_BUILD_BENCHMARKS": "ON",
-        "TINYPBRT_BUILD_EXAMPLES": "ON"
+        "TINYPBRT_BUILD_DOCUMENTATION": "ON"
       }
     },
     {
-      "name": "linux-debug-shared-sanitizers",
-      "displayName": "Linux/macOS Debug (.so/.dylib) + ASan/UBSan/LSan",
-      "inherits": ["shared", "linux-debug-sanitizers"]
+      "name": "sanitizers",
+      "hidden": true,
+      "cacheVariables": {
+        "TINYPBRT_ENABLE_SANITIZERS": "ON"
+      }
+    },
+    {
+      "name": "thread-sanitizer",
+      "hidden": true,
+      "cacheVariables": {
+        "TINYPBRT_ENABLE_THREAD_SANITIZER": "ON"
+      }
+    },
+    {
+      "name": "fuzzers",
+      "hidden": true,
+      "cacheVariables": {
+        "TINYPBRT_BUILD_FUZZERS": "ON"
+      }
+    },
+    {
+      "name": "benchmarks",
+      "hidden": true,
+      "cacheVariables": {
+        "TINYPBRT_BUILD_BENCHMARKS": "ON"
+      }
+    },
+    {
+      "name": "x64-debug-cpp20",
+      "inherits": [
+        "windows",
+        "clang",
+        "x64",
+        "cpp20",
+        "debug"
+      ]
+    },
+    {
+      "name": "x64-debug-cpp23",
+      "inherits": [
+        "windows",
+        "clang",
+        "x64",
+        "cpp23",
+        "debug"
+      ]
+    },
+    {
+      "name": "x64-debug-cpp26",
+      "inherits": [
+        "windows",
+        "clang",
+        "x64",
+        "cpp26",
+        "debug"
+      ]
+    },
+    {
+      "name": "x64-release-cpp20",
+      "inherits": [
+        "windows",
+        "clang",
+        "x64",
+        "cpp20",
+        "release"
+      ]
+    },
+    {
+      "name": "x64-release-cpp23",
+      "inherits": [
+        "windows",
+        "clang",
+        "x64",
+        "cpp23",
+        "release"
+      ]
+    },
+    {
+      "name": "x64-release-cpp26",
+      "inherits": [
+        "windows",
+        "clang",
+        "x64",
+        "cpp26",
+        "release"
+      ]
+    },
+    {
+      "name": "x86-debug-cpp20",
+      "inherits": [
+        "windows",
+        "clang",
+        "x86",
+        "cpp20",
+        "debug"
+      ]
+    },
+    {
+      "name": "x86-debug-cpp23",
+      "inherits": [
+        "windows",
+        "clang",
+        "x86",
+        "cpp23",
+        "debug"
+      ]
+    },
+    {
+      "name": "x86-debug-cpp26",
+      "inherits": [
+        "windows",
+        "clang",
+        "x86",
+        "cpp26",
+        "debug"
+      ]
+    },
+    {
+      "name": "x86-release-cpp20",
+      "inherits": [
+        "windows",
+        "clang",
+        "x86",
+        "cpp20",
+        "release"
+      ]
+    },
+    {
+      "name": "x86-release-cpp23",
+      "inherits": [
+        "windows",
+        "clang",
+        "x86",
+        "cpp23",
+        "release"
+      ]
+    },
+    {
+      "name": "x86-release-cpp26",
+      "inherits": [
+        "windows",
+        "clang",
+        "x86",
+        "cpp26",
+        "release"
+      ]
+    },
+    {
+      "name": "msvc-x64-debug-cpp20",
+      "inherits": [
+        "windows",
+        "msvc",
+        "x64",
+        "cpp20",
+        "debug"
+      ]
+    },
+    {
+      "name": "msvc-x64-debug-cpp23",
+      "inherits": [
+        "windows",
+        "msvc",
+        "x64",
+        "cpp23",
+        "debug"
+      ]
+    },
+    {
+      "name": "msvc-x64-debug-cpp26",
+      "inherits": [
+        "windows",
+        "msvc",
+        "x64",
+        "msvc-cpp26",
+        "debug"
+      ]
+    },
+    {
+      "name": "msvc-x64-release-cpp20",
+      "inherits": [
+        "windows",
+        "msvc",
+        "x64",
+        "cpp20",
+        "release"
+      ]
+    },
+    {
+      "name": "msvc-x64-release-cpp23",
+      "inherits": [
+        "windows",
+        "msvc",
+        "x64",
+        "cpp23",
+        "release"
+      ]
+    },
+    {
+      "name": "msvc-x64-release-cpp26",
+      "inherits": [
+        "windows",
+        "msvc",
+        "x64",
+        "msvc-cpp26",
+        "release"
+      ]
+    },
+    {
+      "name": "msvc-x64-modules",
+      "inherits": [
+        "windows",
+        "msvc",
+        "x64",
+        "cpp23",
+        "debug",
+        "modules"
+      ]
+    },
+    {
+      "name": "linux-gcc-debug-cpp20",
+      "inherits": [
+        "linux",
+        "gcc",
+        "cpp20",
+        "debug"
+      ]
+    },
+    {
+      "name": "linux-gcc-debug-cpp23",
+      "inherits": [
+        "linux",
+        "gcc",
+        "cpp23",
+        "debug"
+      ]
+    },
+    {
+      "name": "linux-gcc-debug-cpp26",
+      "inherits": [
+        "linux",
+        "gcc",
+        "cpp26",
+        "debug"
+      ]
+    },
+    {
+      "name": "linux-gcc-release-cpp20",
+      "inherits": [
+        "linux",
+        "gcc",
+        "cpp20",
+        "release"
+      ]
+    },
+    {
+      "name": "linux-gcc-release-cpp23",
+      "inherits": [
+        "linux",
+        "gcc",
+        "cpp23",
+        "release"
+      ]
+    },
+    {
+      "name": "linux-gcc-release-cpp26",
+      "inherits": [
+        "linux",
+        "gcc",
+        "cpp26",
+        "release"
+      ]
+    },
+    {
+      "name": "linux-clang-debug-cpp20",
+      "inherits": [
+        "linux",
+        "clang",
+        "cpp20",
+        "debug"
+      ]
+    },
+    {
+      "name": "linux-clang-debug-cpp23",
+      "inherits": [
+        "linux",
+        "clang",
+        "cpp23",
+        "debug"
+      ]
+    },
+    {
+      "name": "linux-clang-debug-cpp26",
+      "inherits": [
+        "linux",
+        "clang",
+        "cpp26",
+        "debug"
+      ]
+    },
+    {
+      "name": "linux-clang-release-cpp20",
+      "inherits": [
+        "linux",
+        "clang",
+        "cpp20",
+        "release"
+      ]
+    },
+    {
+      "name": "linux-clang-release-cpp23",
+      "inherits": [
+        "linux",
+        "clang",
+        "cpp23",
+        "release"
+      ]
+    },
+    {
+      "name": "linux-clang-release-cpp26",
+      "inherits": [
+        "linux",
+        "clang",
+        "cpp26",
+        "release"
+      ]
+    },
+    {
+      "name": "linux-clang-modules",
+      "inherits": [
+        "linux",
+        "clang",
+        "cpp23",
+        "debug",
+        "modules"
+      ]
+    },
+    {
+      "name": "linux-gcc-shared",
+      "inherits": [
+        "linux",
+        "gcc",
+        "cpp20",
+        "debug",
+        "shared"
+      ]
+    },
+    {
+      "name": "linux-clang-coverage",
+      "inherits": [
+        "linux",
+        "clang",
+        "cpp20",
+        "debug",
+        "coverage"
+      ]
+    },
+    {
+      "name": "linux-clang-tidy",
+      "inherits": [
+        "linux",
+        "clang",
+        "cpp20",
+        "debug",
+        "tidy"
+      ]
+    },
+    {
+      "name": "linux-gcc-sanitizers",
+      "inherits": [
+        "linux",
+        "gcc",
+        "cpp20",
+        "debug",
+        "sanitizers"
+      ]
+    },
+    {
+      "name": "linux-clang-sanitizers",
+      "inherits": [
+        "linux",
+        "clang",
+        "cpp20",
+        "debug",
+        "sanitizers"
+      ]
+    },
+    {
+      "name": "linux-clang-thread-sanitizer",
+      "inherits": [
+        "linux",
+        "clang",
+        "cpp20",
+        "debug",
+        "thread-sanitizer"
+      ]
+    },
+    {
+      "name": "linux-clang-fuzzers",
+      "inherits": [
+        "linux",
+        "clang",
+        "cpp20",
+        "debug",
+        "fuzzers"
+      ]
+    },
+    {
+      "name": "linux-clang-benchmarks",
+      "inherits": [
+        "linux",
+        "clang",
+        "cpp20",
+        "release",
+        "benchmarks"
+      ]
+    },
+    {
+      "name": "linux-docs",
+      "inherits": [
+        "linux",
+        "gcc",
+        "cpp20",
+        "release",
+        "docs"
+      ]
+    },
+    {
+      "name": "macos-clang-debug-cpp20",
+      "inherits": [
+        "macos",
+        "clang",
+        "cpp20",
+        "debug"
+      ]
+    },
+    {
+      "name": "macos-clang-debug-cpp23",
+      "inherits": [
+        "macos",
+        "clang",
+        "cpp23",
+        "debug"
+      ]
+    },
+    {
+      "name": "macos-clang-debug-cpp26",
+      "inherits": [
+        "macos",
+        "clang",
+        "cpp26",
+        "debug"
+      ]
+    },
+    {
+      "name": "macos-clang-release-cpp20",
+      "inherits": [
+        "macos",
+        "clang",
+        "cpp20",
+        "release"
+      ]
+    },
+    {
+      "name": "macos-clang-release-cpp23",
+      "inherits": [
+        "macos",
+        "clang",
+        "cpp23",
+        "release"
+      ]
+    },
+    {
+      "name": "macos-clang-release-cpp26",
+      "inherits": [
+        "macos",
+        "clang",
+        "cpp26",
+        "release"
+      ]
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "x64-debug-cpp20",
+      "configurePreset": "x64-debug-cpp20"
+    },
+    {
+      "name": "x64-debug-cpp23",
+      "configurePreset": "x64-debug-cpp23"
+    },
+    {
+      "name": "x64-debug-cpp26",
+      "configurePreset": "x64-debug-cpp26"
+    },
+    {
+      "name": "x64-release-cpp20",
+      "configurePreset": "x64-release-cpp20"
+    },
+    {
+      "name": "x64-release-cpp23",
+      "configurePreset": "x64-release-cpp23"
+    },
+    {
+      "name": "x64-release-cpp26",
+      "configurePreset": "x64-release-cpp26"
+    },
+    {
+      "name": "x86-debug-cpp20",
+      "configurePreset": "x86-debug-cpp20"
+    },
+    {
+      "name": "x86-debug-cpp23",
+      "configurePreset": "x86-debug-cpp23"
+    },
+    {
+      "name": "x86-debug-cpp26",
+      "configurePreset": "x86-debug-cpp26"
+    },
+    {
+      "name": "x86-release-cpp20",
+      "configurePreset": "x86-release-cpp20"
+    },
+    {
+      "name": "x86-release-cpp23",
+      "configurePreset": "x86-release-cpp23"
+    },
+    {
+      "name": "x86-release-cpp26",
+      "configurePreset": "x86-release-cpp26"
+    },
+    {
+      "name": "msvc-x64-debug-cpp20",
+      "configurePreset": "msvc-x64-debug-cpp20"
+    },
+    {
+      "name": "msvc-x64-debug-cpp23",
+      "configurePreset": "msvc-x64-debug-cpp23"
+    },
+    {
+      "name": "msvc-x64-debug-cpp26",
+      "configurePreset": "msvc-x64-debug-cpp26"
+    },
+    {
+      "name": "msvc-x64-release-cpp20",
+      "configurePreset": "msvc-x64-release-cpp20"
+    },
+    {
+      "name": "msvc-x64-release-cpp23",
+      "configurePreset": "msvc-x64-release-cpp23"
+    },
+    {
+      "name": "msvc-x64-release-cpp26",
+      "configurePreset": "msvc-x64-release-cpp26"
+    },
+    {
+      "name": "msvc-x64-modules",
+      "configurePreset": "msvc-x64-modules"
+    },
+    {
+      "name": "linux-gcc-debug-cpp20",
+      "configurePreset": "linux-gcc-debug-cpp20"
+    },
+    {
+      "name": "linux-gcc-debug-cpp23",
+      "configurePreset": "linux-gcc-debug-cpp23"
+    },
+    {
+      "name": "linux-gcc-debug-cpp26",
+      "configurePreset": "linux-gcc-debug-cpp26"
+    },
+    {
+      "name": "linux-gcc-release-cpp20",
+      "configurePreset": "linux-gcc-release-cpp20"
+    },
+    {
+      "name": "linux-gcc-release-cpp23",
+      "configurePreset": "linux-gcc-release-cpp23"
+    },
+    {
+      "name": "linux-gcc-release-cpp26",
+      "configurePreset": "linux-gcc-release-cpp26"
+    },
+    {
+      "name": "linux-clang-debug-cpp20",
+      "configurePreset": "linux-clang-debug-cpp20"
+    },
+    {
+      "name": "linux-clang-debug-cpp23",
+      "configurePreset": "linux-clang-debug-cpp23"
+    },
+    {
+      "name": "linux-clang-debug-cpp26",
+      "configurePreset": "linux-clang-debug-cpp26"
+    },
+    {
+      "name": "linux-clang-release-cpp20",
+      "configurePreset": "linux-clang-release-cpp20"
+    },
+    {
+      "name": "linux-clang-release-cpp23",
+      "configurePreset": "linux-clang-release-cpp23"
+    },
+    {
+      "name": "linux-clang-release-cpp26",
+      "configurePreset": "linux-clang-release-cpp26"
+    },
+    {
+      "name": "linux-clang-modules",
+      "configurePreset": "linux-clang-modules"
+    },
+    {
+      "name": "linux-gcc-shared",
+      "configurePreset": "linux-gcc-shared"
+    },
+    {
+      "name": "linux-clang-coverage",
+      "configurePreset": "linux-clang-coverage"
+    },
+    {
+      "name": "linux-clang-tidy",
+      "configurePreset": "linux-clang-tidy"
+    },
+    {
+      "name": "linux-gcc-sanitizers",
+      "configurePreset": "linux-gcc-sanitizers"
+    },
+    {
+      "name": "linux-clang-sanitizers",
+      "configurePreset": "linux-clang-sanitizers"
+    },
+    {
+      "name": "linux-clang-thread-sanitizer",
+      "configurePreset": "linux-clang-thread-sanitizer"
+    },
+    {
+      "name": "linux-clang-fuzzers",
+      "configurePreset": "linux-clang-fuzzers"
+    },
+    {
+      "name": "linux-clang-benchmarks",
+      "configurePreset": "linux-clang-benchmarks"
+    },
+    {
+      "name": "linux-docs",
+      "configurePreset": "linux-docs"
+    },
+    {
+      "name": "macos-clang-debug-cpp20",
+      "configurePreset": "macos-clang-debug-cpp20"
+    },
+    {
+      "name": "macos-clang-debug-cpp23",
+      "configurePreset": "macos-clang-debug-cpp23"
+    },
+    {
+      "name": "macos-clang-debug-cpp26",
+      "configurePreset": "macos-clang-debug-cpp26"
+    },
+    {
+      "name": "macos-clang-release-cpp20",
+      "configurePreset": "macos-clang-release-cpp20"
+    },
+    {
+      "name": "macos-clang-release-cpp23",
+      "configurePreset": "macos-clang-release-cpp23"
+    },
+    {
+      "name": "macos-clang-release-cpp26",
+      "configurePreset": "macos-clang-release-cpp26"
     }
   ],
   "testPresets": [
     {
-      "name": "x64-debug-c11-sanitizers",
-      "configurePreset": "x64-debug-c11-sanitizers",
-      "output": { "outputOnFailure": true }
+      "name": "x64-debug-cpp20",
+      "configurePreset": "x64-debug-cpp20",
+      "output": {
+        "outputOnFailure": true
+      }
     },
     {
-      "name": "linux-debug-sanitizers",
-      "configurePreset": "linux-debug-sanitizers",
-      "output": { "outputOnFailure": true }
+      "name": "x64-debug-cpp23",
+      "configurePreset": "x64-debug-cpp23",
+      "output": {
+        "outputOnFailure": true
+      }
     },
     {
-      "name": "x64-debug-c11-shared",
-      "configurePreset": "x64-debug-c11-shared",
-      "output": { "outputOnFailure": true }
+      "name": "x64-debug-cpp26",
+      "configurePreset": "x64-debug-cpp26",
+      "output": {
+        "outputOnFailure": true
+      }
     },
     {
-      "name": "linux-release",
-      "configurePreset": "linux-release",
-      "output": { "outputOnFailure": true }
+      "name": "x64-release-cpp20",
+      "configurePreset": "x64-release-cpp20",
+      "output": {
+        "outputOnFailure": true
+      }
     },
     {
-      "name": "linux-debug-shared-sanitizers",
-      "configurePreset": "linux-debug-shared-sanitizers",
-      "output": { "outputOnFailure": true }
+      "name": "x64-release-cpp23",
+      "configurePreset": "x64-release-cpp23",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "x64-release-cpp26",
+      "configurePreset": "x64-release-cpp26",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "x86-debug-cpp20",
+      "configurePreset": "x86-debug-cpp20",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "x86-debug-cpp23",
+      "configurePreset": "x86-debug-cpp23",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "x86-debug-cpp26",
+      "configurePreset": "x86-debug-cpp26",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "x86-release-cpp20",
+      "configurePreset": "x86-release-cpp20",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "x86-release-cpp23",
+      "configurePreset": "x86-release-cpp23",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "x86-release-cpp26",
+      "configurePreset": "x86-release-cpp26",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "msvc-x64-debug-cpp20",
+      "configurePreset": "msvc-x64-debug-cpp20",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "msvc-x64-debug-cpp23",
+      "configurePreset": "msvc-x64-debug-cpp23",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "msvc-x64-debug-cpp26",
+      "configurePreset": "msvc-x64-debug-cpp26",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "msvc-x64-release-cpp20",
+      "configurePreset": "msvc-x64-release-cpp20",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "msvc-x64-release-cpp23",
+      "configurePreset": "msvc-x64-release-cpp23",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "msvc-x64-release-cpp26",
+      "configurePreset": "msvc-x64-release-cpp26",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "msvc-x64-modules",
+      "configurePreset": "msvc-x64-modules",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "linux-gcc-debug-cpp20",
+      "configurePreset": "linux-gcc-debug-cpp20",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "linux-gcc-debug-cpp23",
+      "configurePreset": "linux-gcc-debug-cpp23",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "linux-gcc-debug-cpp26",
+      "configurePreset": "linux-gcc-debug-cpp26",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "linux-gcc-release-cpp20",
+      "configurePreset": "linux-gcc-release-cpp20",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "linux-gcc-release-cpp23",
+      "configurePreset": "linux-gcc-release-cpp23",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "linux-gcc-release-cpp26",
+      "configurePreset": "linux-gcc-release-cpp26",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "linux-clang-debug-cpp20",
+      "configurePreset": "linux-clang-debug-cpp20",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "linux-clang-debug-cpp23",
+      "configurePreset": "linux-clang-debug-cpp23",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "linux-clang-debug-cpp26",
+      "configurePreset": "linux-clang-debug-cpp26",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "linux-clang-release-cpp20",
+      "configurePreset": "linux-clang-release-cpp20",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "linux-clang-release-cpp23",
+      "configurePreset": "linux-clang-release-cpp23",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "linux-clang-release-cpp26",
+      "configurePreset": "linux-clang-release-cpp26",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "linux-clang-modules",
+      "configurePreset": "linux-clang-modules",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "linux-gcc-shared",
+      "configurePreset": "linux-gcc-shared",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "linux-clang-coverage",
+      "configurePreset": "linux-clang-coverage",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "linux-clang-tidy",
+      "configurePreset": "linux-clang-tidy",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "linux-gcc-sanitizers",
+      "configurePreset": "linux-gcc-sanitizers",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "linux-clang-sanitizers",
+      "configurePreset": "linux-clang-sanitizers",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "linux-clang-thread-sanitizer",
+      "configurePreset": "linux-clang-thread-sanitizer",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "linux-clang-fuzzers",
+      "configurePreset": "linux-clang-fuzzers",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "linux-clang-benchmarks",
+      "configurePreset": "linux-clang-benchmarks",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "linux-docs",
+      "configurePreset": "linux-docs",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "macos-clang-debug-cpp20",
+      "configurePreset": "macos-clang-debug-cpp20",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "macos-clang-debug-cpp23",
+      "configurePreset": "macos-clang-debug-cpp23",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "macos-clang-debug-cpp26",
+      "configurePreset": "macos-clang-debug-cpp26",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "macos-clang-release-cpp20",
+      "configurePreset": "macos-clang-release-cpp20",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "macos-clang-release-cpp23",
+      "configurePreset": "macos-clang-release-cpp23",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "macos-clang-release-cpp26",
+      "configurePreset": "macos-clang-release-cpp26",
+      "output": {
+        "outputOnFailure": true
+      }
     }
   ]
 }

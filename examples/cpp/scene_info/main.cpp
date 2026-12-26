@@ -1,5 +1,11 @@
 // C++ scene summary: camera, film, sampler, integrator, lights and textures with their parameters.
 //   tinypbrt-cpp-example-scene_info <scene.pbrt>
+// Run by ctest with examples/scenes/forest.pbrt
+// Output:
+// camera:     perspective (fov 50)
+// film:       rgb 800x450 -> forest.exr
+// sampler:    halton
+// integrator: volpath
 #include <tinypbrt/tinypbrt.hpp>
 
 #include <cstdio>
