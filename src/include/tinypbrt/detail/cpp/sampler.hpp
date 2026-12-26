@@ -18,13 +18,14 @@
 
 namespace tpbrt {
 	/**
-	 * @defgroup sampler-cpp-public Sampler
-	 * @ingroup tinypbrt-public
+	 * @defgroup tinypbrt_cpp_sampler Sampler
+	 * @brief Sampler of the C++ wrapper (<tinypbrt/detail/cpp/sampler.hpp>).
+	 * @ingroup tinypbrt_c
 	 */
 
 	/**
 	 * @copybrief tpbrt_sampler_type_t
-	 * @ingroup sampler-cpp-public
+	 * @ingroup tinypbrt_cpp_sampler
 	 */
 	enum class sampler_type : uchar_t {
 		/// @copybrief TPBRT_SAMPLER_TYPE_HALTON
@@ -49,7 +50,7 @@ namespace tpbrt {
 	 * @brief Converts sampler_type enum value to string.
 	 * @param type Sampler type.
 	 * @return String value of sampler type.
-	 * @ingroup sampler-cpp-public
+	 * @ingroup tinypbrt_cpp_sampler
 	 */
 	[[nodiscard]] constexpr std::string_view to_string(const sampler_type type) noexcept {
 		using enum sampler_type;
@@ -66,7 +67,7 @@ namespace tpbrt {
 
 	/**
 	 * @copybrief tpbrt_sampler_type_t
-	 * @ingroup sampler-cpp-public
+	 * @ingroup tinypbrt_cpp_sampler
 	 */
 	enum class sampler_random : uchar_t {
 		/// @copybrief TPBRT_SAMPLER_RANDOM_NONE
@@ -87,7 +88,7 @@ namespace tpbrt {
 	 * @brief Converts sampler_random enum value to string.
 	 * @param random Sampler random.
 	 * @return String value of sampler random.
-	 * @ingroup sampler-cpp-public
+	 * @ingroup tinypbrt_cpp_sampler
 	 */
 	[[nodiscard]] constexpr std::string_view to_string(const sampler_random random) noexcept {
 		using enum sampler_random;
@@ -102,7 +103,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_sampler_halton_params_t.
-	 * @ingroup sampler-cpp-public
+	 * @ingroup tinypbrt_cpp_sampler
 	 */
 	struct sampler_halton_params : detail::wrapper<sampler_halton_params, tpbrt_sampler_halton_params_t> {
 		/// @brief Default wrapper constructor.
@@ -122,7 +123,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_sampler_independent_params_t.
-	 * @ingroup sampler-cpp-public
+	 * @ingroup tinypbrt_cpp_sampler
 	 */
 	struct sampler_independent_params : detail::wrapper<sampler_independent_params, tpbrt_sampler_independent_params_t> {
 		/// @brief Default wrapper constructor.
@@ -137,7 +138,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_sampler_padded_sobol_params_t.
-	 * @ingroup sampler-cpp-public
+	 * @ingroup tinypbrt_cpp_sampler
 	 */
 	struct sampler_padded_sobol_params : detail::wrapper<sampler_padded_sobol_params, tpbrt_sampler_padded_sobol_params_t> {
 		/// @brief Default wrapper constructor.
@@ -157,7 +158,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_sampler_sobol_params_t.
-	 * @ingroup sampler-cpp-public
+	 * @ingroup tinypbrt_cpp_sampler
 	 */
 	struct sampler_sobol_params : detail::wrapper<sampler_sobol_params, tpbrt_sampler_sobol_params_t> {
 		/// @brief Default wrapper constructor.
@@ -177,7 +178,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_sampler_stratified_params_t.
-	 * @ingroup sampler-cpp-public
+	 * @ingroup tinypbrt_cpp_sampler
 	 */
 	struct sampler_stratified_params : detail::wrapper<sampler_stratified_params, tpbrt_sampler_stratified_params_t> {
 		/// @brief Default wrapper constructor.
@@ -198,7 +199,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_sampler_z_sobol_params_t.
-	 * @ingroup sampler-cpp-public
+	 * @ingroup tinypbrt_cpp_sampler
 	 */
 	struct sampler_z_sobol_params : detail::wrapper<sampler_z_sobol_params, tpbrt_sampler_z_sobol_params_t> {
 		/// @brief Default wrapper constructor.
@@ -218,7 +219,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_sampler_t.
-	 * @ingroup sampler-cpp-public
+	 * @ingroup tinypbrt_cpp_sampler
 	 */
 	struct sampler : detail::wrapper<sampler, tpbrt_sampler_t>,
 					 detail::with_variant<sampler, sampler_halton_params, sampler_independent_params, sampler_padded_sobol_params,

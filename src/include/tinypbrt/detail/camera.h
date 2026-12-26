@@ -13,13 +13,14 @@ extern "C" {
 #endif
 
 	/**
-	 * @defgroup camera-public Camera
-	 * @ingroup tinypbrt-public
+	 * @defgroup tinypbrt_c_camera Camera
+	 * @brief Camera of the C API (<tinypbrt/detail/camera.h>).
+	 * @ingroup tinypbrt_c
 	 */
 
 	/**
 	 * @brief Used to declare camera type.
-	 * @ingroup camera-public
+	 * @ingroup tinypbrt_c_camera
 	 */
 	typedef enum tpbrt_camera_type_t {
 		/// @brief Orthographic camera.
@@ -38,7 +39,7 @@ extern "C" {
 
 	/**
 	 * @brief Orthographic camera parameters.
-	 * @ingroup camera-public
+	 * @ingroup tinypbrt_c_camera
 	 */
 	typedef struct tpbrt_camera_orthographic_params_t {
 		/// @brief The aspect ratio of the film.
@@ -53,7 +54,7 @@ extern "C" {
 
 	/**
 	 * @brief Perspective camera parameters.
-	 * @ingroup camera-public
+	 * @ingroup tinypbrt_c_camera
 	 */
 	typedef struct tpbrt_camera_perspective_params_t {
 		/// @brief The aspect ratio of the film.
@@ -70,7 +71,7 @@ extern "C" {
 
 	/**
 	 * @brief Spherical camera mapping.
-	 * @ingroup camera-public
+	 * @ingroup tinypbrt_c_camera
 	 */
 	typedef enum tpbrt_camera_spherical_mapping_t {
 		/// @brief An area-preserving mapping based on an octahedral encoding of the unit sphere is used.
@@ -85,7 +86,7 @@ extern "C" {
 
 	/**
 	 * @brief Spherical camera parameters.
-	 * @ingroup camera-public
+	 * @ingroup tinypbrt_c_camera
 	 */
 	typedef struct tpbrt_camera_spherical_params_t {
 		/// @brief mapping type.
@@ -94,7 +95,7 @@ extern "C" {
 
 	/**
 	 * @brief Realistic camera aperture value type.
-	 * @ingroup camera-public
+	 * @ingroup tinypbrt_c_camera
 	 */
 	typedef enum tpbrt_camera_realistic_aperture_type_t {
 		/// @brief Aperture will be read from given file specifying an image to be used to specify the shape.
@@ -109,7 +110,7 @@ extern "C" {
 
 	/**
 	 * @brief Realistic camera aperture builtin type.
-	 * @ingroup camera-public
+	 * @ingroup tinypbrt_c_camera
 	 */
 	typedef enum tpbrt_camera_realistic_aperture_builtin_t {
 		/// @brief Circular aperture shape.
@@ -130,7 +131,7 @@ extern "C" {
 
 	/**
 	 * @brief Realistic camera aperture. Allows specifying the shape of the camera aperture.
-	 * @ingroup camera-public
+	 * @ingroup tinypbrt_c_camera
 	 */
 	typedef struct tpbrt_camera_realistic_aperture_t {
 		/// @brief Initialized value depends on type value.
@@ -147,7 +148,7 @@ extern "C" {
 
 	/**
 	 * @brief Realistic camera parameters.
-	 * @ingroup camera-public
+	 * @ingroup tinypbrt_c_camera
 	 */
 	typedef struct tpbrt_camera_realistic_params_t {
 		/// @brief Specifies the name of a lens description file that gives the collection of lens elements in the lens system. A number of such lenses are available in the lenses directory in the pbrt-v4 scenes distribution.
@@ -162,7 +163,7 @@ extern "C" {
 
 	/**
 	 * @brief PBRT Camera representation.
-	 * @ingroup camera-public
+	 * @ingroup tinypbrt_c_camera
 	 */
 	typedef struct tpbrt_camera_t {
 		/// @brief The time at which the virtual camera shutter opens.

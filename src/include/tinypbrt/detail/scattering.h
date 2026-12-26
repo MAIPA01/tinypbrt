@@ -9,13 +9,14 @@ extern "C" {
 #endif
 
 	/**
-	 * @defgroup scattering-public Scattering
-	 * @ingroup tinypbrt-public
+	 * @defgroup tinypbrt_c_scattering Scattering
+	 * @brief Scattering of the C API (<tinypbrt/detail/scattering.h>).
+	 * @ingroup tinypbrt_c
 	 */
 
 	/**
 	 * @brief Scattering builtins.
-	 * @ingroup scattering-public
+	 * @ingroup tinypbrt_c_scattering
 	 */
 	typedef enum tpbrt_scattering_builtin_t {
 		/// @brief Apple.

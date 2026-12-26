@@ -9,13 +9,14 @@ extern "C" {
 #endif
 
 	/**
-	 * @defgroup error-public Error
-	 * @ingroup tinypbrt-public
+	 * @defgroup tinypbrt_c_error Error
+	 * @brief Error of the C API (<tinypbrt/detail/result.h>).
+	 * @ingroup tinypbrt_c
 	 */
 
 	/**
 	 * @brief Result of a function: TPBRT_SUCCESS (0) or one of the TPBRT_ERROR_* codes (like VkResult of Vulkan).
-	 * @ingroup error-public
+	 * @ingroup tinypbrt_c_error
 	 */
 	typedef enum tpbrt_result_t {
 		/// @brief Success, no error.
@@ -165,7 +166,7 @@ extern "C" {
 	 * @param buffer Pointer to buffer in which the message will be stored.
 	 * @param buffer_size Size of buffer.
 	 * @return Size of actual message.
-	 * @ingroup error-public
+	 * @ingroup tinypbrt_c_error
 	 */
 	TPBRT_API tpbrt_size_t tpbrt_get_result_message(tpbrt_result_t result, tpbrt_char_t* buffer, tpbrt_size_t buffer_size);
 

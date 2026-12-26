@@ -11,8 +11,8 @@ extern "C" {
 #endif
 
 	/**
-	 * @defgroup extension-public Extension
-	 * @ingroup tinypbrt-public
+	 * @defgroup tinypbrt_c_extension Extension
+	 * @ingroup tinypbrt_c
 	 * @brief Additional scene data, kept in a chain like pNext in Vulkan, so new data never changes tpbrt_scene_t.
 	 * @details Every extension starts with tpbrt_scene_extension_t. A program looks for the extensions it knows with
 	 * tpbrt_scene_find_extension() and casts the result to the structure of the type, e.g. tpbrt_scene_images_t for
@@ -24,7 +24,7 @@ extern "C" {
 
 	/**
 	 * @brief Type of scene extension.
-	 * @ingroup extension-public
+	 * @ingroup tinypbrt_c_extension
 	 */
 	typedef enum tpbrt_scene_extension_type_t {
 		/// @brief Not an extension (never in the chain).
@@ -44,7 +44,7 @@ extern "C" {
 
 	/**
 	 * @brief Header every scene extension starts with.
-	 * @ingroup extension-public
+	 * @ingroup tinypbrt_c_extension
 	 */
 	typedef struct tpbrt_scene_extension_t {
 		/// @brief tpbrt_scene_extension_type_t value.
@@ -60,7 +60,7 @@ extern "C" {
  * @param extension Pointer to an extension structure (it starts with a tpbrt_scene_extension_t named header).
  * @param type Type of the extension structure.
  * @param field Name of the field.
- * @ingroup extension-public
+ * @ingroup tinypbrt_c_extension
  */
 #define TPBRT_SCENE_EXTENSION_HAS(extension, type, field)                                         \
 	((tpbrt_size_t)(extension)->header.size >= offsetof(type, field) + sizeof(((type*)0)->field))

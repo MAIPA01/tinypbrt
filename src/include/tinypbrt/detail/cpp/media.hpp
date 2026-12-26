@@ -23,13 +23,14 @@
 
 namespace tpbrt {
 	/**
-	 * @defgroup media-cpp-public Media
-	 * @ingroup tinypbrt-cpp-public
+	 * @defgroup tinypbrt_cpp_media Media
+	 * @brief Media of the C++ wrapper (<tinypbrt/detail/cpp/media.hpp>).
+	 * @ingroup tinypbrt_cpp
 	 */
 
 	/**
 	 * @copybrief tpbrt_media_type_t
-	 * @ingroup media-cpp-public
+	 * @ingroup tinypbrt_cpp_media
 	 */
 	enum class media_type : uchar_t {
 		/// @copybrief TPBRT_MEDIA_TYPE_CLOUD
@@ -52,7 +53,7 @@ namespace tpbrt {
 	 * @brief Converts media_type enum value to string.
 	 * @param type Media type.
 	 * @return String value of media type.
-	 * @ingroup media-cpp-public
+	 * @ingroup tinypbrt_cpp_media
 	 */
 	[[nodiscard]] constexpr std::string_view to_string(const media_type type) noexcept {
 		using enum media_type;
@@ -68,7 +69,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_media_cloud_params_t.
-	 * @ingroup media-cpp-public
+	 * @ingroup tinypbrt_cpp_media
 	 */
 	struct media_cloud_params : detail::wrapper<media_cloud_params, tpbrt_media_cloud_params_t> {
 		/// @brief Default wrapper constructor.
@@ -106,7 +107,7 @@ namespace tpbrt {
 
 	/**
 	 * @copybrief tpbrt_media_scattering_value_t
-	 * @ingroup media-cpp-public
+	 * @ingroup tinypbrt_cpp_media
 	 */
 	enum class media_scattering_value : uchar_t {
 		/// @copybrief TPBRT_MEDIA_SCATTERING_VALUE_SIGMA
@@ -123,7 +124,7 @@ namespace tpbrt {
 	 * @brief Converts media_scattering_value enum value to string.
 	 * @param scattering_value Media scattering value.
 	 * @return String value of media scattering value.
-	 * @ingroup media-cpp-public
+	 * @ingroup tinypbrt_cpp_media
 	 */
 	[[nodiscard]] constexpr std::string_view to_string(const media_scattering_value scattering_value) noexcept {
 		using enum media_scattering_value;
@@ -136,7 +137,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief Absorption and scattering cross sections of the media.
-	 * @ingroup media-cpp-public
+	 * @ingroup tinypbrt_cpp_media
 	 */
 	struct media_sigma
 		: detail::wrapper<media_sigma, std::remove_cvref_t<decltype(std::declval<const tpbrt_media_scattering_t&>().as.sigma)>> {
@@ -155,7 +156,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_media_scattering_t.
-	 * @ingroup media-cpp-public
+	 * @ingroup tinypbrt_cpp_media
 	 */
 	struct media_scattering : detail::wrapper<media_scattering, tpbrt_media_scattering_t>,
 							  detail::with_variant<media_scattering, media_sigma, scattering_builtin> {
@@ -202,7 +203,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_media_homogeneous_params_t.
-	 * @ingroup media-cpp-public
+	 * @ingroup tinypbrt_cpp_media
 	 */
 	struct media_homogeneous_params : detail::wrapper<media_homogeneous_params, tpbrt_media_homogeneous_params_t> {
 		/// @brief Default wrapper constructor.
@@ -231,7 +232,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_media_nano_vdb_params_t.
-	 * @ingroup media-cpp-public
+	 * @ingroup tinypbrt_cpp_media
 	 */
 	struct media_nano_vdb_params : detail::wrapper<media_nano_vdb_params, tpbrt_media_nano_vdb_params_t> {
 		/// @brief Default wrapper constructor.
@@ -270,7 +271,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_media_rgb_grid_params_t.
-	 * @ingroup media-cpp-public
+	 * @ingroup tinypbrt_cpp_media
 	 */
 	struct media_rgb_grid_params : detail::wrapper<media_rgb_grid_params, tpbrt_media_rgb_grid_params_t> {
 		/// @brief Default wrapper constructor.
@@ -317,7 +318,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_media_uniform_grid_params_t.
-	 * @ingroup media-cpp-public
+	 * @ingroup tinypbrt_cpp_media
 	 */
 	struct media_uniform_grid_params : detail::wrapper<media_uniform_grid_params, tpbrt_media_uniform_grid_params_t> {
 		/// @brief Default wrapper constructor.
@@ -374,7 +375,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_media_t.
-	 * @ingroup media-cpp-public
+	 * @ingroup tinypbrt_cpp_media
 	 */
 	struct media : detail::wrapper<media, tpbrt_media_t>,
 				   detail::with_variant<media, media_cloud_params, media_homogeneous_params, media_uniform_grid_params,
@@ -463,7 +464,7 @@ namespace tpbrt {
 	 * @brief C++ wrapper for tpbrt_medias_list_t.
 	 * @details Index access (operator[], at(size_t), iteration) works as in tpbrt::array, at(handle) and at(name) use
 	 * the C lookups and return result::NotFound (or the C error code) when there is no such media.
-	 * @ingroup media-cpp-public
+	 * @ingroup tinypbrt_cpp_media
 	 */
 	struct medias_list : array<tpbrt_medias_list_t, media, &tpbrt_medias_list_t::medias> {
 		/// @brief Base list constructor.
@@ -497,7 +498,7 @@ namespace tpbrt {
 	 * @param list List of medias in which media given by handle should be.
 	 * @param handle Handle to media.
 	 * @return Result with the media or with error code (most likely result::NotFound).
-	 * @ingroup media-cpp-public
+	 * @ingroup tinypbrt_cpp_media
 	 */
 	[[nodiscard]] inline expected<media> get_media(const medias_list list, const media_handle handle) noexcept {
 		return list.at(handle);
@@ -508,7 +509,7 @@ namespace tpbrt {
 	 * @param list List of medias in which searched media should be.
 	 * @param name Name of the searched media.
 	 * @return Result with the media or with error code (most likely result::NotFound).
-	 * @ingroup media-cpp-public
+	 * @ingroup tinypbrt_cpp_media
 	 */
 	[[nodiscard]] inline expected<media> get_media(const medias_list list, const std::string_view name) noexcept {
 		return list.at(name);

@@ -15,13 +15,14 @@ extern "C" {
 #endif
 
 	/**
-	 * @defgroup texture-public Texture
-	 * @ingroup tinypbrt-public
+	 * @defgroup tinypbrt_c_texture Texture
+	 * @brief Texture of the C API (<tinypbrt/detail/texture.h>).
+	 * @ingroup tinypbrt_c
 	 */
 
 	/**
 	 * @brief Texture handle value types.
-	 * @ingroup texture-public
+	 * @ingroup tinypbrt_c_texture
 	 */
 	typedef enum tpbrt_texture_handle_value_type_t {
 		/// @brief Texture index.
@@ -36,7 +37,7 @@ extern "C" {
 
 	/**
 	 * @brief Texture handle.
-	 * @ingroup texture-public
+	 * @ingroup tinypbrt_c_texture
 	 */
 	typedef struct tpbrt_texture_handle_t {
 		/// @brief Value dependent on value_type value.
@@ -53,7 +54,7 @@ extern "C" {
 
 	/**
 	 * @brief Textures types.
-	 * @ingroup texture-public
+	 * @ingroup tinypbrt_c_texture
 	 */
 	typedef enum tpbrt_texture_type_t {
 		/// @brief Float texture.
@@ -68,7 +69,7 @@ extern "C" {
 
 	/**
 	 * @brief Texture classes.
-	 * @ingroup texture-public
+	 * @ingroup tinypbrt_c_texture
 	 */
 	typedef enum tpbrt_texture_class_t {
 		/// @brief Bilerp texture.
@@ -105,7 +106,7 @@ extern "C" {
 
 	/**
 	 * @brief Bilerp texture parameters.
-	 * @ingroup texture-public
+	 * @ingroup tinypbrt_c_texture
 	 */
 	typedef struct tpbrt_texture_bilerp_params_t {
 		/// @brief First of the four values to be bilinearly interpolated between.
@@ -120,7 +121,7 @@ extern "C" {
 
 	/**
 	 * @brief Checkerboard texture parameters.
-	 * @ingroup texture-public
+	 * @ingroup tinypbrt_c_texture
 	 */
 	typedef struct tpbrt_texture_checkerboard_params_t {
 		/// @brief The texture to use for even checks.
@@ -136,7 +137,7 @@ extern "C" {
 
 	/**
 	 * @brief Constant texture parameters.
-	 * @ingroup texture-public
+	 * @ingroup tinypbrt_c_texture
 	 */
 	typedef struct tpbrt_texture_constant_params_t {
 		/// @brief The constant value of this texture.
@@ -145,7 +146,7 @@ extern "C" {
 
 	/**
 	 * @brief Direction mix texture parameters.
-	 * @ingroup texture-public
+	 * @ingroup tinypbrt_c_texture
 	 */
 	typedef struct tpbrt_texture_direction_mix_params_t {
 		/// @brief One of the two textures to be mixed.
@@ -161,7 +162,7 @@ extern "C" {
 
 	/**
 	 * @brief Dots texture parameters.
-	 * @ingroup texture-public
+	 * @ingroup tinypbrt_c_texture
 	 */
 	typedef struct tpbrt_texture_dots_params_t {
 		/// @brief One of the textures to use for coloring the dots and the background.
@@ -172,7 +173,7 @@ extern "C" {
 
 	/**
 	 * @brief FBM texture parameters.
-	 * @ingroup texture-public
+	 * @ingroup tinypbrt_c_texture
 	 */
 	typedef struct tpbrt_texture_fbm_params_t {
 		/// @brief The maximum number of octaves of noise to use in spectral synthesis.
@@ -185,7 +186,7 @@ extern "C" {
 
 	/**
 	 * @brief Wrinkled texture parameters.
-	 * @ingroup texture-public
+	 * @ingroup tinypbrt_c_texture
 	 */
 	typedef struct tpbrt_texture_wrinkled_params_t {
 		/// @brief The maximum number of octaves of noise to use in spectral synthesis.
@@ -198,7 +199,7 @@ extern "C" {
 
 	/**
 	 * @brief Windy texture parameters.
-	 * @ingroup texture-public
+	 * @ingroup tinypbrt_c_texture
 	 */
 	typedef struct tpbrt_texture_windy_params_t {
 		/// @brief The maximum number of octaves of noise to use in spectral synthesis.
@@ -211,7 +212,7 @@ extern "C" {
 
 	/**
 	 * @brief Texture wrap types.
-	 * @ingroup texture-public
+	 * @ingroup tinypbrt_c_texture
 	 */
 	typedef enum tpbrt_texture_wrap_t {
 		/// @brief Simply tiles the texture.
@@ -228,7 +229,7 @@ extern "C" {
 
 	/**
 	 * @brief Texture filter types.
-	 * @ingroup texture-public
+	 * @ingroup tinypbrt_c_texture
 	 */
 	typedef enum tpbrt_texture_filter_t {
 		/// @brief Does bilinear sampling of a single MIP level.
@@ -247,7 +248,7 @@ extern "C" {
 
 	/**
 	 * @brief Texture encoding types.
-	 * @ingroup texture-public
+	 * @ingroup tinypbrt_c_texture
 	 */
 	typedef enum tpbrt_texture_encoding_t {
 		/// @brief Applies the sRGB nonlinear mapping.
@@ -264,7 +265,7 @@ extern "C" {
 
 	/**
 	 * @brief Image map texture parameters.
-	 * @ingroup texture-public
+	 * @ingroup tinypbrt_c_texture
 	 */
 	typedef struct tpbrt_texture_image_map_params_t {
 		/// @brief The filename of the image to load. Currently, pbrt supports TGA, PFM, and EXR format images.
@@ -287,7 +288,7 @@ extern "C" {
 
 	/**
 	 * @brief Marble texture parameters.
-	 * @ingroup texture-public
+	 * @ingroup tinypbrt_c_texture
 	 */
 	typedef struct tpbrt_texture_marble_params_t {
 		/// @brief The maximum number of octaves of noise to use in spectral synthesis.
@@ -305,7 +306,7 @@ extern "C" {
 
 	/**
 	 * @brief Mix texture parameters.
-	 * @ingroup texture-public
+	 * @ingroup tinypbrt_c_texture
 	 */
 	typedef struct tpbrt_texture_mix_params_t {
 		/// @brief One of the two textures to be mixed.
@@ -318,7 +319,7 @@ extern "C" {
 
 	/**
 	 * @brief PTEX texture parameters.
-	 * @ingroup texture-public
+	 * @ingroup tinypbrt_c_texture
 	 */
 	typedef struct tpbrt_texture_ptex_params_t {
 		/// @brief Gamma exponent.
@@ -333,7 +334,7 @@ extern "C" {
 
 	/**
 	 * @brief Scale texture parameters.
-	 * @ingroup texture-public
+	 * @ingroup tinypbrt_c_texture
 	 */
 	typedef struct tpbrt_texture_scale_params_t {
 		/// @brief Texture to be scaled.
@@ -344,7 +345,7 @@ extern "C" {
 
 	/**
 	 * @brief Texture mapping types.
-	 * @ingroup texture-public
+	 * @ingroup tinypbrt_c_texture
 	 */
 	typedef enum tpbrt_texture_mapping_t {
 		/// @brief Based on the surface's (u,v) parameterization.
@@ -363,7 +364,7 @@ extern "C" {
 
 	/**
 	 * @brief UV texture mapping parameters.
-	 * @ingroup texture-public
+	 * @ingroup tinypbrt_c_texture
 	 */
 	typedef struct tpbrt_texture_mapping_uv_params_t {
 		/// @brief Scaling factor to be applied to the u texture coordinates.
@@ -378,7 +379,7 @@ extern "C" {
 
 	/**
 	 * @brief Spherical texture mapping parameters.
-	 * @ingroup texture-public
+	 * @ingroup tinypbrt_c_texture
 	 */
 	typedef struct tpbrt_texture_mapping_spherical_params_t {
 		/// @brief The current transformation matrix when the associated texture is specified gives the rendering space from texture space transformation.
@@ -387,7 +388,7 @@ extern "C" {
 
 	/**
 	 * @brief Cylindrical texture mapping parameters.
-	 * @ingroup texture-public
+	 * @ingroup tinypbrt_c_texture
 	 */
 	typedef struct tpbrt_texture_mapping_cylindrical_params_t {
 		/// @brief The current transformation matrix when the associated texture is specified gives the rendering space from texture space transformation.
@@ -397,7 +398,7 @@ extern "C" {
 	/**
 	 * @brief Planar texture mapping parameters.
 	 * @note Note that "uscale" and "vscale" are redundant for the "planar" mapping and are therefore not provided since their effect can be had by scaling the "v1" and "v2" vectors.
-	 * @ingroup texture-public
+	 * @ingroup tinypbrt_c_texture
 	 */
 	typedef struct tpbrt_texture_mapping_planar_params_t {
 		/// @brief An offset to be applied to the u texture coordinates. This offset is applied after any scaling from "uscale".
@@ -415,7 +416,7 @@ extern "C" {
 
 	/**
 	 * @brief PBRT texture representation.
-	 * @ingroup texture-public
+	 * @ingroup tinypbrt_c_texture
 	 */
 	typedef struct tpbrt_texture_t {
 		/// @brief Texture index.
@@ -476,7 +477,7 @@ extern "C" {
 
 	/**
 	 * @brief List of textures.
-	 * @ingroup texture-public
+	 * @ingroup tinypbrt_c_texture
 	 */
 	typedef struct tpbrt_textures_list_t {
 		/// @brief Textures list data.
@@ -493,7 +494,7 @@ extern "C" {
 	 * @param name Name of the searched texture.
 	 * @param texture Pointer in which pointer to texture will be stored (if not found this will be TPBRT_NULL).
 	 * @return Returns error code (most possible TPBRT_ERROR_NOT_FOUND).
-	 * @ingroup texture-public
+	 * @ingroup tinypbrt_c_texture
 	 */
 	TPBRT_API tpbrt_result_t tpbrt_get_texture_by_name(const tpbrt_textures_list_t* textures, tpbrt_string_t name,
 	  const tpbrt_texture_t** texture);
@@ -503,7 +504,7 @@ extern "C" {
 	 * @param handle Handle to texture.
 	 * @param texture Pointer in which pointer to texture will be stored (if not found this will be TPBRT_NULL).
 	 * @return Returns error code (most possible TPBRT_ERROR_NOT_FOUND).
-	 * @ingroup texture-public
+	 * @ingroup tinypbrt_c_texture
 	 */
 	TPBRT_API tpbrt_result_t tpbrt_get_texture_by_handle(const tpbrt_textures_list_t* textures,
 	  const tpbrt_texture_handle_t* handle, const tpbrt_texture_t** texture);

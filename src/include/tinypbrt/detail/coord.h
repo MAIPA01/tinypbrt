@@ -9,13 +9,14 @@ extern "C" {
 #endif
 
 	/**
-	 * @defgroup coord-public Coordinates
-	 * @ingroup tinypbrt-public
+	 * @defgroup tinypbrt_c_coord Coordinates
+	 * @brief Coordinates of the C API (<tinypbrt/detail/coord.h>).
+	 * @ingroup tinypbrt_c
 	 */
 
 	/**
 	 * @brief Coordinate System type.
-	 * @ingroup coord-public
+	 * @ingroup tinypbrt_c_coord
 	 */
 	typedef enum tpbrt_coord_system_type_t {
 		/// @brief Translates the scene so that the camera is at the origin.

@@ -9,13 +9,14 @@ extern "C" {
 #endif
 
 	/**
-	 * @defgroup filter-public Filter
-	 * @ingroup tinypbrt-public
+	 * @defgroup tinypbrt_c_filter Filter
+	 * @brief Filter of the C API (<tinypbrt/detail/filter.h>).
+	 * @ingroup tinypbrt_c
 	 */
 
 	/**
 	 * @brief Filter type.
-	 * @ingroup filter-public
+	 * @ingroup tinypbrt_c_filter
 	 */
 	typedef enum tpbrt_filter_type_t {
 		/// @brief Box filter.
@@ -36,7 +37,7 @@ extern "C" {
 
 	/**
 	 * @brief Gaussian filter parameters.
-	 * @ingroup filter-public
+	 * @ingroup tinypbrt_c_filter
 	 */
 	typedef struct tpbrt_filter_gaussian_params_t {
 		/// @brief Standard deviation of the Gaussian distribution. Larger values give a filter with broader support.
@@ -45,7 +46,7 @@ extern "C" {
 
 	/**
 	 * @brief Mitchell filter parameters. These parameters control the shape of the Mitchell filter. The best results are generally obtained when B+2C=1.
-	 * @ingroup filter-public
+	 * @ingroup tinypbrt_c_filter
 	 */
 	typedef struct tpbrt_filter_mitchell_params_t {
 		/// @brief B parameter.
@@ -56,7 +57,7 @@ extern "C" {
 
 	/**
 	 * @brief Sinc filter parameters.
-	 * @ingroup filter-public
+	 * @ingroup tinypbrt_c_filter
 	 */
 	typedef struct tpbrt_filter_sinc_params_t {
 		/// @brief Tau controls how many cycles the sinc function passes through before it is clamped to zero by the windowing function.
@@ -65,7 +66,7 @@ extern "C" {
 
 	/**
 	 * @brief PBRT filter representation.
-	 * @ingroup filter-public
+	 * @ingroup tinypbrt_c_filter
 	 */
 	typedef struct tpbrt_filter_t {
 		/// @brief The width of the filter in the x direction.

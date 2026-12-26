@@ -24,13 +24,14 @@
 
 namespace tpbrt {
 	/**
-	 * @defgroup image-cpp-public Image
-	 * @ingroup tinypbrt-cpp-public
+	 * @defgroup tinypbrt_cpp_image Image
+	 * @brief Image of the C++ wrapper (<tinypbrt/detail/cpp/image.hpp>).
+	 * @ingroup tinypbrt_cpp
 	 */
 
 	/**
 	 * @copybrief tpbrt_image_format_t
-	 * @ingroup image-cpp-public
+	 * @ingroup tinypbrt_cpp_image
 	 */
 	enum class image_format : uchar_t {
 		/// @copybrief TPBRT_IMAGE_FORMAT_U8
@@ -49,7 +50,7 @@ namespace tpbrt {
 	 * @brief Converts image_format enum value to string.
 	 * @param format Image format.
 	 * @return String value of image format.
-	 * @ingroup image-cpp-public
+	 * @ingroup tinypbrt_cpp_image
 	 */
 	[[nodiscard]] constexpr std::string_view to_string(const image_format format) noexcept {
 		using enum image_format;
@@ -63,7 +64,7 @@ namespace tpbrt {
 
 	/**
 	 * @copybrief tpbrt_image_channels_t
-	 * @ingroup image-cpp-public
+	 * @ingroup tinypbrt_cpp_image
 	 */
 	enum class image_channels : uchar_t {
 		/// @copybrief TPBRT_IMAGE_CHANNELS_NONE
@@ -86,7 +87,7 @@ namespace tpbrt {
 	 * @brief Converts image_channels enum value to string.
 	 * @param channels Image channels.
 	 * @return String value of image channels.
-	 * @ingroup image-cpp-public
+	 * @ingroup tinypbrt_cpp_image
 	 */
 	[[nodiscard]] constexpr std::string_view to_string(const image_channels channels) noexcept {
 		using enum image_channels;
@@ -102,7 +103,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_image_t.
-	 * @ingroup image-cpp-public
+	 * @ingroup tinypbrt_cpp_image
 	 */
 	struct image : detail::wrapper<image, tpbrt_image_t> {
 		/// @brief Default wrapper constructor.
@@ -181,7 +182,7 @@ namespace tpbrt {
 	/**
 	 * @brief C++ wrapper for tpbrt_scene_images_t (TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES). The handle arrays have one
 	 * element for every texture, material, light source and area light of the scene.
-	 * @ingroup image-cpp-public
+	 * @ingroup tinypbrt_cpp_image
 	 */
 	struct scene_images : detail::wrapper<scene_images, tpbrt_scene_images_t> {
 		/// @brief Extension type of this wrapper.
@@ -235,7 +236,7 @@ namespace tpbrt {
 	/**
 	 * @brief C++ wrapper for tpbrt_scene_texture_images_t (TPBRT_LOAD_OPTION_FLAG_APPLY_IMAGE_TEXTURE_PARAMS and
 	 * TPBRT_LOAD_OPTION_FLAG_GENERATE_TEXTURE_IMAGES). The handle array has one element for every texture of the scene.
-	 * @ingroup image-cpp-public
+	 * @ingroup tinypbrt_cpp_image
 	 */
 	struct scene_texture_images : detail::wrapper<scene_texture_images, tpbrt_scene_texture_images_t> {
 		/// @brief Extension type of this wrapper.

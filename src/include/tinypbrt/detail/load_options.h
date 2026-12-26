@@ -13,8 +13,8 @@ extern "C" {
 #endif
 
 	/**
-	 * @defgroup load-options-public Load Options
-	 * @ingroup tinypbrt-public
+	 * @defgroup tinypbrt_c_load_options Load Options
+	 * @ingroup tinypbrt_c
 	 * @brief Options changing how a scene is loaded (tpbrt_scene_load_from_file_ex(), tpbrt_scene_load_from_memory_ex()).
 	 */
 
@@ -23,7 +23,7 @@ extern "C" {
 	 * @details Every shape produced by a conversion is a triangle mesh with positions, indices, normals and (except loop
 	 * subdivision) texture coordinates. Its winding gives the same geometric normal as the original shape, the other shape
 	 * values (transform, material, area light, media, alpha, reverse_orientation) are kept.
-	 * @ingroup load-options-public
+	 * @ingroup tinypbrt_c_load_options
 	 */
 	typedef enum tpbrt_load_option_flag_t {
 		/// @brief Default behavior.
@@ -149,7 +149,7 @@ extern "C" {
 	 * @param width In: resolution chosen by the rules of tpbrt_load_options_t::texture_image_width, out: the width.
 	 * @param height In: resolution chosen by the rules, out: the height.
 	 * @return TPBRT_FALSE when the texture should get no image (a width or height of 0 means the same).
-	 * @ingroup load-options-public
+	 * @ingroup tinypbrt_c_load_options
 	 */
 	typedef tpbrt_bool_t (*tpbrt_texture_image_resolution_t)(void* user_data, const tpbrt_textures_list_t* textures,
 	  tpbrt_size_t texture_idx, tpbrt_uint_t* width, tpbrt_uint_t* height);
@@ -162,7 +162,7 @@ extern "C" {
 	 * The u and v segments follow the parameterization of pbrt-v4: u goes around the z axis (phi, up to phimax), v goes
 	 * along the height of a cylinder (zmin to zmax), from the outer to the inner radius of a disk and from zmin to zmax of
 	 * a sphere (theta). Segments are counted over the covered range, so a half sphere with 16 v segments gets 16 rows.
-	 * @ingroup load-options-public
+	 * @ingroup tinypbrt_c_load_options
 	 */
 	typedef struct tpbrt_load_options_t {
 		/// @brief Size of the structure in bytes (sizeof(tpbrt_load_options_t)), set by TPBRT_LOAD_OPTIONS_INIT.
@@ -204,20 +204,20 @@ extern "C" {
 /**
  * @brief Largest width and height of an image in tpbrt_scene_texture_images_t: larger values in the options are
  * TPBRT_ERROR_INVALID_LOAD_OPTIONS, larger results of tpbrt_load_options_t::texture_image_resolution are clamped.
- * @ingroup load-options-public
+ * @ingroup tinypbrt_c_load_options
  */
 #define TPBRT_TEXTURE_IMAGE_MAX_SIZE 16384u
 
 	/**
 	 * @brief Initializer of tpbrt_load_options_t with default values.
-	 * @ingroup load-options-public
+	 * @ingroup tinypbrt_c_load_options
 	 */
 	/**
 	 * @brief Returns the load option flags this build of the library supports: TPBRT_LOAD_OPTION_FLAG_ALL without
 	 * TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES and TPBRT_LOAD_OPTION_FLAG_APPLY_IMAGE_TEXTURE_PARAMS when it was built without
 	 * TINYPBRT_ENABLE_LOAD_IMAGES. Other flags fail with TPBRT_ERROR_FEATURE_DISABLED.
 	 * @return Supported flags.
-	 * @ingroup load-options-public
+	 * @ingroup tinypbrt_c_load_options
 	 */
 	TPBRT_API tpbrt_load_option_flags_t tpbrt_supported_load_option_flags(void);
 

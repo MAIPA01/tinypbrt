@@ -12,13 +12,14 @@ extern "C" {
 #endif
 
 	/**
-	 * @defgroup color-public Color
-	 * @ingroup tinypbrt-public
+	 * @defgroup tinypbrt_c_color Color
+	 * @brief Color of the C API (<tinypbrt/detail/color.h>).
+	 * @ingroup tinypbrt_c
 	 */
 
 	/**
 	 * @brief Color space types.
-	 * @ingroup color-public
+	 * @ingroup tinypbrt_c_color
 	 */
 	typedef enum tpbrt_color_space_t {
 		/// @brief The standard color space defined in the Academy Color Encoding System.
@@ -37,7 +38,7 @@ extern "C" {
 
 	/**
 	 * @brief Spectrum value type.
-	 * @ingroup color-public
+	 * @ingroup tinypbrt_c_color
 	 */
 	typedef enum tpbrt_spectrum_type_t {
 		/// @brief Spectrum defined as list of pairs (wavelength, value).
@@ -60,7 +61,7 @@ extern "C" {
 
 	/**
 	 * @brief Representation of wavelength pair.
-	 * @ingroup color-public
+	 * @ingroup tinypbrt_c_color
 	 */
 	typedef struct tpbrt_wavelength_t {
 		/// @brief Wavelength.
@@ -71,7 +72,7 @@ extern "C" {
 
 	/**
 	 * @brief Array of wavelengths pairs.
-	 * @ingroup color-public
+	 * @ingroup tinypbrt_c_color
 	 */
 	typedef struct tpbrt_wavelength_array_t {
 		/// @brief Array data.
@@ -82,7 +83,7 @@ extern "C" {
 
 	/**
 	 * @brief Spectrum builtins.
-	 * @ingroup color-public
+	 * @ingroup tinypbrt_c_color
 	 */
 	typedef enum tpbrt_spectrum_builtin_t {
 		/// @brief Index of refraction for BK7 glass.
@@ -167,7 +168,7 @@ extern "C" {
 
 	/**
 	 * @brief PBRT Spectrum representation.
-	 * @ingroup color-public
+	 * @ingroup tinypbrt_c_color
 	 */
 	typedef struct tpbrt_spectrum_t {
 		/// @brief Value dependent on type value.

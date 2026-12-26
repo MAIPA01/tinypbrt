@@ -9,13 +9,14 @@ extern "C" {
 #endif
 
 	/**
-	 * @defgroup sampler-public Sampler
-	 * @ingroup tinypbrt-public
+	 * @defgroup tinypbrt_c_sampler Sampler
+	 * @brief Sampler of the C API (<tinypbrt/detail/sampler.h>).
+	 * @ingroup tinypbrt_c
 	 */
 
 	/**
 	 * @brief Sampler types.
-	 * @ingroup sampler-public
+	 * @ingroup tinypbrt_c_sampler
 	 */
 	typedef enum tpbrt_sampler_type_t {
 		/// @brief Halton sampler.
@@ -38,7 +39,7 @@ extern "C" {
 
 	/**
 	 * @brief Sampler random type.
-	 * @ingroup sampler-public
+	 * @ingroup tinypbrt_c_sampler
 	 */
 	typedef enum tpbrt_sampler_random_t {
 		/// @brief Disables randomization.
@@ -57,7 +58,7 @@ extern "C" {
 
 	/**
 	 * @brief Halton sampler parameters.
-	 * @ingroup sampler-public
+	 * @ingroup tinypbrt_c_sampler
 	 */
 	typedef struct tpbrt_sampler_halton_params_t {
 		/// @brief The number of samples to take in each pixel.
@@ -68,7 +69,7 @@ extern "C" {
 
 	/**
 	 * @brief Independent sampler parameters.
-	 * @ingroup sampler-public
+	 * @ingroup tinypbrt_c_sampler
 	 */
 	typedef struct tpbrt_sampler_independent_params_t {
 		/// @brief The number of samples to take in each pixel.
@@ -77,7 +78,7 @@ extern "C" {
 
 	/**
 	 * @brief Padded sobol sampler parameters.
-	 * @ingroup sampler-public
+	 * @ingroup tinypbrt_c_sampler
 	 */
 	typedef struct tpbrt_sampler_padded_sobol_params_t {
 		/// @brief The number of samples to take in each pixel.
@@ -88,7 +89,7 @@ extern "C" {
 
 	/**
 	 * @brief Sobol sampler parameters.
-	 * @ingroup sampler-public
+	 * @ingroup tinypbrt_c_sampler
 	 */
 	typedef struct tpbrt_sampler_sobol_params_t {
 		/// @brief The number of samples to take in each pixel.
@@ -99,7 +100,7 @@ extern "C" {
 
 	/**
 	 * @brief Stratified sampler parameters.
-	 * @ingroup sampler-public
+	 * @ingroup tinypbrt_c_sampler
 	 */
 	typedef struct tpbrt_sampler_stratified_params_t {
 		/// @brief The number of samples per pixel to take in the x direction.
@@ -112,7 +113,7 @@ extern "C" {
 
 	/**
 	 * @brief Z-Sobol sampler parameters.
-	 * @ingroup sampler-public
+	 * @ingroup tinypbrt_c_sampler
 	 */
 	typedef struct tpbrt_sampler_z_sobol_params_t {
 		/// @brief The number of samples to take in each pixel.
@@ -123,7 +124,7 @@ extern "C" {
 
 	/**
 	 * @brief PBRT sampler representation.
-	 * @ingroup sampler-public
+	 * @ingroup tinypbrt_c_sampler
 	 */
 	typedef struct tpbrt_sampler_t {
 		/// @brief A seed to use for the pseudorandom number generator. The default seed value is zero, though the --seed command-line argument can be used to specify a different seed. If a seed is specified in the scene description file, it overrides a value specified on the command-line.

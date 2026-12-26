@@ -3,9 +3,15 @@
 #define _TINYPBRT_H_
 
 /**
- * @defgroup tinypbrt-public tinypbrt
- * @brief Library for parsing pbrt-v4 files.
+ * @defgroup tinypbrt tinypbrt
+ * @brief pbrt-v4 scene loader in C11 with a header-only C++20 wrapper.
  * More information about the pbrt-v4 file format can be found at https://pbrt.org/fileformat-v4.
+ */
+
+/**
+ * @defgroup tinypbrt_c C API
+ * @brief Library for parsing pbrt-v4 files in C11 (<tinypbrt/tinypbrt.h>).
+ * @ingroup tinypbrt
  */
 
 #include <tinypbrt/detail/fwd.h>

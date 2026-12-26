@@ -22,13 +22,14 @@
 
 namespace tpbrt {
 	/**
-	 * @defgroup camera-cpp-public Camera
-	 * @ingroup tinypbrt-cpp-public
+	 * @defgroup tinypbrt_cpp_camera Camera
+	 * @brief Camera of the C++ wrapper (<tinypbrt/detail/cpp/camera.hpp>).
+	 * @ingroup tinypbrt_cpp
 	 */
 
 	/**
 	 * @copybrief tpbrt_camera_type_t
-	 * @ingroup camera-cpp-public
+	 * @ingroup tinypbrt_cpp_camera
 	 */
 	enum class camera_type : uchar_t {
 		/// @copybrief TPBRT_CAMERA_TYPE_ORTHOGRAPHIC
@@ -49,7 +50,7 @@ namespace tpbrt {
 	 * @brief Converts camera_type enum value to string.
 	 * @param type Camera type.
 	 * @return String value of camera type.
-	 * @ingroup camera-cpp-public
+	 * @ingroup tinypbrt_cpp_camera
 	 */
 	[[nodiscard]] constexpr std::string_view to_string(const camera_type type) noexcept {
 		using enum camera_type;
@@ -64,7 +65,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_camera_orthographic_params_t.
-	 * @ingroup camera-cpp-public
+	 * @ingroup tinypbrt_cpp_camera
 	 */
 	struct camera_orthographic_params : detail::wrapper<camera_orthographic_params, tpbrt_camera_orthographic_params_t> {
 		/// @brief Type used to read screen_window parameter.
@@ -93,7 +94,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_camera_perspective_params_t.
-	 * @ingroup camera-cpp-public
+	 * @ingroup tinypbrt_cpp_camera
 	 */
 	struct camera_perspective_params : detail::wrapper<camera_perspective_params, tpbrt_camera_perspective_params_t> {
 		/// @brief Type used to read screen_window parameter.
@@ -125,7 +126,7 @@ namespace tpbrt {
 
 	/**
 	 * @copybrief tpbrt_camera_spherical_mapping_t
-	 * @ingroup camera-cpp-public
+	 * @ingroup tinypbrt_cpp_camera
 	 */
 	enum class camera_spherical_mapping : uchar_t {
 		/// @copybrief TPBRT_CAMERA_SPHERICAL_MAPPING_EQUAL_AREA
@@ -142,7 +143,7 @@ namespace tpbrt {
 	 * @brief Converts camera_spherical_mapping enum value to string.
 	 * @param mapping Camera spherical mapping.
 	 * @return String value of camera spherical mapping.
-	 * @ingroup camera-cpp-public
+	 * @ingroup tinypbrt_cpp_camera
 	 */
 	[[nodiscard]] constexpr std::string_view to_string(const camera_spherical_mapping mapping) noexcept {
 		using enum camera_spherical_mapping;
@@ -155,7 +156,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_camera_spherical_params_t.
-	 * @ingroup camera-cpp-public
+	 * @ingroup tinypbrt_cpp_camera
 	 */
 	struct camera_spherical_params : detail::wrapper<camera_spherical_params, tpbrt_camera_spherical_params_t> {
 		/// @brief Default wrapper constructor.
@@ -172,7 +173,7 @@ namespace tpbrt {
 
 	/**
 	 * @copybrief tpbrt_camera_realistic_aperture_type_t
-	 * @ingroup camera-cpp-public
+	 * @ingroup tinypbrt_cpp_camera
 	 */
 	enum class camera_realistic_aperture_type : uchar_t {
 		/// @copybrief TPBRT_CAMERA_REALISTIC_APERTURE_TYPE_FILE_NAME
@@ -189,7 +190,7 @@ namespace tpbrt {
 	 * @brief Converts camera_realistic_aperture_type enum value to string.
 	 * @param type Camera realistic aperture type.
 	 * @return String value of camera realistic aperture type.
-	 * @ingroup camera-cpp-public
+	 * @ingroup tinypbrt_cpp_camera
 	 */
 	[[nodiscard]] constexpr std::string_view to_string(const camera_realistic_aperture_type type) noexcept {
 		using enum camera_realistic_aperture_type;
@@ -202,7 +203,7 @@ namespace tpbrt {
 
 	/**
 	 * @copybrief tpbrt_camera_realistic_aperture_builtin_t
-	 * @ingroup camera-cpp-public
+	 * @ingroup tinypbrt_cpp_camera
 	 */
 	enum class camera_realistic_aperture_builtin : uchar_t {
 		/// @copybrief TPBRT_CAMERA_REALISTIC_APERTURE_BUILTIN_CIRCULAR
@@ -225,7 +226,7 @@ namespace tpbrt {
 	 * @brief Converts camera_realistic_aperture_builtin enum value to string.
 	 * @param builtin Camera realistic aperture builtin.
 	 * @return String value of camera realistic aperture builtin.
-	 * @ingroup camera-cpp-public
+	 * @ingroup tinypbrt_cpp_camera
 	 */
 	[[nodiscard]] constexpr std::string_view to_string(const camera_realistic_aperture_builtin builtin) noexcept {
 		using enum camera_realistic_aperture_builtin;
@@ -241,7 +242,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_camera_realistic_aperture_t.
-	 * @ingroup camera-cpp-public
+	 * @ingroup tinypbrt_cpp_camera
 	 */
 	struct camera_realistic_aperture
 		: detail::wrapper<camera_realistic_aperture, tpbrt_camera_realistic_aperture_t>,
@@ -291,7 +292,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_camera_realistic_params_t.
-	 * @ingroup camera-cpp-public
+	 * @ingroup tinypbrt_cpp_camera
 	 */
 	struct camera_realistic_params : detail::wrapper<camera_realistic_params, tpbrt_camera_realistic_params_t> {
 		/// @brief Default wrapper constructor.
@@ -317,7 +318,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_camera_t.
-	 * @ingroup camera-cpp-public
+	 * @ingroup tinypbrt_cpp_camera
 	 */
 	struct camera : detail::wrapper<camera, tpbrt_camera_t>,
 					detail::with_variant<camera, camera_orthographic_params, camera_perspective_params, camera_spherical_params,

@@ -21,13 +21,14 @@
 
 namespace tpbrt {
 	/**
-	 * @defgroup transform-cpp-public Transform
-	 * @ingroup tinypbrt-cpp-public
+	 * @defgroup tinypbrt_cpp_transform Transform
+	 * @brief Transform of the C++ wrapper (<tinypbrt/detail/cpp/transform.hpp>).
+	 * @ingroup tinypbrt_cpp
 	 */
 
 	/**
 	 * @brief C++ wrapper for tpbrt_transform_animated_t.
-	 * @ingroup transform-cpp-public
+	 * @ingroup tinypbrt_cpp_transform
 	 */
 	struct transform_animated : detail::wrapper<transform_animated, tpbrt_transform_animated_t> {
 		/// @brief Default wrapper constructor.
@@ -47,7 +48,7 @@ namespace tpbrt {
 	 * @brief C++ wrapper for tpbrt_transforms_list_t.
 	 * @details Index access (operator[], at(size_t), iteration) works as in tpbrt::array, at(handle) use
 	 * the C lookups and return result::NotFound (or the C error code) when there is no such transform.
-	 * @ingroup transform-cpp-public
+	 * @ingroup tinypbrt_cpp_transform
 	 */
 	struct transforms_list : array<tpbrt_transforms_list_t, mat4, &tpbrt_transforms_list_t::transforms> {
 		/// @brief Base list constructor.
@@ -73,7 +74,7 @@ namespace tpbrt {
 	 * @param list List of transforms in which transform given by handle should be.
 	 * @param handle Handle to transform.
 	 * @return Result with the transform or with error code (most likely result::NotFound).
-	 * @ingroup transform-cpp-public
+	 * @ingroup tinypbrt_cpp_transform
 	 */
 	[[nodiscard]] inline expected<mat4> get_transform(const transforms_list list, const transform_handle handle) noexcept {
 		return list.at(handle);

@@ -18,13 +18,14 @@
 
 namespace tpbrt {
 	/**
-	 * @defgroup integrator-cpp-public Integrator
-	 * @ingroup tinypbrt-public
+	 * @defgroup tinypbrt_cpp_integrator Integrator
+	 * @brief Integrator of the C++ wrapper (<tinypbrt/detail/cpp/integrator.hpp>).
+	 * @ingroup tinypbrt_c
 	 */
 
 	/**
 	 * @copybrief tpbrt_integrator_type_t
-	 * @ingroup integrator-cpp-public
+	 * @ingroup tinypbrt_cpp_integrator
 	 */
 	enum class integrator_type : uchar_t {
 		/// @copybrief TPBRT_INTEGRATOR_TYPE_AMBIENT_OCCLUSION
@@ -57,7 +58,7 @@ namespace tpbrt {
 	 * @brief Converts integrator_type enum value to string.
 	 * @param type Integrator type.
 	 * @return String value of integrator type.
-	 * @ingroup integrator-cpp-public
+	 * @ingroup tinypbrt_cpp_integrator
 	 */
 	[[nodiscard]] constexpr std::string_view to_string(const integrator_type type) noexcept {
 		using enum integrator_type;
@@ -78,7 +79,7 @@ namespace tpbrt {
 
 	/**
 	 * @copybrief tpbrt_integrator_light_sampler_t
-	 * @ingroup integrator-cpp-public
+	 * @ingroup tinypbrt_cpp_integrator
 	 */
 	enum class integrator_light_sampler : uchar_t {
 		/// @copybrief TPBRT_INTEGRATOR_LIGHT_SAMPLER_BVH
@@ -97,7 +98,7 @@ namespace tpbrt {
 	 * @brief Converts integrator_light_sampler enum value to string.
 	 * @param sampler Integrator light sampler.
 	 * @return String value of integrator light sampler.
-	 * @ingroup integrator-cpp-public
+	 * @ingroup tinypbrt_cpp_integrator
 	 */
 	[[nodiscard]] constexpr std::string_view to_string(const integrator_light_sampler sampler) noexcept {
 		using enum integrator_light_sampler;
@@ -111,7 +112,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_integrator_ambient_occlusion_params_t.
-	 * @ingroup integrator-cpp-public
+	 * @ingroup tinypbrt_cpp_integrator
 	 */
 	struct integrator_ambient_occlusion_params
 		: detail::wrapper<integrator_ambient_occlusion_params, tpbrt_integrator_ambient_occlusion_params_t> {
@@ -130,7 +131,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_integrator_bdpt_params_t.
-	 * @ingroup integrator-cpp-public
+	 * @ingroup tinypbrt_cpp_integrator
 	 */
 	struct integrator_bdpt_params : detail::wrapper<integrator_bdpt_params, tpbrt_integrator_bdpt_params_t> {
 		/// @brief Default wrapper constructor.
@@ -156,7 +157,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_integrator_light_path_params_t.
-	 * @ingroup integrator-cpp-public
+	 * @ingroup tinypbrt_cpp_integrator
 	 */
 	struct integrator_light_path_params : detail::wrapper<integrator_light_path_params, tpbrt_integrator_light_path_params_t> {
 		/// @brief Default wrapper constructor.
@@ -171,7 +172,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_integrator_mlt_params_t.
-	 * @ingroup integrator-cpp-public
+	 * @ingroup tinypbrt_cpp_integrator
 	 */
 	struct integrator_mlt_params : detail::wrapper<integrator_mlt_params, tpbrt_integrator_mlt_params_t> {
 		/// @brief Default wrapper constructor.
@@ -207,7 +208,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_integrator_path_params_t.
-	 * @ingroup integrator-cpp-public
+	 * @ingroup tinypbrt_cpp_integrator
 	 */
 	struct integrator_path_params : detail::wrapper<integrator_path_params, tpbrt_integrator_path_params_t> {
 		/// @brief Default wrapper constructor.
@@ -232,7 +233,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_integrator_random_walk_params_t.
-	 * @ingroup integrator-cpp-public
+	 * @ingroup tinypbrt_cpp_integrator
 	 */
 	struct integrator_random_walk_params : detail::wrapper<integrator_random_walk_params, tpbrt_integrator_random_walk_params_t> {
 		/// @brief Default wrapper constructor.
@@ -247,7 +248,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_integrator_simple_path_params_t.
-	 * @ingroup integrator-cpp-public
+	 * @ingroup tinypbrt_cpp_integrator
 	 */
 	struct integrator_simple_path_params : detail::wrapper<integrator_simple_path_params, tpbrt_integrator_simple_path_params_t> {
 		/// @brief Default wrapper constructor.
@@ -270,7 +271,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_integrator_simple_vol_path_params_t.
-	 * @ingroup integrator-cpp-public
+	 * @ingroup tinypbrt_cpp_integrator
 	 */
 	struct integrator_simple_vol_path_params
 		: detail::wrapper<integrator_simple_vol_path_params, tpbrt_integrator_simple_vol_path_params_t> {
@@ -286,7 +287,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_integrator_sppm_params_t.
-	 * @ingroup integrator-cpp-public
+	 * @ingroup tinypbrt_cpp_integrator
 	 */
 	struct integrator_sppm_params : detail::wrapper<integrator_sppm_params, tpbrt_integrator_sppm_params_t> {
 		/// @brief Default wrapper constructor.
@@ -312,7 +313,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_integrator_vol_path_params_t.
-	 * @ingroup integrator-cpp-public
+	 * @ingroup tinypbrt_cpp_integrator
 	 */
 	struct integrator_vol_path_params : detail::wrapper<integrator_vol_path_params, tpbrt_integrator_vol_path_params_t> {
 		/// @brief Default wrapper constructor.
@@ -337,7 +338,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_integrator_t.
-	 * @ingroup integrator-cpp-public
+	 * @ingroup tinypbrt_cpp_integrator
 	 */
 	struct integrator : detail::wrapper<integrator, tpbrt_integrator_t>,
 						detail::with_variant<integrator, integrator_ambient_occlusion_params, integrator_bdpt_params,

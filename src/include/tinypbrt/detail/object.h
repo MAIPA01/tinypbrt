@@ -13,13 +13,14 @@ extern "C" {
 #endif
 
 	/**
-	 * @defgroup object-public Object
-	 * @ingroup tinypbrt-public
+	 * @defgroup tinypbrt_c_object Object
+	 * @brief Object of the C API (<tinypbrt/detail/object.h>).
+	 * @ingroup tinypbrt_c
 	 */
 
 	/**
 	 * @brief PBRT object representation.
-	 * @ingroup object-public
+	 * @ingroup tinypbrt_c_object
 	 */
 	typedef struct tpbrt_object_t {
 		/// @brief Object name.
@@ -32,7 +33,7 @@ extern "C" {
 
 	/**
 	 * @brief List of objects.
-	 * @ingroup object-public
+	 * @ingroup tinypbrt_c_object
 	 */
 	typedef struct tpbrt_objects_list_t {
 		/// @brief Objects in list.
@@ -45,7 +46,7 @@ extern "C" {
 
 	/**
 	 * @brief Object handle.
-	 * @ingroup object-public
+	 * @ingroup tinypbrt_c_object
 	 */
 	typedef struct tpbrt_object_handle_t {
 		/// @brief Object index.
@@ -58,7 +59,7 @@ extern "C" {
 	 * @param name Name of the searched object.
 	 * @param object Pointer in which pointer to object will be stored (if not found this will be TPBRT_NULL).
 	 * @return Returns error code (most possible TPBRT_ERROR_NOT_FOUND).
-	 * @ingroup object-public
+	 * @ingroup tinypbrt_c_object
 	 */
 	TPBRT_API tpbrt_result_t tpbrt_get_object_by_name(const tpbrt_objects_list_t* objects, tpbrt_string_t name,
 	  const tpbrt_object_t** object);
@@ -68,7 +69,7 @@ extern "C" {
 	 * @param handle Handle to object.
 	 * @param object Pointer in which pointer to object will be stored (if not found this will be TPBRT_NULL).
 	 * @return Returns error code (most possible TPBRT_ERROR_NOT_FOUND).
-	 * @ingroup object-public
+	 * @ingroup tinypbrt_c_object
 	 */
 	TPBRT_API tpbrt_result_t tpbrt_get_object_by_handle(const tpbrt_objects_list_t* objects, tpbrt_object_handle_t handle,
 	  const tpbrt_object_t** object);

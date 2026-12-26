@@ -3,6 +3,76 @@
 Every release has a `## X.Y.Z` section here: pushing the tag `vX.Y.Z` publishes a GitHub release with that section as
 its description (`.github/workflows/release.yml`).
 
+## 3.0.0
+
+The enums, the CMake options and the C++ wrapper follow the standard of the libraries of MAIPA01 (like mstd 3.0.0), so
+the major version was increased.
+
+### Breaking changes
+
+- Enums of the C API: `TPBRT_<ENUM>_MAX_NUM` is the highest value, not the number of values (e.g.
+  `TPBRT_CAMERA_TYPE_MAX_NUM == TPBRT_CAMERA_TYPE_SPHERICAL`), and every enum has `TPBRT_<ENUM>_MIN_NUM`, its lowest
+  value; `tpbrt_shape_curve_degree_t` got both. Arrays indexed by a value need `[TPBRT_<ENUM>_MAX_NUM + 1]` and loops
+  `<= TPBRT_<ENUM>_MAX_NUM`.
+- Enums of the C++ wrapper: `MaxNum` is the highest value and `MinNum` the lowest one (they have no name of their own,
+  `to_string(MaxNum)` gives the name of the highest value, not `"maxnum"`). Use `mstd::enum_range<E>` and
+  `mstd::enum_size<E>()` for loops.
+- `tpbrt::to_string(tpbrt::result)` gives the name of the value (`constexpr std::string_view`, e.g. `"NotFound"`) like for
+  every other enum; the message is `tpbrt::get_result_message(tpbrt::result)`.
+- The macros `TPBRT_CPLUSPLUS`, `TPBRT_HAS_CXX23` and `TPBRT_HAS_IF_CONSTEVAL` of `tinypbrt/detail/cpp/config.hpp` are
+  internal: `_TPBRT_CPLUSPLUS`, `_TPBRT_HAS_CXX20`, `_TPBRT_HAS_CXX23` and `_TPBRT_HAS_CXX26` (`TPBRT_HAS_IF_CONSTEVAL` is
+  removed).
+- CMake:
+  - `cmake_minimum_required(VERSION 3.23...4.1)` (3.30 before);
+  - `TINYPBRT_BUILD_BENCHMARK` → `TINYPBRT_BUILD_BENCHMARKS`, off by default, one program `tinypbrt-benchmarks` (was
+    `tinypbrt-benchmark` and `tinypbrt-cpp-benchmark`);
+  - `TINYPBRT_BUILD_COVERAGE`, `TINYPBRT_BUILD_DOCUMENTATION` and `TINYPBRT_ENABLE_CLANG_TIDY` are off by default;
+  - removed `TINYPBRT_WARNINGS_AS_ERRORS`, `TINYPBRT_ENABLE_PEDANTIC` (warnings are set by the `tinypbrt_warnings` target
+    when tinypbrt is the top-level project), `TINYPBRT_SANITIZERS` (`TINYPBRT_ENABLE_SANITIZERS` is AddressSanitizer
+    and UndefinedBehaviorSanitizer, `TINYPBRT_ENABLE_THREAD_SANITIZER` ThreadSanitizer),
+    `TINYPBRT_DOCUMENTATION_OUTPUT_DIR` and `TINYPBRT_DOCUMENTATION_WARN_UNDOCUMENTED`;
+  - targets: `coverage` → `coverage_report_tinypbrt-tests`, `docs` → `tinypbrt_docs`, `tinypbrt_cpp_header_check` →
+    `tinypbrt_header_check` (also the C headers), `tinypbrt_clang_tidy_*` and `tinypbrt-sync-version` are removed
+    (clang-tidy runs while building, `tools/update_version.py` sets the version);
+  - the installed packages are in `lib/cmake/tinypbrt` and `lib/cmake/tinypbrt_cpp` (were in `cmake`), the interface of
+    the module in `include/tinypbrt/module` (was `include/tinypbrt/modules`);
+  - `TPBRT_DISABLE_ASSERT_ON_RELEASE` of an installed `tinypbrt_cpp` comes from the component `no_assert_on_release`.
+- The files of the repository: the module is `src/module/tinypbrt.mpp`, the benchmarks are in `benchmarks/`, the Doxygen
+  configuration is the `Doxyfile` of the repository (was `docs/Doxyfile.in`), the presets are named
+  `<platform>-<compiler>-<debug|release>-cpp<20|23|26>` and the checks (`linux-clang-coverage`, `linux-clang-tidy`, ...).
+
+### Added
+
+- C++26: the wrapper builds and is tested in C++20, C++23 and C++26 (MSVC with `cmake/msvc_cxx26.cmake`); functions
+  forbidden on purpose give their reason in C++26 (`_TPBRT_DELETE`).
+- `TPBRT_LAST_UPDATE_DAY`, `TPBRT_LAST_UPDATE_MONTH`, `TPBRT_LAST_UPDATE_YEAR` and `TPBRT_LAST_UPDATE_DATE`
+  (`"day.month.year"`) in `tinypbrt/detail/version.h`; `tools/update_version.py --keep-date`.
+- `tpbrt::get_result_message(tpbrt::result)` (`std::string`).
+- The component `no_assert_on_release` of the package `tinypbrt_cpp`.
+- CMake options `TINYPBRT_BUILD_FUZZERS`, `TINYPBRT_ENABLE_THREAD_SANITIZER` and `TINYPBRT_ENABLE_CLANG_FORMAT`
+  (targets `tinypbrt_format` and `tinypbrt_format_check`).
+- Tests: every enum (C and C++), failed asserts, null arguments of every function, errors of scenes, running out of memory
+  while loading every type of every directive and the example scenes, threads, a program built with `-fno-exceptions`, a
+  libFuzzer target of the parser (`tests/fuzz/fuzz_scene.cpp`); the examples are tests which check their output;
+  `TINYPBRT_INSTALL_TEST` runs all tests and examples on the installed package (`install_test.sh`, `install_test.bat`).
+- `tools/verify/verify.py` (the checks of CI on the presets), `tools/coverage/check_coverage.py` (minimums of coverage
+  and the badge) and `tools/patch/make_patch.py`.
+
+### Changed
+
+- The C++ wrapper requires [mstd](https://github.com/MAIPA01/mstd) 3.0.0 (with {fmt} 12.1.0).
+- The C++ wrapper follows the configuration of clang-tidy of mstd (`modernize-*`, `bugprone-*`, `performance-*`), its
+  headers have a license header and include `config.hpp` first; every public entity of the C and C++ headers is
+  documented (Doxygen with `EXTRACT_ALL = NO` and no warnings, groups `tinypbrt`, `tinypbrt_c_<file>` and
+  `tinypbrt_cpp_<file>`).
+- The README follows the order of the README of mstd and has a table of the oldest compilers.
+- The documentation and the coverage report are published by `docs.yml` (was `pages.yml`).
+
+### Fixed
+
+- An owning `tpbrt::array` made with more elements than its capacity (a failed assert) keeps the capacity as its size,
+  before its size was the given count and the elements after the capacity were read from outside the array.
+
 ## 2.1.0
 
 ### Added

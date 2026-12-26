@@ -18,13 +18,14 @@
 
 namespace tpbrt {
 	/**
-	 * @defgroup object-cpp-public Object
-	 * @ingroup tinypbrt-cpp-public
+	 * @defgroup tinypbrt_cpp_object Object
+	 * @brief Object of the C++ wrapper (<tinypbrt/detail/cpp/object.hpp>).
+	 * @ingroup tinypbrt_cpp
 	 */
 
 	/**
 	 * @brief C++ wrapper for tpbrt_object_t.
-	 * @ingroup object-cpp-public
+	 * @ingroup tinypbrt_cpp_object
 	 */
 	struct object : detail::wrapper<object, tpbrt_object_t> {
 		/// @brief Default wrapper constructor.
@@ -53,7 +54,7 @@ namespace tpbrt {
 	 * @brief C++ wrapper for tpbrt_objects_list_t.
 	 * @details Index access (operator[], at(size_t), iteration) works as in tpbrt::array, at(handle) and at(name) use
 	 * the C lookups and return result::NotFound (or the C error code) when there is no such object.
-	 * @ingroup object-cpp-public
+	 * @ingroup tinypbrt_cpp_object
 	 */
 	struct objects_list : array<tpbrt_objects_list_t, object, &tpbrt_objects_list_t::objects> {
 		/// @brief Base list constructor.
@@ -88,7 +89,7 @@ namespace tpbrt {
 	 * @param list List of objects in which object given by handle should be.
 	 * @param handle Handle to object.
 	 * @return Result with the object or with error code (most likely result::NotFound).
-	 * @ingroup object-cpp-public
+	 * @ingroup tinypbrt_cpp_object
 	 */
 	[[nodiscard]] inline expected<object> get_object(const objects_list list, const object_handle handle) noexcept {
 		return list.at(handle);
@@ -99,7 +100,7 @@ namespace tpbrt {
 	 * @param list List of objects in which searched object should be.
 	 * @param name Name of the searched object.
 	 * @return Result with the object or with error code (most likely result::NotFound).
-	 * @ingroup object-cpp-public
+	 * @ingroup tinypbrt_cpp_object
 	 */
 	[[nodiscard]] inline expected<object> get_object(const objects_list list, const std::string_view name) noexcept {
 		return list.at(name);

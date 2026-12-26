@@ -10,7 +10,7 @@
 
 /**
  *	@brief Declares array of type.
- *	@ingroup common-public
+ *	@ingroup tinypbrt_c_common
  */
 #define TPBRT_DECLARE_ARRAY(type)           \
 	typedef struct tpbrt_##type##_array_t { \
@@ -25,18 +25,18 @@ extern "C" {
 #pragma region COMMON_DEFINES
 /**
  * @brief NULL value.
- * @ingroup tinypbrt-public
+ * @ingroup tinypbrt_c
  */
 #define TPBRT_NULL NULL
 
 /**
  * @brief False value.
- * @ingroup tinypbrt-public
+ * @ingroup tinypbrt_c
  */
 #define TPBRT_FALSE 0
 /**
  * @brief True value.
- * @ingroup tinypbrt-public
+ * @ingroup tinypbrt_c
  */
 #define TPBRT_TRUE 1
 
@@ -44,7 +44,7 @@ extern "C" {
  * @brief Anonymous union holding anonymous structs (`TPBRT_ANONYMOUS_UNION { struct { float x, y; }; float v[2]; }`).
  * Standard in C11, but anonymous structs are an extension in ISO C++: `__extension__` silences -Wpedantic
  * for GCC/Clang when the headers are included from C++ (the C++ wrapper or user code built with -Wpedantic).
- * @ingroup tinypbrt-public
+ * @ingroup tinypbrt_c
  */
 #if defined(__GNUC__) || defined(__clang__)
 #define TPBRT_ANONYMOUS_UNION __extension__ union
@@ -57,24 +57,24 @@ extern "C" {
 #pragma region COMMON
 	/**
 	 * @brief Char type.
-	 * @ingroup common-public
+	 * @ingroup tinypbrt_c_common
 	 */
 	typedef char tpbrt_char_t;
 	/**
 	 * @brief Unsigned char type.
-	 * @ingroup common-public
+	 * @ingroup tinypbrt_c_common
 	 */
 	typedef unsigned char tpbrt_uchar_t;
 
 	/**
 	 * @brief Bool type.
-	 * @ingroup common-public
+	 * @ingroup tinypbrt_c_common
 	 */
 	typedef uint8_t tpbrt_bool_t;
 
 	/**
 	 * @brief Byte type.
-	 * @ingroup common-public
+	 * @ingroup tinypbrt_c_common
 	 */
 	typedef uint8_t tpbrt_byte_t;
 
@@ -86,68 +86,68 @@ extern "C" {
 #pragma region MATH
 	/**
 	 * @brief Short type.
-	 * @ingroup math-public
+	 * @ingroup tinypbrt_c_math
 	 */
 	typedef int16_t tpbrt_short_t;
 	/**
 	 * @brief Unsigned short type.
-	 * @ingroup math-public
+	 * @ingroup tinypbrt_c_math
 	 */
 	typedef uint16_t tpbrt_ushort_t;
 	/**
 	 * @brief Int type.
-	 * @ingroup math-public
+	 * @ingroup tinypbrt_c_math
 	 */
 	typedef int32_t tpbrt_int_t;
 	/**
 	 * @brief Unsigned int type.
-	 * @ingroup math-public
+	 * @ingroup tinypbrt_c_math
 	 */
 	typedef uint32_t tpbrt_uint_t;
 	/**
 	 * @brief Float type.
-	 * @ingroup math-public
+	 * @ingroup tinypbrt_c_math
 	 */
 	typedef float tpbrt_float_t;
 	/**
 	 * @brief Double type.
-	 * @ingroup math-public
+	 * @ingroup tinypbrt_c_math
 	 */
 	typedef double tpbrt_double_t;
 	/**
 	 * @brief Size type.
-	 * @ingroup math-public
+	 * @ingroup tinypbrt_c_math
 	 */
 	typedef size_t tpbrt_size_t;
 	/**
 	 * @brief Long type.
-	 * @ingroup math-public
+	 * @ingroup tinypbrt_c_math
 	 */
 	typedef long tpbrt_long_t;
 	/**
 	 * @brief Unsigned long type.
-	 * @ingroup math-public
+	 * @ingroup tinypbrt_c_math
 	 */
 	typedef unsigned long tpbrt_ulong_t;
 	/**
 	 * @brief Long long type.
-	 * @ingroup math-public
+	 * @ingroup tinypbrt_c_math
 	 */
 	typedef int64_t tpbrt_longlong_t;
 	/**
 	 * @brief Unsigned long long type.
-	 * @ingroup math-public
+	 * @ingroup tinypbrt_c_math
 	 */
 	typedef uint64_t tpbrt_ulonglong_t;
 
 	/**
 	 * @brief Index type.
-	 * @ingroup math-public
+	 * @ingroup tinypbrt_c_math
 	 */
 	typedef tpbrt_uint_t tpbrt_idx_t;
 /**
  * @brief Invalid index.
- * @ingroup math-public
+ * @ingroup tinypbrt_c_math
  */
 #define TPBRT_IDX_INVALID (~(tpbrt_idx_t)0)
 
@@ -166,7 +166,7 @@ extern "C" {
 	typedef struct tpbrt_vec2_t tpbrt_vec2_t;
 	/**
 	 * @brief 2 component point.
-	 * @ingroup math-public
+	 * @ingroup tinypbrt_c_math
 	 */
 	typedef tpbrt_vec2_t tpbrt_point2_t;
 
@@ -174,27 +174,27 @@ extern "C" {
 	typedef struct tpbrt_vec3_t tpbrt_vec3_t;
 	/**
 	 * @brief Vector.
-	 * @ingroup math-public
+	 * @ingroup tinypbrt_c_math
 	 */
 	typedef tpbrt_vec3_t tpbrt_vec_t;
 	/**
 	 * @brief 3 component point.
-	 * @ingroup math-public
+	 * @ingroup tinypbrt_c_math
 	 */
 	typedef tpbrt_vec3_t tpbrt_point3_t;
 	/**
 	 * @brief Point.
-	 * @ingroup math-public
+	 * @ingroup tinypbrt_c_math
 	 */
 	typedef tpbrt_point3_t tpbrt_point_t;
 	/**
 	 * @brief 3 component normal.
-	 * @ingroup math-public
+	 * @ingroup tinypbrt_c_math
 	 */
 	typedef tpbrt_vec3_t tpbrt_normal3_t;
 	/**
 	 * @brief Normal.
-	 * @ingroup math-public
+	 * @ingroup tinypbrt_c_math
 	 */
 	typedef tpbrt_normal3_t tpbrt_normal_t;
 
@@ -205,7 +205,7 @@ extern "C" {
 	typedef struct tpbrt_vec2_array_t tpbrt_vec2_array_t;
 	/**
 	 * @brief Array of 2 component points.
-	 * @ingroup math-public
+	 * @ingroup tinypbrt_c_math
 	 */
 	typedef tpbrt_vec2_array_t tpbrt_point2_array_t;
 
@@ -213,33 +213,33 @@ extern "C" {
 	typedef struct tpbrt_vec3_array_t tpbrt_vec3_array_t;
 	/**
 	 * @brief Array of vectors.
-	 * @ingroup math-public
+	 * @ingroup tinypbrt_c_math
 	 */
 	typedef tpbrt_vec3_array_t tpbrt_vec_array_t;
 	/**
 	 * @brief Array of 3 component points.
-	 * @ingroup math-public
+	 * @ingroup tinypbrt_c_math
 	 */
 	typedef tpbrt_vec3_array_t tpbrt_point3_array_t;
 	/**
 	 * @brief Array of points.
-	 * @ingroup math-public
+	 * @ingroup tinypbrt_c_math
 	 */
 	typedef tpbrt_point3_array_t tpbrt_point_array_t;
 	/**
 	 * @brief Array of 3 component normals.
-	 * @ingroup math-public
+	 * @ingroup tinypbrt_c_math
 	 */
 	typedef tpbrt_vec3_array_t tpbrt_normal3_array_t;
 	/**
 	 * @brief Array of normals.
-	 * @ingroup math-public
+	 * @ingroup tinypbrt_c_math
 	 */
 	typedef tpbrt_normal3_array_t tpbrt_normal_array_t;
 
 	/**
 	 * @brief 4 by 4 matrix row type.
-	 * @ingroup math-public
+	 * @ingroup tinypbrt_c_math
 	 */
 	typedef tpbrt_vec4_t tpbrt_mat4_row_t;
 
@@ -251,12 +251,12 @@ extern "C" {
 #pragma region TRANSFORM
 	/**
 	 * @brief Transform index.
-	 * @ingroup transform-public
+	 * @ingroup tinypbrt_c_transform
 	 */
 	typedef tpbrt_idx_t tpbrt_transform_idx_t;
 /**
  * @brief Invalid transform index.
- * @ingroup transform-public
+ * @ingroup tinypbrt_c_transform
  */
 #define TPBRT_TRANSFORM_IDX_INVALID TPBRT_IDX_INVALID
 
@@ -270,12 +270,12 @@ extern "C" {
 #pragma region TEXTURE
 	/**
 	 * @brief Texture index type.
-	 * @ingroup texture-public
+	 * @ingroup tinypbrt_c_texture
 	 */
 	typedef tpbrt_idx_t tpbrt_texture_idx_t;
 /**
  * @brief Invalid texture index.
- * @ingroup texture-public
+ * @ingroup tinypbrt_c_texture
  */
 #define TPBRT_TEXTURE_IDX_INVALID TPBRT_IDX_INVALID
 
@@ -297,7 +297,7 @@ extern "C" {
 
 	/**
 	 * @brief Private data of a scene (defined only inside the library).
-	 * @ingroup scene-public
+	 * @ingroup tinypbrt_c_scene
 	 */
 	typedef struct tpbrt_scene_internal_t tpbrt_scene_internal_t;
 #pragma endregion
@@ -317,12 +317,12 @@ extern "C" {
 #pragma region OBJECT
 	/**
 	 * @brief Object index type.
-	 * @ingroup object-public
+	 * @ingroup tinypbrt_c_object
 	 */
 	typedef tpbrt_idx_t tpbrt_object_idx_t;
 /**
  * @brief Invalid object index.
- * @ingroup object-public
+ * @ingroup tinypbrt_c_object
  */
 #define TPBRT_OBJECT_IDX_INVALID TPBRT_IDX_INVALID
 
@@ -342,12 +342,12 @@ extern "C" {
 #pragma region MEDIA
 	/**
 	 * @brief Media index type.
-	 * @ingroup media-public
+	 * @ingroup tinypbrt_c_media
 	 */
 	typedef tpbrt_idx_t tpbrt_media_idx_t;
 /**
  * @brief Invalid media index.
- * @ingroup media-public
+ * @ingroup tinypbrt_c_media
  */
 #define TPBRT_MEDIA_IDX_INVALID TPBRT_IDX_INVALID
 
@@ -361,12 +361,12 @@ extern "C" {
 #pragma region MATERIAL
 	/**
 	 * @brief Material index type.
-	 * @ingroup material-public
+	 * @ingroup tinypbrt_c_material
 	 */
 	typedef tpbrt_idx_t tpbrt_material_idx_t;
 /**
  * @brief Invalid material index.
- * @ingroup material-public
+ * @ingroup tinypbrt_c_material
  */
 #define TPBRT_MATERIAL_IDX_INVALID TPBRT_IDX_INVALID
 
@@ -384,12 +384,12 @@ extern "C" {
 
 	/**
 	 * @brief Area light index type.
-	 * @ingroup light-public
+	 * @ingroup tinypbrt_c_light
 	 */
 	typedef tpbrt_idx_t tpbrt_area_light_idx_t;
 /**
  * @brief Invalid area light index.
- * @ingroup light-public
+ * @ingroup tinypbrt_c_light
  */
 #define TPBRT_AREA_LIGHT_IDX_INVALID TPBRT_IDX_INVALID
 
@@ -421,18 +421,18 @@ extern "C" {
 
 	/**
 	 * @brief Blackbody temperature type.
-	 * @ingroup color-public
+	 * @ingroup tinypbrt_c_color
 	 */
 	typedef tpbrt_float_t tpbrt_blackbody_t;
 
 	/**
 	 * @brief RGB type.
-	 * @ingroup color-public
+	 * @ingroup tinypbrt_c_color
 	 */
 	typedef tpbrt_vec3_t tpbrt_rgb_t;
 	/**
 	 * @brief Array of rgb type.
-	 * @ingroup color-public
+	 * @ingroup tinypbrt_c_color
 	 */
 	typedef tpbrt_vec3_array_t tpbrt_rgb_array_t;
 
@@ -454,12 +454,12 @@ extern "C" {
 #pragma region IMAGE
 	/**
 	 * @brief Image index type.
-	 * @ingroup image-public
+	 * @ingroup tinypbrt_c_image
 	 */
 	typedef tpbrt_idx_t tpbrt_image_idx_t;
 /**
  * @brief Image index of an object without an image.
- * @ingroup image-public
+ * @ingroup tinypbrt_c_image
  */
 #define TPBRT_IMAGE_IDX_INVALID TPBRT_IDX_INVALID
 
@@ -477,7 +477,7 @@ extern "C" {
 #pragma region LOAD_OPTIONS
 	/**
 	 * @brief Combination of tpbrt_load_option_flag_t values.
-	 * @ingroup load-options-public
+	 * @ingroup tinypbrt_c_load_options
 	 */
 	typedef tpbrt_uint_t tpbrt_load_option_flags_t;
 

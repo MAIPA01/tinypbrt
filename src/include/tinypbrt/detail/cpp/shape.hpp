@@ -23,13 +23,14 @@
 
 namespace tpbrt {
 	/**
-	 * @defgroup shape-cpp-public Shape
-	 * @ingroup tinypbrt-public
+	 * @defgroup tinypbrt_cpp_shape Shape
+	 * @brief Shape of the C++ wrapper (<tinypbrt/detail/cpp/shape.hpp>).
+	 * @ingroup tinypbrt_c
 	 */
 
 	/**
 	 * @copybrief tpbrt_shape_type_t
-	 * @ingroup shape-cpp-public
+	 * @ingroup tinypbrt_cpp_shape
 	 */
 	enum class shape_type : uchar_t {
 		/// @copybrief TPBRT_SHAPE_TYPE_BILINEAR_MESH
@@ -58,7 +59,7 @@ namespace tpbrt {
 	 * @brief Converts shape_type enum value to string.
 	 * @param type Shape type.
 	 * @return String value of shape type.
-	 * @ingroup shape-cpp-public
+	 * @ingroup tinypbrt_cpp_shape
 	 */
 	[[nodiscard]] constexpr std::string_view to_string(const shape_type type) noexcept {
 		using enum shape_type;
@@ -77,7 +78,7 @@ namespace tpbrt {
 
 	/**
 	 * @copybrief tpbrt_shape_curve_basis_t
-	 * @ingroup shape-cpp-public
+	 * @ingroup tinypbrt_cpp_shape
 	 */
 	enum class shape_curve_basis : uchar_t {
 		/// @copybrief TPBRT_SHAPE_CURVE_BASIS_BEZIER
@@ -94,7 +95,7 @@ namespace tpbrt {
 	 * @brief Converts shape_curve_basis enum value to string.
 	 * @param basis Shape curve basis.
 	 * @return String value of shape curve basis.
-	 * @ingroup shape-cpp-public
+	 * @ingroup tinypbrt_cpp_shape
 	 */
 	[[nodiscard]] constexpr std::string_view to_string(const shape_curve_basis basis) noexcept {
 		using enum shape_curve_basis;
@@ -107,7 +108,7 @@ namespace tpbrt {
 
 	/**
 	 * @copybrief tpbrt_shape_curve_degree_t
-	 * @ingroup shape-cpp-public
+	 * @ingroup tinypbrt_cpp_shape
 	 */
 	enum class shape_curve_degree : uchar_t {
 		/// @copybrief TPBRT_SHAPE_CURVE_DEGREE_2
@@ -124,7 +125,7 @@ namespace tpbrt {
 	 * @brief Converts shape_curve_degree enum value to string.
 	 * @param degree Shape curve degree.
 	 * @return String value of shape curve degree.
-	 * @ingroup shape-cpp-public
+	 * @ingroup tinypbrt_cpp_shape
 	 */
 	[[nodiscard]] constexpr std::string_view to_string(const shape_curve_degree degree) noexcept {
 		using enum shape_curve_degree;
@@ -137,7 +138,7 @@ namespace tpbrt {
 
 	/**
 	 * @copybrief tpbrt_shape_curve_type_t
-	 * @ingroup shape-cpp-public
+	 * @ingroup tinypbrt_cpp_shape
 	 */
 	enum class shape_curve_type : uchar_t {
 		/// @copybrief TPBRT_SHAPE_CURVE_TYPE_FLAT
@@ -156,7 +157,7 @@ namespace tpbrt {
 	 * @brief Converts shape_curve_type enum value to string.
 	 * @param type Shape curve type.
 	 * @return String value of shape curve type.
-	 * @ingroup shape-cpp-public
+	 * @ingroup tinypbrt_cpp_shape
 	 */
 	[[nodiscard]] constexpr std::string_view to_string(const shape_curve_type type) noexcept {
 		using enum shape_curve_type;
@@ -170,7 +171,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_shape_bilinear_mesh_params_t.
-	 * @ingroup shape-cpp-public
+	 * @ingroup tinypbrt_cpp_shape
 	 */
 	struct shape_bilinear_mesh_params : detail::wrapper<shape_bilinear_mesh_params, tpbrt_shape_bilinear_mesh_params_t> {
 		/// @brief Default wrapper constructor.
@@ -194,7 +195,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_shape_curve_params_t.
-	 * @ingroup shape-cpp-public
+	 * @ingroup tinypbrt_cpp_shape
 	 */
 	struct shape_curve_params : detail::wrapper<shape_curve_params, tpbrt_shape_curve_params_t> {
 		/// @brief Number of control points of a cubic Bezier segment.
@@ -258,7 +259,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_shape_cylinder_params_t.
-	 * @ingroup shape-cpp-public
+	 * @ingroup tinypbrt_cpp_shape
 	 */
 	struct shape_cylinder_params : detail::wrapper<shape_cylinder_params, tpbrt_shape_cylinder_params_t> {
 		/// @brief Default wrapper constructor.
@@ -282,7 +283,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_shape_disk_params_t.
-	 * @ingroup shape-cpp-public
+	 * @ingroup tinypbrt_cpp_shape
 	 */
 	struct shape_disk_params : detail::wrapper<shape_disk_params, tpbrt_shape_disk_params_t> {
 		/// @brief Default wrapper constructor.
@@ -308,7 +309,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_shape_sphere_params_t.
-	 * @ingroup shape-cpp-public
+	 * @ingroup tinypbrt_cpp_shape
 	 */
 	struct shape_sphere_params : detail::wrapper<shape_sphere_params, tpbrt_shape_sphere_params_t> {
 		/// @brief Default wrapper constructor.
@@ -332,7 +333,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_shape_triangle_mesh_params_t.
-	 * @ingroup shape-cpp-public
+	 * @ingroup tinypbrt_cpp_shape
 	 */
 	struct shape_triangle_mesh_params : detail::wrapper<shape_triangle_mesh_params, tpbrt_shape_triangle_mesh_params_t> {
 		/// @brief Default wrapper constructor.
@@ -359,7 +360,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_shape_ply_mesh_params_t.
-	 * @ingroup shape-cpp-public
+	 * @ingroup tinypbrt_cpp_shape
 	 */
 	struct shape_ply_mesh_params : detail::wrapper<shape_ply_mesh_params, tpbrt_shape_ply_mesh_params_t> {
 		/// @brief Default wrapper constructor.
@@ -382,7 +383,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_shape_loop_subdiv_params_t.
-	 * @ingroup shape-cpp-public
+	 * @ingroup tinypbrt_cpp_shape
 	 */
 	struct shape_loop_subdiv_params : detail::wrapper<shape_loop_subdiv_params, tpbrt_shape_loop_subdiv_params_t> {
 		/// @brief Default wrapper constructor.
@@ -403,7 +404,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_shape_t.
-	 * @ingroup shape-cpp-public
+	 * @ingroup tinypbrt_cpp_shape
 	 */
 	struct shape
 		: detail::wrapper<shape, tpbrt_shape_t>,
@@ -534,7 +535,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_shapes_list_t.
-	 * @ingroup shape-cpp-public
+	 * @ingroup tinypbrt_cpp_shape
 	 */
 	struct shapes_list : array<tpbrt_shapes_list_t, shape, &tpbrt_shapes_list_t::shapes> {
 		/// @brief Default array constructor.

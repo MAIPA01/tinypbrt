@@ -9,8 +9,8 @@ extern "C" {
 #endif
 
 	/**
-	 * @defgroup allocator-public Allocator
-	 * @ingroup tinypbrt-public
+	 * @defgroup tinypbrt_c_allocator Allocator
+	 * @ingroup tinypbrt_c
 	 * @brief Custom memory allocator of a scene (tpbrt_load_options_t::allocator).
 	 */
 
@@ -24,7 +24,7 @@ extern "C" {
 	 *
 	 * Function names are not malloc/realloc/free on purpose: those are often function-like macros (e.g. CRT
 	 * debug heap), which would break calls like allocator->free(...).
-	 * @ingroup allocator-public
+	 * @ingroup tinypbrt_c_allocator
 	 */
 	typedef struct tpbrt_allocator_t {
 		/// @brief Allocates size bytes aligned like malloc.

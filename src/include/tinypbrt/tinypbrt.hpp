@@ -11,9 +11,9 @@
 #define _TINYPBRT_HPP_
 
 /**
- * @defgroup tinypbrt-cpp-public tinypbrt-cpp
- * @brief Cpp wrapper for library for parsing pbrt-v4 files.
- * More information about the pbrt-v4 file format can be found at https://pbrt.org/fileformat-v4.
+ * @defgroup tinypbrt_cpp C++ wrapper
+ * @brief Header-only C++20 wrapper of the C API (<tinypbrt/tinypbrt.hpp>, namespace tpbrt, import tinypbrt;).
+ * @ingroup tinypbrt
  */
 
 #include <tinypbrt/detail/cpp/config.hpp>

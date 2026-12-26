@@ -25,8 +25,9 @@
 
 namespace tpbrt {
 	/**
-	 * @defgroup allocator-cpp-public Allocator
-	 * @ingroup tinypbrt-cpp-public
+	 * @defgroup tinypbrt_cpp_allocator Allocator
+	 * @brief Allocator of the C++ wrapper (<tinypbrt/detail/cpp/allocator.hpp>).
+	 * @ingroup tinypbrt_cpp
 	 */
 
 	namespace detail {
@@ -128,7 +129,7 @@ namespace tpbrt {
 	 * a method pointer reallocate(pointer ptr, size_type old_count, size_type new_count) (like allocate and deallocate)
 	 * is used for it instead: it returns the resized block with the first min(old_count, new_count) elements, or throws
 	 * (or returns a null pointer) and keeps the old block. The counts are numbers of blocks of std::max_align_t.
-	 * @ingroup allocator-cpp-public
+	 * @ingroup tinypbrt_cpp_allocator
 	 */
 	struct allocator {
 	private:

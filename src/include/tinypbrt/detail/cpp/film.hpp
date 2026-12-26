@@ -19,13 +19,14 @@
 
 namespace tpbrt {
 	/**
-	 * @defgroup film-cpp-public Film
-	 * @ingroup tinypbrt-cpp-public
+	 * @defgroup tinypbrt_cpp_film Film
+	 * @brief Film of the C++ wrapper (<tinypbrt/detail/cpp/film.hpp>).
+	 * @ingroup tinypbrt_cpp
 	 */
 
 	/**
 	 * @copybrief tpbrt_film_type_t
-	 * @ingroup film-cpp-public
+	 * @ingroup tinypbrt_cpp_film
 	 */
 	enum class film_type : uchar_t {
 		/// @copybrief TPBRT_FILM_TYPE_RGB
@@ -44,7 +45,7 @@ namespace tpbrt {
 	 * @brief Converts film_type enum value to string.
 	 * @param type Film type.
 	 * @return String value of film type.
-	 * @ingroup film-cpp-public
+	 * @ingroup tinypbrt_cpp_film
 	 */
 	[[nodiscard]] constexpr std::string_view to_string(const film_type type) noexcept {
 		using enum film_type;
@@ -58,7 +59,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_film_gbuffer_params_t.
-	 * @ingroup film-cpp-public
+	 * @ingroup tinypbrt_cpp_film
 	 */
 	struct film_gbuffer_params : detail::wrapper<film_gbuffer_params, tpbrt_film_gbuffer_params_t> {
 		/// @brief Default wrapper constructor.
@@ -75,7 +76,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_film_spectral_params_t.
-	 * @ingroup film-cpp-public
+	 * @ingroup tinypbrt_cpp_film
 	 */
 	struct film_spectral_params : detail::wrapper<film_spectral_params, tpbrt_film_spectral_params_t> {
 		/// @brief Default wrapper constructor.
@@ -96,7 +97,7 @@ namespace tpbrt {
 
 	/**
 	 * @copybrief tpbrt_film_sensor_t
-	 * @ingroup film-cpp-public
+	 * @ingroup tinypbrt_cpp_film
 	 */
 	enum class film_sensor : uchar_t {
 		/// @copybrief TPBRT_FILM_SENSOR_CIE_1931
@@ -145,7 +146,7 @@ namespace tpbrt {
 	 * @brief Converts film_sensor enum value to string.
 	 * @param type Film sensor.
 	 * @return String value of film sensor.
-	 * @ingroup film-cpp-public
+	 * @ingroup tinypbrt_cpp_film
 	 */
 	[[nodiscard]] constexpr std::string_view to_string(const film_sensor type) noexcept {
 		using enum film_sensor;
@@ -174,7 +175,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_film_t.
-	 * @ingroup film-cpp-public
+	 * @ingroup tinypbrt_cpp_film
 	 */
 	struct film : detail::wrapper<film, tpbrt_film_t>,
 				  detail::with_variant<film, film_gbuffer_params, film_spectral_params> {

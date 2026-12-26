@@ -12,13 +12,14 @@ extern "C" {
 #endif
 
 	/**
-	 * @defgroup object-instance-public Object Instance
-	 * @ingroup tinypbrt-public
+	 * @defgroup tinypbrt_c_object_instance Object Instance
+	 * @brief Object Instance of the C API (<tinypbrt/detail/object_instance.h>).
+	 * @ingroup tinypbrt_c
 	 */
 
 	/**
 	 * @brief PBRT object instance representation.
-	 * @ingroup object-instance-public
+	 * @ingroup tinypbrt_c_object_instance
 	 */
 	typedef struct tpbrt_object_instance_t {
 		/// @brief Handle to object.
@@ -29,7 +30,7 @@ extern "C" {
 
 	/**
 	 * @brief List of object instances.
-	 * @ingroup object-instance-public
+	 * @ingroup tinypbrt_c_object_instance
 	 */
 	typedef struct tpbrt_objects_instances_list_t {
 		/// @brief Objects instances.

@@ -20,13 +20,14 @@
 
 namespace tpbrt {
 	/**
-	 * @defgroup texture-cpp-public Texture
-	 * @ingroup tinypbrt-cpp-public
+	 * @defgroup tinypbrt_cpp_texture Texture
+	 * @brief Texture of the C++ wrapper (<tinypbrt/detail/cpp/texture.hpp>).
+	 * @ingroup tinypbrt_cpp
 	 */
 
 	/**
 	 * @copybrief tpbrt_texture_handle_value_type_t
-	 * @ingroup texture-cpp-public
+	 * @ingroup tinypbrt_cpp_texture
 	 */
 	enum class texture_handle_value_type : uchar_t {
 		/// @copybrief TPBRT_TEXTURE_HANDLE_VALUE_TYPE_TEXTURE_IDX
@@ -43,7 +44,7 @@ namespace tpbrt {
 	 * @brief Converts texture_handle_value_type enum value to string.
 	 * @param type Texture handle value type.
 	 * @return String value of texture handle value type.
-	 * @ingroup texture-cpp-public
+	 * @ingroup tinypbrt_cpp_texture
 	 */
 	[[nodiscard]] constexpr std::string_view to_string(const texture_handle_value_type type) noexcept {
 		using enum texture_handle_value_type;
@@ -56,7 +57,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_texture_handle_t.
-	 * @ingroup texture-cpp-public
+	 * @ingroup tinypbrt_cpp_texture
 	 */
 	struct texture_handle : detail::wrapper<texture_handle, tpbrt_texture_handle_t>,
 							detail::with_variant<texture_handle, texture_idx_t, spectrum> {
@@ -107,7 +108,7 @@ namespace tpbrt {
 
 	/**
 	 * @copybrief tpbrt_texture_type_t
-	 * @ingroup texture-cpp-public
+	 * @ingroup tinypbrt_cpp_texture
 	 */
 	enum class texture_type : uchar_t {
 		/// @copybrief TPBRT_TEXTURE_TYPE_FLOAT
@@ -124,7 +125,7 @@ namespace tpbrt {
 	 * @brief Converts texture_type enum value to string.
 	 * @param type Texture type.
 	 * @return String value of texture type.
-	 * @ingroup texture-cpp-public
+	 * @ingroup tinypbrt_cpp_texture
 	 */
 	[[nodiscard]] constexpr std::string_view to_string(const texture_type type) noexcept {
 		using enum texture_type;
@@ -137,7 +138,7 @@ namespace tpbrt {
 
 	/**
 	 * @copybrief tpbrt_texture_class_t
-	 * @ingroup texture-cpp-public
+	 * @ingroup tinypbrt_cpp_texture
 	 */
 	enum class texture_class : uchar_t {
 		/// @copybrief TPBRT_TEXTURE_CLASS_BILERP
@@ -176,7 +177,7 @@ namespace tpbrt {
 	 * @brief Converts texture_class enum value to string.
 	 * @param class_val Texture class.
 	 * @return String value of texture class.
-	 * @ingroup texture-cpp-public
+	 * @ingroup tinypbrt_cpp_texture
 	 */
 	[[nodiscard]] constexpr std::string_view to_string(const texture_class class_val) noexcept {
 		using enum texture_class;
@@ -200,7 +201,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_texture_bilerp_params_t.
-	 * @ingroup texture-cpp-public
+	 * @ingroup tinypbrt_cpp_texture
 	 */
 	struct texture_bilerp_params : detail::wrapper<texture_bilerp_params, tpbrt_texture_bilerp_params_t> {
 		/// @brief Default wrapper constructor.
@@ -224,7 +225,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_texture_checkerboard_params_t.
-	 * @ingroup texture-cpp-public
+	 * @ingroup tinypbrt_cpp_texture
 	 */
 	struct texture_checkerboard_params : detail::wrapper<texture_checkerboard_params, tpbrt_texture_checkerboard_params_t> {
 		/// @brief Default wrapper constructor.
@@ -250,7 +251,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_texture_constant_params_t.
-	 * @ingroup texture-cpp-public
+	 * @ingroup tinypbrt_cpp_texture
 	 */
 	struct texture_constant_params : detail::wrapper<texture_constant_params, tpbrt_texture_constant_params_t> {
 		/// @brief Default wrapper constructor.
@@ -265,7 +266,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_texture_direction_mix_params_t.
-	 * @ingroup texture-cpp-public
+	 * @ingroup tinypbrt_cpp_texture
 	 */
 	struct texture_direction_mix_params : detail::wrapper<texture_direction_mix_params, tpbrt_texture_direction_mix_params_t> {
 		/// @brief Default wrapper constructor.
@@ -289,7 +290,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_texture_dots_params_t.
-	 * @ingroup texture-cpp-public
+	 * @ingroup tinypbrt_cpp_texture
 	 */
 	struct texture_dots_params : detail::wrapper<texture_dots_params, tpbrt_texture_dots_params_t> {
 		/// @brief Default wrapper constructor.
@@ -307,7 +308,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_texture_fbm_params_t.
-	 * @ingroup texture-cpp-public
+	 * @ingroup tinypbrt_cpp_texture
 	 */
 	struct texture_fbm_params : detail::wrapper<texture_fbm_params, tpbrt_texture_fbm_params_t> {
 		/// @brief Default wrapper constructor.
@@ -328,7 +329,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_texture_wrinkled_params_t.
-	 * @ingroup texture-cpp-public
+	 * @ingroup tinypbrt_cpp_texture
 	 */
 	struct texture_wrinkled_params : detail::wrapper<texture_wrinkled_params, tpbrt_texture_wrinkled_params_t> {
 		/// @brief Default wrapper constructor.
@@ -349,7 +350,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_texture_windy_params_t.
-	 * @ingroup texture-cpp-public
+	 * @ingroup tinypbrt_cpp_texture
 	 */
 	struct texture_windy_params : detail::wrapper<texture_windy_params, tpbrt_texture_windy_params_t> {
 		/// @brief Default wrapper constructor.
@@ -370,7 +371,7 @@ namespace tpbrt {
 
 	/**
 	 * @copybrief tpbrt_texture_wrap_t
-	 * @ingroup texture-cpp-public
+	 * @ingroup tinypbrt_cpp_texture
 	 */
 	enum class texture_wrap : uchar_t {
 		/// @copybrief TPBRT_TEXTURE_WRAP_REPEAT
@@ -389,7 +390,7 @@ namespace tpbrt {
 	 * @brief Converts texture_wrap enum value to string.
 	 * @param wrap Texture wrap.
 	 * @return String value of texture wrap.
-	 * @ingroup texture-cpp-public
+	 * @ingroup tinypbrt_cpp_texture
 	 */
 	[[nodiscard]] constexpr std::string_view to_string(const texture_wrap wrap) noexcept {
 		using enum texture_wrap;
@@ -403,7 +404,7 @@ namespace tpbrt {
 
 	/**
 	 * @copybrief tpbrt_texture_filter_t
-	 * @ingroup texture-cpp-public
+	 * @ingroup tinypbrt_cpp_texture
 	 */
 	enum class texture_filter : uchar_t {
 		/// @copybrief TPBRT_TEXTURE_FILTER_BILINEAR
@@ -424,7 +425,7 @@ namespace tpbrt {
 	 * @brief Converts texture_filter enum value to string.
 	 * @param filter Texture filter.
 	 * @return String value of texture filter.
-	 * @ingroup texture-cpp-public
+	 * @ingroup tinypbrt_cpp_texture
 	 */
 	[[nodiscard]] constexpr std::string_view to_string(const texture_filter filter) noexcept {
 		using enum texture_filter;
@@ -439,7 +440,7 @@ namespace tpbrt {
 
 	/**
 	 * @copybrief tpbrt_texture_encoding_t
-	 * @ingroup texture-cpp-public
+	 * @ingroup tinypbrt_cpp_texture
 	 */
 	enum class texture_encoding : uchar_t {
 		/// @copybrief TPBRT_TEXTURE_ENCODING_SRGB
@@ -458,7 +459,7 @@ namespace tpbrt {
 	 * @brief Converts texture_encoding enum value to string.
 	 * @param encoding Texture encoding.
 	 * @return String value of texture encoding.
-	 * @ingroup texture-cpp-public
+	 * @ingroup tinypbrt_cpp_texture
 	 */
 	[[nodiscard]] constexpr std::string_view to_string(const texture_encoding encoding) noexcept {
 		using enum texture_encoding;
@@ -472,7 +473,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_texture_image_map_params_t.
-	 * @ingroup texture-cpp-public
+	 * @ingroup tinypbrt_cpp_texture
 	 */
 	struct texture_image_map_params : detail::wrapper<texture_image_map_params, tpbrt_texture_image_map_params_t> {
 		/// @brief Default wrapper constructor.
@@ -512,7 +513,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_texture_marble_params_t.
-	 * @ingroup texture-cpp-public
+	 * @ingroup tinypbrt_cpp_texture
 	 */
 	struct texture_marble_params : detail::wrapper<texture_marble_params, tpbrt_texture_marble_params_t> {
 		/// @brief Default wrapper constructor.
@@ -541,7 +542,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_texture_mix_params_t.
-	 * @ingroup texture-cpp-public
+	 * @ingroup tinypbrt_cpp_texture
 	 */
 	struct texture_mix_params : detail::wrapper<texture_mix_params, tpbrt_texture_mix_params_t> {
 		/// @brief Default wrapper constructor.
@@ -562,7 +563,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_texture_ptex_params_t.
-	 * @ingroup texture-cpp-public
+	 * @ingroup tinypbrt_cpp_texture
 	 */
 	struct texture_ptex_params : detail::wrapper<texture_ptex_params, tpbrt_texture_ptex_params_t> {
 		/// @brief Default wrapper constructor.
@@ -590,7 +591,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_texture_scale_params_t.
-	 * @ingroup texture-cpp-public
+	 * @ingroup tinypbrt_cpp_texture
 	 */
 	struct texture_scale_params : detail::wrapper<texture_scale_params, tpbrt_texture_scale_params_t> {
 		/// @brief Default wrapper constructor.
@@ -608,7 +609,7 @@ namespace tpbrt {
 
 	/**
 	 * @copybrief tpbrt_texture_mapping_t
-	 * @ingroup texture-cpp-public
+	 * @ingroup tinypbrt_cpp_texture
 	 */
 	enum class texture_mapping : uchar_t {
 		/// @copybrief TPBRT_TEXTURE_MAPPING_UV
@@ -629,7 +630,7 @@ namespace tpbrt {
 	 * @brief Converts texture_mapping enum value to string.
 	 * @param mapping Texture mapping.
 	 * @return String value of texture mapping.
-	 * @ingroup texture-cpp-public
+	 * @ingroup tinypbrt_cpp_texture
 	 */
 	[[nodiscard]] constexpr std::string_view to_string(const texture_mapping mapping) noexcept {
 		using enum texture_mapping;
@@ -644,7 +645,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_texture_mapping_uv_params_t.
-	 * @ingroup texture-cpp-public
+	 * @ingroup tinypbrt_cpp_texture
 	 */
 	struct texture_mapping_uv_params : detail::wrapper<texture_mapping_uv_params, tpbrt_texture_mapping_uv_params_t> {
 		/// @brief Default wrapper constructor.
@@ -670,7 +671,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_texture_mapping_spherical_params_t.
-	 * @ingroup texture-cpp-public
+	 * @ingroup tinypbrt_cpp_texture
 	 */
 	struct texture_mapping_spherical_params
 		: detail::wrapper<texture_mapping_spherical_params, tpbrt_texture_mapping_spherical_params_t> {
@@ -686,7 +687,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_texture_mapping_cylindrical_params_t.
-	 * @ingroup texture-cpp-public
+	 * @ingroup tinypbrt_cpp_texture
 	 */
 	struct texture_mapping_cylindrical_params
 		: detail::wrapper<texture_mapping_cylindrical_params, tpbrt_texture_mapping_cylindrical_params_t> {
@@ -703,7 +704,7 @@ namespace tpbrt {
 	/**
 	 * @brief C++ wrapper for tpbrt_texture_mapping_planar_params_t.
 	 * @note Note that "uscale" and "vscale" are redundant for the "planar" mapping and are therefore not provided since their effect can be had by scaling the "v1" and "v2" vectors.
-	 * @ingroup texture-cpp-public
+	 * @ingroup tinypbrt_cpp_texture
 	 */
 	struct texture_mapping_planar_params : detail::wrapper<texture_mapping_planar_params, tpbrt_texture_mapping_planar_params_t> {
 		/// @brief Default wrapper constructor.
@@ -732,7 +733,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_texture_t.
-	 * @ingroup texture-cpp-public
+	 * @ingroup tinypbrt_cpp_texture
 	 */
 	struct texture
 		: detail::wrapper<texture, tpbrt_texture_t>,
@@ -977,7 +978,7 @@ namespace tpbrt {
 	 * @brief C++ wrapper for tpbrt_textures_list_t.
 	 * @details Index access (operator[], at(size_t), iteration) works as in tpbrt::array, at(handle) and at(name) use
 	 * the C lookups and return result::NotFound (or the C error code) when there is no such texture.
-	 * @ingroup texture-cpp-public
+	 * @ingroup tinypbrt_cpp_texture
 	 */
 	struct textures_list : array<tpbrt_textures_list_t, texture, &tpbrt_textures_list_t::textures> {
 		/// @brief Base list constructor.
@@ -1012,7 +1013,7 @@ namespace tpbrt {
 	 * @param list List of textures in which texture given by handle should be.
 	 * @param handle Handle to texture.
 	 * @return Result with the texture or with error code (most likely result::NotFound).
-	 * @ingroup texture-cpp-public
+	 * @ingroup tinypbrt_cpp_texture
 	 */
 	[[nodiscard]] inline expected<texture> get_texture(const textures_list list, const texture_handle handle) noexcept {
 		return list.at(handle);
@@ -1023,7 +1024,7 @@ namespace tpbrt {
 	 * @param list List of textures in which searched texture should be.
 	 * @param name Name of the searched texture.
 	 * @return Result with the texture or with error code (most likely result::NotFound).
-	 * @ingroup texture-cpp-public
+	 * @ingroup tinypbrt_cpp_texture
 	 */
 	[[nodiscard]] inline expected<texture> get_texture(const textures_list list, const std::string_view name) noexcept {
 		return list.at(name);

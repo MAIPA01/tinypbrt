@@ -5,11 +5,11 @@
 /**
  * @brief Version of tinypbrt (major, minor, patch): the same as project() in CMakeLists.txt, both set by
  * tools/update_version.py.
- * @ingroup tinypbrt-public
+ * @ingroup tinypbrt_c
  * @{
  */
-#define TPBRT_VERSION_MAJOR 2
-#define TPBRT_VERSION_MINOR 1
+#define TPBRT_VERSION_MAJOR 3
+#define TPBRT_VERSION_MINOR 0
 #define TPBRT_VERSION_PATCH 0
 /** @} */
 
@@ -20,23 +20,23 @@
 
 /**
  * @brief Version as "major.minor.patch".
- * @ingroup tinypbrt-public
+ * @ingroup tinypbrt_c
  */
 #define TPBRT_VERSION_STRING _TPBRT_VERSION_TO_STRING(TPBRT_VERSION_MAJOR, TPBRT_VERSION_MINOR, TPBRT_VERSION_PATCH)
 /**
- * @brief Version as major * 10000 + minor * 100 + patch (e.g. for #if TPBRT_VERSION_INT >= 20100).
- * @ingroup tinypbrt-public
+ * @brief Version as major * 10000 + minor * 100 + patch (e.g. for \#if TPBRT_VERSION_INT >= 20100).
+ * @ingroup tinypbrt_c
  */
 #define TPBRT_VERSION_INT _TPBRT_VERSION_TO_INT(TPBRT_VERSION_MAJOR, TPBRT_VERSION_MINOR, TPBRT_VERSION_PATCH)
 /**
  * @brief Same as TPBRT_VERSION_STRING.
- * @ingroup tinypbrt-public
+ * @ingroup tinypbrt_c
  */
 #define TPBRT_VERSION TPBRT_VERSION_STRING
 
 /**
  * @brief Date of the last update of tinypbrt (day, month, year), set by tools/update_version.py.
- * @ingroup tinypbrt-public
+ * @ingroup tinypbrt_c
  * @{
  */
 #define TPBRT_LAST_UPDATE_DAY	26
@@ -49,7 +49,7 @@
 
 /**
  * @brief Date of the last update as "day.month.year".
- * @ingroup tinypbrt-public
+ * @ingroup tinypbrt_c
  */
 #define TPBRT_LAST_UPDATE_DATE                                                                             \
 	_TPBRT_LAST_UPDATE_DATE_HELPER(TPBRT_LAST_UPDATE_DAY, TPBRT_LAST_UPDATE_MONTH, TPBRT_LAST_UPDATE_YEAR)

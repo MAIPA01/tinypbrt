@@ -22,13 +22,14 @@
 
 namespace tpbrt {
 	/**
-	 * @defgroup error-cpp-public Error
-	 * @ingroup tinypbrt-cpp-public
+	 * @defgroup tinypbrt_cpp_error Error
+	 * @brief Error of the C++ wrapper (<tinypbrt/detail/cpp/result.hpp>).
+	 * @ingroup tinypbrt_cpp
 	 */
 
 	/**
 	 * @copybrief tpbrt_result_t
-	 * @ingroup error-cpp-public
+	 * @ingroup tinypbrt_cpp_error
 	 */
 	enum class result : uchar_t {
 		/// @copybrief TPBRT_SUCCESS
@@ -175,7 +176,7 @@ namespace tpbrt {
 	 * @brief Value of an operation or the error code (like C++23 std::expected<T, result>).
 	 * @details Never holds result::Success: it is either a value or a real error.
 	 * @tparam T Type of value returned on success.
-	 * @ingroup error-cpp-public
+	 * @ingroup tinypbrt_cpp_error
 	 */
 	template<class T>
 	struct expected {
@@ -270,7 +271,7 @@ namespace tpbrt {
 	 * @param buffer Pointer to buffer in which the message will be stored.
 	 * @param buffer_size Size of buffer.
 	 * @return Size of actual message.
-	 * @ingroup error-cpp-public
+	 * @ingroup tinypbrt_cpp_error
 	 */
 	[[nodiscard]] inline size_t get_result_message(const result result_code, char_t* const buffer,
 	  const size_t buffer_size) noexcept {
@@ -281,7 +282,7 @@ namespace tpbrt {
 	 * @brief Returns the message of a result code (tpbrt_get_result_message()).
 	 * @param result_code Result code.
 	 * @return String with the message ("Unknown result" for a value without a name).
-	 * @ingroup error-cpp-public
+	 * @ingroup tinypbrt_cpp_error
 	 */
 	[[nodiscard]] inline std::string get_result_message(const result result_code) {
 		constexpr size_t BufferSize = 256;
@@ -295,7 +296,7 @@ namespace tpbrt {
 	 * @brief Converts result enum value to string (the name of the value, get_result_message() gives the message).
 	 * @param result_code Result code.
 	 * @return Name of the value, "UNKNOWN" for a value without a name.
-	 * @ingroup error-cpp-public
+	 * @ingroup tinypbrt_cpp_error
 	 */
 	[[nodiscard]] constexpr std::string_view to_string(const result result_code) noexcept {
 		using enum result;

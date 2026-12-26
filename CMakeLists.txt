@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.23...4.1)
 # The only place where the version of tinypbrt is set in CMake: tools/update_version.py changes it in every file
 project(tinypbrt
-	VERSION 2.1.0
+	VERSION 3.0.0
 	DESCRIPTION "pbrt-v4 scene loader in C11 with a header-only C++20 wrapper"
 	HOMEPAGE_URL "https://github.com/MAIPA01/tinypbrt"
 	LANGUAGES C CXX

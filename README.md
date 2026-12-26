@@ -1,14 +1,22 @@
 # tinypbrt
 
 [![CI](https://github.com/MAIPA01/tinypbrt/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/MAIPA01/tinypbrt/actions/workflows/ci.yml)
-[![Docs & coverage](https://github.com/MAIPA01/tinypbrt/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/MAIPA01/tinypbrt/actions/workflows/pages.yml)
-[![Documentation](https://img.shields.io/badge/docs-GitHub%20Pages-blue)](https://maipa01.github.io/tinypbrt/)
+[![Documentation](https://github.com/MAIPA01/tinypbrt/actions/workflows/docs.yml/badge.svg?branch=main)](https://maipa01.github.io/tinypbrt/)
 [![Coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fmaipa01.github.io%2Ftinypbrt%2Fcoverage%2Fbadge.json)](https://maipa01.github.io/tinypbrt/coverage/)
-[![C11](https://img.shields.io/badge/language-C11-blue)](https://en.cppreference.com/w/c/11)
-[![C++20 | C++23](https://img.shields.io/badge/wrapper-C%2B%2B20%20%7C%20C%2B%2B23%20%7C%20modules-blue)](https://en.cppreference.com/w/cpp/20)
+[![Version](https://img.shields.io/github/v/release/MAIPA01/tinypbrt)](https://github.com/MAIPA01/tinypbrt/releases)
+[![License](https://img.shields.io/badge/license-BSD--3--Clause%20with%20attribution-blue)](LICENSE)
+[![C11](https://img.shields.io/badge/C-11-blue)](https://en.cppreference.com/w/c/11)
+[![C++](https://img.shields.io/badge/C%2B%2B-20%20%7C%2023%20%7C%2026-blue)](https://en.cppreference.com/w/cpp/20)
+[![Modules](https://img.shields.io/badge/C%2B%2B20%20modules-import%20tinypbrt-blue)](#c-modules)
+[![CMake](https://img.shields.io/badge/CMake-3.23%2B-blue)](https://cmake.org)
+[![Library](https://img.shields.io/badge/library-compiled%20C%20%2B%20header--only%20C%2B%2B-blue)](#installation)
+[![Platforms](https://img.shields.io/badge/platforms-Linux%20%7C%20Windows%20%7C%20macOS-blue)](#requirements)
+[![Compilers](https://img.shields.io/badge/compilers-GCC%20%7C%20Clang%20%7C%20Apple%20Clang%20%7C%20MSVC%20%7C%20clang--cl-blue)](#requirements)
+
+## About
 
 Tiny but powerful [pbrt-v4](https://pbrt.org/fileformat-v4) scene file loader written in C11, with an optional
-header-only C++20 wrapper (C++23 is used when available, also as a module: `import tinypbrt;`).
+header-only C++20 wrapper (C++23 and C++26 are used when available, also as a module: `import tinypbrt;`).
 
 tinypbrt parses `.pbrt` scene descriptions (cameras, film, samplers, integrators, shapes, materials, textures, lights,
 participating media, object instancing, animated transforms, `Include`/`Import`)
@@ -31,33 +39,242 @@ if (const auto scene = tpbrt::load_scene_from_file("scene.pbrt")) {
 }
 ```
 
-## Contents
+The documentation (generated from the headers with Doxygen) is at <https://maipa01.github.io/tinypbrt/> and the coverage
+report of the tests at <https://maipa01.github.io/tinypbrt/coverage/>.
 
-- [Features](#features)
-- [Requirements](#requirements)
-- [Adding tinypbrt to your project](#adding-tinypbrt-to-your-project)
-    - [CPM.cmake (recommended)](#cpmcmake-recommended)
-    - [FetchContent](#fetchcontent)
-    - [add_subdirectory](#add_subdirectory)
-    - [Installed package (find_package)](#installed-package-find_package)
-    - [Static or shared library](#static-or-shared-library)
-- [Quick start](#quick-start)
-- [Using the scene](#using-the-scene)
-- [Load options](#load-options)
-    - [Images](#images)
-    - [Texture images](#texture-images)
-    - [Custom allocator](#custom-allocator)
-- [Scene extensions](#scene-extensions)
-- [Error handling](#error-handling)
-- [C++ wrapper](#c-wrapper)
-- [CMake options](#cmake-options)
-- [Examples](#examples)
-- [Building and testing tinypbrt](#building-and-testing-tinypbrt)
-- [Benchmarks](#benchmarks)
-- [Coverage](#coverage)
-- [clang-tidy](#clang-tidy)
-- [Documentation](#documentation)
-- [License](#license)
+## Requirements
+
+- the C library: an ISO C11 compiler, it builds warning-free with `-Wall -Wextra -Wpedantic`; no runtime dependencies
+  (only the C standard library, `libm` is linked automatically where needed)
+- CMake 3.23 or newer (3.28 for the C++ module)
+- the C++ wrapper (optional, `TINYPBRT_BUILD_CPP_WRAPPER`): C++20, C++23 or C++26 and
+  [mstd](https://github.com/MAIPA01/mstd) 3.0.0 with [{fmt}](https://github.com/fmtlib/fmt) 12.1.0 (header-only for the
+  wrapper, downloaded with CPM and installed together with tinypbrt, or an installed mstd with
+  `TINYPBRT_MSTD_EXTERNAL`; an installed `tinypbrt_cpp` looks them up with `find_dependency(mstd)`)
+- the C++ module (optional, `import tinypbrt;`): CMake 3.28+ with Ninja or Visual Studio and Clang 17+ (with
+  `clang-scan-deps`), MSVC or GCC 15+ (in Release, GCC bug 108080)
+- image loading (optional, `TINYPBRT_ENABLE_LOAD_IMAGES`): stb_image (v2.34) and tinyexr (3.4.0), downloaded with CPM
+
+The oldest compilers of the C++ wrapper (every one is built and tested by CI in each standard, Debug and Release):
+
+| Compiler | C++20 | C++23 | C++26 |
+|:-----------|:-----:|:-----:|:-----:|
+| GCC | 11 | 11 | 14 |
+| Clang | 15 | 16 | 17 |
+| Apple Clang (Xcode) | 16 | 16 | 16 |
+| MSVC 19.44, toolset 14.44 (Visual Studio 2022 17.14) | ✓ | ✓ | ✓ |
+
+clang-cl has no version of its own: the oldest one is set by the STL of the installed Visual Studio. GCC 11 and 12 do not
+know `#pragma region` (`-Wunknown-pragmas`): add tinypbrt as `SYSTEM` (CMake 3.25+) or turn the warning off. C++26 is used
+only as far as the compiler implements it, the API is the same in every standard. The C library needs only C11, so it
+builds with older compilers too.
+
+## Options
+
+### Compilation defines options
+
+| Option | Default | Description |
+|:--|:--:|:--|
+| `TINYPBRT_DISABLE_ASSERT_ON_RELEASE` | `OFF` | turns the asserts of the C++ wrapper into `(void)0` in release builds (`NDEBUG`), define `TPBRT_DISABLE_ASSERT_ON_RELEASE` (component `no_assert_on_release` of the installed `tinypbrt_cpp`) |
+| `TINYPBRT_BUILD_SHARED` | `BUILD_SHARED_LIBS` | build tinypbrt as a shared library ([details](#static-or-shared-library)), `TPBRT_SHARED_LIBS` is defined for its users |
+| `TINYPBRT_BUILD_CPP_WRAPPER` | `ON` | provide the C++20 wrapper `tinypbrt::tinypbrt_cpp` ([details](#c-wrapper)) |
+| `TINYPBRT_ENABLE_LOAD_IMAGES` | `OFF` | read images with stb_image and tinyexr ([details](#images)) |
+
+### External libraries options
+
+| Option | Default | Description |
+|:--|:--:|:--|
+| `TINYPBRT_MSTD_EXTERNAL` | `OFF` | use an installed mstd (`find_package`, tested and compatible mstd version: 3.0.0) instead of CPM, it is not installed then |
+| `TINYPBRT_STB_IMAGE_EXTERNAL` | `OFF` | use `stb_image.h` of your project (`TINYPBRT_STB_IMAGE_INCLUDE_DIR`, tested and compatible version: 2.34) |
+| `TINYPBRT_TINYEXR_EXTERNAL` | `OFF` | link a tinyexr 3.x target of your project (`TINYPBRT_TINYEXR_TARGET`, optionally from `find_package(${TINYPBRT_TINYEXR_PACKAGE})`, tested and compatible tinyexr version: 3.4.0) |
+
+### Project developing options
+
+| Option | Default | Description |
+|:--|:--:|:--|
+| `TINYPBRT_BUILD_TESTS` | top-level only | build the GoogleTest suites, the C API test and the program without exceptions |
+| `TINYPBRT_BUILD_MODULES` | `OFF` | build the C++20 module `import tinypbrt;` (`tinypbrt::modules`, [details](#c-modules)) |
+| `TINYPBRT_BUILD_EXAMPLES` | top-level only | build the examples (tests with `TINYPBRT_BUILD_TESTS`) |
+| `TINYPBRT_BUILD_BENCHMARKS` | `OFF` | build `tinypbrt-benchmarks` ([details](#benchmarks)) |
+| `TINYPBRT_BUILD_COVERAGE` | `OFF` | LLVM coverage and the `coverage_report_tinypbrt-tests` target (Clang) |
+| `TINYPBRT_BUILD_FUZZERS` | `OFF` | build the libFuzzer target `fuzz_scene` (Clang) |
+| `TINYPBRT_ENABLE_SANITIZERS` | `OFF` | AddressSanitizer and UndefinedBehaviorSanitizer (GCC, Clang) |
+| `TINYPBRT_ENABLE_THREAD_SANITIZER` | `OFF` | ThreadSanitizer (GCC, Clang), not together with `TINYPBRT_ENABLE_SANITIZERS` |
+| `TINYPBRT_BUILD_DOCUMENTATION` | `OFF` | the `tinypbrt_docs` target (Doxygen) |
+| `TINYPBRT_ENABLE_CLANG_TIDY` | `OFF` | run clang-tidy while building the C++ code (`TINYPBRT_CLANG_TIDY_WARNINGS_AS_ERRORS`, `ON`) |
+| `TINYPBRT_ENABLE_CLANG_FORMAT` | top-level only | the `tinypbrt_format` and `tinypbrt_format_check` targets |
+| `TINYPBRT_INSTALL` | top-level only | generate install rules |
+| `TINYPBRT_INSTALL_TEST` | `OFF` | build the tests and examples against an installed tinypbrt (`CMAKE_PREFIX_PATH`) |
+| `TINYPBRT_SYNC_VERSION` | top-level only | write the version of `project()` into this README and `examples/cpm_project` when configuring |
+
+Warnings, sanitizers and coverage are set by the `tinypbrt_warnings` target of this project, only when tinypbrt is the
+top-level project: they are never added to your targets. Link-time optimization and static linking are left to your
+project (e.g. `CMAKE_INTERPROCEDURAL_OPTIMIZATION`).
+
+## Installation
+
+The CMake target is **`tinypbrt::tinypbrt`** for C and **`tinypbrt::tinypbrt_cpp`** for the C++20 wrapper (it links the C
+library for you; disable it with `TINYPBRT_BUILD_CPP_WRAPPER=OFF`). Tests and examples are built only when tinypbrt is the
+top-level project, so adding it as a dependency builds just the library.
+
+### As subproject (CPM, FetchContent, add_subdirectory)
+
+#### CPM.cmake (recommended)
+
+[CPM.cmake](https://github.com/cpm-cmake/CPM.cmake) downloads and caches the dependency for you.
+
+```cmake
+cmake_minimum_required(VERSION 3.23)
+project(my_renderer LANGUAGES C)
+
+# https://github.com/cpm-cmake/CPM.cmake#adding-cpm
+include(cmake/CPM.cmake)
+
+CPMAddPackage("gh:MAIPA01/tinypbrt@v3.0.0")
+
+add_executable(my_renderer main.c)
+target_link_libraries(my_renderer PRIVATE tinypbrt::tinypbrt)
+
+# or, for C++20:
+# add_executable(my_renderer main.cpp)
+# target_link_libraries(my_renderer PRIVATE tinypbrt::tinypbrt_cpp)
+```
+
+`gh:MAIPA01/tinypbrt@v3.0.0` fetches the git tag `v3.0.0`. To follow a branch or pin a commit, or to pass options, use
+the long form:
+
+```cmake
+CPMAddPackage(
+        NAME tinypbrt
+        GITHUB_REPOSITORY MAIPA01/tinypbrt
+        GIT_TAG main            # branch, tag or commit hash
+        OPTIONS
+        "TINYPBRT_BUILD_SHARED ON"         # optional: build tinypbrt as a .dll/.so (default: static)
+        "TINYPBRT_ENABLE_LOAD_IMAGES ON"   # optional: read images with stb_image and tinyexr (default: off)
+)
+```
+
+If your project does not use CPM yet, the smallest setup is to download `CPM.cmake` at configure time:
+
+```cmake
+set(CPM_DOWNLOAD_LOCATION "${CMAKE_BINARY_DIR}/cmake/CPM.cmake")
+if (NOT EXISTS ${CPM_DOWNLOAD_LOCATION})
+    file(DOWNLOAD https://github.com/cpm-cmake/CPM.cmake/releases/latest/download/CPM.cmake ${CPM_DOWNLOAD_LOCATION})
+endif ()
+include(${CPM_DOWNLOAD_LOCATION})
+```
+
+Set the `CPM_SOURCE_CACHE` environment variable (for example to `~/.cache/CPM`) to share downloaded packages between
+projects.
+
+#### FetchContent
+
+```cmake
+include(FetchContent)
+FetchContent_Declare(tinypbrt
+        GIT_REPOSITORY https://github.com/MAIPA01/tinypbrt.git
+        GIT_TAG v3.0.0
+)
+FetchContent_MakeAvailable(tinypbrt)
+
+target_link_libraries(my_renderer PRIVATE tinypbrt::tinypbrt)
+```
+
+#### add_subdirectory
+
+```cmake
+add_subdirectory(external/tinypbrt)
+target_link_libraries(my_renderer PRIVATE tinypbrt::tinypbrt)
+```
+
+### Installed package (find_package)
+
+```sh
+cmake -S tinypbrt -B build -DCMAKE_BUILD_TYPE=Release -DTINYPBRT_BUILD_TESTS=OFF
+cmake --build build
+cmake --install build --prefix /opt/tinypbrt
+```
+
+```cmake
+find_package(tinypbrt 3.0 REQUIRED CONFIG)   # -DCMAKE_PREFIX_PATH=/opt/tinypbrt
+target_link_libraries(my_renderer PRIVATE tinypbrt::tinypbrt)
+
+# C++ wrapper (finds tinypbrt and mstd by itself)
+find_package(tinypbrt_cpp 3.0 REQUIRED CONFIG)
+target_link_libraries(my_cpp_renderer PRIVATE tinypbrt::tinypbrt_cpp)
+
+# import tinypbrt; (the installed interface is compiled in this project: CMake 3.28+, Ninja or Visual Studio)
+find_package(tinypbrt_cpp 3.0 REQUIRED CONFIG COMPONENTS modules)
+target_link_libraries(my_module_renderer PRIVATE tinypbrt::modules)
+```
+
+Only the C library is compiled and installed as a library: the C++ wrapper is header-only and the interface of its
+module (`include/tinypbrt/module/tinypbrt.mpp`) is installed like a header, the `modules` component compiles it in your
+project. mstd and fmt (dependencies of the wrapper) downloaded by CMake are installed together with tinypbrt, like fmt
+with mstd. With `TINYPBRT_MSTD_EXTERNAL=ON` tinypbrt uses an installed mstd (`find_package`, e.g.
+`-DCMAKE_PREFIX_PATH=/opt/mstd`) and does not install it - the packages of releases are built like that, so install
+mstd (it installs fmt) next to them:
+
+```sh
+git clone --branch v3.0.0 https://github.com/MAIPA01/mstd.git
+cmake -S mstd -B mstd/build -DCMAKE_BUILD_TYPE=Release -DMSTD_BUILD_TESTS=OFF -DMSTD_INSTALL=ON
+cmake --build mstd/build && cmake --install mstd/build --prefix /opt/mstd
+```
+
+### Components
+
+`find_package(tinypbrt_cpp X.Y REQUIRED CONFIG COMPONENTS ...)` of an installed tinypbrt:
+
+| Component | Target | Description |
+|:--|:--|:--|
+| `no_assert_on_release` | `tinypbrt::no_assert_on_release` | defines `TPBRT_DISABLE_ASSERT_ON_RELEASE` (link it with `tinypbrt::tinypbrt_cpp`) |
+| `modules` | `tinypbrt::modules` | `import tinypbrt;` from the installed interface (CMake 3.28+, Ninja or Visual Studio) |
+
+The package `tinypbrt` (the C library) has no components.
+
+### Static or shared library
+
+tinypbrt is a static library by default. Set `TINYPBRT_BUILD_SHARED=ON` (or the global
+`BUILD_SHARED_LIBS=ON`) to build `tinypbrt.dll` / `libtinypbrt.so` / `libtinypbrt.dylib` instead. Nothing changes in
+your code: linking `tinypbrt::tinypbrt` adds the `TPBRT_SHARED_LIBS` definition for you, and the public functions are
+declared with `TPBRT_API`:
+
+|                                        | building tinypbrt                        | using tinypbrt          |
+|----------------------------------------|------------------------------------------|-------------------------|
+| Windows (MSVC, clang-cl, Clang, MinGW) | `__declspec(dllexport)`                  | `__declspec(dllimport)` |
+| Linux / macOS (GCC, Clang)             | `__attribute__((visibility("default")))` | same                    |
+| static library                         | *(empty)*                                | *(empty)*               |
+
+Only the public API (`tpbrt_scene_load_*`, `tpbrt_scene_free`, `tpbrt_get_*`) is exported; everything else is hidden. On
+Windows the DLL has to be found at run time - for example copy it next to your executable:
+
+```cmake
+if (WIN32)
+    add_custom_command(TARGET my_renderer POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_RUNTIME_DLLS:my_renderer> $<TARGET_FILE_DIR:my_renderer>
+            COMMAND_EXPAND_LISTS)
+endif ()
+```
+
+If you build tinypbrt without CMake, define `TPBRT_SHARED_LIBS` everywhere and `TPBRT_EXPORTS`
+only while compiling the library.
+
+## C++ modules
+
+With `TINYPBRT_BUILD_MODULES=ON` (or `find_package(tinypbrt_cpp COMPONENTS modules)` of an installed tinypbrt) the
+wrapper is also a C++20 module: link `tinypbrt::modules` and `import tinypbrt;`. The module exports namespace `tpbrt`
+and the mstd types of its API (`mstd::vec`, `mstd::uvec2`, `mstd::flags`); the C API and the macros (`tpbrt_assert`,
+`TPBRT_*`, for example `TPBRT_VERSION` of `<tinypbrt/detail/version.h>`) come from the headers: include them next to the
+import. `src/module/tinypbrt.mpp` is generated by `tools/modules/generate_module.py` (CI checks that it is up to date).
+
+```cpp
+import tinypbrt;
+
+int main() {
+	const auto scene = tpbrt::load_scene_from_memory("WorldBegin\nShape \"sphere\"\n");
+	return scene && scene->shapes().size() == 1u ? 0 : 1;
+}
+```
 
 ## Features
 
@@ -89,7 +306,7 @@ if (const auto scene = tpbrt::load_scene_from_file("scene.pbrt")) {
 - **Custom allocator** per scene, thread safe: every byte of the scene and of the loading goes through it
 - **C++20 wrapper** (`tinypbrt::tinypbrt_cpp`, header-only): RAII scene, zero-copy views, `std::variant` for every
   tagged union, ranges-compatible lists and `tpbrt::expected<T>` instead of output parameters - with the same performance
-  as the C API; C++20 and C++23, also as a C++20 module (`import tinypbrt;`, `TINYPBRT_BUILD_MODULES`)
+  as the C API; C++20, C++23 and C++26, also as a C++20 module (`import tinypbrt;`, `TINYPBRT_BUILD_MODULES`)
 
 | Category     | Supported types                                                                                                                                                         |
 |--------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -105,222 +322,7 @@ if (const auto scene = tpbrt::load_scene_from_file("scene.pbrt")) {
 | Lights       | `point`, `spot`, `distant`, `infinite`, `goniometric`, `projection`, area `diffuse`                                                                                     |
 | Media        | `homogeneous`, `uniformgrid`, `rgbgrid`, `cloud`, `nanovdb`                                                                                                             |
 
-## Requirements
-
-- an ISO C11 compiler: the library builds warning-free with `-Wpedantic` (tested with GCC 13 and Clang 18; the Windows
-  presets use Clang)
-- CMake 3.30 or newer
-- no runtime dependencies (only the C standard library; `libm` is linked automatically where needed)
-- for the optional C++ wrapper: a C++20 or newer compiler (CI: GCC 14, Clang 18, Apple Clang, MSVC and clang-cl in
-  C++20 and C++23) and
-  [mstd](https://github.com/MAIPA01/mstd) 3.0.0 with [{fmt}](https://github.com/fmtlib/fmt) 12.1.0 (header-only for the
-  wrapper, downloaded with CPM and installed together with tinypbrt, or an installed mstd with
-  `TINYPBRT_MSTD_EXTERNAL`; an installed `tinypbrt_cpp` looks them up with `find_dependency(mstd)`)
-- for the C++ module (`import tinypbrt;`, optional): CMake 3.28+ with Ninja or Visual Studio and Clang 17+ (with
-  `clang-scan-deps`), MSVC 19.34+ or GCC 15+
-
-## Adding tinypbrt to your project
-
-The CMake target is **`tinypbrt::tinypbrt`** for C and **`tinypbrt::tinypbrt_cpp`** for the C++20 wrapper (it links the C
-library for you; disable it with `TINYPBRT_BUILD_CPP_WRAPPER=OFF`). Tests, benchmarks, documentation and examples are
-built only when tinypbrt is the top-level project, so adding it as a dependency builds just the library.
-
-### CPM.cmake (recommended)
-
-[CPM.cmake](https://github.com/cpm-cmake/CPM.cmake) downloads and caches the dependency for you.
-
-```cmake
-cmake_minimum_required(VERSION 3.30)
-project(my_renderer LANGUAGES C)
-
-# https://github.com/cpm-cmake/CPM.cmake#adding-cpm
-include(cmake/CPM.cmake)
-
-CPMAddPackage("gh:MAIPA01/tinypbrt@v2.1.0")
-
-add_executable(my_renderer main.c)
-target_link_libraries(my_renderer PRIVATE tinypbrt::tinypbrt)
-
-# or, for C++20:
-# add_executable(my_renderer main.cpp)
-# target_link_libraries(my_renderer PRIVATE tinypbrt::tinypbrt_cpp)
-```
-
-`gh:MAIPA01/tinypbrt@v2.1.0` fetches the git tag `v2.1.0`. To follow a branch or pin a commit, or to pass options, use
-the long form:
-
-```cmake
-CPMAddPackage(
-        NAME tinypbrt
-        GITHUB_REPOSITORY MAIPA01/tinypbrt
-        GIT_TAG main            # branch, tag or commit hash
-        OPTIONS
-        "TINYPBRT_BUILD_SHARED ON"         # optional: build tinypbrt as a .dll/.so (default: static)
-        "TINYPBRT_ENABLE_LOAD_IMAGES ON"   # optional: read images with stb_image and tinyexr (default: off)
-)
-```
-
-If your project does not use CPM yet, the smallest setup is to download `CPM.cmake` at configure time:
-
-```cmake
-set(CPM_DOWNLOAD_LOCATION "${CMAKE_BINARY_DIR}/cmake/CPM.cmake")
-if (NOT EXISTS ${CPM_DOWNLOAD_LOCATION})
-    file(DOWNLOAD https://github.com/cpm-cmake/CPM.cmake/releases/latest/download/CPM.cmake ${CPM_DOWNLOAD_LOCATION})
-endif ()
-include(${CPM_DOWNLOAD_LOCATION})
-```
-
-Set the `CPM_SOURCE_CACHE` environment variable (for example to `~/.cache/CPM`) to share downloaded packages between
-projects.
-
-### FetchContent
-
-```cmake
-include(FetchContent)
-FetchContent_Declare(tinypbrt
-        GIT_REPOSITORY https://github.com/MAIPA01/tinypbrt.git
-        GIT_TAG v2.1.0
-)
-FetchContent_MakeAvailable(tinypbrt)
-
-target_link_libraries(my_renderer PRIVATE tinypbrt::tinypbrt)
-```
-
-### add_subdirectory
-
-```cmake
-add_subdirectory(external/tinypbrt)
-target_link_libraries(my_renderer PRIVATE tinypbrt::tinypbrt)
-```
-
-### Installed package (find_package)
-
-```sh
-cmake -S tinypbrt -B build -DCMAKE_BUILD_TYPE=Release -DTINYPBRT_BUILD_TESTS=OFF
-cmake --build build
-cmake --install build --prefix /opt/tinypbrt
-```
-
-```cmake
-find_package(tinypbrt 2.1 REQUIRED CONFIG)   # -DCMAKE_PREFIX_PATH=/opt/tinypbrt
-target_link_libraries(my_renderer PRIVATE tinypbrt::tinypbrt)
-
-# C++ wrapper (finds tinypbrt and mstd by itself)
-find_package(tinypbrt_cpp 2.1 REQUIRED CONFIG)
-target_link_libraries(my_cpp_renderer PRIVATE tinypbrt::tinypbrt_cpp)
-
-# import tinypbrt; (the installed interface is compiled in this project: CMake 3.28+, Ninja or Visual Studio)
-find_package(tinypbrt_cpp 2.1 REQUIRED CONFIG COMPONENTS modules)
-target_link_libraries(my_module_renderer PRIVATE tinypbrt::modules)
-```
-
-Only the C library is compiled and installed as a library: the C++ wrapper is header-only and the interface of its
-module (`include/tinypbrt/modules/tinypbrt.mpp`) is installed like a header, the `modules` component compiles it in your
-project. mstd and fmt (dependencies of the wrapper) downloaded by CMake are installed together with tinypbrt, like fmt
-with mstd. With `TINYPBRT_MSTD_EXTERNAL=ON` tinypbrt uses an installed mstd (`find_package`, e.g.
-`-DCMAKE_PREFIX_PATH=/opt/mstd`) and does not install it - the packages of releases are built like that, so install
-mstd (it installs fmt) next to them:
-
-```sh
-git clone --branch v3.0.0 https://github.com/MAIPA01/mstd.git
-cmake -S mstd -B mstd/build -DCMAKE_BUILD_TYPE=Release -DMSTD_BUILD_TESTS=OFF -DMSTD_INSTALL=ON
-cmake --build mstd/build && cmake --install mstd/build --prefix /opt/mstd
-```
-
-### Static or shared library
-
-tinypbrt is a static library by default. Set `TINYPBRT_BUILD_SHARED=ON` (or the global
-`BUILD_SHARED_LIBS=ON`) to build `tinypbrt.dll` / `libtinypbrt.so` / `libtinypbrt.dylib` instead. Nothing changes in
-your code: linking `tinypbrt::tinypbrt` adds the `TPBRT_SHARED_LIBS` definition for you, and the public functions are
-declared with `TPBRT_API`:
-
-|                                        | building tinypbrt                        | using tinypbrt          |
-|----------------------------------------|------------------------------------------|-------------------------|
-| Windows (MSVC, clang-cl, Clang, MinGW) | `__declspec(dllexport)`                  | `__declspec(dllimport)` |
-| Linux / macOS (GCC, Clang)             | `__attribute__((visibility("default")))` | same                    |
-| static library                         | *(empty)*                                | *(empty)*               |
-
-Only the public API (`tpbrt_scene_load_*`, `tpbrt_scene_free`, `tpbrt_get_*`) is exported; everything else is hidden. On
-Windows the DLL has to be found at run time - for example copy it next to your executable:
-
-```cmake
-if (WIN32)
-    add_custom_command(TARGET my_renderer POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_RUNTIME_DLLS:my_renderer> $<TARGET_FILE_DIR:my_renderer>
-            COMMAND_EXPAND_LISTS)
-endif ()
-```
-
-If you build tinypbrt without CMake, define `TPBRT_SHARED_LIBS` everywhere and `TPBRT_EXPORTS`
-only while compiling the library.
-
-## Quick start
-
-```c
-#include <stdio.h>
-
-#include <tinypbrt/tinypbrt.h>
-
-int main(int argc, char** argv) {
-	if (argc < 2) {
-		fprintf(stderr, "usage: %s scene.pbrt\n", argv[0]);
-		return 1;
-	}
-
-	tpbrt_scene_t scene;
-	const tpbrt_result_t res = tpbrt_scene_load_from_file(argv[1], &scene);
-	if (res != TPBRT_SUCCESS) {
-		char message[128];
-		tpbrt_get_result_message(res, message, sizeof(message));
-		fprintf(stderr, "failed to load %s: %s (%d)\n", argv[1], message, (int)res);
-		return 1; // on error the scene is already freed
-	}
-
-	printf("film:   %ux%u -> %.*s\n", scene.film.x_resolution, scene.film.y_resolution, (int)scene.film.file_name.size,
-	  scene.film.file_name.data);
-	printf("shapes: %zu, lights: %zu, materials: %zu, textures: %zu\n", scene.shapes.count,
-	  scene.lights.lights_sources.count, scene.materials.count, scene.textures.count);
-
-	for (size_t i = 0; i < scene.shapes.count; ++i) {
-		const tpbrt_shape_t* shape = &scene.shapes.shapes[i];
-
-		// object -> world matrix (row-major: m[row * 4 + column])
-		const tpbrt_mat4_t* object_to_world = NULL;
-		tpbrt_get_transform(&scene.transforms, shape->transform.start_transform, &object_to_world);
-
-		const tpbrt_material_t* material = NULL;
-		tpbrt_get_material_by_handle(&scene.materials, shape->material, &material);
-
-		if (shape->type == TPBRT_SHAPE_TYPE_SPHERE) {
-			printf("sphere r=%g at (%g %g %g)\n", shape->as.sphere.radius, object_to_world->m[3], object_to_world->m[7],
-			  object_to_world->m[11]);
-		}
-		else if (shape->type == TPBRT_SHAPE_TYPE_TRIANGLE_MESH) {
-			printf("triangle mesh: %zu vertices, %zu triangles\n", shape->as.triangle_mesh.p.count,
-			  shape->as.triangle_mesh.indices.count / 3);
-		}
-		(void)material;
-	}
-
-	tpbrt_scene_free(&scene);
-	return 0;
-}
-```
-
-Scenes can also be parsed from memory. The second argument is the directory used to resolve
-`Include`/`Import` paths:
-
-```c
-const char* source =
-    "Camera \"perspective\" \"float fov\" 45\n"
-    "WorldBegin\n"
-    "Include \"geometry.pbrt\"\n";
-
-tpbrt_scene_t scene;
-tpbrt_result_t res = tpbrt_scene_load_from_memory(source, "assets/scenes", &scene);
-```
-
-## Using the scene
+### Using the scene
 
 Everything you get back lives in `tpbrt_scene_t` and is owned by it: call `tpbrt_scene_free`
 once you are done (and only after a successful load).
@@ -359,7 +361,7 @@ Things worth knowing:
 - **External files** (PLY meshes, images, spectra, NanoVDB grids, lens files) are not opened; their paths are stored as
   written in the scene file. Images and spectrum files can be read with [load options](#load-options).
 
-## Load options
+### Load options
 
 `tpbrt_scene_load_from_file_ex` and `tpbrt_scene_load_from_memory_ex` take `tpbrt_load_options_t` (`TPBRT_NULL` = the
 same as the functions without `_ex`). They prepare the scene for simpler renderers and tools:
@@ -407,7 +409,7 @@ built without fails with `TPBRT_ERROR_FEATURE_DISABLED` (`tpbrt_supported_load_o
 build). New fields are only appended to the structure and `size` tells the library which fields the caller knows, so a
 program built against an older header keeps working with a newer shared library.
 
-### Images
+#### Images
 
 With `-DTINYPBRT_ENABLE_LOAD_IMAGES=ON` (off by default) `LOAD_IMAGES` reads every image the scene refers to:
 
@@ -459,7 +461,7 @@ it never clashes with another copy in your program. The functions of tinyexr hav
 tinypbrt with the built-in tinyexr cannot be linked into a program that has its own tinyexr 3.x - use
 `TINYPBRT_TINYEXR_EXTERNAL=ON` then (a shared tinypbrt keeps them hidden).
 
-### Texture images
+#### Texture images
 
 `APPLY_IMAGE_TEXTURE_PARAMS` and `GENERATE_TEXTURE_IMAGES` give every texture they can an image with what pbrt-v4
 evaluates for it at the (u, v) of a surface: `tpbrt_scene_texture_images_t::textures[i]` is the image of
@@ -502,7 +504,7 @@ options.texture_image_resolution = resolution;
 Resolutions are limited to `TPBRT_TEXTURE_IMAGE_MAX_SIZE` (16384) per side: larger option values are
 `TPBRT_ERROR_INVALID_LOAD_OPTIONS`, larger callback results are clamped.
 
-### Custom allocator
+#### Custom allocator
 
 `options.allocator` points to a `tpbrt_allocator_t` (`<tinypbrt/detail/allocator.h>`) used for every allocation of the scene and of the loading itself
 (the file contents, temporary lists, images). The scene keeps a copy of it and `tpbrt_scene_free` gives every block
@@ -525,7 +527,7 @@ with its own allocator at the same time. Every block remembers its allocator in 
 depend on the thread or on `scene.internal`: a scene can be moved (copied as a structure) and freed anywhere, and a freed
 scene is zeroed, so freeing it twice is harmless.
 
-### Right-handed scenes
+#### Right-handed scenes
 
 pbrt-v4 is left-handed: its camera looks along +z with x to the right. `CONVERT_TO_RHS` mirrors the whole world
 (`x -> -x`, `S = diag(-1, 1, 1)`) together with the camera, so the rendered image does not change:
@@ -539,7 +541,7 @@ pbrt-v4 is left-handed: its camera looks along +z with x to the right. `CONVERT_
   read) gets `S * M`; such a transform swaps handedness, which pbrt-v4 and `BAKE_TRANSFORMS` handle. Texture space stays
   as it is, so 3D textures, texture mappings and direction mix give the same values at the mirrored points.
 
-### Spectral data
+#### Spectral data
 
 `RESOLVE_BUILTIN_SPECTRA` and `CONVERT_SPECTRA_TO_RGB` use the spectral data of pbrt-v4 (CIE 1931 color matching
 functions, standard illuminants, metals, glasses and the RGB color spaces), stored exactly as pbrt-v4 builds it at
@@ -555,7 +557,7 @@ The data comes from [pbrt-v4](https://github.com/mmp/pbrt-v4) under the Apache L
 `src/src/tinypbrt/detail/spectrum_data.c` by `tools/generate_spectrum_data.py`. See
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-## Scene extensions
+### Scene extensions
 
 Data added after 2.0 does not change `tpbrt_scene_t`: it hangs on `scene.extensions`, a chain of structures that all
 start with `tpbrt_scene_extension_t { type, size, next }` (like `pNext` in Vulkan). Look for the ones you know with
@@ -568,7 +570,7 @@ tells if the library that wrote one knows a field. They are owned by the scene a
 | `TPBRT_SCENE_EXTENSION_TYPE_IMAGES`         | `tpbrt_scene_images_t`         | `LOAD_IMAGES` ([details](#images))                                                   |
 | `TPBRT_SCENE_EXTENSION_TYPE_TEXTURE_IMAGES` | `tpbrt_scene_texture_images_t` | `APPLY_IMAGE_TEXTURE_PARAMS`, `GENERATE_TEXTURE_IMAGES` ([details](#texture-images)) |
 
-## Error handling
+### Error handling
 
 All functions return `tpbrt_result_t`: `TPBRT_SUCCESS` (0) or one of the `TPBRT_ERROR_*` codes, like `VkResult` of
 Vulkan. Loading stops at the first error and frees everything that was allocated, so a failed `tpbrt_scene_load_*`
@@ -586,19 +588,17 @@ independently of the C locale, and a token must be a complete number (`1.5abc` o
 `integer` written as `2.0` is an error). Redefining a named material, medium, object or a texture of the same type is an
 error (`TPBRT_ERROR_DUPLICATE_*`), like in pbrt-v4; `float` and `spectrum` textures have separate namespaces.
 
-## C++ wrapper
+### C++ wrapper
 
 `#include <tinypbrt/tinypbrt.hpp>` and link `tinypbrt::tinypbrt_cpp` (C++20). The wrapper is header-only and adds no
 copies: every type is a small view over the C structure, so it is as fast as the C API (see
 [Benchmarks](#benchmarks)).
 
-The standard is detected like in mstd: C++20 is the minimum and a newer one (C++23) is used automatically when your
-target is compiled with it (`__cplusplus`, `_MSVC_LANG`; e.g. `if consteval`), the API is the same in every standard.
-With `TINYPBRT_BUILD_MODULES=ON` (or `find_package(tinypbrt_cpp COMPONENTS modules)` of an installed tinypbrt) the
-wrapper is also a C++20 module: link `tinypbrt::modules` and `import tinypbrt;`.
-The module exports namespace `tpbrt` and the mstd types of its API (`mstd::vec`, `mstd::uvec2`, `mstd::flags`); the C API
-and the macros (`tpbrt_assert`, `TPBRT_*`) come from the headers. `src/module/tinypbrt.mpp` is generated by
-`tools/modules/generate_module.py` (CI checks that it is up to date).
+The standard is detected like in mstd: C++20 is the minimum and a newer one (C++23, C++26) is used automatically when your
+target is compiled with it (`__cplusplus`, `_MSVC_LANG`), the API is the same in every standard. Every enum has
+`MinNum` and `MaxNum` (its lowest and highest value) and `tpbrt::to_string`, so `mstd::enum_range` goes over its values:
+`for (const auto type : mstd::enum_range<tpbrt::shape_type>)`.
+The wrapper is also a C++20 module ([C++ modules](#c-modules)).
 
 ```cpp
 #include <tinypbrt/tinypbrt.hpp>
@@ -706,49 +706,199 @@ Things worth knowing:
   auto d = tpbrt::load_scene_from_file("scene.pbrt", options);
   ```
 
-- **Asserts.** Mistakes of the program (an index out of range in `operator[]`, invalid load options) stop it with a
-  message from `tpbrt_assert` (an assert of [mstd](https://github.com/MAIPA01/mstd)); in a constant expression they are
-  compile errors. With `TINYPBRT_DISABLE_ASSERT_ON_RELEASE` they are removed from release builds (`NDEBUG`). The C
+- **Asserts.** Mistakes of the program (an index out of range in `operator[]`, invalid load options) write a message
+  to stderr with `tpbrt_assert` (an assert of [mstd](https://github.com/MAIPA01/mstd)) and stop debug builds; in a
+  constant expression they are compile errors. With `TINYPBRT_DISABLE_ASSERT_ON_RELEASE` they are removed from release builds (`NDEBUG`). The C
   library has no asserts: everything it checks comes from files or the caller and is returned as a `tpbrt_result_t`.
 
-## CMake options
+## Usage examples
 
-| Option                               | Default             | Description                                                                            |
-|--------------------------------------|---------------------|----------------------------------------------------------------------------------------|
-| `TINYPBRT_BUILD_SHARED`              | `BUILD_SHARED_LIBS` | build tinypbrt as a shared library ([details](#static-or-shared-library))              |
-| `TINYPBRT_BUILD_CPP_WRAPPER`         | `ON`                | provide the C++20 wrapper `tinypbrt::tinypbrt_cpp` ([details](#c-wrapper))             |
-| `TINYPBRT_BUILD_MODULES`             | `OFF`               | build the C++20 module `import tinypbrt;` (`tinypbrt::modules`, [details](#c-wrapper)) |
-| `TINYPBRT_MSTD_EXTERNAL`             | `OFF`               | use an installed mstd (`find_package`) instead of CPM, it is not installed then        |
-| `TINYPBRT_DISABLE_ASSERT_ON_RELEASE` | `OFF`               | remove the asserts of the C++ wrapper from release builds (`NDEBUG`)                   |
-| `BUILD_SHARED_LIBS`                  | `OFF`               | CMake's global default for all libraries (also GoogleTest in this repository)          |
-| `TINYPBRT_BUILD_TESTS`               | top-level only      | build the GoogleTest suites (C library and C++ wrapper) and the C API test             |
-| `TINYPBRT_BUILD_BENCHMARKS`           | top-level only      | build benchmarks (C and C++)                                                           |
-| `TINYPBRT_BUILD_EXAMPLES`            | top-level only      | build examples                                                                         |
-| `TINYPBRT_BUILD_DOCUMENTATION`       | top-level only      | Doxygen documentation: `docs` target ([details](#documentation))                       |
-| `TINYPBRT_BUILD_COVERAGE`            | top-level only      | LLVM coverage instrumentation and the `coverage` target (Clang) ([details](#coverage)) |
-| `TINYPBRT_ENABLE_CLANG_TIDY`         | top-level only      | `tinypbrt_clang_tidy_*` targets ([details](#clang-tidy))                               |
-| `TINYPBRT_WARNINGS_AS_ERRORS`        | top-level only      | treat compiler warnings as errors when building tinypbrt                               |
-| `TINYPBRT_ENABLE_PEDANTIC`           | `ON`                | build tinypbrt with `-Wpedantic` (GCC/Clang): only ISO C11, no compiler extensions     |
-| `TINYPBRT_ENABLE_SANITIZERS`         | `OFF`               | build the library and tests with sanitizers                                            |
-| `TINYPBRT_SANITIZERS`                | `address;undefined` | sanitizers to use (`address`, `undefined`, `leak`, `memory`, `thread`)                 |
-| `TINYPBRT_INSTALL`                   | top-level only      | generate install rules                                                                 |
-| `TINYPBRT_SYNC_VERSION`              | top-level only      | write the version into README.md and `examples/cpm_project` ([details](#versioning))   |
-| `TINYPBRT_ENABLE_LOAD_IMAGES`        | `OFF`               | build image loading with stb_image and tinyexr ([details](#images))                    |
-| `TINYPBRT_STB_IMAGE_EXTERNAL`        | `OFF`               | use `stb_image.h` of your project (`TINYPBRT_STB_IMAGE_INCLUDE_DIR`) instead of CPM    |
-| `TINYPBRT_TINYEXR_EXTERNAL`          | `OFF`               | link a tinyexr 3.x target of your project (`TINYPBRT_TINYEXR_TARGET`) instead of CPM   |
+### Quick start
 
-Compiler warnings and optimization flags used to build tinypbrt are private to the library: they are not added to your
-targets. Link-time optimization and static linking are left to your project (e.g. `CMAKE_INTERPROCEDURAL_OPTIMIZATION`).
+```c
+#include <stdio.h>
+
+#include <tinypbrt/tinypbrt.h>
+
+int main(int argc, char** argv) {
+	if (argc < 2) {
+		fprintf(stderr, "usage: %s scene.pbrt\n", argv[0]);
+		return 1;
+	}
+
+	tpbrt_scene_t scene;
+	const tpbrt_result_t res = tpbrt_scene_load_from_file(argv[1], &scene);
+	if (res != TPBRT_SUCCESS) {
+		char message[128];
+		tpbrt_get_result_message(res, message, sizeof(message));
+		fprintf(stderr, "failed to load %s: %s (%d)\n", argv[1], message, (int)res);
+		return 1; // on error the scene is already freed
+	}
+
+	printf("film:   %ux%u -> %.*s\n", scene.film.x_resolution, scene.film.y_resolution, (int)scene.film.file_name.size,
+	  scene.film.file_name.data);
+	printf("shapes: %zu, lights: %zu, materials: %zu, textures: %zu\n", scene.shapes.count,
+	  scene.lights.lights_sources.count, scene.materials.count, scene.textures.count);
+
+	for (size_t i = 0; i < scene.shapes.count; ++i) {
+		const tpbrt_shape_t* shape = &scene.shapes.shapes[i];
+
+		// object -> world matrix (row-major: m[row * 4 + column])
+		const tpbrt_mat4_t* object_to_world = NULL;
+		tpbrt_get_transform(&scene.transforms, shape->transform.start_transform, &object_to_world);
+
+		const tpbrt_material_t* material = NULL;
+		tpbrt_get_material_by_handle(&scene.materials, shape->material, &material);
+
+		if (shape->type == TPBRT_SHAPE_TYPE_SPHERE) {
+			printf("sphere r=%g at (%g %g %g)\n", shape->as.sphere.radius, object_to_world->m[3], object_to_world->m[7],
+			  object_to_world->m[11]);
+		}
+		else if (shape->type == TPBRT_SHAPE_TYPE_TRIANGLE_MESH) {
+			printf("triangle mesh: %zu vertices, %zu triangles\n", shape->as.triangle_mesh.p.count,
+			  shape->as.triangle_mesh.indices.count / 3);
+		}
+		(void)material;
+	}
+
+	tpbrt_scene_free(&scene);
+	return 0;
+}
+```
+
+Scenes can also be parsed from memory. The second argument is the directory used to resolve
+`Include`/`Import` paths:
+
+```c
+const char* source =
+    "Camera \"perspective\" \"float fov\" 45\n"
+    "WorldBegin\n"
+    "Include \"geometry.pbrt\"\n";
+
+tpbrt_scene_t scene;
+tpbrt_result_t res = tpbrt_scene_load_from_memory(source, "assets/scenes", &scene);
+```
+
+### Examples
+
+[`examples/`](examples) contains small C11 programs built on the public API (`-DTINYPBRT_BUILD_EXAMPLES=ON`, on by
+default when tinypbrt is the top-level project), together with two scenes in `examples/scenes`:
+
+| Example            | Shows                                                                                                     |
+|--------------------|-----------------------------------------------------------------------------------------------------------|
+| `quickstart`       | the program from [Quick start](#quick-start)                                                              |
+| `scene_info`       | camera, film, sampler, integrator, filter and accelerator settings; shapes, materials, textures and media |
+| `load_from_memory` | parsing from memory, `Include` relative to a working directory, error codes and messages                  |
+| `materials`        | shape → material → texture handles, inline values vs. texture references, lookup by name                  |
+| `lights`           | light sources in world space (`from`/`to` transformed by the light's CTM), area lights on shapes          |
+| `export_obj`       | converting meshes, spheres, cylinders, disks and object instances to a Wavefront OBJ file                 |
+
+The C++20 versions in [`examples/cpp`](examples/cpp) use the wrapper (built when `TINYPBRT_BUILD_CPP_WRAPPER=ON`). Every
+example is also a ctest test: the comment at the top of its source lists the lines it has to print (`// Output:`).
+
+| Example                           | Shows                                                                                    |
+|-----------------------------------|------------------------------------------------------------------------------------------|
+| `tinypbrt-cpp-example-quickstart` | RAII scene, `visit` with overloaded lambdas, handle lookups returning `tpbrt::expected`  |
+| `tinypbrt-cpp-example-scene_info` | settings via `tpbrt::to_string`, a generic visitor with `if constexpr`, lights, textures |
+| `tinypbrt-cpp-example-materials`  | `std::views::filter` / `std::ranges::count_if` on lists, lookup by name, texture handles |
+
+```sh
+./build/examples/tinypbrt-example-scene_info examples/scenes/forest.pbrt
+./build/examples/tinypbrt-example-export_obj examples/scenes/forest.pbrt forest.obj
+./build/examples/tinypbrt-cpp-example-materials examples/scenes/cornell_box.pbrt gold
+```
+
+[`examples/cpm_project`](examples/cpm_project) is a standalone CMake project that pulls tinypbrt with CPM, exactly as
+described above. Pass `-DCPM_tinypbrt_SOURCE=/path/to/tinypbrt` to build it against a local checkout.
+
+## Benchmarks
+
+`tinypbrt-benchmarks` (Google Benchmark, `-DTINYPBRT_BUILD_BENCHMARKS=ON`, preset `linux-clang-benchmarks`) loads
+generated scenes of growing size, each stressing a different part of the parser: many shapes with their own transforms,
+one large triangle mesh (number parsing), named materials and textures (name lookups), object instances, shared transforms
+(matrix deduplication), deeply nested attributes and a mixed scene. It also measures handle resolution and lookups by
+name on a loaded scene, and the cost of the C++ wrapper: every `BM_<what>_cpp*` benchmark has a twin `BM_<what>_c` doing
+the same work with the C API (loading, iterating shapes with `visit`/`as_xxx()`, iterating a 1M-vertex mesh, lookup by
+name). Use a Release build:
+
+```sh
+cmake --preset linux-clang-benchmarks
+cmake --build --preset linux-clang-benchmarks
+./build/linux-clang-benchmarks/benchmarks/tinypbrt-benchmarks
+./build/linux-clang-benchmarks/benchmarks/tinypbrt-benchmarks --benchmark_filter=triangle_mesh
+./build/linux-clang-benchmarks/benchmarks/tinypbrt-benchmarks my_scene.pbrt other.pbrt   # also time your own files
+./build/linux-clang-benchmarks/benchmarks/tinypbrt-benchmarks --benchmark_format=json > before.json
+```
+
+`bytes_per_second` is the parser throughput, `items_per_second` the number of scene elements (shapes, vertices,
+instances...) per second. Compare two JSON runs with
+[`tools/compare.py`](https://github.com/google/benchmark/blob/main/docs/tools.md) from Google Benchmark; on a shared or
+busy machine compare the medians of repetitions (`--benchmark_repetitions=10`) and the number of instructions
+(`valgrind --tool=callgrind`). CI runs them on every push and keeps the JSON as an artifact (shared runners are noisy).
+
+## Development
+
+```sh
+git clone https://github.com/MAIPA01/tinypbrt.git
+cd tinypbrt
+cmake --preset linux-gcc-debug-cpp20        # or linux-clang-*, x64-*, msvc-x64-*, macos-clang-* (cmake --list-presets)
+cmake --build --preset linux-gcc-debug-cpp20
+ctest --preset linux-gcc-debug-cpp20
+```
+
+The presets cover every supported standard (`cpp20`, `cpp23`, `cpp26`, Debug and Release) on Linux (GCC, Clang),
+Windows (Clang x64/x86, MSVC x64; MSVC C++26 through [`cmake/msvc_cxx26.cmake`](cmake/msvc_cxx26.cmake)) and macOS, and
+the checks: `linux-clang-modules`, `msvc-x64-modules`, `linux-gcc-shared`, `linux-clang-coverage`, `linux-clang-tidy`,
+`linux-gcc-sanitizers`, `linux-clang-sanitizers`, `linux-clang-thread-sanitizer`, `linux-clang-fuzzers`,
+`linux-clang-benchmarks` and `linux-docs`. `python3 tools/verify/verify.py` (`quick`) or `python3 tools/verify/verify.py
+full` runs the checks of CI locally on the same presets (logs in `build/verify/`).
+
+- **Tests.** `tinypbrt-tests` (GoogleTest) covers the parser, parameters, every directive and object type, error paths,
+  null arguments, running out of memory at any allocation and the allocators; `tinypbrt-c-api-tests` checks that the
+  public headers compile and work as strict C11; `tinypbrt-cpp-tests` tests the wrapper (every variant alternative, every
+  enum against the C parser, asserts, lookups, threads, that whole scenes read through the wrapper give the same values
+  as the C API); `tinypbrt-no-exceptions-test` builds the wrapper with `-fno-exceptions`; `tinypbrt-module-tests` uses
+  `import tinypbrt;`; the target `tinypbrt_header_check` compiles every public header on its own (C headers also as C).
+- **Format.** `cmake --build <build> --target tinypbrt_format` (or `tinypbrt_format_check`), clang-format 23.1.5.
+- **clang-tidy.** The `linux-clang-tidy` preset (`TINYPBRT_ENABLE_CLANG_TIDY=ON`, clang-tidy 23.1.6) checks the C++ code
+  while it is built, also `tinypbrt_header_check`: `cmake --build --preset linux-clang-tidy --target all tinypbrt_header_check`.
+  The C code keeps its own configuration ([`src/src/.clang-tidy`](src/src/.clang-tidy)).
+- **Coverage.** `cmake --build --preset linux-clang-coverage --target coverage_report_tinypbrt-tests` runs every test
+  and writes an HTML report with MC/DC to `build/linux-clang-coverage/coverage_report/index.html`;
+  `python3 tools/coverage/check_coverage.py build/linux-clang-coverage 95 95 90 --c-branches 80` checks the minimums of CI
+  (lines and functions of the library, branches of the C++ wrapper and of the C library, which checks every pointer also
+  in its internal functions).
+- **Install test.** `./install_test.sh` (or `install_test.bat`) installs tinypbrt into `dist` and builds the tests and
+  examples against it: `./install_test.sh -DTINYPBRT_BUILD_MODULES=ON -DTINYPBRT_ENABLE_LOAD_IMAGES=ON`.
+- **Sanitizers.** `linux-gcc-sanitizers`, `linux-clang-sanitizers` (AddressSanitizer, UndefinedBehaviorSanitizer) and
+  `linux-clang-thread-sanitizer` (with `TSAN_OPTIONS=halt_on_error=1`).
+- **Fuzzing.** `linux-clang-fuzzers` builds `fuzz_scene` (libFuzzer, the parser with random load options), also a short
+  ctest; run it longer with `./build/linux-clang-fuzzers/tests/fuzz_scene corpus -dict=tests/fuzz/fuzz_scene.dict
+  -max_total_time=120`.
+- **Benchmarks.** [Benchmarks](#benchmarks).
+- **Documentation.** `cmake --build --preset linux-docs --target tinypbrt_docs` runs Doxygen with the
+  [`Doxyfile`](Doxyfile) and writes `build/linux-docs/docs/html/index.html`; this README is the main page, more pages are
+  in [`docs/pages`](docs/pages). Every public entity is documented, CI fails on any warning. The documentation and the
+  coverage report of `main` are published on GitHub Pages by [`docs.yml`](.github/workflows/docs.yml) (in the settings
+  of the repository: *Pages → Source: GitHub Actions*).
+
+GitHub Actions ([`ci.yml`](.github/workflows/ci.yml)) check every push and pull request: clang-format, the version, Debug
+and Release builds with the tests on GCC, Clang, Apple Clang, MSVC and clang-cl in C++20, C++23 and C++26 (also the
+oldest compilers and a shared library), the newest GCC and Clang in C++26, the module, the installation, clang-tidy, the
+sanitizers, ThreadSanitizer, the fuzzer, the benchmarks, the coverage minimums and the documentation.
 
 ### Versioning
 
+
 `python3 tools/update_version.py vx.y.z` sets the version everywhere at once: `project(tinypbrt VERSION x.y.z ...)` in
-the main `CMakeLists.txt`, the version macros, this README (`@vx.y.z`, `GIT_TAG vx.y.z`, `find_package(tinypbrt x.y)`)
+the main `CMakeLists.txt`, the version macros and the date of the last update (`TPBRT_LAST_UPDATE_DATE`, `--keep-date`
+keeps it), `PROJECT_NUMBER` of the `Doxyfile`, this README (`@vx.y.z`, `GIT_TAG vx.y.z`, `find_package(tinypbrt x.y)`)
 and [`examples/cpm_project`](examples/cpm_project), and it adds a `## x.y.z` section to [`CHANGELOG.md`](CHANGELOG.md).
 The library (`VERSION`/`SOVERSION`), the installed package version files and the Doxygen documentation read
 `PROJECT_VERSION`. Configuring tinypbrt as the top-level project also writes the version of `project()` into the other
-files ([`cmake/version_sync.cmake`](cmake/version_sync.cmake), or `cmake --build build --target tinypbrt-sync-version`
-with `TINYPBRT_SYNC_VERSION=OFF`); the `tinypbrt-version-check` test fails when they are out of date. Push the matching
+files ([`cmake/version_sync.cmake`](cmake/version_sync.cmake), `TINYPBRT_SYNC_VERSION`); the `tinypbrt-version-check`
+test fails when they are out of date, and CI runs `tools/update_version.py <version> --keep-date`, which has to change
+nothing. Push the matching
 `vx.y.z` git tag when releasing, so the CPM and FetchContent snippets work.
 
 The version is also available in C and C++ code (`tinypbrt/detail/version.h`, included by every header of tinypbrt):
@@ -762,6 +912,7 @@ printf("tinypbrt %s (%d.%d.%d)\n", TPBRT_VERSION, TPBRT_VERSION_MAJOR, TPBRT_VER
 Macros are not exported by `import tinypbrt;`: include `<tinypbrt/detail/version.h>` next to the import.
 
 ### Releases
+
 
 A pushed `vx.y.z` tag publishes a GitHub release ([`.github/workflows/release.yml`](.github/workflows/release.yml)):
 
@@ -780,186 +931,9 @@ Windows; Apple Clang has no `clang-scan-deps` for modules); point `CMAKE_PREFIX_
 mstd to use it. The packages are built by [`.github/workflows/package.yml`](.github/workflows/package.yml), which CI also
 runs for every pull request, so a tag only publishes packages that were already built and checked.
 
-## Examples
+## Changelog
 
-[`examples/`](examples) contains small C11 programs built on the public API (`-DTINYPBRT_BUILD_EXAMPLES=ON`, on by
-default when tinypbrt is the top-level project), together with two scenes in `examples/scenes`:
-
-| Example            | Shows                                                                                                     |
-|--------------------|-----------------------------------------------------------------------------------------------------------|
-| `quickstart`       | the program from [Quick start](#quick-start)                                                              |
-| `scene_info`       | camera, film, sampler, integrator, filter and accelerator settings; shapes, materials, textures and media |
-| `load_from_memory` | parsing from memory, `Include` relative to a working directory, error codes and messages                  |
-| `materials`        | shape → material → texture handles, inline values vs. texture references, lookup by name                  |
-| `lights`           | light sources in world space (`from`/`to` transformed by the light's CTM), area lights on shapes          |
-| `export_obj`       | converting meshes, spheres, cylinders, disks and object instances to a Wavefront OBJ file                 |
-
-The C++20 versions in [`examples/cpp`](examples/cpp) use the wrapper (built when `TINYPBRT_BUILD_CPP_WRAPPER=ON`):
-
-| Example                           | Shows                                                                                    |
-|-----------------------------------|------------------------------------------------------------------------------------------|
-| `tinypbrt-cpp-example-quickstart` | RAII scene, `visit` with overloaded lambdas, handle lookups returning `tpbrt::expected`  |
-| `tinypbrt-cpp-example-scene_info` | settings via `tpbrt::to_string`, a generic visitor with `if constexpr`, lights, textures |
-| `tinypbrt-cpp-example-materials`  | `std::views::filter` / `std::ranges::count_if` on lists, lookup by name, texture handles |
-
-```sh
-./build/examples/tinypbrt-example-scene_info examples/scenes/forest.pbrt
-./build/examples/tinypbrt-example-export_obj examples/scenes/forest.pbrt forest.obj
-./build/examples/tinypbrt-cpp-example-materials examples/scenes/cornell_box.pbrt gold
-```
-
-[`examples/cpm_project`](examples/cpm_project) is a standalone CMake project that pulls tinypbrt with CPM, exactly as
-described above. Pass `-DCPM_tinypbrt_SOURCE=/path/to/tinypbrt` to build it against a local checkout.
-
-## Building and testing tinypbrt
-
-```sh
-git clone https://github.com/MAIPA01/tinypbrt.git
-cd tinypbrt
-
-# Linux / macOS: Clang, Debug, AddressSanitizer + UndefinedBehaviorSanitizer + LeakSanitizer
-cmake --preset linux-debug-sanitizers
-cmake --build build/linux-debug-sanitizers
-ctest --preset linux-debug-sanitizers
-```
-
-On Windows (Clang + Ninja) use the `x64-debug-c11` preset, or `x64-debug-c11-sanitizers` for AddressSanitizer +
-UndefinedBehaviorSanitizer:
-
-```sh
-cmake --preset x64-debug-c11-sanitizers
-cmake --build build/x64-debug-c11-sanitizers
-ctest --preset x64-debug-c11-sanitizers
-```
-
-The shared-library build has its own presets: `linux-debug-shared-sanitizers` and
-`x64-debug-c11-shared` (the GoogleTest suite then links a static copy of the library, because it also tests internal
-functions; `tinypbrt-c-api-tests` runs against the DLL / `.so`).
-
-Without presets:
-
-```sh
-cmake -B build -DCMAKE_BUILD_TYPE=Debug -DTINYPBRT_ENABLE_SANITIZERS=ON
-cmake --build build
-ctest --test-dir build --output-on-failure
-```
-
-The test suite (`tinypbrt-tests`, GoogleTest, C++17) covers the parser, parameter handling, every directive and object
-type, error paths and memory safety under the sanitizers; `tinypbrt-c-api-tests`
-checks that the public headers compile and work as strict C11. `tinypbrt-cpp-tests` (GoogleTest, C++20) tests the
-wrapper: every variant alternative, `to_string` of every enum value against the C parser, lookups, `tpbrt::expected`,
-moves of `tpbrt::scene`, and that whole example scenes read through the wrapper give the same values as the C API. The
-`tinypbrt_cpp_header_check` target compiles every C++ header on its own, `tinypbrt-module-tests` uses the wrapper through
-`import tinypbrt;` (`TINYPBRT_BUILD_MODULES=ON`) and `tests/install` is a project built against an installed tinypbrt.
-
-GitHub Actions (`.github/workflows/ci.yml`) check every pull request: clang-format; Debug and Release builds with the
-tests on GCC, Clang, Apple Clang, MSVC and clang-cl in C++20 and C++23 (and a shared library on GCC and MSVC); the
-module on Clang, MSVC and GCC 15; installation (with and without the module); the release packages for Linux, Windows
-and macOS; clang-tidy; sanitizers (GCC and Clang) and the benchmarks (results as an artifact). Documentation and coverage are built by `.github/workflows/pages.yml`,
-releases by `.github/workflows/release.yml` ([details](#releases)).
-
-## Benchmarks
-
-`tinypbrt-benchmark` (Google Benchmark, `-DTINYPBRT_BUILD_BENCHMARKS=ON`) loads generated scenes of growing size, each
-stressing a different part of the parser: many shapes with their own transforms, one large triangle mesh (number
-parsing), named materials and textures (name lookups), object instances, shared transforms (matrix deduplication),
-deeply nested attributes and a mixed scene. It also measures handle resolution and `tpbrt_get_material_by_name` on a
-loaded scene. Use a Release build:
-
-```sh
-cmake --preset linux-release
-cmake --build build/linux-release
-./build/linux-release/benchmarks/tinypbrt-benchmark
-./build/linux-release/benchmarks/tinypbrt-benchmark --benchmark_filter=triangle_mesh
-./build/linux-release/benchmarks/tinypbrt-benchmark my_scene.pbrt other.pbrt   # also time your own files
-./build/linux-release/benchmarks/tinypbrt-benchmark --benchmark_format=json > before.json
-```
-
-`bytes_per_second` is the parser throughput, `items_per_second` the number of scene elements (shapes, vertices,
-instances...) per second. Compare two JSON runs with
-[`tools/compare.py`](https://github.com/google/benchmark/blob/main/docs/tools.md) from Google Benchmark.
-
-`tinypbrt-cpp-benchmark` measures the cost of the C++ wrapper: every `bm_cpp_*` benchmark has a `bm_c_*` twin doing the
-same work with the C API (loading, iterating shapes with `visit`/`as_xxx()`, iterating a 1M-vertex mesh, lookup by
-name). Example results (GCC 13, Release):
-
-| Benchmark                        | C       | C++                                      |
-|----------------------------------|---------|------------------------------------------|
-| load 100k spheres                | 98.9 ms | 97.0 ms                                  |
-| sum radii of 100k spheres        | 390 µs  | 402 µs (`visit`), 384 µs (`as_sphere()`) |
-| max x of a 1M-vertex mesh        | 1.45 ms | 1.47 ms                                  |
-| material by name (10k materials) | 49.7 ns | 48.3 ns                                  |
-
-## Coverage
-
-With Clang (`clang`/`clang++`, also `clang.exe` on Windows) and `TINYPBRT_BUILD_COVERAGE=ON` the library, the tests and
-the examples are built with LLVM source-based coverage. The `coverage` target runs every test from `ctest` (each process
-writes its own `.profraw`), merges the data with `llvm-profdata` and writes an HTML report with line, region, branch and
-MC/DC coverage, plus a summary table in the console:
-
-```sh
-cmake --preset linux-debug-coverage
-cmake --build build/linux-debug-coverage --target coverage
-# report: build/linux-debug-coverage/coverage_report/index.html
-```
-
-`llvm-profdata`/`llvm-cov` matching the Clang version are found next to the compiler. Tests, examples, benchmarks and
-third-party code are excluded from the report.
-
-The report for the latest commit on `main` is published at <https://maipa01.github.io/tinypbrt/coverage/> by the
-[`Docs & coverage`](.github/workflows/pages.yml) workflow.
-
-## clang-tidy
-
-With `TINYPBRT_ENABLE_CLANG_TIDY=ON` every checked target gets two targets: `tinypbrt_clang_tidy_<target>` checks only
-the files that changed (or still had warnings) since the last run, `tinypbrt_clang_tidy_<target>_full` checks everything.
-Targets added with the same `GROUP` share one configuration and one run, `tinypbrt_clang_tidy_<group>` /
-`tinypbrt_clang_tidy_<group>_full`:
-
-```cmake
-tinypbrt_enable_clang_tidy(TARGET tinypbrt-example-utils GROUP examples
-                           CONFIG "${PROJECT_SOURCE_DIR}/.clang-tidy" CXX_STANDARD c11 HEADER_FILTER "...")
-tinypbrt_enable_clang_tidy(TARGET tinypbrt-example-quickstart GROUP examples)   # settings inherited from the group
-```
-
-```sh
-cmake --build build --target tinypbrt_clang_tidy_tinypbrt   # library
-cmake --build build --target tinypbrt_clang_tidy_examples   # all examples in one run
-```
-
-The C and the C++ code have their own naming rules: the [`.clang-tidy`](.clang-tidy) of the repository is for C (static
-and global variables and constants, enum values and macros in `UPPER_CASE`), the C++ directories
-(`src/include/tinypbrt/detail/cpp`, `tests`, `tests/cpp`, `examples/cpp`, `benchmark`) have a `.clang-tidy` with
-`InheritParentConfig: true` that switches them to `CamelCase`; pass the config of the directory as `CONFIG`. The
-clang static analyzer (`clang-analyzer-*`) is on. Its `insecureAPI` check asks for the C11 Annex K functions
-(`memcpy_s`, `memset_s`, `fprintf_s`), which are optional: only C libraries that define `__STDC_LIB_EXT1__` have them
-(not glibc, musl or macOS; MSVC has `memcpy_s` and `vfprintf_s` but no `memset_s`). So copies and zeroing go through
-`tpbrt_memory_copy`/`tpbrt_memory_zero`, which call `memcpy_s`/`memset_s` where they exist and otherwise loops that
-compilers turn into the same `memcpy`/`memset`; the examples print with `vfprintf_s` or `vfprintf` the same way.
-
-The first target of a group sets `CONFIG`, `CXX_STANDARD` and the header filters; later targets may omit them or must
-pass the same values (a different value is a configuration error). clang-tidy reads the compile flags from
-`compile_commands.json`, so it needs a Ninja or Makefile generator; `EXCLUDE_HEADER_FILTER` requires clang-tidy 19+ and
-is skipped for older versions.
-
-The code is checked with clang-tidy 23 and formatted with clang-format 23 (the versions of CI, `pip install
-clang-tidy==23.1.6 clang-format==23.1.5`). clang-tidy 19+ looks for the configurations of `InheritParentConfig` next to
-the checked file, so the configuration of the wrapper is merged (`--dump-config`) into the directory of the generated
-sources of `tinypbrt_cpp_header_check`, and generated files without checks (PCH) are allowed (`--allow-no-checks`). A
-PCH is read only by the clang that wrote it, so the GoogleTest suite is built without PCH when clang-tidy is on.
-`readability-trailing-comma` is off: a trailing comma is allowed, not required. The tests of the wrapper use
-`*result`/`result->` of `tpbrt::expected` without `has_value()` (like `std::expected`) in scenes they wrote themselves,
-so `tests/cpp/.clang-tidy` turns off the analyzer checks that follow the error branch of every such access.
-
-## Documentation
-
-`cmake --build <build> --target docs` runs Doxygen (`TINYPBRT_BUILD_DOCUMENTATION=ON`) with
-[`docs/Doxyfile.in`](docs/Doxyfile.in) and writes `<build>/docs/html/index.html`. This README is the main page;
-additional pages go to [`docs/pages`](docs/pages) (Markdown) and images to `docs/images`. Document the public headers
-with Doxygen comments; `-DTINYPBRT_DOCUMENTATION_WARN_UNDOCUMENTED=ON` lists what is still missing.
-
-The documentation of `main` is published at <https://maipa01.github.io/tinypbrt/> on every push (GitHub Actions ->
-GitHub Pages, together with the [coverage report](#coverage)).
+The changes of every version are in [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
@@ -971,3 +945,13 @@ The spectral data in `src/src/tinypbrt/detail/spectrum_data.c` comes from pbrt-v
 With `TINYPBRT_ENABLE_LOAD_IMAGES` the library also contains stb_image (MIT or public domain), tinyexr (BSD 3-Clause,
 with notices of fpnge and fpng) and Zstandard (BSD 3-Clause); their licenses are in [`licenses/`](licenses). All of them are installed to
 `share/doc/tinypbrt` together with `LICENSE`.
+
+## Acknowledgments
+
+- [pbrt-v4](https://github.com/mmp/pbrt-v4) by Matt Pharr, Wenzel Jakob and Greg Humphreys: the scene format and the
+  spectral data
+- [mstd](https://github.com/MAIPA01/mstd) and [{fmt}](https://github.com/fmtlib/fmt): flags, asserts and vectors of the
+  C++ wrapper
+- [stb_image](https://github.com/nothings/stb) and [tinyexr](https://github.com/syoyo/tinyexr): image loading
+- [GoogleTest](https://github.com/google/googletest), [Google Benchmark](https://github.com/google/benchmark) and
+  [CPM.cmake](https://github.com/cpm-cmake/CPM.cmake)

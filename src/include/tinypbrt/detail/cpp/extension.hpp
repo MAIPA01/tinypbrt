@@ -21,13 +21,14 @@
 
 namespace tpbrt {
 	/**
-	 * @defgroup extension-cpp-public Extension
-	 * @ingroup tinypbrt-cpp-public
+	 * @defgroup tinypbrt_cpp_extension Extension
+	 * @brief Extension of the C++ wrapper (<tinypbrt/detail/cpp/extension.hpp>).
+	 * @ingroup tinypbrt_cpp
 	 */
 
 	/**
 	 * @copybrief tpbrt_scene_extension_type_t
-	 * @ingroup extension-cpp-public
+	 * @ingroup tinypbrt_cpp_extension
 	 */
 	// 32 bits like tpbrt_scene_extension_type_t: the chain can have types of a newer library
 	// NOLINTNEXTLINE(performance-enum-size)
@@ -48,7 +49,7 @@ namespace tpbrt {
 	 * @brief Converts scene_extension_type enum value to string.
 	 * @param type Extension type.
 	 * @return String value of extension type.
-	 * @ingroup extension-cpp-public
+	 * @ingroup tinypbrt_cpp_extension
 	 */
 	[[nodiscard]] constexpr std::string_view to_string(const scene_extension_type type) noexcept {
 		using enum scene_extension_type;
@@ -62,7 +63,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_scene_extension_t, the header of every extension of the scene.
-	 * @ingroup extension-cpp-public
+	 * @ingroup tinypbrt_cpp_extension
 	 */
 	struct scene_extension : detail::wrapper<scene_extension, tpbrt_scene_extension_t> {
 		/// @brief Default wrapper constructor.
@@ -95,7 +96,7 @@ namespace tpbrt {
 	/**
 	 * @brief Wrapper of the extension of the given type (e.g. scene_images for scene_extension_type::Images).
 	 * @tparam Type Extension type.
-	 * @ingroup extension-cpp-public
+	 * @ingroup tinypbrt_cpp_extension
 	 */
 	template<scene_extension_type Type>
 	using scene_extension_t = detail::scene_extension_of<Type>::type;

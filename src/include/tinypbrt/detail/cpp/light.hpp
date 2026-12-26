@@ -26,13 +26,14 @@
 
 namespace tpbrt {
 	/**
-	 * @defgroup light-cpp-public Light
-	 * @ingroup tinypbrt-cpp-public
+	 * @defgroup tinypbrt_cpp_light Light
+	 * @brief Light of the C++ wrapper (<tinypbrt/detail/cpp/light.hpp>).
+	 * @ingroup tinypbrt_cpp
 	 */
 
 	/**
 	 * @copybrief tpbrt_light_source_type_t
-	 * @ingroup light-cpp-public
+	 * @ingroup tinypbrt_cpp_light
 	 */
 	enum class light_source_type : uchar_t {
 		/// @copybrief TPBRT_LIGHT_SOURCE_TYPE_DISTANT
@@ -57,7 +58,7 @@ namespace tpbrt {
 	 * @brief Converts light_source_type enum value to string.
 	 * @param type Light source type.
 	 * @return String value of light source type.
-	 * @ingroup light-cpp-public
+	 * @ingroup tinypbrt_cpp_light
 	 */
 	[[nodiscard]] constexpr std::string_view to_string(const light_source_type type) noexcept {
 		using enum light_source_type;
@@ -74,7 +75,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_light_source_distant_params_t.
-	 * @ingroup light-cpp-public
+	 * @ingroup tinypbrt_cpp_light
 	 */
 	struct light_source_distant_params : detail::wrapper<light_source_distant_params, tpbrt_light_source_distant_params_t> {
 		/// @brief Default wrapper constructor.
@@ -95,7 +96,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_light_source_goniometric_params_t.
-	 * @ingroup light-cpp-public
+	 * @ingroup tinypbrt_cpp_light
 	 */
 	struct light_source_goniometric_params
 		: detail::wrapper<light_source_goniometric_params, tpbrt_light_source_goniometric_params_t> {
@@ -114,7 +115,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_light_source_infinite_params_t.
-	 * @ingroup light-cpp-public
+	 * @ingroup tinypbrt_cpp_light
 	 */
 	struct light_source_infinite_params : detail::wrapper<light_source_infinite_params, tpbrt_light_source_infinite_params_t> {
 		/// @brief Used to read portal array.
@@ -138,7 +139,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_light_source_point_params_t.
-	 * @ingroup light-cpp-public
+	 * @ingroup tinypbrt_cpp_light
 	 */
 	struct light_source_point_params : detail::wrapper<light_source_point_params, tpbrt_light_source_point_params_t> {
 		/// @brief Default wrapper constructor.
@@ -156,7 +157,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_light_source_projection_params_t.
-	 * @ingroup light-cpp-public
+	 * @ingroup tinypbrt_cpp_light
 	 */
 	struct light_source_projection_params
 		: detail::wrapper<light_source_projection_params, tpbrt_light_source_projection_params_t> {
@@ -178,7 +179,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_light_source_spot_params_t.
-	 * @ingroup light-cpp-public
+	 * @ingroup tinypbrt_cpp_light
 	 */
 	struct light_source_spot_params : detail::wrapper<light_source_spot_params, tpbrt_light_source_spot_params_t> {
 		/// @brief Default wrapper constructor.
@@ -207,7 +208,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_light_source_t.
-	 * @ingroup light-cpp-public
+	 * @ingroup tinypbrt_cpp_light
 	 */
 	struct light_source
 		: detail::wrapper<light_source, tpbrt_light_source_t>,
@@ -312,7 +313,7 @@ namespace tpbrt {
 
 	/**
 	 * @copybrief tpbrt_area_light_type_t
-	 * @ingroup light-cpp-public
+	 * @ingroup tinypbrt_cpp_light
 	 */
 	enum class area_light_type : uchar_t {
 		/// @copybrief TPBRT_AREA_LIGHT_TYPE_DIFFUSE
@@ -327,7 +328,7 @@ namespace tpbrt {
 	 * @brief Converts area_light_type enum value to string.
 	 * @param type Area light type.
 	 * @return String value of area light type.
-	 * @ingroup light-cpp-public
+	 * @ingroup tinypbrt_cpp_light
 	 */
 	[[nodiscard]] constexpr std::string_view to_string(const area_light_type type) noexcept {
 		using enum area_light_type;
@@ -341,7 +342,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_area_light_diffuse_params_t.
-	 * @ingroup light-cpp-public
+	 * @ingroup tinypbrt_cpp_light
 	 */
 	struct area_light_diffuse_params : detail::wrapper<area_light_diffuse_params, tpbrt_area_light_diffuse_params_t> {
 		/// @brief Default wrapper constructor.
@@ -362,7 +363,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_area_light_t.
-	 * @ingroup light-cpp-public
+	 * @ingroup tinypbrt_cpp_light
 	 */
 	struct area_light : detail::wrapper<area_light, tpbrt_area_light_t>,
 						detail::with_variant<area_light, area_light_diffuse_params> {
@@ -404,7 +405,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_lights_sources_list_t.
-	 * @ingroup light-cpp-public
+	 * @ingroup tinypbrt_cpp_light
 	 */
 	using lights_sources_list = array<tpbrt_lights_sources_list_t, light_source, &tpbrt_lights_sources_list_t::lights>;
 
@@ -412,7 +413,7 @@ namespace tpbrt {
 	 * @brief C++ wrapper for tpbrt_area_lights_list_t.
 	 * @details Index access (operator[], at(size_t), iteration) works as in tpbrt::array, at(handle) use
 	 * the C lookups and return result::NotFound (or the C error code) when there is no such area light.
-	 * @ingroup light-cpp-public
+	 * @ingroup tinypbrt_cpp_light
 	 */
 	struct area_lights_list : array<tpbrt_area_lights_list_t, area_light, &tpbrt_area_lights_list_t::lights> {
 		/// @brief Base list constructor.
@@ -438,7 +439,7 @@ namespace tpbrt {
 	 * @param list List of area lights in which area light given by handle should be.
 	 * @param handle Handle to area light.
 	 * @return Result with the area light or with error code (most likely result::NotFound).
-	 * @ingroup light-cpp-public
+	 * @ingroup tinypbrt_cpp_light
 	 */
 	[[nodiscard]] inline expected<area_light> get_area_light(const area_lights_list list,
 	  const area_light_handle handle) noexcept {
@@ -447,7 +448,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_lights_list_t.
-	 * @ingroup light-cpp-public
+	 * @ingroup tinypbrt_cpp_light
 	 */
 	struct lights_list : detail::wrapper<lights_list, tpbrt_lights_list_t> {
 		/// @brief Default wrapper constructor.

@@ -33,8 +33,9 @@
 
 namespace tpbrt {
 	/**
-	 * @defgroup common-cpp-public Common
-	 * @ingroup tinypbrt-cpp-public
+	 * @defgroup tinypbrt_cpp_common Common
+	 * @brief Common of the C++ wrapper (<tinypbrt/detail/cpp/common.hpp>).
+	 * @ingroup tinypbrt_cpp
 	 */
 
 	namespace detail {
@@ -397,7 +398,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_string_t (a view on characters owned by the C library).
-	 * @ingroup common-cpp-public
+	 * @ingroup tinypbrt_cpp_common
 	 */
 	struct string : detail::wrapper<string, tpbrt_string_t> {
 		/// @brief Default wrapper constructor.
@@ -454,7 +455,7 @@ namespace tpbrt {
 	 * @brief C++ wrapper for the handles of the C library (a structure with one index: material, media, object, area
 	 * light, transform and image handles). The texture handle has its own wrapper (tpbrt::texture_handle).
 	 * @tparam Native C handle structure.
-	 * @ingroup common-cpp-public
+	 * @ingroup tinypbrt_cpp_common
 	 */
 	template<class Native>
 	struct handle : detail::wrapper<handle<Native>, Native> {
@@ -485,7 +486,7 @@ namespace tpbrt {
 		 * @tparam NativeElement Native C library element type.
 		 * @tparam Element Desired element type (void keeps the native type, otherwise every element is converted).
 		 * @tparam ArrayExtent Static size or std::dynamic_extent.
-		 * @ingroup common-cpp-public
+		 * @ingroup tinypbrt_cpp_common
 		 */
 		template<class Derived, class NativeElement, class Element, size_t ArrayExtent>
 		struct array_methods : array_base {
@@ -589,7 +590,7 @@ namespace tpbrt {
 	 * @tparam Native Type of C library native array type.
 	 * @tparam Element Desired array element type (if different from the native element type, every element is converted).
 	 * @tparam DataField Pointer to field with data.
-	 * @ingroup common-cpp-public
+	 * @ingroup tinypbrt_cpp_common
 	 */
 	template<class Native, class Element, auto DataField>
 	struct array : detail::wrapper<array<Native, Element, DataField>, Native>,
@@ -617,7 +618,7 @@ namespace tpbrt {
 	 * extensions, whose length is the count of a list of the scene). The elements stay in the scene.
 	 * @tparam NativeElement Native C library element type.
 	 * @tparam Element Desired array element type (if different from the native element type, every element is converted).
-	 * @ingroup common-cpp-public
+	 * @ingroup tinypbrt_cpp_common
 	 */
 	template<class NativeElement, class Element>
 	struct array<std::span<const NativeElement>, Element, nullptr>
@@ -651,7 +652,7 @@ namespace tpbrt {
 	 * @tparam NativeElement Native C library element type.
 	 * @tparam Capacity Maximal number of elements.
 	 * @tparam Element Desired array element type (if different from the native element type, every element is converted).
-	 * @ingroup common-cpp-public
+	 * @ingroup tinypbrt_cpp_common
 	 */
 	template<class NativeElement, size_t Capacity, class Element>
 	struct array<std::array<NativeElement, Capacity>, Element, nullptr>
@@ -690,7 +691,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_string_array_t.
-	 * @ingroup common-cpp-public
+	 * @ingroup tinypbrt_cpp_common
 	 */
 	struct string_array : array<tpbrt_string_array_t, string> {
 		/// @brief Default array constructor.

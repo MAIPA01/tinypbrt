@@ -18,13 +18,14 @@
 
 namespace tpbrt {
 	/**
-	 * @defgroup object-instance-cpp-public Object Instance
-	 * @ingroup tinypbrt-cpp-public
+	 * @defgroup tinypbrt_cpp_object_instance Object Instance
+	 * @brief Object Instance of the C++ wrapper (<tinypbrt/detail/cpp/object_instance.hpp>).
+	 * @ingroup tinypbrt_cpp
 	 */
 
 	/**
 	 * @brief C++ wrapper for tpbrt_object_instance_t.
-	 * @ingroup object-instance-cpp-public
+	 * @ingroup tinypbrt_cpp_object_instance
 	 */
 	struct object_instance : detail::wrapper<object_instance, tpbrt_object_instance_t> {
 		/// @brief Default wrapper constructor.
@@ -42,7 +43,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_objects_instances_list_t.
-	 * @ingroup object-instance-cpp-public
+	 * @ingroup tinypbrt_cpp_object_instance
 	 */
 	struct objects_instances_list
 		: array<tpbrt_objects_instances_list_t, object_instance, &tpbrt_objects_instances_list_t::instances> {

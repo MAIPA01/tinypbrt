@@ -12,13 +12,14 @@ extern "C" {
 #endif
 
 	/**
-	 * @defgroup film-public Film
-	 * @ingroup tinypbrt-public
+	 * @defgroup tinypbrt_c_film Film
+	 * @brief Film of the C API (<tinypbrt/detail/film.h>).
+	 * @ingroup tinypbrt_c
 	 */
 
 	/**
 	 * @brief Film value type.
-	 * @ingroup film-public
+	 * @ingroup tinypbrt_c_film
 	 */
 	typedef enum tpbrt_film_type_t {
 		/// @brief Stores RGB images using the current color space when the Film directive is encountered.
@@ -35,7 +36,7 @@ extern "C" {
 
 	/**
 	 * @brief GBuffer film type parameters.
-	 * @ingroup film-public
+	 * @ingroup tinypbrt_c_film
 	 */
 	typedef struct tpbrt_film_gbuffer_params_t {
 		/// @brief Tells in which coordinate system geometric data is stored.
@@ -44,7 +45,7 @@ extern "C" {
 
 	/**
 	 * @brief Spectral film type parameters.
-	 * @ingroup film-public
+	 * @ingroup tinypbrt_c_film
 	 */
 	typedef struct tpbrt_film_spectral_params_t {
 		/// @brief Number of buckets that the spectral range is discretized into.
@@ -57,7 +58,7 @@ extern "C" {
 
 	/**
 	 * @brief Film sensor type.
-	 * @ingroup film-public
+	 * @ingroup tinypbrt_c_film
 	 */
 	typedef enum tpbrt_film_sensor_t {
 		/// @brief The CIE 1931 spectral response curves.
@@ -104,7 +105,7 @@ extern "C" {
 
 	/**
 	 * @brief PBRT film representation.
-	 * @ingroup film-public
+	 * @ingroup tinypbrt_c_film
 	 */
 	typedef struct tpbrt_film_t {
 		/// @brief The sub-region of the image to render. The four values specified should be fractions in the range [0,1], and they represent x_min, x_max, y_min, and y_max, respectively. These values are in normalized device coordinates, with (0,0) in the upper-left corner of the image.

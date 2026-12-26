@@ -9,13 +9,14 @@ extern "C" {
 #endif
 
 	/**
-	 * @defgroup integrator-public Integrator
-	 * @ingroup tinypbrt-public
+	 * @defgroup tinypbrt_c_integrator Integrator
+	 * @brief Integrator of the C API (<tinypbrt/detail/integrator.h>).
+	 * @ingroup tinypbrt_c
 	 */
 
 	/**
 	 * @brief Integrator type.
-	 * @ingroup integrator-public
+	 * @ingroup tinypbrt_c_integrator
 	 */
 	typedef enum tpbrt_integrator_type_t {
 		/// @brief Ambient occlusion (accessibility over the hemisphere).
@@ -46,7 +47,7 @@ extern "C" {
 
 	/**
 	 * @brief Integrator light sampler type.
-	 * @ingroup integrator-public
+	 * @ingroup tinypbrt_c_integrator
 	 */
 	typedef enum tpbrt_integrator_light_sampler_t {
 		/// @brief BVH over the lights.
@@ -63,7 +64,7 @@ extern "C" {
 
 	/**
 	 * @brief Ambient Occlusion integrator parameters.
-	 * @ingroup integrator-public
+	 * @ingroup tinypbrt_c_integrator
 	 */
 	typedef struct tpbrt_integrator_ambient_occlusion_params_t {
 		/// @brief Distance after which occlusion should be ignored.
@@ -74,7 +75,7 @@ extern "C" {
 
 	/**
 	 * @brief BDPT integrator parameters.
-	 * @ingroup integrator-public
+	 * @ingroup tinypbrt_c_integrator
 	 */
 	typedef struct tpbrt_integrator_bdpt_params_t {
 		/// @brief Maximum length of a light-carrying path sampled by the integrator.
@@ -89,7 +90,7 @@ extern "C" {
 
 	/**
 	 * @brief Light path integrator parameters.
-	 * @ingroup integrator-public
+	 * @ingroup tinypbrt_c_integrator
 	 */
 	typedef struct tpbrt_integrator_light_path_params_t {
 		/// @brief Maximum length of a light-carrying path sampled by the integrator.
@@ -98,7 +99,7 @@ extern "C" {
 
 	/**
 	 * @brief MLT integrator parameters.
-	 * @ingroup integrator-public
+	 * @ingroup tinypbrt_c_integrator
 	 */
 	typedef struct tpbrt_integrator_mlt_params_t {
 		/// @brief Maximum length of a light-carrying path sampled by the integrator.
@@ -119,7 +120,7 @@ extern "C" {
 
 	/**
 	 * @brief Path integrator parameters.
-	 * @ingroup integrator-public
+	 * @ingroup tinypbrt_c_integrator
 	 */
 	typedef struct tpbrt_integrator_path_params_t {
 		/// @brief Maximum length of a light-carrying path sampled by the integrator.
@@ -132,7 +133,7 @@ extern "C" {
 
 	/**
 	 * @brief Random walk integrator parameters.
-	 * @ingroup integrator-public
+	 * @ingroup tinypbrt_c_integrator
 	 */
 	typedef struct tpbrt_integrator_random_walk_params_t {
 		/// @brief Maximum length of a light-carrying path sampled by the integrator.
@@ -141,7 +142,7 @@ extern "C" {
 
 	/**
 	 * @brief Simple path integrator parameters.
-	 * @ingroup integrator-public
+	 * @ingroup tinypbrt_c_integrator
 	 */
 	typedef struct tpbrt_integrator_simple_path_params_t {
 		/// @brief Maximum length of a light-carrying path sampled by the integrator.
@@ -154,7 +155,7 @@ extern "C" {
 
 	/**
 	 * @brief Simple VOL path integrator parameters.
-	 * @ingroup integrator-public
+	 * @ingroup tinypbrt_c_integrator
 	 */
 	typedef struct tpbrt_integrator_simple_vol_path_params_t {
 		/// @brief Maximum length of a light-carrying path sampled by the integrator.
@@ -163,7 +164,7 @@ extern "C" {
 
 	/**
 	 * @brief SPPM integrator parameters.
-	 * @ingroup integrator-public
+	 * @ingroup tinypbrt_c_integrator
 	 */
 	typedef struct tpbrt_integrator_sppm_params_t {
 		/// @brief Maximum length of a light-carrying path sampled by the integrator.
@@ -178,7 +179,7 @@ extern "C" {
 
 	/**
 	 * @brief VOL path integrator parameters.
-	 * @ingroup integrator-public
+	 * @ingroup tinypbrt_c_integrator
 	 */
 	typedef struct tpbrt_integrator_vol_path_params_t {
 		/// @brief Maximum length of a light-carrying path sampled by the integrator.
@@ -191,7 +192,7 @@ extern "C" {
 
 	/**
 	 * @brief PBRT integrator representation.
-	 * @ingroup integrator-public
+	 * @ingroup tinypbrt_c_integrator
 	 */
 	typedef struct tpbrt_integrator_t {
 		/// @brief Value dependent on type value.

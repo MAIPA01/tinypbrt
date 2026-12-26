@@ -19,13 +19,14 @@
 
 namespace tpbrt {
 	/**
-	 * @defgroup material-cpp-public Material
-	 * @ingroup tinypbrt-cpp-public
+	 * @defgroup tinypbrt_cpp_material Material
+	 * @brief Material of the C++ wrapper (<tinypbrt/detail/cpp/material.hpp>).
+	 * @ingroup tinypbrt_cpp
 	 */
 
 	/**
 	 * @copybrief tpbrt_material_type_t
-	 * @ingroup material-cpp-public
+	 * @ingroup tinypbrt_cpp_material
 	 */
 	enum class material_type : uchar_t {
 		/// @copybrief TPBRT_MATERIAL_TYPE_COATED_DIFFUSE
@@ -62,7 +63,7 @@ namespace tpbrt {
 	 * @brief Converts material_type enum value to string.
 	 * @param type Material type.
 	 * @return String value of material type.
-	 * @ingroup material-cpp-public
+	 * @ingroup tinypbrt_cpp_material
 	 */
 	[[nodiscard]] constexpr std::string_view to_string(const material_type type) noexcept {
 		using enum material_type;
@@ -85,7 +86,7 @@ namespace tpbrt {
 
 	/**
 	 * @copybrief tpbrt_material_bump_map_type_t
-	 * @ingroup material-cpp-public
+	 * @ingroup tinypbrt_cpp_material
 	 */
 	enum class material_bump_map_type : uchar_t {
 		/// @copybrief TPBRT_MATERIAL_BUMP_MAP_TYPE_NONE
@@ -104,7 +105,7 @@ namespace tpbrt {
 	 * @brief Converts material_bump_map_type enum value to string.
 	 * @param type Material bump map type.
 	 * @return String value of material bump map type.
-	 * @ingroup material-cpp-public
+	 * @ingroup tinypbrt_cpp_material
 	 */
 	[[nodiscard]] constexpr std::string_view to_string(const material_bump_map_type type) noexcept {
 		using enum material_bump_map_type;
@@ -118,7 +119,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_material_bump_map_params_t.
-	 * @ingroup material-cpp-public
+	 * @ingroup tinypbrt_cpp_material
 	 */
 	struct material_bump_map_params : detail::wrapper<material_bump_map_params, tpbrt_material_bump_map_params_t>,
 									  detail::with_variant<material_bump_map_params, texture_handle, string> {
@@ -165,7 +166,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_material_roughness_params_t.
-	 * @ingroup material-cpp-public
+	 * @ingroup tinypbrt_cpp_material
 	 */
 	struct material_roughness_params : detail::wrapper<material_roughness_params, tpbrt_material_roughness_params_t> {
 		/// @brief Default wrapper constructor.
@@ -191,7 +192,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_material_coated_diffuse_params_t.
-	 * @ingroup material-cpp-public
+	 * @ingroup tinypbrt_cpp_material
 	 */
 	struct material_coated_diffuse_params
 		: detail::wrapper<material_coated_diffuse_params, tpbrt_material_coated_diffuse_params_t> {
@@ -234,7 +235,7 @@ namespace tpbrt {
 
 	/**
 	 * @copybrief tpbrt_material_conductor_value_type_t
-	 * @ingroup material-cpp-public
+	 * @ingroup tinypbrt_cpp_material
 	 */
 	enum class material_conductor_value_type : uchar_t {
 		/// @copybrief TPBRT_MATERIAL_CONDUCTOR_VALUE_TYPE_ETA_K
@@ -251,7 +252,7 @@ namespace tpbrt {
 	 * @brief Converts material_conductor_value_type enum value to string.
 	 * @param type Material conductor value type.
 	 * @return String value of material conductor value type.
-	 * @ingroup material-cpp-public
+	 * @ingroup tinypbrt_cpp_material
 	 */
 	[[nodiscard]] constexpr std::string_view to_string(const material_conductor_value_type type) noexcept {
 		using enum material_conductor_value_type;
@@ -264,7 +265,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief Conductor eta and k values of the coated conductor material.
-	 * @ingroup material-cpp-public
+	 * @ingroup tinypbrt_cpp_material
 	 */
 	struct material_coated_conductor_eta_k
 		: detail::wrapper<material_coated_conductor_eta_k,
@@ -284,7 +285,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_material_coated_conductor_params_t.
-	 * @ingroup material-cpp-public
+	 * @ingroup tinypbrt_cpp_material
 	 */
 	struct material_coated_conductor_params
 		: detail::wrapper<material_coated_conductor_params, tpbrt_material_coated_conductor_params_t>,
@@ -365,7 +366,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief Conductor eta and k values of the conductor material.
-	 * @ingroup material-cpp-public
+	 * @ingroup tinypbrt_cpp_material
 	 */
 	struct material_conductor_eta_k
 		: detail::wrapper<material_conductor_eta_k,
@@ -385,7 +386,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_material_conductor_params_t.
-	 * @ingroup material-cpp-public
+	 * @ingroup tinypbrt_cpp_material
 	 */
 	struct material_conductor_params : detail::wrapper<material_conductor_params, tpbrt_material_conductor_params_t>,
 									   detail::with_variant<material_conductor_params, material_conductor_eta_k, texture_handle> {
@@ -442,7 +443,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_material_dielectric_params_t.
-	 * @ingroup material-cpp-public
+	 * @ingroup tinypbrt_cpp_material
 	 */
 	struct material_dielectric_params : detail::wrapper<material_dielectric_params, tpbrt_material_dielectric_params_t> {
 		/// @brief Default wrapper constructor.
@@ -463,7 +464,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_material_diffuse_params_t.
-	 * @ingroup material-cpp-public
+	 * @ingroup tinypbrt_cpp_material
 	 */
 	struct material_diffuse_params : detail::wrapper<material_diffuse_params, tpbrt_material_diffuse_params_t> {
 		/// @brief Default wrapper constructor.
@@ -481,7 +482,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_material_diffuse_transmission_params_t.
-	 * @ingroup material-cpp-public
+	 * @ingroup tinypbrt_cpp_material
 	 */
 	struct material_diffuse_transmission_params
 		: detail::wrapper<material_diffuse_transmission_params, tpbrt_material_diffuse_transmission_params_t> {
@@ -508,7 +509,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_material_hair_params_t.
-	 * @ingroup material-cpp-public
+	 * @ingroup tinypbrt_cpp_material
 	 */
 	struct material_hair_params : detail::wrapper<material_hair_params, tpbrt_material_hair_params_t> {
 		/// @brief Default wrapper constructor.
@@ -550,7 +551,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_material_measured_params_t.
-	 * @ingroup material-cpp-public
+	 * @ingroup tinypbrt_cpp_material
 	 */
 	struct material_measured_params : detail::wrapper<material_measured_params, tpbrt_material_measured_params_t> {
 		/// @brief Default wrapper constructor.
@@ -568,7 +569,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_material_mix_params_t.
-	 * @ingroup material-cpp-public
+	 * @ingroup tinypbrt_cpp_material
 	 */
 	struct material_mix_params : detail::wrapper<material_mix_params, tpbrt_material_mix_params_t> {
 		/// @brief Type used to read materials parameter.
@@ -589,7 +590,7 @@ namespace tpbrt {
 
 	/**
 	 * @copybrief tpbrt_material_subsurface_scattering_value_t
-	 * @ingroup material-cpp-public
+	 * @ingroup tinypbrt_cpp_material
 	 */
 	enum class material_subsurface_scattering_value : uchar_t {
 		/// @copybrief TPBRT_MATERIAL_SUBSURFACE_SCATTERING_VALUE_SIGMA
@@ -606,7 +607,7 @@ namespace tpbrt {
 	 * @brief Converts material_subsurface_scattering_value enum value to string.
 	 * @param scattering_value Material scattering value.
 	 * @return String value of material scattering value.
-	 * @ingroup material-cpp-public
+	 * @ingroup tinypbrt_cpp_material
 	 */
 	[[nodiscard]] constexpr std::string_view to_string(const material_subsurface_scattering_value scattering_value) noexcept {
 		using enum material_subsurface_scattering_value;
@@ -619,7 +620,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief Absorption and scattering coefficients of the subsurface material.
-	 * @ingroup material-cpp-public
+	 * @ingroup tinypbrt_cpp_material
 	 */
 	struct material_subsurface_sigma
 		: detail::wrapper<material_subsurface_sigma,
@@ -639,7 +640,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_material_subsurface_scattering_t.
-	 * @ingroup material-cpp-public
+	 * @ingroup tinypbrt_cpp_material
 	 */
 	struct material_subsurface_scattering
 		: detail::wrapper<material_subsurface_scattering, tpbrt_material_subsurface_scattering_t>,
@@ -689,7 +690,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_material_subsurface_params_t.
-	 * @ingroup material-cpp-public
+	 * @ingroup tinypbrt_cpp_material
 	 */
 	struct material_subsurface_params : detail::wrapper<material_subsurface_params, tpbrt_material_subsurface_params_t> {
 		/// @brief Default wrapper constructor.
@@ -727,7 +728,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_material_thin_dielectric_params_t.
-	 * @ingroup material-cpp-public
+	 * @ingroup tinypbrt_cpp_material
 	 */
 	struct material_thin_dielectric_params
 		: detail::wrapper<material_thin_dielectric_params, tpbrt_material_thin_dielectric_params_t> {
@@ -746,7 +747,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_material_t.
-	 * @ingroup material-cpp-public
+	 * @ingroup tinypbrt_cpp_material
 	 */
 	struct material : detail::wrapper<material, tpbrt_material_t>,
 					  detail::with_variant<material, material_coated_diffuse_params, material_coated_conductor_params,
@@ -894,7 +895,7 @@ namespace tpbrt {
 	 * @brief C++ wrapper for tpbrt_materials_list_t.
 	 * @details Index access (operator[], at(size_t), iteration) works as in tpbrt::array, at(handle) and at(name) use
 	 * the C lookups and return result::NotFound (or the C error code) when there is no such material.
-	 * @ingroup material-cpp-public
+	 * @ingroup tinypbrt_cpp_material
 	 */
 	struct materials_list : array<tpbrt_materials_list_t, material, &tpbrt_materials_list_t::materials> {
 		/// @brief Base list constructor.
@@ -929,7 +930,7 @@ namespace tpbrt {
 	 * @param list List of materials in which material given by handle should be.
 	 * @param handle Handle to material.
 	 * @return Result with the material or with error code (most likely result::NotFound).
-	 * @ingroup material-cpp-public
+	 * @ingroup tinypbrt_cpp_material
 	 */
 	[[nodiscard]] inline expected<material> get_material(const materials_list list, const material_handle handle) noexcept {
 		return list.at(handle);
@@ -940,7 +941,7 @@ namespace tpbrt {
 	 * @param list List of materials in which searched material should be.
 	 * @param name Name of the searched material.
 	 * @return Result with the material or with error code (most likely result::NotFound).
-	 * @ingroup material-cpp-public
+	 * @ingroup tinypbrt_cpp_material
 	 */
 	[[nodiscard]] inline expected<material> get_material(const materials_list list, const std::string_view name) noexcept {
 		return list.at(name);

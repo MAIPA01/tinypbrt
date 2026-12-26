@@ -18,13 +18,14 @@
 
 namespace tpbrt {
 	/**
-	 * @defgroup coord-cpp-public Coordinates
-	 * @ingroup tinypbrt-cpp-public
+	 * @defgroup tinypbrt_cpp_coord Coordinates
+	 * @brief Coordinates of the C++ wrapper (<tinypbrt/detail/cpp/coord.hpp>).
+	 * @ingroup tinypbrt_cpp
 	 */
 
 	/**
 	 * @copybrief tpbrt_coord_system_type_t
-	 * @ingroup coord-cpp-public
+	 * @ingroup tinypbrt_cpp_coord
 	 */
 	enum class coord_system_type : uchar_t {
 		/// @copybrief TPBRT_COORD_SYSTEM_TYPE_CAMERA_WORLD
@@ -43,7 +44,7 @@ namespace tpbrt {
 	 * @brief Converts coord_system_type enum value to string.
 	 * @param type Coordinate system type.
 	 * @return String value of coordinate system type.
-	 * @ingroup coord-cpp-public
+	 * @ingroup tinypbrt_cpp_coord
 	 */
 	[[nodiscard]] constexpr std::string_view to_string(const coord_system_type type) noexcept {
 		using enum coord_system_type;

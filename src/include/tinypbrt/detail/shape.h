@@ -17,13 +17,14 @@ extern "C" {
 #endif
 
 	/**
-	 * @defgroup shape-public Shape
-	 * @ingroup tinypbrt-public
+	 * @defgroup tinypbrt_c_shape Shape
+	 * @brief Shape of the C API (<tinypbrt/detail/shape.h>).
+	 * @ingroup tinypbrt_c
 	 */
 
 	/**
 	 * @brief Shape types.
-	 * @ingroup shape-public
+	 * @ingroup tinypbrt_c_shape
 	 */
 	typedef enum tpbrt_shape_type_t {
 		/// @brief Bilinear mesh.
@@ -50,7 +51,7 @@ extern "C" {
 
 	/**
 	 * @brief Curve shape basis.
-	 * @ingroup shape-public
+	 * @ingroup tinypbrt_c_shape
 	 */
 	typedef enum tpbrt_shape_curve_basis_t {
 		/// @brief Bezier curve.
@@ -65,7 +66,7 @@ extern "C" {
 
 	/**
 	 * @brief Curve shape degree.
-	 * @ingroup shape-public
+	 * @ingroup tinypbrt_c_shape
 	 */
 	typedef enum tpbrt_shape_curve_degree_t {
 		/// @brief 2 Degree.
@@ -80,7 +81,7 @@ extern "C" {
 
 	/**
 	 * @brief Curve shape type.
-	 * @ingroup shape-public
+	 * @ingroup tinypbrt_c_shape
 	 */
 	typedef enum tpbrt_shape_curve_type_t {
 		/// @brief Curve is always oriented to face the incident ray.
@@ -97,7 +98,7 @@ extern "C" {
 
 	/**
 	 * @brief Bilinear mesh parameters.
-	 * @ingroup shape-public
+	 * @ingroup tinypbrt_c_shape
 	 */
 	typedef struct tpbrt_shape_bilinear_mesh_params_t {
 		/// @brief The array of integer offsets into the per-vertex data arrays (P, and any of N, S, or uv that are present.) Required, unless exactly four vertices are specified.
@@ -112,7 +113,7 @@ extern "C" {
 
 	/**
 	 * @brief Curve shape parameters.
-	 * @ingroup shape-public
+	 * @ingroup tinypbrt_c_shape
 	 */
 	typedef struct tpbrt_shape_curve_params_t {
 		/// @brief Control points of the spline along the center of the curve: degree + 1 + k * degree points for the
@@ -140,7 +141,7 @@ extern "C" {
 
 	/**
 	 * @brief Cylinder shape parameters.
-	 * @ingroup shape-public
+	 * @ingroup tinypbrt_c_shape
 	 */
 	typedef struct tpbrt_shape_cylinder_params_t {
 		/// @brief The cylinder's radius.
@@ -155,7 +156,7 @@ extern "C" {
 
 	/**
 	 * @brief Disk shape parameters.
-	 * @ingroup shape-public
+	 * @ingroup tinypbrt_c_shape
 	 */
 	typedef struct tpbrt_shape_disk_params_t {
 		/// @brief The position of the disk along the z axis.
@@ -170,7 +171,7 @@ extern "C" {
 
 	/**
 	 * @brief Sphere shape parameters.
-	 * @ingroup shape-public
+	 * @ingroup tinypbrt_c_shape
 	 */
 	typedef struct tpbrt_shape_sphere_params_t {
 		/// @brief The sphere's radius.
@@ -185,7 +186,7 @@ extern "C" {
 
 	/**
 	 * @brief Triangle mesh parameters.
-	 * @ingroup shape-public
+	 * @ingroup tinypbrt_c_shape
 	 */
 	typedef struct tpbrt_shape_triangle_mesh_params_t {
 		/// @brief The array of integer offsets into the per-vertex data arrays (P, and any of N, S, or uv that are present.) Required, unless exactly three vertices are specified.
@@ -202,7 +203,7 @@ extern "C" {
 
 	/**
 	 * @brief Ply file mesh parameters.
-	 * @ingroup shape-public
+	 * @ingroup tinypbrt_c_shape
 	 */
 	typedef struct tpbrt_shape_ply_mesh_params_t {
 		/// @brief File from which the PLY-format mesh is loaded. If the file name's extension is ".gz", the file will be decompressed from gzip format as it is read.
@@ -215,7 +216,7 @@ extern "C" {
 
 	/**
 	 * @brief Loop subdiv parameters.
-	 * @ingroup shape-public
+	 * @ingroup tinypbrt_c_shape
 	 */
 	typedef struct tpbrt_shape_loop_subdiv_params_t {
 		/// @brief Indices for the base mesh. Indexing is the same as for the triangle mesh primitive.
@@ -228,7 +229,7 @@ extern "C" {
 
 	/**
 	 * @brief PBRT shape representation.
-	 * @ingroup shape-public
+	 * @ingroup tinypbrt_c_shape
 	 */
 	typedef struct tpbrt_shape_t {
 		/// @brief Handle to texture.
@@ -271,7 +272,7 @@ extern "C" {
 
 	/**
 	 * @brief List of shapes.
-	 * @ingroup shape-public
+	 * @ingroup tinypbrt_c_shape
 	 */
 	typedef struct tpbrt_shapes_list_t {
 		/// @brief Shapes list data.
@@ -285,7 +286,7 @@ extern "C" {
 	 * @param curve Curve parameters.
 	 * @return (count - 1) / degree for the "bezier" basis, count - degree for "bspline", 0 for TPBRT_NULL or a number of
 	 * control points the basis does not accept.
-	 * @ingroup shape-public
+	 * @ingroup tinypbrt_c_shape
 	 */
 	TPBRT_API tpbrt_size_t tpbrt_shape_curve_segments_count(const tpbrt_shape_curve_params_t* curve);
 	/**
@@ -297,7 +298,7 @@ extern "C" {
 	 * @param segment Index of the segment (less than tpbrt_shape_curve_segments_count()).
 	 * @param out_points Output control points of the cubic Bezier.
 	 * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_INDEX_OUT_OF_RANGE).
-	 * @ingroup shape-public
+	 * @ingroup tinypbrt_c_shape
 	 */
 	TPBRT_API tpbrt_result_t tpbrt_shape_curve_get_bezier_segment(const tpbrt_shape_curve_params_t* curve, tpbrt_size_t segment,
 	  tpbrt_point3_t out_points[4]);

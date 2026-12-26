@@ -16,13 +16,14 @@ extern "C" {
 #endif
 
 	/**
-	 * @defgroup media-public Media
-	 * @ingroup tinypbrt-public
+	 * @defgroup tinypbrt_c_media Media
+	 * @brief Media of the C API (<tinypbrt/detail/media.h>).
+	 * @ingroup tinypbrt_c
 	 */
 
 	/**
 	 * @brief Media type.
-	 * @ingroup media-public
+	 * @ingroup tinypbrt_c_media
 	 */
 	typedef enum tpbrt_media_type_t {
 		/// @brief Cloud.
@@ -43,7 +44,7 @@ extern "C" {
 
 	/**
 	 * @brief Cloud media parameters.
-	 * @ingroup media-public
+	 * @ingroup tinypbrt_c_media
 	 */
 	typedef struct tpbrt_media_cloud_params_t {
 		/// @brief Additional scale factor applied to the computed cloud density.
@@ -66,7 +67,7 @@ extern "C" {
 
 	/**
 	 * @brief Media scattering value type.
-	 * @ingroup media-public
+	 * @ingroup tinypbrt_c_media
 	 */
 	typedef enum tpbrt_media_scattering_value_t {
 		/// @brief Uses sigma_s and sigma_a values.
@@ -81,7 +82,7 @@ extern "C" {
 
 	/**
 	 * @brief Media scattering.
-	 * @ingroup media-public
+	 * @ingroup tinypbrt_c_media
 	 */
 	typedef struct tpbrt_media_scattering_t {
 		/// @brief Scattering value dependent on type value.
@@ -103,7 +104,7 @@ extern "C" {
 
 	/**
 	 * @brief Homogeneous media parameters.
-	 * @ingroup media-public
+	 * @ingroup tinypbrt_c_media
 	 */
 	typedef struct tpbrt_media_homogeneous_params_t {
 		/// @brief The medium's Henyey-Greenstein phase function asymmetry parameter.
@@ -120,7 +121,7 @@ extern "C" {
 
 	/**
 	 * @brief Nano vdb media parameters.
-	 * @ingroup media-public
+	 * @ingroup tinypbrt_c_media
 	 */
 	typedef struct tpbrt_media_nano_vdb_params_t {
 		/// @brief The medium's Henyey-Greenstein phase function asymmetry parameter.
@@ -143,7 +144,7 @@ extern "C" {
 
 	/**
 	 * @brief Rgb grid media parameters.
-	 * @ingroup media-public
+	 * @ingroup tinypbrt_c_media
 	 */
 	typedef struct tpbrt_media_rgb_grid_params_t {
 		/// @brief nx*ny*nz RGB colors that specify a grid of emission spectra.
@@ -172,7 +173,7 @@ extern "C" {
 
 	/**
 	 * @brief Uniform grid media parameters.
-	 * @ingroup media-public
+	 * @ingroup tinypbrt_c_media
 	 */
 	typedef struct tpbrt_media_uniform_grid_params_t {
 		/// @brief nx*ny*nz density values, in row-major order.
@@ -207,7 +208,7 @@ extern "C" {
 
 	/**
 	 * @brief PBRT media representation.
-	 * @ingroup media-public
+	 * @ingroup tinypbrt_c_media
 	 */
 	typedef struct tpbrt_media_t {
 		/// @brief Media index.
@@ -237,7 +238,7 @@ extern "C" {
 
 	/**
 	 * @brief Media handle.
-	 * @ingroup media-public
+	 * @ingroup tinypbrt_c_media
 	 */
 	typedef struct tpbrt_media_handle_t {
 		/// @brief Media index.
@@ -246,7 +247,7 @@ extern "C" {
 
 	/**
 	 * @brief Medias list.
-	 * @ingroup media-public
+	 * @ingroup tinypbrt_c_media
 	 */
 	typedef struct tpbrt_medias_list_t {
 		/// @brief Medias list items.
@@ -263,7 +264,7 @@ extern "C" {
 	 * @param name Name of the searched object.
 	 * @param media Pointer in which pointer to media will be stored (if not found this will be TPBRT_NULL).
 	 * @return Returns error code (most possible TPBRT_ERROR_NOT_FOUND).
-	 * @ingroup media-public
+	 * @ingroup tinypbrt_c_media
 	 */
 	TPBRT_API tpbrt_result_t tpbrt_get_media_by_name(const tpbrt_medias_list_t* medias, tpbrt_string_t name,
 	  const tpbrt_media_t** media);
@@ -273,7 +274,7 @@ extern "C" {
 	 * @param handle Handle to media.
 	 * @param media Pointer in which pointer to media will be stored (if not found this will be TPBRT_NULL).
 	 * @return Returns error code (most possible TPBRT_ERROR_NOT_FOUND).
-	 * @ingroup media-public
+	 * @ingroup tinypbrt_c_media
 	 */
 	TPBRT_API tpbrt_result_t tpbrt_get_media_by_handle(const tpbrt_medias_list_t* medias, tpbrt_media_handle_t handle,
 	  const tpbrt_media_t** media);

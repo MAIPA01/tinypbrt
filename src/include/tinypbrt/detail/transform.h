@@ -12,13 +12,14 @@ extern "C" {
 #endif
 
 	/**
-	 * @defgroup transform-public Transform
-	 * @ingroup tinypbrt-public
+	 * @defgroup tinypbrt_c_transform Transform
+	 * @brief Transform of the C API (<tinypbrt/detail/transform.h>).
+	 * @ingroup tinypbrt_c
 	 */
 
 	/**
 	 * @brief Transform handle.
-	 * @ingroup transform-public
+	 * @ingroup tinypbrt_c_transform
 	 */
 	typedef struct tpbrt_transform_handle_t {
 		/// @brief Index of transform in transforms list.
@@ -27,7 +28,7 @@ extern "C" {
 
 	/**
 	 * @brief Animated transform.
-	 * @ingroup transform-public
+	 * @ingroup tinypbrt_c_transform
 	 */
 	typedef struct tpbrt_transform_animated_t {
 		/// @brief Handle to starting transform.
@@ -38,7 +39,7 @@ extern "C" {
 
 	/**
 	 * @brief List of transforms.
-	 * @ingroup transform-public
+	 * @ingroup tinypbrt_c_transform
 	 */
 	typedef struct tpbrt_transforms_list_t {
 		/// @brief Transforms matrices list data.
@@ -53,7 +54,7 @@ extern "C" {
 	 * @param handle Handle to transform.
 	 * @param transform Pointer in which pointer to transform will be stored (if not found this will be TPBRT_NULL).
 	 * @return Returns error code (most possible TPBRT_ERROR_NOT_FOUND).
-	 * @ingroup transform-public
+	 * @ingroup tinypbrt_c_transform
 	 */
 	TPBRT_API tpbrt_result_t tpbrt_get_transform(const tpbrt_transforms_list_t* transforms, tpbrt_transform_handle_t handle,
 	  const tpbrt_mat4_t** transform);

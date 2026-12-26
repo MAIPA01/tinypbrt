@@ -16,7 +16,7 @@
 #include <string_view>
 
 /**
- * @defgroup assert-cpp-public Asserts
+ * @defgroup tinypbrt_cpp_assert Asserts
  * @brief Checks of the C++ wrapper for wrong use (indices out of range, values of an empty expected, invalid load
  * options). A failed assert writes a message to stderr and stops in the debugger (mstd), the program continues; the C
  * library never asserts, it returns error codes.
@@ -26,7 +26,7 @@ namespace tpbrt::detail {
 	/**
 	 * @brief Writes the message of a failed assert to stderr.
 	 * @param message Message (expression, place and the optional text).
-	 * @ingroup assert-cpp-public
+	 * @ingroup tinypbrt_cpp_assert
 	 */
 	inline void log_assert(const std::string_view message) noexcept {
 		std::fwrite(message.data(), sizeof(char), message.size(), stderr);
@@ -40,7 +40,7 @@ namespace tpbrt::detail {
  * @brief Assert of the C++ wrapper, (void)0 in release builds with TPBRT_DISABLE_ASSERT_ON_RELEASE.
  * @param expression Checked expression.
  * @param ... Optional fmt format string and its arguments.
- * @ingroup assert-cpp-public
+ * @ingroup tinypbrt_cpp_assert
  */
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage,readability-identifier-naming)
 #define tpbrt_assert(expression, ...) MSTD_EMPTY_ASSERT_BASE(expression __VA_OPT__(, ) __VA_ARGS__)
@@ -50,7 +50,7 @@ namespace tpbrt::detail {
  * when the expression is false. Inside a constant expression a failed assert is a compile error.
  * @param expression Checked expression.
  * @param ... Optional fmt format string and its arguments.
- * @ingroup assert-cpp-public
+ * @ingroup tinypbrt_cpp_assert
  */
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage,readability-identifier-naming)
 #define tpbrt_assert(expression, ...)                                                                                  \

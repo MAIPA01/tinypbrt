@@ -15,13 +15,14 @@ extern "C" {
 #endif
 
 	/**
-	 * @defgroup light-public Light
-	 * @ingroup tinypbrt-public
+	 * @defgroup tinypbrt_c_light Light
+	 * @brief Light of the C API (<tinypbrt/detail/light.h>).
+	 * @ingroup tinypbrt_c
 	 */
 
 	/**
 	 * @brief Light source type.
-	 * @ingroup light-public
+	 * @ingroup tinypbrt_c_light
 	 */
 	typedef enum tpbrt_light_source_type_t {
 		/// @brief Distant (directional) light source.
@@ -44,7 +45,7 @@ extern "C" {
 
 	/**
 	 * @brief Distant light source parameters.
-	 * @ingroup light-public
+	 * @ingroup tinypbrt_c_light
 	 */
 	typedef struct tpbrt_light_source_distant_params_t {
 		/// @brief Spectral distribution of the radiance emitted by the light source.
@@ -57,7 +58,7 @@ extern "C" {
 
 	/**
 	 * @brief Goniometric light source parameters.
-	 * @ingroup light-public
+	 * @ingroup tinypbrt_c_light
 	 */
 	typedef struct tpbrt_light_source_goniometric_params_t {
 		/// @brief The filename of the image file that stores a goniometric diagram to use for the lighting distribution.
@@ -68,7 +69,7 @@ extern "C" {
 
 	/**
 	 * @brief Infinite light source parameters.
-	 * @ingroup light-public
+	 * @ingroup tinypbrt_c_light
 	 */
 	typedef struct tpbrt_light_source_infinite_params_t {
 		/// @brief The environment map to use for the infinite area light. If no filename is provided, the light will emit the same amount of radiance from every direction. Environment maps should be specified using the same equal-area mapping as is used for the goniometric light; see above for information about this parameterization and how to convert environment maps into this representation.
@@ -81,7 +82,7 @@ extern "C" {
 
 	/**
 	 * @brief Point light source parameters.
-	 * @ingroup light-public
+	 * @ingroup tinypbrt_c_light
 	 */
 	typedef struct tpbrt_light_source_point_params_t {
 		/// @brief Spectral distribution of the light's emitted radiant intensity.
@@ -92,7 +93,7 @@ extern "C" {
 
 	/**
 	 * @brief Projection light source parameters.
-	 * @ingroup light-public
+	 * @ingroup tinypbrt_c_light
 	 */
 	typedef struct tpbrt_light_source_projection_params_t {
 		/// @brief Spectral distribution of the light's emitted radiant intensity.
@@ -105,7 +106,7 @@ extern "C" {
 
 	/**
 	 * @brief Spotlight source parameters.
-	 * @ingroup light-public
+	 * @ingroup tinypbrt_c_light
 	 */
 	typedef struct tpbrt_light_source_spot_params_t {
 		/// @brief Spectral distribution of the light's emitted radiant intensity.
@@ -122,7 +123,7 @@ extern "C" {
 
 	/**
 	 * @brief PBRT light source representation.
-	 * @ingroup light-public
+	 * @ingroup tinypbrt_c_light
 	 */
 	typedef struct tpbrt_light_source_t {
 		/// @brief Transform handle.
@@ -158,7 +159,7 @@ extern "C" {
 
 	/**
 	 * @brief Area light type.
-	 * @ingroup light-public
+	 * @ingroup tinypbrt_c_light
 	 */
 	typedef enum tpbrt_area_light_type_t {
 		/// @brief Diffuse area light.
@@ -171,7 +172,7 @@ extern "C" {
 
 	/**
 	 * @brief Diffuse area light parameters.
-	 * @ingroup light-public
+	 * @ingroup tinypbrt_c_light
 	 */
 	typedef struct tpbrt_area_light_diffuse_params_t {
 		/// @brief Filename for an image that describes spatially-varying emission over the surface of the emitter. The emitting shape's default (u,v) parameterization is used to map the image to the surface.
@@ -184,7 +185,7 @@ extern "C" {
 
 	/**
 	 * @brief PBRT area light representation.
-	 * @ingroup light-public
+	 * @ingroup tinypbrt_c_light
 	 */
 	typedef struct tpbrt_area_light_t {
 		/// @brief Area light index.
@@ -206,7 +207,7 @@ extern "C" {
 
 	/**
 	 * @brief Area light handle.
-	 * @ingroup light-public
+	 * @ingroup tinypbrt_c_light
 	 */
 	typedef struct tpbrt_area_light_handle_t {
 		/// @brief Area light index.
@@ -215,7 +216,7 @@ extern "C" {
 
 	/**
 	 * @brief List of light sources.
-	 * @ingroup light-public
+	 * @ingroup tinypbrt_c_light
 	 */
 	typedef struct tpbrt_lights_sources_list_t {
 		/// @brief Light sources.
@@ -226,7 +227,7 @@ extern "C" {
 
 	/**
 	 * @brief List of area lights.
-	 * @ingroup light-public
+	 * @ingroup tinypbrt_c_light
 	 */
 	typedef struct tpbrt_area_lights_list_t {
 		/// @brief Area lights.
@@ -237,7 +238,7 @@ extern "C" {
 
 	/**
 	 * @brief List of all types of lights.
-	 * @ingroup light-public
+	 * @ingroup tinypbrt_c_light
 	 */
 	typedef struct tpbrt_lights_list_t {
 		/// @brief List of light sources.
@@ -252,7 +253,7 @@ extern "C" {
 	 * @param handle Handle to area light.
 	 * @param area_light Pointer in which pointer to area light will be stored (if not found this will be TPBRT_NULL).
 	 * @return Returns error code (most possible TPBRT_ERROR_NOT_FOUND).
-	 * @ingroup light-public
+	 * @ingroup tinypbrt_c_light
 	 */
 	TPBRT_API tpbrt_result_t tpbrt_get_area_light_by_handle(const tpbrt_area_lights_list_t* area_lights_list,
 	  tpbrt_area_light_handle_t handle, const tpbrt_area_light_t** area_light);

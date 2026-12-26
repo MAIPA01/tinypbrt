@@ -21,13 +21,14 @@
 
 namespace tpbrt {
 	/**
-	 * @defgroup math-cpp-public Math
-	 * @ingroup tinypbrt-public
+	 * @defgroup tinypbrt_cpp_math Math
+	 * @brief Math of the C++ wrapper (<tinypbrt/detail/cpp/math.hpp>).
+	 * @ingroup tinypbrt_c
 	 */
 
 	/**
 	 * @brief C++ wrapper for tpbrt_opt_float_t.
-	 * @ingroup math-cpp-public
+	 * @ingroup tinypbrt_cpp_math
 	 */
 	struct opt_float : detail::wrapper<opt_float, tpbrt_opt_float_t> {
 		/// @brief std::optional type.
@@ -54,7 +55,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_bool_array_t.
-	 * @ingroup math-cpp-public
+	 * @ingroup tinypbrt_cpp_math
 	 */
 	struct bool_array : array<tpbrt_bool_array_t, bool_t> {
 		/// @brief Default array constructor.
@@ -63,7 +64,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_int_array_t.
-	 * @ingroup math-cpp-public
+	 * @ingroup tinypbrt_cpp_math
 	 */
 	struct int_array : array<tpbrt_int_array_t, int_t> {
 		/// @brief Default array constructor.
@@ -72,7 +73,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_uint_array_t.
-	 * @ingroup math-cpp-public
+	 * @ingroup tinypbrt_cpp_math
 	 */
 	struct uint_array : array<tpbrt_uint_array_t, uint_t> {
 		/// @brief Default array constructor.
@@ -81,7 +82,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_float_array_t.
-	 * @ingroup math-cpp-public
+	 * @ingroup tinypbrt_cpp_math
 	 */
 	struct float_array : array<tpbrt_float_array_t, float_t> {
 		/// @brief Default array constructor.
@@ -111,7 +112,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_vec2_t.
-	 * @ingroup math-cpp-public
+	 * @ingroup tinypbrt_cpp_math
 	 */
 	struct vec2 : vec_base<tpbrt_vec2_t> {
 		/// @brief Base conversion constructor.
@@ -135,7 +136,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_vec3_t.
-	 * @ingroup math-cpp-public
+	 * @ingroup tinypbrt_cpp_math
 	 */
 	struct vec3 : vec_base<tpbrt_vec3_t> {
 		/// @brief Base conversion constructor.
@@ -165,7 +166,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_vec4_t.
-	 * @ingroup math-cpp-public
+	 * @ingroup tinypbrt_cpp_math
 	 */
 	struct vec4 : vec_base<tpbrt_vec4_t> {
 		/// @brief Base conversion constructor.
@@ -201,7 +202,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_vec2_array_t.
-	 * @ingroup math-cpp-public
+	 * @ingroup tinypbrt_cpp_math
 	 */
 	struct vec2_array : array<tpbrt_vec2_array_t, vec2> {
 		/// @brief Default array constructor.
@@ -210,7 +211,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_vec3_array_t.
-	 * @ingroup math-cpp-public
+	 * @ingroup tinypbrt_cpp_math
 	 */
 	struct vec3_array : array<tpbrt_vec3_array_t, vec3> {
 		/// @brief Default array constructor.
@@ -219,7 +220,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_mat4_t.
-	 * @ingroup math-cpp-public
+	 * @ingroup tinypbrt_cpp_math
 	 */
 	struct mat4 : array<tpbrt_mat4_t, vec4, &tpbrt_mat4_t::rows> {
 		/// @brief Row Vec length.
@@ -249,7 +250,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_mat4_animated_t.
-	 * @ingroup math-cpp-public
+	 * @ingroup tinypbrt_cpp_math
 	 */
 	struct mat4_animated : detail::wrapper<mat4_animated, tpbrt_mat4_animated_t> {
 		/// @brief Default wrapper constructor.

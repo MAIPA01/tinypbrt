@@ -28,15 +28,16 @@
 
 namespace tpbrt {
 	/**
-	 * @defgroup load-options-cpp-public Load options
-	 * @ingroup tinypbrt-cpp-public
+	 * @defgroup tinypbrt_cpp_load_options Load options
+	 * @brief Load options of the C++ wrapper (<tinypbrt/detail/cpp/load_options.hpp>).
+	 * @ingroup tinypbrt_cpp
 	 */
 
 	/**
 	 * @copybrief tpbrt_load_option_flag_t
 	 * @details Flags that contain other flags (ConvertSpectraToRgb, ConvertImagesToLinear, ApplyImageTextureParams) have
 	 * their bits in their value, like in C.
-	 * @ingroup load-options-cpp-public
+	 * @ingroup tinypbrt_cpp_load_options
 	 */
 	enum class load_option_flag : load_option_flags_t {
 		/// @copybrief TPBRT_LOAD_OPTION_FLAG_NONE
@@ -101,7 +102,7 @@ namespace tpbrt {
 	 * @brief Converts load_option_flag enum value to string.
 	 * @param flag Load option flag.
 	 * @return String value of the flag.
-	 * @ingroup load-options-cpp-public
+	 * @ingroup tinypbrt_cpp_load_options
 	 */
 	[[nodiscard]] constexpr std::string_view to_string(const load_option_flag flag) noexcept {
 		using enum load_option_flag;
@@ -140,7 +141,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief Combination of load_option_flag values (mstd::flags: |, &, ^, ~ and contains()).
-	 * @ingroup load-options-cpp-public
+	 * @ingroup tinypbrt_cpp_load_options
 	 */
 	using load_option_flags = mstd::flags<load_option_flag>;
 
@@ -149,7 +150,7 @@ namespace tpbrt {
 	 * @param lhs First flag.
 	 * @param rhs Second flag.
 	 * @return Both flags.
-	 * @ingroup load-options-cpp-public
+	 * @ingroup tinypbrt_cpp_load_options
 	 */
 	[[nodiscard]] constexpr load_option_flags operator|(const load_option_flag lhs, const load_option_flag rhs) noexcept {
 		return load_option_flags(lhs) | rhs;
@@ -158,7 +159,7 @@ namespace tpbrt {
 	/**
 	 * @copybrief tpbrt_supported_load_option_flags
 	 * @return Flags this build of the library supports.
-	 * @ingroup load-options-cpp-public
+	 * @ingroup tinypbrt_cpp_load_options
 	 */
 	[[nodiscard]] inline load_option_flags supported_load_option_flags() noexcept {
 		return load_option_flags(tpbrt_supported_load_option_flags());
@@ -169,7 +170,7 @@ namespace tpbrt {
 	 * std::optional<mstd::uvec2>(texture texture, textures_list textures, mstd::uvec2 size). size (width(), height()) is
 	 * the resolution chosen by the rules of the options, std::nullopt (or a width or height of 0) means no
 	 * image. textures are all textures of the scene, the inputs of a texture have smaller indices.
-	 * @ingroup load-options-cpp-public
+	 * @ingroup tinypbrt_cpp_load_options
 	 */
 	template<class Callback>
 	concept texture_image_resolution_callback =
@@ -180,7 +181,7 @@ namespace tpbrt {
 	 * @brief C++ wrapper for tpbrt_load_options_t: a value (not a view) initialized like TPBRT_LOAD_OPTIONS_INIT.
 	 * @details It is a structural type, so it can also be a template argument of the load functions, which then check
 	 * it at compile time (validate()). The setters assert valid values; every value 0 means the default value of C.
-	 * @ingroup load-options-cpp-public
+	 * @ingroup tinypbrt_cpp_load_options
 	 */
 	struct load_options {
 	private:

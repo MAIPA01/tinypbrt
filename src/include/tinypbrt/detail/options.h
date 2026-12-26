@@ -12,13 +12,14 @@ extern "C" {
 #endif
 
 	/**
-	 * @defgroup options-public Options
-	 * @ingroup tinypbrt-public
+	 * @defgroup tinypbrt_c_options Options
+	 * @brief Options of the C API (<tinypbrt/detail/options.h>).
+	 * @ingroup tinypbrt_c
 	 */
 
 	/**
 	 * @brief PBRT options representation.
-	 * @ingroup options-public
+	 * @ingroup tinypbrt_c_options
 	 */
 	typedef struct tpbrt_options_t {
 		/// @brief Specifies the filename of an image to use when computing mean squared error versus the number of pixel samples taken (see "msereferenceout").

@@ -9,13 +9,14 @@ extern "C" {
 #endif
 
 	/**
-	 * @defgroup accelerator-public Accelerator
-	 * @ingroup tinypbrt-public
+	 * @defgroup tinypbrt_c_accelerator Accelerator
+	 * @brief Accelerator of the C API (<tinypbrt/detail/accelerator.h>).
+	 * @ingroup tinypbrt_c
 	 */
 
 	/**
 	 * @brief Used to declare accelerator type.
-	 * @ingroup accelerator-public
+	 * @ingroup tinypbrt_c_accelerator
 	 */
 	typedef enum tpbrt_accelerator_type_t {
 		/// @brief BVH acceleration.
@@ -30,7 +31,7 @@ extern "C" {
 
 	/**
 	 * @brief Used to declare BVH split method.
-	 * @ingroup accelerator-public
+	 * @ingroup tinypbrt_c_accelerator
 	 */
 	typedef enum tpbrt_accelerator_bvh_split_method_t {
 		/// @brief SAH split method. Denotes the surface area heuristic.
@@ -49,7 +50,7 @@ extern "C" {
 
 	/**
 	 * @brief BVH accelerator parameters.
-	 * @ingroup accelerator-public
+	 * @ingroup tinypbrt_c_accelerator
 	 */
 	typedef struct tpbrt_accelerator_bvh_params_t {
 		/// @brief Maximum number of primitives to allow in a node in the tree.
@@ -60,7 +61,7 @@ extern "C" {
 
 	/**
 	 * @brief KD Tree accelerator parameters.
-	 * @ingroup accelerator-public
+	 * @ingroup tinypbrt_c_accelerator
 	 */
 	typedef struct tpbrt_accelerator_kd_tree_params_t {
 		/// @brief The value of the cost function that estimates the expected cost of performing a ray-object intersection, for use in building the kd-tree.
@@ -77,7 +78,7 @@ extern "C" {
 
 	/**
 	 * @brief PBRT Accelerator representation.
-	 * @ingroup accelerator-public
+	 * @ingroup tinypbrt_c_accelerator
 	 */
 	typedef struct tpbrt_accelerator_t {
 		/// @brief Initialized value dependent on current type.

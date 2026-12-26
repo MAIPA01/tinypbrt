@@ -21,12 +21,12 @@ namespace tpbrt {
 #pragma region COMMON_DEFINES
 	/**
 	 * @copybrief TPBRT_FALSE
-	 * @ingroup tinypbrt-cpp-public
+	 * @ingroup tinypbrt_cpp
 	 */
 	inline constexpr auto False = TPBRT_FALSE;
 	/**
 	 * @copybrief TPBRT_TRUE
-	 * @ingroup tinypbrt-cpp-public
+	 * @ingroup tinypbrt_cpp
 	 */
 	inline constexpr auto True	= TPBRT_TRUE;
 
@@ -35,17 +35,17 @@ namespace tpbrt {
 #pragma region COMMON
 	/**
 	 * @copybrief tpbrt_char_t
-	 * @ingroup common-cpp-public
+	 * @ingroup tinypbrt_cpp_common
 	 */
 	using char_t  = tpbrt_char_t;
 	/**
 	 * @copybrief tpbrt_uchar_t
-	 * @ingroup common-cpp-public
+	 * @ingroup tinypbrt_cpp_common
 	 */
 	using uchar_t = tpbrt_uchar_t;
 	/**
 	 * @brief Raw byte (std::byte, not a number like tpbrt_byte_t): bytes of files and memory blocks.
-	 * @ingroup common-cpp-public
+	 * @ingroup tinypbrt_cpp_common
 	 */
 	using byte_t  = std::byte;
 
@@ -83,7 +83,7 @@ namespace tpbrt {
 	 * @tparam Native C array structure, std::span or std::array.
 	 * @tparam Element Desired array element type (if not the same as the native element type, transformation is performed).
 	 * @tparam DataField Pointer to field with data (C array structures only).
-	 * @ingroup common-cpp-public
+	 * @ingroup tinypbrt_cpp_common
 	 */
 	template<class Native, class Element = void, auto DataField = nullptr>
 	struct array;
@@ -91,7 +91,7 @@ namespace tpbrt {
 	/**
 	 * @brief C++ wrapper for the handles of the C library with one index.
 	 * @tparam Native C handle structure.
-	 * @ingroup common-cpp-public
+	 * @ingroup tinypbrt_cpp_common
 	 */
 	template<class Native>
 	struct handle;
@@ -104,73 +104,73 @@ namespace tpbrt {
 #pragma region MATH
 	/**
 	 * @copybrief tpbrt_bool_t
-	 * @ingroup math-cpp-public
+	 * @ingroup tinypbrt_cpp_math
 	 */
 	using bool_t					 = bool;
 	/**
 	 * @copybrief tpbrt_int_t
-	 * @ingroup math-cpp-public
+	 * @ingroup tinypbrt_cpp_math
 	 */
 	using int_t						 = tpbrt_int_t;
 	/**
 	 * @copybrief tpbrt_short_t
-	 * @ingroup math-cpp-public
+	 * @ingroup tinypbrt_cpp_math
 	 */
 	using short_t					 = tpbrt_short_t;
 	/**
 	 * @copybrief tpbrt_ushort_t
-	 * @ingroup math-cpp-public
+	 * @ingroup tinypbrt_cpp_math
 	 */
 	using ushort_t					 = tpbrt_ushort_t;
 	/**
 	 * @copybrief tpbrt_uint_t
-	 * @ingroup math-cpp-public
+	 * @ingroup tinypbrt_cpp_math
 	 */
 	using uint_t					 = tpbrt_uint_t;
 	/**
 	 * @copybrief tpbrt_float_t
-	 * @ingroup math-cpp-public
+	 * @ingroup tinypbrt_cpp_math
 	 */
 	using float_t					 = tpbrt_float_t;
 	/**
 	 * @copybrief tpbrt_double_t
-	 * @ingroup math-cpp-public
+	 * @ingroup tinypbrt_cpp_math
 	 */
 	using double_t					 = tpbrt_double_t;
 	/**
 	 * @copybrief tpbrt_size_t
-	 * @ingroup math-cpp-public
+	 * @ingroup tinypbrt_cpp_math
 	 */
 	using size_t					 = tpbrt_size_t;
 	/**
 	 * @copybrief tpbrt_long_t
-	 * @ingroup math-cpp-public
+	 * @ingroup tinypbrt_cpp_math
 	 */
 	using long_t					 = tpbrt_long_t;
 	/**
 	 * @copybrief tpbrt_ulong_t
-	 * @ingroup math-cpp-public
+	 * @ingroup tinypbrt_cpp_math
 	 */
 	using ulong_t					 = tpbrt_ulong_t;
 	/**
 	 * @copybrief tpbrt_longlong_t
-	 * @ingroup math-cpp-public
+	 * @ingroup tinypbrt_cpp_math
 	 */
 	using longlong_t				 = tpbrt_longlong_t;
 	/**
 	 * @copybrief tpbrt_ulonglong_t
-	 * @ingroup math-cpp-public
+	 * @ingroup tinypbrt_cpp_math
 	 */
 	using ulonglong_t				 = tpbrt_ulonglong_t;
 
 	/**
 	 * @copybrief tpbrt_idx_t
-	 * @ingroup math-cpp-public
+	 * @ingroup tinypbrt_cpp_math
 	 */
 	using idx_t						 = tpbrt_idx_t;
 	/**
 	 * @copybrief TPBRT_IDX_INVALID
-	 * @ingroup math-cpp-public
+	 * @ingroup tinypbrt_cpp_math
 	 */
 	inline constexpr auto InvalidIdx = TPBRT_IDX_INVALID;
 
@@ -187,34 +187,34 @@ namespace tpbrt {
 	struct vec2;
 	/**
 	 * @brief C++ wrapper for tpbrt_point2_t.
-	 * @ingroup math-cpp-public
+	 * @ingroup tinypbrt_cpp_math
 	 */
 	using point2 = vec2;
 
 	struct vec3;
 	/**
 	 * @brief C++ wrapper for tpbrt_vec_t.
-	 * @ingroup math-cpp-public
+	 * @ingroup tinypbrt_cpp_math
 	 */
 	using vec	  = vec3;
 	/**
 	 * @brief C++ wrapper for tpbrt_point3_t.
-	 * @ingroup math-cpp-public
+	 * @ingroup tinypbrt_cpp_math
 	 */
 	using point3  = vec3;
 	/**
 	 * @brief C++ wrapper for tpbrt_point_t.
-	 * @ingroup math-cpp-public
+	 * @ingroup tinypbrt_cpp_math
 	 */
 	using point	  = point3;
 	/**
 	 * @brief C++ wrapper for tpbrt_normal3_t.
-	 * @ingroup math-cpp-public
+	 * @ingroup tinypbrt_cpp_math
 	 */
 	using normal3 = vec3;
 	/**
 	 * @brief C++ wrapper for tpbrt_normal_t.
-	 * @ingroup math-cpp-public
+	 * @ingroup tinypbrt_cpp_math
 	 */
 	using normal  = normal3;
 
@@ -223,7 +223,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_point2_array_t.
-	 * @ingroup math-cpp-public
+	 * @ingroup tinypbrt_cpp_math
 	 */
 	using point2_array = vec2_array;
 
@@ -232,27 +232,27 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_vec_array_t.
-	 * @ingroup math-cpp-public
+	 * @ingroup tinypbrt_cpp_math
 	 */
 	using vec_array		= vec3_array;
 	/**
 	 * @brief C++ wrapper for tpbrt_point3_array_t.
-	 * @ingroup math-cpp-public
+	 * @ingroup tinypbrt_cpp_math
 	 */
 	using point3_array	= vec3_array;
 	/**
 	 * @brief C++ wrapper for tpbrt_point_array_t.
-	 * @ingroup math-cpp-public
+	 * @ingroup tinypbrt_cpp_math
 	 */
 	using point_array	= point3_array;
 	/**
 	 * @brief C++ wrapper for tpbrt_normal3_array_t.
-	 * @ingroup math-cpp-public
+	 * @ingroup tinypbrt_cpp_math
 	 */
 	using normal3_array = vec3_array;
 	/**
 	 * @brief C++ wrapper for tpbrt_normal_array_t.
-	 * @ingroup math-cpp-public
+	 * @ingroup tinypbrt_cpp_math
 	 */
 	using normal_array	= normal3_array;
 
@@ -267,12 +267,12 @@ namespace tpbrt {
 #pragma region TRANSFORM
 	/**
 	 * @copybrief tpbrt_transform_idx_t.
-	 * @ingroup transform-cpp-public
+	 * @ingroup tinypbrt_cpp_transform
 	 */
 	using transform_idx_t					  = tpbrt_transform_idx_t;
 	/**
 	 * @copybrief TPBRT_TRANSFORM_IDX_INVALID.
-	 * @ingroup transform-cpp-public
+	 * @ingroup tinypbrt_cpp_transform
 	 */
 	inline constexpr auto TransformInvalidIdx = TPBRT_TRANSFORM_IDX_INVALID;
 
@@ -280,7 +280,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_transform_handle_t.
-	 * @ingroup transform-cpp-public
+	 * @ingroup tinypbrt_cpp_transform
 	 */
 	using transform_handle = handle<tpbrt_transform_handle_t>;
 
@@ -298,12 +298,12 @@ namespace tpbrt {
 
 	/**
 	 * @copybrief tpbrt_texture_idx_t
-	 * @ingroup texture-cpp-public
+	 * @ingroup tinypbrt_cpp_texture
 	 */
 	using texture_idx_t						= tpbrt_texture_idx_t;
 	/**
 	 * @copybrief TPBRT_TEXTURE_IDX_INVALID
-	 * @ingroup texture-cpp-public
+	 * @ingroup tinypbrt_cpp_texture
 	 */
 	inline constexpr auto TextureInvalidIdx = TPBRT_TEXTURE_IDX_INVALID;
 
@@ -342,18 +342,18 @@ namespace tpbrt {
 #pragma region OBJECT
 	/**
 	 * @copybrief tpbrt_object_idx_t
-	 * @ingroup object-cpp-public
+	 * @ingroup tinypbrt_cpp_object
 	 */
 	using object_idx_t					   = tpbrt_object_idx_t;
 	/**
 	 * @copybrief TPBRT_OBJECT_IDX_INVALID
-	 * @ingroup object-cpp-public
+	 * @ingroup tinypbrt_cpp_object
 	 */
 	inline constexpr auto ObjectInvalidIdx = TPBRT_OBJECT_IDX_INVALID;
 
 	/**
 	 * @brief C++ wrapper for tpbrt_object_handle_t.
-	 * @ingroup object-cpp-public
+	 * @ingroup tinypbrt_cpp_object
 	 */
 	using object_handle					   = handle<tpbrt_object_handle_t>;
 
@@ -374,12 +374,12 @@ namespace tpbrt {
 
 	/**
 	 * @copybrief tpbrt_media_idx_t
-	 * @ingroup media-cpp-public
+	 * @ingroup tinypbrt_cpp_media
 	 */
 	using media_idx_t					  = tpbrt_media_idx_t;
 	/**
 	 * @copybrief TPBRT_MEDIA_IDX_INVALID
-	 * @ingroup media-cpp-public
+	 * @ingroup tinypbrt_cpp_media
 	 */
 	inline constexpr auto MediaInvalidIdx = TPBRT_MEDIA_IDX_INVALID;
 
@@ -387,7 +387,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_media_handle_t.
-	 * @ingroup media-cpp-public
+	 * @ingroup tinypbrt_cpp_media
 	 */
 	using media_handle = handle<tpbrt_media_handle_t>;
 
@@ -400,18 +400,18 @@ namespace tpbrt {
 
 	/**
 	 * @copybrief tpbrt_material_idx_t
-	 * @ingroup material-cpp-public
+	 * @ingroup tinypbrt_cpp_material
 	 */
 	using material_idx_t					 = tpbrt_material_idx_t;
 	/**
 	 * @copybrief TPBRT_MATERIAL_IDX_INVALID
-	 * @ingroup material-cpp-public
+	 * @ingroup tinypbrt_cpp_material
 	 */
 	inline constexpr auto MaterialInvalidIdx = TPBRT_MATERIAL_IDX_INVALID;
 
 	/**
 	 * @brief C++ wrapper for tpbrt_material_handle_t.
-	 * @ingroup material-cpp-public
+	 * @ingroup tinypbrt_cpp_material
 	 */
 	using material_handle					 = handle<tpbrt_material_handle_t>;
 
@@ -428,19 +428,19 @@ namespace tpbrt {
 
 	/**
 	 * @copybrief tpbrt_area_light_idx_t
-	 * @ingroup light-cpp-public
+	 * @ingroup tinypbrt_cpp_light
 	 */
 	using area_light_idx_t					  = tpbrt_area_light_idx_t;
 	/**
 	 * @copybrief TPBRT_AREA_LIGHT_IDX_INVALID
-	 * @ingroup light-cpp-public
+	 * @ingroup tinypbrt_cpp_light
 	 */
 	inline constexpr auto AreaLightInvalidIdx = TPBRT_AREA_LIGHT_IDX_INVALID;
 
 
 	/**
 	 * @brief C++ wrapper for tpbrt_area_light_handle_t.
-	 * @ingroup light-cpp-public
+	 * @ingroup tinypbrt_cpp_light
 	 */
 	using area_light_handle					  = handle<tpbrt_area_light_handle_t>;
 
@@ -476,7 +476,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_rgb_t.
-	 * @ingroup color-cpp-public
+	 * @ingroup tinypbrt_cpp_color
 	 */
 	using rgb = vec3;
 
@@ -484,13 +484,13 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_wavelength_array_t.
-	 * @ingroup color-cpp-public
+	 * @ingroup tinypbrt_cpp_color
 	 */
 	using wavelength_array = array<tpbrt_wavelength_array_t, wavelength>;
 
 	/**
 	 * @brief C++ wrapper for tpbrt_rgb_array_t.
-	 * @ingroup color-cpp-public
+	 * @ingroup tinypbrt_cpp_color
 	 */
 	using rgb_array		   = array<tpbrt_rgb_array_t, rgb>;
 #pragma endregion
@@ -503,12 +503,12 @@ namespace tpbrt {
 #pragma region IMAGE
 	/**
 	 * @copybrief tpbrt_image_idx_t
-	 * @ingroup image-cpp-public
+	 * @ingroup tinypbrt_cpp_image
 	 */
 	using image_idx_t					  = tpbrt_image_idx_t;
 	/**
 	 * @copybrief TPBRT_IMAGE_IDX_INVALID
-	 * @ingroup image-cpp-public
+	 * @ingroup tinypbrt_cpp_image
 	 */
 	inline constexpr auto ImageInvalidIdx = TPBRT_IMAGE_IDX_INVALID;
 
@@ -519,12 +519,12 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_image_handle_t.
-	 * @ingroup image-cpp-public
+	 * @ingroup tinypbrt_cpp_image
 	 */
 	using image_handle		   = handle<tpbrt_image_handle_t>;
 	/**
 	 * @brief C++ wrapper for tpbrt_texture_image_handle_t.
-	 * @ingroup image-cpp-public
+	 * @ingroup tinypbrt_cpp_image
 	 */
 	using texture_image_handle = handle<tpbrt_texture_image_handle_t>;
 
@@ -540,7 +540,7 @@ namespace tpbrt {
 #pragma region LOAD_OPTIONS
 	/**
 	 * @copybrief tpbrt_load_option_flags_t
-	 * @ingroup load-options-cpp-public
+	 * @ingroup tinypbrt_cpp_load_options
 	 */
 	using load_option_flags_t = tpbrt_load_option_flags_t;
 	enum class load_option_flag : load_option_flags_t;

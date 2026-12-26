@@ -15,13 +15,14 @@ extern "C" {
 #endif
 
 	/**
-	 * @defgroup material-public Material
-	 * @ingroup tinypbrt-public
+	 * @defgroup tinypbrt_c_material Material
+	 * @brief Material of the C API (<tinypbrt/detail/material.h>).
+	 * @ingroup tinypbrt_c
 	 */
 
 	/**
 	 * @brief Material types.
-	 * @ingroup material-public
+	 * @ingroup tinypbrt_c_material
 	 */
 	typedef enum tpbrt_material_type_t {
 		/// @brief Coated diffuse.
@@ -56,7 +57,7 @@ extern "C" {
 
 	/**
 	 * @brief Material handle.
-	 * @ingroup material-public
+	 * @ingroup tinypbrt_c_material
 	 */
 	typedef struct tpbrt_material_handle_t {
 		/// @brief Material index.
@@ -65,7 +66,7 @@ extern "C" {
 
 	/**
 	 * @brief Material bump map types.
-	 * @ingroup material-public
+	 * @ingroup tinypbrt_c_material
 	 */
 	typedef enum tpbrt_material_bump_map_type_t {
 		/// @brief No bump map.
@@ -82,7 +83,7 @@ extern "C" {
 
 	/**
 	 * @brief Material bump map parameters.
-	 * @ingroup material-public
+	 * @ingroup tinypbrt_c_material
 	 */
 	typedef struct tpbrt_material_bump_map_params_t {
 		/// @brief Value dependent on type value.
@@ -99,7 +100,7 @@ extern "C" {
 
 	/**
 	 * @brief Material roughness parameters.
-	 * @ingroup material-public
+	 * @ingroup tinypbrt_c_material
 	 */
 	typedef struct tpbrt_material_roughness_params_t {
 		/// @brief Overall surface roughness, modeled using the Trowbridge-Reitz (GGX) microfacet distribution. If zero, the surface is perfectly smooth and perfect specular reflection (and possibly transmission) occurs. Larger values correspond to greater roughness.
@@ -114,7 +115,7 @@ extern "C" {
 
 	/**
 	 * @brief Coated diffuse material parameters.
-	 * @ingroup material-public
+	 * @ingroup tinypbrt_c_material
 	 */
 	typedef struct tpbrt_material_coated_diffuse_params_t {
 		/// @brief Bump map parameters.
@@ -139,7 +140,7 @@ extern "C" {
 
 	/**
 	 * @brief Conductor material value type.
-	 * @ingroup material-public
+	 * @ingroup tinypbrt_c_material
 	 */
 	typedef enum tpbrt_material_conductor_value_type_t {
 		/// @brief Conductor material value defined as 'eta' and 'k' values.
@@ -154,7 +155,7 @@ extern "C" {
 
 	/**
 	 * @brief Coated conductor material parameters.
-	 * @ingroup material-public
+	 * @ingroup tinypbrt_c_material
 	 */
 	typedef struct tpbrt_material_coated_conductor_params_t {
 		/// @brief Bump map parameters.
@@ -194,7 +195,7 @@ extern "C" {
 
 	/**
 	 * @brief Conductor material parameters.
-	 * @ingroup material-public
+	 * @ingroup tinypbrt_c_material
 	 */
 	typedef struct tpbrt_material_conductor_params_t {
 		/// @brief Bump map parameters.
@@ -222,7 +223,7 @@ extern "C" {
 
 	/**
 	 * @brief Dielectric material parameters.
-	 * @ingroup material-public
+	 * @ingroup tinypbrt_c_material
 	 */
 	typedef struct tpbrt_material_dielectric_params_t {
 		/// @brief Bump map parameters.
@@ -235,7 +236,7 @@ extern "C" {
 
 	/**
 	 * @brief Diffuse material parameters.
-	 * @ingroup material-public
+	 * @ingroup tinypbrt_c_material
 	 */
 	typedef struct tpbrt_material_diffuse_params_t {
 		/// @brief Bump map parameters.
@@ -246,7 +247,7 @@ extern "C" {
 
 	/**
 	 * @brief Diffuse transmission material parameters.
-	 * @ingroup material-public
+	 * @ingroup tinypbrt_c_material
 	 */
 	typedef struct tpbrt_material_diffuse_transmission_params_t {
 		/// @brief Bump map parameters.
@@ -261,7 +262,7 @@ extern "C" {
 
 	/**
 	 * @brief Hair material parameters.
-	 * @ingroup material-public
+	 * @ingroup tinypbrt_c_material
 	 */
 	typedef struct tpbrt_material_hair_params_t {
 		/// @brief Bump map parameters.
@@ -286,7 +287,7 @@ extern "C" {
 
 	/**
 	 * @brief Measured material parameters.
-	 * @ingroup material-public
+	 * @ingroup tinypbrt_c_material
 	 */
 	typedef struct tpbrt_material_measured_params_t {
 		/// @brief Bump map parameters.
@@ -297,7 +298,7 @@ extern "C" {
 
 	/**
 	 * @brief Mix material parameters.
-	 * @ingroup material-public
+	 * @ingroup tinypbrt_c_material
 	 */
 	typedef struct tpbrt_material_mix_params_t {
 		/// @brief Handles of two materials to mix between.
@@ -308,7 +309,7 @@ extern "C" {
 
 	/**
 	 * @brief Subsurface material scattering value type.
-	 * @ingroup material-public
+	 * @ingroup tinypbrt_c_material
 	 */
 	typedef enum tpbrt_material_subsurface_scattering_value_t {
 		/// @brief Uses sigma_s and sigma_a values.
@@ -323,7 +324,7 @@ extern "C" {
 
 	/**
 	 * @brief Subsurface material scattering.
-	 * @ingroup material-public
+	 * @ingroup tinypbrt_c_material
 	 */
 	typedef struct tpbrt_material_subsurface_scattering_t {
 		/// @brief Scattering value dependent on type value.
@@ -345,7 +346,7 @@ extern "C" {
 
 	/**
 	 * @brief Subsurface material parameters.
-	 * @ingroup material-public
+	 * @ingroup tinypbrt_c_material
 	 */
 	typedef struct tpbrt_material_subsurface_params_t {
 		/// @brief Bump map parameters.
@@ -368,7 +369,7 @@ extern "C" {
 
 	/**
 	 * @brief Thin dielectric material parameters.
-	 * @ingroup material-public
+	 * @ingroup tinypbrt_c_material
 	 */
 	typedef struct tpbrt_material_thin_dielectric_params_t {
 		/// @brief Bump map parameters.
@@ -379,7 +380,7 @@ extern "C" {
 
 	/**
 	 * @brief PBRT material representation.
-	 * @ingroup material-public
+	 * @ingroup tinypbrt_c_material
 	 */
 	typedef struct tpbrt_material_t {
 		/// @brief Material index.
@@ -419,7 +420,7 @@ extern "C" {
 
 	/**
 	 * @brief List of materials.
-	 * @ingroup material-public
+	 * @ingroup tinypbrt_c_material
 	 */
 	typedef struct tpbrt_materials_list_t {
 		/// @brief Materials list data.
@@ -436,7 +437,7 @@ extern "C" {
 	 * @param name Name of the searched material.
 	 * @param material Pointer in which pointer to material will be stored (if not found this will be TPBRT_NULL).
 	 * @return Returns error code (most possible TPBRT_ERROR_NOT_FOUND).
-	 * @ingroup material-public
+	 * @ingroup tinypbrt_c_material
 	 */
 	TPBRT_API tpbrt_result_t tpbrt_get_material_by_name(const tpbrt_materials_list_t* materials, tpbrt_string_t name,
 	  const tpbrt_material_t** material);
@@ -446,7 +447,7 @@ extern "C" {
 	 * @param handle Handle to material.
 	 * @param material Pointer in which pointer to material will be stored (if not found this will be TPBRT_NULL).
 	 * @return Returns error code (most possible TPBRT_ERROR_NOT_FOUND).
-	 * @ingroup material-public
+	 * @ingroup tinypbrt_c_material
 	 */
 	TPBRT_API tpbrt_result_t tpbrt_get_material_by_handle(const tpbrt_materials_list_t* materials, tpbrt_material_handle_t handle,
 	  const tpbrt_material_t** material);

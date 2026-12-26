@@ -43,15 +43,16 @@
 
 namespace tpbrt {
 	/**
-	 * @defgroup scene-cpp-public Scene
-	 * @ingroup tinypbrt-cpp-public
+	 * @defgroup tinypbrt_cpp_scene Scene
+	 * @brief Scene of the C++ wrapper (<tinypbrt/detail/cpp/scene.hpp>).
+	 * @ingroup tinypbrt_cpp
 	 */
 
 	/**
 	 * @brief C++ wrapper for tpbrt_scene_t (a non owning view, e.g. for a scene loaded with the C API).
 	 * @details Every value returned from it is a view into the scene memory as well, so it is valid as long as the
 	 * scene is alive. To load and own a scene use tpbrt::scene.
-	 * @ingroup scene-cpp-public
+	 * @ingroup tinypbrt_cpp_scene
 	 */
 	struct scene_view : detail::wrapper<scene_view, tpbrt_scene_t> {
 		/// @brief Default wrapper constructor.
@@ -174,7 +175,7 @@ namespace tpbrt {
 	 * @brief Scene loaded from a pbrt-v4 file or string, owning all its memory (move only, freed in the destructor).
 	 * @details All accessors from tpbrt::scene_view return views into the scene memory: they stay valid while the scene
 	 * lives, also after the scene object is moved (the C scene lives on the heap and does not move).
-	 * @ingroup scene-cpp-public
+	 * @ingroup tinypbrt_cpp_scene
 	 */
 	class scene : public scene_view {
 		/// @brief Deleter calling tpbrt_scene_free.
@@ -292,7 +293,7 @@ namespace tpbrt {
 	 * @param filepath Path to scene file.
 	 * @param options Load options (asserted with load_options::validate()).
 	 * @return Result with error code or with scene.
-	 * @ingroup scene-cpp-public
+	 * @ingroup tinypbrt_cpp_scene
 	 */
 	[[nodiscard]] inline expected<scene> load_scene_from_file(const std::string& filepath, const load_options& options = {}) {
 		return scene::load_from_file(filepath, options);
@@ -303,7 +304,7 @@ namespace tpbrt {
 	 * @tparam Options Load options (load_options::validate() must give result::Success).
 	 * @param filepath Path to scene file.
 	 * @return Result with error code or with scene.
-	 * @ingroup scene-cpp-public
+	 * @ingroup tinypbrt_cpp_scene
 	 */
 	template<load_options Options>
 	[[nodiscard]] expected<scene> load_scene_from_file(const std::string& filepath) {
@@ -316,7 +317,7 @@ namespace tpbrt {
 	 * @param working_directory Directory used to resolve Include / Import and other relative paths.
 	 * @param options Load options (asserted with load_options::validate()).
 	 * @return Result with error code or with scene.
-	 * @ingroup scene-cpp-public
+	 * @ingroup tinypbrt_cpp_scene
 	 */
 	template<class Data>
 	requires std::is_convertible_v<const Data&, const std::string&> || std::is_convertible_v<const Data&, const char_t*>
@@ -331,7 +332,7 @@ namespace tpbrt {
 	 * @param data Scene text (std::string or a null-terminated string).
 	 * @param working_directory Directory used to resolve Include / Import and other relative paths.
 	 * @return Result with error code or with scene.
-	 * @ingroup scene-cpp-public
+	 * @ingroup tinypbrt_cpp_scene
 	 */
 	template<load_options Options, class Data>
 	requires std::is_convertible_v<const Data&, const std::string&> || std::is_convertible_v<const Data&, const char_t*>

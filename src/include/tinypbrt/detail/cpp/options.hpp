@@ -19,13 +19,14 @@
 
 namespace tpbrt {
 	/**
-	 * @defgroup options-cpp-public Options
-	 * @ingroup tinypbrt-cpp-public
+	 * @defgroup tinypbrt_cpp_options Options
+	 * @brief Options of the C++ wrapper (<tinypbrt/detail/cpp/options.hpp>).
+	 * @ingroup tinypbrt_cpp
 	 */
 
 	/**
 	 * @brief C++ wrapper for tpbrt_options_t.
-	 * @ingroup options-cpp-public
+	 * @ingroup tinypbrt_cpp_options
 	 */
 	struct options : detail::wrapper<options, tpbrt_options_t> {
 		/// @brief Default wrapper constructor.

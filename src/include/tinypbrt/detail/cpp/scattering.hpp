@@ -18,13 +18,14 @@
 
 namespace tpbrt {
 	/**
-	 * @defgroup scattering-cpp-public Scattering
-	 * @ingroup tinypbrt-cpp-public
+	 * @defgroup tinypbrt_cpp_scattering Scattering
+	 * @brief Scattering of the C++ wrapper (<tinypbrt/detail/cpp/scattering.hpp>).
+	 * @ingroup tinypbrt_cpp
 	 */
 
 	/**
 	 * @copybrief tpbrt_scattering_builtin_t
-	 * @ingroup scattering-cpp-public
+	 * @ingroup tinypbrt_cpp_scattering
 	 */
 	enum class scattering_builtin : uchar_t {
 		/// @copybrief TPBRT_SCATTERING_BUILTIN_APPLE
@@ -131,7 +132,7 @@ namespace tpbrt {
 	 * @brief Converts scattering_builtin enum value to string.
 	 * @param builtin Scattering builtin.
 	 * @return String value of media type.
-	 * @ingroup scattering-cpp-public
+	 * @ingroup tinypbrt_cpp_scattering
 	 */
 	[[nodiscard]] constexpr std::string_view to_string(const scattering_builtin builtin) noexcept {
 		using enum scattering_builtin;

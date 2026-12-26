@@ -22,13 +22,14 @@
 
 namespace tpbrt {
 	/**
-	 * @defgroup color-cpp-public Color
-	 * @ingroup tinypbrt-cpp-public
+	 * @defgroup tinypbrt_cpp_color Color
+	 * @brief Color of the C++ wrapper (<tinypbrt/detail/cpp/color.hpp>).
+	 * @ingroup tinypbrt_cpp
 	 */
 
 	/**
 	 * @copybrief tpbrt_color_space_t
-	 * @ingroup color-cpp-public
+	 * @ingroup tinypbrt_cpp_color
 	 */
 	enum class color_space : uchar_t {
 		/// @copybrief TPBRT_COLOR_SPACE_ACES_2065_1
@@ -51,7 +52,7 @@ namespace tpbrt {
 	 * @brief Converts color_space enum value to string.
 	 * @param space Color space.
 	 * @return String value of color space.
-	 * @ingroup color-cpp-public
+	 * @ingroup tinypbrt_cpp_color
 	 */
 	[[nodiscard]] constexpr std::string_view to_string(const color_space space) noexcept {
 		using enum color_space;
@@ -66,7 +67,7 @@ namespace tpbrt {
 
 	/**
 	 * @copybrief tpbrt_spectrum_type_t
-	 * @ingroup color-cpp-public
+	 * @ingroup tinypbrt_cpp_color
 	 */
 	enum class spectrum_type : uchar_t {
 		/// @copybrief TPBRT_SPECTRUM_TYPE_WAVELENGTHS
@@ -91,7 +92,7 @@ namespace tpbrt {
 	 * @brief Converts spectrum_type enum value to string.
 	 * @param type Spectrum type.
 	 * @return String value of spectrum type.
-	 * @ingroup color-cpp-public
+	 * @ingroup tinypbrt_cpp_color
 	 */
 	[[nodiscard]] constexpr std::string_view to_string(const spectrum_type type) noexcept {
 		using enum spectrum_type;
@@ -108,7 +109,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_wavelength_t.
-	 * @ingroup color-cpp-public
+	 * @ingroup tinypbrt_cpp_color
 	 */
 	struct wavelength : detail::wrapper<wavelength, tpbrt_wavelength_t> {
 		/// @brief Default wrapper constructor.
@@ -126,7 +127,7 @@ namespace tpbrt {
 
 	/**
 	 * @copybrief tpbrt_spectrum_builtin_t
-	 * @ingroup color-cpp-public
+	 * @ingroup tinypbrt_cpp_color
 	 */
 	enum class spectrum_builtin : uchar_t {
 		/// @copybrief TPBRT_SPECTRUM_BUILTIN_GLASS_BK7
@@ -213,7 +214,7 @@ namespace tpbrt {
 	 * @brief Converts spectrum_builtin enum value to string.
 	 * @param builtin Spectrum builtin.
 	 * @return String value of spectrum builtin.
-	 * @ingroup color-cpp-public
+	 * @ingroup tinypbrt_cpp_color
 	 */
 	[[nodiscard]] constexpr std::string_view to_string(const spectrum_builtin builtin) noexcept {
 		using enum spectrum_builtin;
@@ -262,7 +263,7 @@ namespace tpbrt {
 	/**
 	 * @brief C++ wrapper for tpbrt_blackbody_t (a separate type, so a blackbody spectrum is not confused with a constant one
 	 * when visiting the spectrum variant - in C both are tpbrt_float_t).
-	 * @ingroup color-cpp-public
+	 * @ingroup tinypbrt_cpp_color
 	 */
 	struct blackbody : detail::wrapper<blackbody, tpbrt_blackbody_t> {
 		/// @brief Default wrapper constructor.
@@ -277,7 +278,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_spectrum_t.
-	 * @ingroup color-cpp-public
+	 * @ingroup tinypbrt_cpp_color
 	 */
 	struct spectrum : detail::wrapper<spectrum, tpbrt_spectrum_t>,
 					  detail::with_variant<spectrum, wavelength_array, rgb, blackbody, string, spectrum_builtin, float_t> {

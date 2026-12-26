@@ -9,14 +9,15 @@ extern "C" {
 #endif
 
 	/**
-	 * @defgroup common-public Common
-	 * @ingroup tinypbrt-public
+	 * @defgroup tinypbrt_c_common Common
+	 * @brief Common of the C API (<tinypbrt/detail/common.h>).
+	 * @ingroup tinypbrt_c
 	 */
 
 
 	/**
 	 * @brief Simple string representation (not always terminated with '\0', the size determines the length of the string).
-	 * @ingroup common-public
+	 * @ingroup tinypbrt_c_common
 	 */
 	typedef struct tpbrt_string_t {
 		/// @brief String characters.
@@ -27,13 +28,20 @@ extern "C" {
 
 	/**
 	 * @brief Array of strings.
-	 * @ingroup common-public
+	 * @ingroup tinypbrt_c_common
 	 */
 	TPBRT_DECLARE_ARRAY(string);
 
 	/**
+	 * @var tpbrt_string_array_t::data
+	 * @brief Elements of the array.
+	 * @var tpbrt_string_array_t::count
+	 * @brief Number of elements.
+	 */
+
+	/**
 	 * @brief Keeps name indexes for faster lookups.
-	 * @ingroup common-public
+	 * @ingroup tinypbrt_c_common
 	 */
 	typedef struct tpbrt_name_index_t {
 		/// @brief Indexes.

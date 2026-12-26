@@ -21,13 +21,14 @@
 
 namespace tpbrt {
 	/**
-	 * @defgroup accelerator-cpp-public Accelerator
-	 * @ingroup tinypbrt-cpp-public
+	 * @defgroup tinypbrt_cpp_accelerator Accelerator
+	 * @brief Accelerator of the C++ wrapper (<tinypbrt/detail/cpp/accelerator.hpp>).
+	 * @ingroup tinypbrt_cpp
 	 */
 
 	/**
 	 * @copybrief tpbrt_accelerator_type_t
-	 * @ingroup accelerator-cpp-public
+	 * @ingroup tinypbrt_cpp_accelerator
 	 */
 	enum class accelerator_type : uchar_t {
 		/// @copybrief TPBRT_ACCELERATOR_TYPE_BVH
@@ -44,7 +45,7 @@ namespace tpbrt {
 	 * @brief Converts accelerator_type enum value to string.
 	 * @param type Accelerator type.
 	 * @return String value of accelerator type.
-	 * @ingroup accelerator-cpp-public
+	 * @ingroup tinypbrt_cpp_accelerator
 	 */
 	[[nodiscard]] constexpr std::string_view to_string(const accelerator_type type) noexcept {
 		using enum accelerator_type;
@@ -57,7 +58,7 @@ namespace tpbrt {
 
 	/**
 	 * @copybrief tpbrt_accelerator_bvh_split_method_t
-	 * @ingroup accelerator-cpp-public
+	 * @ingroup tinypbrt_cpp_accelerator
 	 */
 	enum class accelerator_bvh_split_method : uchar_t {
 		/// @copybrief TPBRT_ACCELERATOR_BVH_SPLIT_METHOD_SAH
@@ -78,7 +79,7 @@ namespace tpbrt {
 	 * @brief Converts accelerator_bvh_split_method enum value to string.
 	 * @param method Accelerator bvh split method.
 	 * @return String value of accelerator bvh split method.
-	 * @ingroup accelerator-cpp-public
+	 * @ingroup tinypbrt_cpp_accelerator
 	 */
 	[[nodiscard]] constexpr std::string_view to_string(const accelerator_bvh_split_method method) noexcept {
 		using enum accelerator_bvh_split_method;
@@ -93,7 +94,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_accelerator_bvh_params_t.
-	 * @ingroup accelerator-cpp-public
+	 * @ingroup tinypbrt_cpp_accelerator
 	 */
 	struct accelerator_bvh_params : detail::wrapper<accelerator_bvh_params, tpbrt_accelerator_bvh_params_t> {
 		/// @brief Default wrapper constructor.
@@ -113,7 +114,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_accelerator_kd_tree_params_t.
-	 * @ingroup accelerator-cpp-public
+	 * @ingroup tinypbrt_cpp_accelerator
 	 */
 	struct accelerator_kd_tree_params : detail::wrapper<accelerator_kd_tree_params, tpbrt_accelerator_kd_tree_params_t> {
 		/// @brief Default wrapper constructor.
@@ -142,7 +143,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_accelerator_t.
-	 * @ingroup accelerator-cpp-public
+	 * @ingroup tinypbrt_cpp_accelerator
 	 */
 	struct accelerator : detail::wrapper<accelerator, tpbrt_accelerator_t>,
 						 detail::with_variant<accelerator, accelerator_bvh_params, accelerator_kd_tree_params> {

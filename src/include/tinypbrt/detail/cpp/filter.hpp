@@ -18,13 +18,14 @@
 
 namespace tpbrt {
 	/**
-	 * @defgroup filter-cpp-public Filter
-	 * @ingroup tinypbrt-cpp-public
+	 * @defgroup tinypbrt_cpp_filter Filter
+	 * @brief Filter of the C++ wrapper (<tinypbrt/detail/cpp/filter.hpp>).
+	 * @ingroup tinypbrt_cpp
 	 */
 
 	/**
 	 * @copybrief tpbrt_filter_type_t
-	 * @ingroup filter-cpp-public
+	 * @ingroup tinypbrt_cpp_filter
 	 */
 	enum class filter_type : uchar_t {
 		/// @copybrief TPBRT_FILTER_TYPE_BOX
@@ -47,7 +48,7 @@ namespace tpbrt {
 	 * @brief Converts filter_type enum value to string.
 	 * @param type Filter type.
 	 * @return String value of filter type.
-	 * @ingroup filter-cpp-public
+	 * @ingroup tinypbrt_cpp_filter
 	 */
 	[[nodiscard]] constexpr std::string_view to_string(const filter_type type) noexcept {
 		using enum filter_type;
@@ -63,7 +64,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief C++ wrapper for tpbrt_filter_gaussian_params_t.
-	 * @ingroup filter-cpp-public
+	 * @ingroup tinypbrt_cpp_filter
 	 */
 	struct filter_gaussian_params : detail::wrapper<filter_gaussian_params, tpbrt_filter_gaussian_params_t> {
 		/// @brief Default wrapper constructor.
@@ -78,7 +79,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief  C++ wrapper for tpbrt_filter_mitchell_params_t.
-	 * @ingroup filter-cpp-public
+	 * @ingroup tinypbrt_cpp_filter
 	 */
 	struct filter_mitchell_params : detail::wrapper<filter_mitchell_params, tpbrt_filter_mitchell_params_t> {
 		/// @brief Default wrapper constructor.
@@ -96,7 +97,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief  C++ wrapper for tpbrt_filter_sinc_params_t.
-	 * @ingroup filter-cpp-public
+	 * @ingroup tinypbrt_cpp_filter
 	 */
 	struct filter_sinc_params : detail::wrapper<filter_sinc_params, tpbrt_filter_sinc_params_t> {
 		/// @brief Default wrapper constructor.
@@ -111,7 +112,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief  C++ wrapper for tpbrt_filter_t.
-	 * @ingroup filter-cpp-public
+	 * @ingroup tinypbrt_cpp_filter
 	 */
 	struct filter : detail::wrapper<filter, tpbrt_filter_t>,
 					detail::with_variant<filter, filter_gaussian_params, filter_mitchell_params, filter_sinc_params> {

@@ -12,14 +12,14 @@ extern "C" {
 #endif
 
 	/**
-	 * @defgroup image-public Image
-	 * @ingroup tinypbrt-public
+	 * @defgroup tinypbrt_c_image Image
+	 * @ingroup tinypbrt_c
 	 * @brief Images read with TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES (library built with TINYPBRT_ENABLE_LOAD_IMAGES).
 	 */
 
 	/**
 	 * @brief Type of the channel values of an image.
-	 * @ingroup image-public
+	 * @ingroup tinypbrt_c_image
 	 */
 	typedef enum tpbrt_image_format_t {
 		/// @brief 8-bit unsigned integers (0 - 255), e.g. PNG, JPEG, TGA, BMP.
@@ -37,7 +37,7 @@ extern "C" {
 
 	/**
 	 * @brief Channels of image pixel.
-	 * @ingroup image-public
+	 * @ingroup tinypbrt_c_image
 	 */
 	typedef enum tpbrt_image_channels_t {
 		/// @brief No channels (this is an invalid value).
@@ -58,7 +58,7 @@ extern "C" {
 
 	/**
 	 * @brief Decoded image.
-	 * @ingroup image-public
+	 * @ingroup tinypbrt_c_image
 	 */
 	typedef struct tpbrt_image_t {
 		/// @brief File name as it is written in the scene parameter.
@@ -90,7 +90,7 @@ extern "C" {
 
 	/**
 	 * @brief Image handle.
-	 * @ingroup image-public
+	 * @ingroup tinypbrt_c_image
 	 */
 	typedef struct tpbrt_image_handle_t {
 		/// @brief Image index.
@@ -101,7 +101,7 @@ extern "C" {
 	 * @brief TPBRT_SCENE_EXTENSION_TYPE_IMAGES extension: every image of the scene and which object uses it.
 	 * @details The index arrays have one item per object of the scene, in the order of its list. An object without an
 	 * image has TPBRT_IMAGE_IDX_INVALID.
-	 * @ingroup image-public
+	 * @ingroup tinypbrt_c_image
 	 */
 	typedef struct tpbrt_scene_images_t {
 		/// @brief Extension header (type TPBRT_SCENE_EXTENSION_TYPE_IMAGES).
@@ -122,7 +122,7 @@ extern "C" {
 
 	/**
 	 * @brief Texture image handle.
-	 * @ingroup image-public
+	 * @ingroup tinypbrt_c_image
 	 */
 	typedef struct tpbrt_texture_image_handle_t {
 		/// @brief Image index.
@@ -140,7 +140,7 @@ extern "C" {
 	 * (e.g. a checkerboard with an even "uscale"). Spectrum values are not clamped to [0, 1] (pbrt-v4 clamps albedo
 	 * where the texture is used). Image map textures keep the file name in tpbrt_image_t::file_name, generated images
 	 * have an empty one.
-	 * @ingroup image-public
+	 * @ingroup tinypbrt_c_image
 	 */
 	typedef struct tpbrt_scene_texture_images_t {
 		/// @brief Extension header (type TPBRT_SCENE_EXTENSION_TYPE_TEXTURE_IMAGES).
