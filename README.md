@@ -113,7 +113,7 @@ if (const auto scene = tpbrt::load_scene_from_file("scene.pbrt")) {
 - no runtime dependencies (only the C standard library; `libm` is linked automatically where needed)
 - for the optional C++ wrapper: a C++20 or newer compiler (CI: GCC 14, Clang 18, Apple Clang, MSVC and clang-cl in
   C++20 and C++23) and
-  [mstd](https://github.com/MAIPA01/mstd) 2.1.2 with [{fmt}](https://github.com/fmtlib/fmt) 12.1.0 (header-only for the
+  [mstd](https://github.com/MAIPA01/mstd) 3.0.0 with [{fmt}](https://github.com/fmtlib/fmt) 12.1.0 (header-only for the
   wrapper, downloaded with CPM and installed together with tinypbrt, or an installed mstd with
   `TINYPBRT_MSTD_EXTERNAL`; an installed `tinypbrt_cpp` looks them up with `find_dependency(mstd)`)
 - for the C++ module (`import tinypbrt;`, optional): CMake 3.28+ with Ninja or Visual Studio and Clang 17+ (with
@@ -222,7 +222,7 @@ with mstd. With `TINYPBRT_MSTD_EXTERNAL=ON` tinypbrt uses an installed mstd (`fi
 mstd (it installs fmt) next to them:
 
 ```sh
-git clone --branch v2.1.2 https://github.com/MAIPA01/mstd.git
+git clone --branch v3.0.0 https://github.com/MAIPA01/mstd.git
 cmake -S mstd -B mstd/build -DCMAKE_BUILD_TYPE=Release -DMSTD_BUILD_TESTS=OFF -DMSTD_INSTALL=ON
 cmake --build mstd/build && cmake --install mstd/build --prefix /opt/mstd
 ```
