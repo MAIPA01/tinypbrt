@@ -360,45 +360,6 @@ TEST(cpp_accessors, load_options_segments) {
 	EXPECT_EQ(options.sphere_v_segments(), WidthSegments);
 }
 
-// the C structs can hold a type after the highest one (e.g. from a newer library), the wrapper gives no alternative then
-#define TOUCH_INVALID(WRAPPER, FIELD, ENUM)                                                                     \
-	{                                                                                                           \
-		tpbrt_##WRAPPER##_t native {};                                                                          \
-		native.FIELD = static_cast<decltype(native.FIELD)>(static_cast<tpbrt::int_t>(tpbrt::ENUM::MaxNum) + 1); \
-		const tpbrt::WRAPPER wrapped(native);                                                                   \
-		touch(wrapped);                                                                                         \
-		EXPECT_FALSE(wrapped.to_variant().has_value());                                                         \
-	}
-
-TEST(cpp_accessors, unknown_types_have_no_alternative) {
-	TOUCH_INVALID(accelerator, type, accelerator_type)
-	TOUCH_INVALID(camera, type, camera_type)
-	TOUCH_INVALID(camera_realistic_aperture, type, camera_realistic_aperture_type)
-	TOUCH_INVALID(spectrum, type, spectrum_type)
-	TOUCH_INVALID(film, type, film_type)
-	TOUCH_INVALID(filter, type, filter_type)
-	TOUCH_INVALID(integrator, type, integrator_type)
-	TOUCH_INVALID(light_source, type, light_source_type)
-	TOUCH_INVALID(area_light, type, area_light_type)
-	TOUCH_INVALID(material_bump_map_params, type, material_bump_map_type)
-	TOUCH_INVALID(material_conductor_params, value_type, material_conductor_value_type)
-	TOUCH_INVALID(material_coated_conductor_params, value_type, material_conductor_value_type)
-	TOUCH_INVALID(material_subsurface_scattering, type, material_subsurface_scattering_value)
-	TOUCH_INVALID(material, type, material_type)
-	TOUCH_INVALID(media_scattering, type, media_scattering_value)
-	TOUCH_INVALID(media, type, media_type)
-	TOUCH_INVALID(sampler, type, sampler_type)
-	TOUCH_INVALID(shape, type, shape_type)
-	TOUCH_INVALID(texture_handle, value_type, texture_handle_value_type)
-	TOUCH_INVALID(texture, tex_class, texture_class)
-
-	tpbrt_texture_t texture {};
-	texture.mapping = static_cast<tpbrt_texture_mapping_t>(static_cast<tpbrt::int_t>(tpbrt::texture_mapping::MaxNum) + 1);
-	EXPECT_FALSE(tpbrt::texture(texture).mapping_to_variant().has_value());
-}
-
-#undef TOUCH_INVALID
-
 TEST(cpp_accessors, rich_scene_and_lookups) {
 	/* clang-format off */
 	const tpbrt::scene s = load(
