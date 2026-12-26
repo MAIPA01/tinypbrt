@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <array>
 #include <concepts>
+#include <cstddef>
 #include <iterator>
 #include <ranges>
 #include <span>
@@ -20,6 +21,20 @@ static_assert(std::copyable<tpbrt::spectrum>);
 static_assert(sizeof(tpbrt::shape) == sizeof(void*));
 static_assert(sizeof(tpbrt::shapes_list) == sizeof(void*));
 static_assert(!std::is_default_constructible_v<tpbrt::shape>, "a view must always point to a C struct");
+
+// an index of any integer type selects operator[], not the built-in subscript of the conversion to the C array or pointer
+// (an int index on 32-bit targets, where std::ptrdiff_t is int)
+template<class Array>
+concept indexable_by_every_integer = requires (const Array& array) {
+	array[0];
+	array[0u];
+	array[std::ptrdiff_t {0}];
+	array[std::size_t {0}];
+	array[short {0}];
+};
+static_assert(indexable_by_every_integer<tpbrt::mat4>);
+static_assert(indexable_by_every_integer<tpbrt::array<tpbrt_float_t[4], tpbrt::float_t>>);
+static_assert(indexable_by_every_integer<tpbrt::shapes_list>);
 
 // a view cannot be created from a temporary C struct (it would dangle)
 static_assert(!std::is_constructible_v<tpbrt::string, tpbrt_string_t&&>);
