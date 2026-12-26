@@ -569,10 +569,10 @@ static tpbrt_result_t tpbrt_parser_next_element(tpbrt_parser_t* const parser, tp
 					*out_skipped = TPBRT_TRUE;
 					return TPBRT_SUCCESS;
 				}
-			return res;
 		}
-
-	return tpbrt_parser_read_directive(parser, &token, out_element);
+		else { res = tpbrt_parser_read_directive(parser, &token, out_element); }
+	// only the end of the file before a directive is the normal end
+	return res == TPBRT_ERROR_END_OF_FILE ? TPBRT_ERROR_UNEXPECTED_END_OF_FILE : res;
 }
 
 tpbrt_result_t tpbrt_parser_next(tpbrt_parser_t* const parser, tpbrt_element_t* const out_element) {

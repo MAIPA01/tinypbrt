@@ -179,7 +179,8 @@ extern "C" {
 	 * @brief Returns next parsed element.
 	 * @param parser Parser data.
 	 * @param out_element Output element data.
-	 * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_INVALID_DIRECTIVE).
+	 * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_INVALID_DIRECTIVE,
+	 * TPBRT_ERROR_END_OF_FILE before the next directive, TPBRT_ERROR_UNEXPECTED_END_OF_FILE inside a directive).
 	 * @ingroup parser-private
 	 */
 	tpbrt_result_t tpbrt_parser_next(tpbrt_parser_t* parser, tpbrt_element_t* out_element);
