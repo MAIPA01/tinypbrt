@@ -5,7 +5,7 @@
 #include <tinypbrt/detail/common_internal.h>
 
 tpbrt_size_t tpbrt_get_result_message(const tpbrt_result_t result, tpbrt_char_t* const buffer, const tpbrt_size_t buffer_size) {
-	static const tpbrt_string_t MESSAGES[TPBRT_RESULT_MAX_NUM + 1] = {
+	static const tpbrt_string_t MESSAGES[TPBRT_RESULT_MAX_NUM + 2] = {
 		TPBRT_STRING_INIT("Success"),						  // TPBRT_SUCCESS
 		TPBRT_STRING_INIT("No tokens"),						  // TPBRT_ERROR_END_OF_FILE
 		TPBRT_STRING_INIT("Invalid token"),					  // TPBRT_ERROR_INVALID_TOKEN
@@ -84,7 +84,7 @@ tpbrt_size_t tpbrt_get_result_message(const tpbrt_result_t result, tpbrt_char_t*
 
 		if (buffer == TPBRT_NULL || buffer_size == 0) { return 0; }
 
-	const tpbrt_size_t idx	 = TPBRT_MIN(result, TPBRT_RESULT_MAX_NUM);
+	const tpbrt_size_t idx	 = TPBRT_MIN(result, TPBRT_RESULT_MAX_NUM + 1);
 	tpbrt_size_t size		 = 0;
 	const tpbrt_result_t res = tpbrt_string_copy_to(MESSAGES[idx], buffer, buffer_size, &size);
 	return res == TPBRT_SUCCESS ? size : 0;

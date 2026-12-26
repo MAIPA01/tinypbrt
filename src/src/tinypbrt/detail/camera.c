@@ -11,7 +11,7 @@
 #include <tinypbrt/detail/transform_internal.h>
 
 tpbrt_result_t tpbrt_camera_type_from_string(const tpbrt_string_t type_str, tpbrt_camera_type_t* const type) {
-	static const tpbrt_string_t TYPES_STRS[TPBRT_CAMERA_TYPE_MAX_NUM] = {
+	static const tpbrt_string_t TYPES_STRS[TPBRT_CAMERA_TYPE_MAX_NUM + 1] = {
 		TPBRT_STRING_INIT("orthographic"),
 		TPBRT_STRING_INIT("perspective"),
 		TPBRT_STRING_INIT("realistic"),
@@ -22,7 +22,7 @@ tpbrt_result_t tpbrt_camera_type_from_string(const tpbrt_string_t type_str, tpbr
 
 		if (tpbrt_string_empty(type_str) == TPBRT_TRUE) { return TPBRT_ERROR_INVALID_CAMERA_TYPE; }
 
-		for (tpbrt_camera_type_t t = 0; t < TPBRT_CAMERA_TYPE_MAX_NUM; ++t) {
+		for (tpbrt_camera_type_t t = 0; t <= TPBRT_CAMERA_TYPE_MAX_NUM; ++t) {
 				if (tpbrt_string_equals(type_str, TYPES_STRS[t]) == TPBRT_TRUE) {
 					*type = t;
 					return TPBRT_SUCCESS;
@@ -34,7 +34,7 @@ tpbrt_result_t tpbrt_camera_type_from_string(const tpbrt_string_t type_str, tpbr
 
 tpbrt_result_t tpbrt_camera_spherical_mapping_from_string(const tpbrt_string_t mapping_str,
   tpbrt_camera_spherical_mapping_t* const mapping) {
-	static const tpbrt_string_t MAPPINGS_STRS[TPBRT_CAMERA_SPHERICAL_MAPPING_MAX_NUM] = {
+	static const tpbrt_string_t MAPPINGS_STRS[TPBRT_CAMERA_SPHERICAL_MAPPING_MAX_NUM + 1] = {
 		TPBRT_STRING_INIT("equalarea"),
 		TPBRT_STRING_INIT("equirectangular"),
 	};
@@ -43,7 +43,7 @@ tpbrt_result_t tpbrt_camera_spherical_mapping_from_string(const tpbrt_string_t m
 
 		if (tpbrt_string_empty(mapping_str) == TPBRT_TRUE) { return TPBRT_ERROR_INVALID_CAMERA_SPHERICAL_MAPPING; }
 
-		for (tpbrt_camera_spherical_mapping_t m = 0; m < TPBRT_CAMERA_SPHERICAL_MAPPING_MAX_NUM; ++m) {
+		for (tpbrt_camera_spherical_mapping_t m = 0; m <= TPBRT_CAMERA_SPHERICAL_MAPPING_MAX_NUM; ++m) {
 				if (tpbrt_string_equals(mapping_str, MAPPINGS_STRS[m]) == TPBRT_TRUE) {
 					*mapping = m;
 					return TPBRT_SUCCESS;
@@ -55,7 +55,7 @@ tpbrt_result_t tpbrt_camera_spherical_mapping_from_string(const tpbrt_string_t m
 
 tpbrt_result_t tpbrt_camera_realistic_aperture_builtin_from_string(const tpbrt_string_t builtin_str,
   tpbrt_camera_realistic_aperture_builtin_t* const builtin) {
-	static const tpbrt_string_t BUILTINS_STRS[TPBRT_CAMERA_REALISTIC_APERTURE_BUILTIN_MAX_NUM] = {
+	static const tpbrt_string_t BUILTINS_STRS[TPBRT_CAMERA_REALISTIC_APERTURE_BUILTIN_MAX_NUM + 1] = {
 		TPBRT_STRING_INIT("circular"),
 		TPBRT_STRING_INIT("gaussian"),
 		TPBRT_STRING_INIT("square"),
@@ -67,7 +67,7 @@ tpbrt_result_t tpbrt_camera_realistic_aperture_builtin_from_string(const tpbrt_s
 
 		if (tpbrt_string_empty(builtin_str) == TPBRT_TRUE) { return TPBRT_ERROR_INVALID_CAMERA_REALISTIC_APERTURE_BUILTIN; }
 
-		for (tpbrt_camera_realistic_aperture_builtin_t b = 0; b < TPBRT_CAMERA_REALISTIC_APERTURE_BUILTIN_MAX_NUM; ++b) {
+		for (tpbrt_camera_realistic_aperture_builtin_t b = 0; b <= TPBRT_CAMERA_REALISTIC_APERTURE_BUILTIN_MAX_NUM; ++b) {
 				if (tpbrt_string_equals(builtin_str, BUILTINS_STRS[b]) == TPBRT_TRUE) {
 					*builtin = b;
 					return TPBRT_SUCCESS;
@@ -220,7 +220,7 @@ static tpbrt_result_t tpbrt_camera_read_realistic(tpbrt_camera_realistic_params_
 			return TPBRT_SUCCESS;
 		}
 
-	tpbrt_camera_realistic_aperture_builtin_t builtin = TPBRT_CAMERA_REALISTIC_APERTURE_BUILTIN_MAX_NUM;
+	tpbrt_camera_realistic_aperture_builtin_t builtin = TPBRT_CAMERA_REALISTIC_APERTURE_BUILTIN_MAX_NUM + 1;
 	res = tpbrt_camera_realistic_aperture_builtin_from_string(aperture_val, &builtin);
 		if (res == TPBRT_SUCCESS) {
 			tpbrt_string_free(&aperture_val);

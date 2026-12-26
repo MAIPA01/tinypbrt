@@ -27,8 +27,10 @@ extern "C" {
 		TPBRT_FILM_TYPE_GBUFFER	 = 1,
 		/// @brief  stores a discretized spectral distribution at each pixel, in addition to RGB (for convenience when viewing images.).
 		TPBRT_FILM_TYPE_SPECTRAL = 2,
-		/// @brief Count of available film types.
-		TPBRT_FILM_TYPE_MAX_NUM	 = 3,
+		/// @brief Lowest value.
+		TPBRT_FILM_TYPE_MIN_NUM	 = TPBRT_FILM_TYPE_RGB,
+		/// @brief Highest value.
+		TPBRT_FILM_TYPE_MAX_NUM	 = TPBRT_FILM_TYPE_SPECTRAL,
 	} tpbrt_film_type_t;
 
 	/**
@@ -94,8 +96,10 @@ extern "C" {
 		TPBRT_FILM_SENSOR_SONY_ILCE_7RM3	  = 16,
 		/// @brief Sony ILCE 9 sensor.
 		TPBRT_FILM_SENSOR_SONY_ILCE_9		  = 17,
-		/// @brief Count of available film sensor types.
-		TPBRT_FILM_SENSOR_MAX_NUM			  = 18,
+		/// @brief Lowest value.
+		TPBRT_FILM_SENSOR_MIN_NUM			  = TPBRT_FILM_SENSOR_CIE_1931,
+		/// @brief Highest value.
+		TPBRT_FILM_SENSOR_MAX_NUM			  = TPBRT_FILM_SENSOR_SONY_ILCE_9,
 	} tpbrt_film_sensor_t;
 
 	/**

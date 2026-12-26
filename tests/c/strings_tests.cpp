@@ -80,6 +80,9 @@ TEST(strings, error_message) {
 
 	EXPECT_GT(tpbrt_get_result_message(static_cast<tpbrt_result_t>(TPBRT_RESULT_MAX_NUM + 5), buf, sizeof(buf)), 0u);
 	EXPECT_STREQ(buf, "Unknown result");
+	// the first value after the highest one
+	EXPECT_GT(tpbrt_get_result_message(static_cast<tpbrt_result_t>(TPBRT_RESULT_MAX_NUM + 1), buf, sizeof(buf)), 0u);
+	EXPECT_STREQ(buf, "Unknown result");
 
 	tpbrt_char_t tiny[1] = { 'x' };
 	EXPECT_EQ(tpbrt_get_result_message(TPBRT_SUCCESS, tiny, sizeof(tiny)), 0u);
@@ -91,7 +94,7 @@ TEST(strings, error_message) {
 TEST(strings, every_error_has_message) {
 	// NOLINTNEXTLINE(readability-magic-numbers)
 	tpbrt_char_t buf[128];
-		for (tpbrt_int_t e = 0; e < TPBRT_RESULT_MAX_NUM; ++e) {
+		for (tpbrt_int_t e = TPBRT_RESULT_MIN_NUM; e <= TPBRT_RESULT_MAX_NUM; ++e) {
 			ASSERT_GT(tpbrt_get_result_message(static_cast<tpbrt_result_t>(e), buf, sizeof(buf)), 0u) << "error " << e;
 			EXPECT_STRNE(buf, "Unknown result") << "error " << e;
 		}

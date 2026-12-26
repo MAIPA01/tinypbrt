@@ -29,7 +29,7 @@ extern "C" {
 	/**
 	 * @brief Measured scattering coefficients of a builtin (TPBRT_LOAD_OPTION_FLAG_RESOLVE_BUILTIN_SCATTERING), the values
 	 * of pbrt-v4 in mm^-1 as rgb of the sRGB color space.
-	 * @param builtin Scattering builtin (smaller than TPBRT_SCATTERING_BUILTIN_MAX_NUM).
+	 * @param builtin Scattering builtin (not greater than TPBRT_SCATTERING_BUILTIN_MAX_NUM).
 	 * @param out_sigma_a Absorption coefficient.
 	 * @param out_sigma_s Scattering coefficient (reduced scattering, pbrt-v4 uses g = 0 with it in subsurface materials).
 	 * @ingroup scattering-private

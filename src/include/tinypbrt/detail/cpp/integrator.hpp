@@ -47,6 +47,8 @@ namespace tpbrt {
 		Sppm			 = TPBRT_INTEGRATOR_TYPE_SPPM,
 		/// @copybrief TPBRT_INTEGRATOR_TYPE_VOL_PATH
 		VolPath			 = TPBRT_INTEGRATOR_TYPE_VOL_PATH,
+		/// @copybrief TPBRT_INTEGRATOR_TYPE_MIN_NUM
+		MinNum			 = TPBRT_INTEGRATOR_TYPE_MIN_NUM,
 		/// @copybrief TPBRT_INTEGRATOR_TYPE_MAX_NUM
 		MaxNum			 = TPBRT_INTEGRATOR_TYPE_MAX_NUM,
 	};
@@ -70,9 +72,8 @@ namespace tpbrt {
 			case SimpleVolPath:	   return "simplevolpath";
 			case Sppm:			   return "sppm";
 			case VolPath:		   return "volpath";
-			case MaxNum:		   return "maxnum";
-			default:			   return "UNKNOWN";
 			}
+		return "UNKNOWN";
 	}
 
 	/**
@@ -86,6 +87,8 @@ namespace tpbrt {
 		Uniform = TPBRT_INTEGRATOR_LIGHT_SAMPLER_UNIFORM,
 		/// @copybrief TPBRT_INTEGRATOR_LIGHT_SAMPLER_POWER
 		Power	= TPBRT_INTEGRATOR_LIGHT_SAMPLER_POWER,
+		/// @copybrief TPBRT_INTEGRATOR_LIGHT_SAMPLER_MIN_NUM
+		MinNum	= TPBRT_INTEGRATOR_LIGHT_SAMPLER_MIN_NUM,
 		/// @copybrief TPBRT_INTEGRATOR_LIGHT_SAMPLER_MAX_NUM
 		MaxNum	= TPBRT_INTEGRATOR_LIGHT_SAMPLER_MAX_NUM,
 	};
@@ -102,9 +105,8 @@ namespace tpbrt {
 			case Bvh:	  return "bvh";
 			case Uniform: return "uniform";
 			case Power:	  return "power";
-			case MaxNum:  return "maxnum";
-			default:	  return "UNKNOWN";
 			}
+		return "UNKNOWN";
 	}
 
 	/**
@@ -454,7 +456,6 @@ namespace tpbrt {
 				case SimpleVolPath:	   return _native->as.simple_vol_path;
 				case Sppm:			   return _native->as.sppm;
 				case VolPath:		   return _native->as.vol_path;
-				case MaxNum:		   [[fallthrough]];
 				default:			   break;
 				}
 			return std::nullopt;

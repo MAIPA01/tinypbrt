@@ -134,8 +134,8 @@ namespace tpbrt {
 			case ApplyImageTextureParams:			return "apply_image_texture_params";
 			case GenerateTextureImages:				return "generate_texture_images";
 			case All:								return "all";
-			default:								return "UNKNOWN";
 			}
+		return "UNKNOWN";
 	}
 
 	/**

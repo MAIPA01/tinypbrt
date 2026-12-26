@@ -37,6 +37,8 @@ namespace tpbrt {
 		Sinc	 = TPBRT_FILTER_TYPE_SINC,
 		/// @copybrief TPBRT_FILTER_TYPE_TRIANGLE
 		Triangle = TPBRT_FILTER_TYPE_TRIANGLE,
+		/// @copybrief TPBRT_FILTER_TYPE_MIN_NUM
+		MinNum	 = TPBRT_FILTER_TYPE_MIN_NUM,
 		/// @copybrief TPBRT_FILTER_TYPE_MAX_NUM
 		MaxNum	 = TPBRT_FILTER_TYPE_MAX_NUM,
 	};
@@ -55,9 +57,8 @@ namespace tpbrt {
 			case Mitchell: return "mitchell";
 			case Sinc:	   return "sinc";
 			case Triangle: return "triangle";
-			case MaxNum:   return "maxnum";
-			default:	   return "UNKNOWN";
 			}
+		return "UNKNOWN";
 	}
 
 	/**
@@ -160,7 +161,6 @@ namespace tpbrt {
 				case Gaussian: return _native->as.gaussian;
 				case Mitchell: return _native->as.mitchell;
 				case Sinc:	   return _native->as.sinc;
-				case MaxNum:   [[fallthrough]];
 				default:	   break;
 				}
 			return std::nullopt;

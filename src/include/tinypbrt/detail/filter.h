@@ -28,8 +28,10 @@ extern "C" {
 		TPBRT_FILTER_TYPE_SINC	   = 3,
 		/// @brief Triangle filter.
 		TPBRT_FILTER_TYPE_TRIANGLE = 4,
-		/// @brief Count of available filter types.
-		TPBRT_FILTER_TYPE_MAX_NUM  = 5,
+		/// @brief Lowest value.
+		TPBRT_FILTER_TYPE_MIN_NUM  = TPBRT_FILTER_TYPE_BOX,
+		/// @brief Highest value.
+		TPBRT_FILTER_TYPE_MAX_NUM  = TPBRT_FILTER_TYPE_TRIANGLE,
 	} tpbrt_filter_type_t;
 
 	/**

@@ -34,6 +34,8 @@ namespace tpbrt {
 		Gbuffer	 = TPBRT_FILM_TYPE_GBUFFER,
 		/// @copybrief TPBRT_FILM_TYPE_SPECTRAL
 		Spectral = TPBRT_FILM_TYPE_SPECTRAL,
+		/// @copybrief TPBRT_FILM_TYPE_MIN_NUM
+		MinNum	 = TPBRT_FILM_TYPE_MIN_NUM,
 		/// @copybrief TPBRT_FILM_TYPE_MAX_NUM
 		MaxNum	 = TPBRT_FILM_TYPE_MAX_NUM,
 	};
@@ -50,9 +52,8 @@ namespace tpbrt {
 			case Rgb:	   return "rgb";
 			case Gbuffer:  return "gbuffer";
 			case Spectral: return "spectral";
-			case MaxNum:   return "maxnum";
-			default:	   return "UNKNOWN";
 			}
+		return "UNKNOWN";
 	}
 
 	/**
@@ -134,6 +135,8 @@ namespace tpbrt {
 		SonyIlce7rm3	 = TPBRT_FILM_SENSOR_SONY_ILCE_7RM3,
 		/// @copybrief TPBRT_FILM_SENSOR_SONY_ILCE_9
 		SonyIlce9		 = TPBRT_FILM_SENSOR_SONY_ILCE_9,
+		/// @copybrief TPBRT_FILM_SENSOR_MIN_NUM
+		MinNum			 = TPBRT_FILM_SENSOR_MIN_NUM,
 		/// @copybrief TPBRT_FILM_SENSOR_MAX_NUM
 		MaxNum			 = TPBRT_FILM_SENSOR_MAX_NUM,
 	};
@@ -165,9 +168,8 @@ namespace tpbrt {
 			case SonyIlce7m3:	   return "sony_ilce_7m3";
 			case SonyIlce7rm3:	   return "sony_ilce_7rm3";
 			case SonyIlce9:		   return "sony_ilce_9";
-			case MaxNum:		   return "maxnum";
-			default:			   return "UNKNOWN";
 			}
+		return "UNKNOWN";
 	}
 
 	/**
@@ -245,7 +247,6 @@ namespace tpbrt {
 				switch (type()) {
 				case Gbuffer:  return _native->as.gbuffer;
 				case Spectral: return _native->as.spectral;
-				case MaxNum:   [[fallthrough]];
 				default:	   break;
 				}
 			return std::nullopt;

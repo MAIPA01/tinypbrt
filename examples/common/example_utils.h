@@ -15,18 +15,18 @@ const tpbrt_char_t* example_name(const tpbrt_char_t* const* names, tpbrt_size_t 
 
 #define EXAMPLE_NAME(table, value) example_name((table), sizeof(table) / sizeof((table)[0]), (tpbrt_uint_t)(value))
 
-/* Nazwy typów z pliku sceny, indeksowane wartością enuma (rozmiar tablic = *_MAX_NUM). */
-extern const tpbrt_char_t* const EXAMPLE_CAMERA_NAMES[TPBRT_CAMERA_TYPE_MAX_NUM];
-extern const tpbrt_char_t* const EXAMPLE_FILM_NAMES[TPBRT_FILM_TYPE_MAX_NUM];
-extern const tpbrt_char_t* const EXAMPLE_SAMPLER_NAMES[TPBRT_SAMPLER_TYPE_MAX_NUM];
-extern const tpbrt_char_t* const EXAMPLE_INTEGRATOR_NAMES[TPBRT_INTEGRATOR_TYPE_MAX_NUM];
-extern const tpbrt_char_t* const EXAMPLE_FILTER_NAMES[TPBRT_FILTER_TYPE_MAX_NUM];
-extern const tpbrt_char_t* const EXAMPLE_ACCELERATOR_NAMES[TPBRT_ACCELERATOR_TYPE_MAX_NUM];
-extern const tpbrt_char_t* const EXAMPLE_SHAPE_NAMES[TPBRT_SHAPE_TYPE_MAX_NUM];
-extern const tpbrt_char_t* const EXAMPLE_MATERIAL_NAMES[TPBRT_MATERIAL_TYPE_MAX_NUM];
-extern const tpbrt_char_t* const EXAMPLE_TEXTURE_CLASS_NAMES[TPBRT_TEXTURE_CLASS_MAX_NUM];
-extern const tpbrt_char_t* const EXAMPLE_LIGHT_NAMES[TPBRT_LIGHT_SOURCE_TYPE_MAX_NUM];
-extern const tpbrt_char_t* const EXAMPLE_MEDIA_NAMES[TPBRT_MEDIA_TYPE_MAX_NUM];
+/* Nazwy typów z pliku sceny, indeksowane wartością enuma (rozmiar tablic = *_MAX_NUM + 1). */
+extern const tpbrt_char_t* const EXAMPLE_CAMERA_NAMES[TPBRT_CAMERA_TYPE_MAX_NUM + 1];
+extern const tpbrt_char_t* const EXAMPLE_FILM_NAMES[TPBRT_FILM_TYPE_MAX_NUM + 1];
+extern const tpbrt_char_t* const EXAMPLE_SAMPLER_NAMES[TPBRT_SAMPLER_TYPE_MAX_NUM + 1];
+extern const tpbrt_char_t* const EXAMPLE_INTEGRATOR_NAMES[TPBRT_INTEGRATOR_TYPE_MAX_NUM + 1];
+extern const tpbrt_char_t* const EXAMPLE_FILTER_NAMES[TPBRT_FILTER_TYPE_MAX_NUM + 1];
+extern const tpbrt_char_t* const EXAMPLE_ACCELERATOR_NAMES[TPBRT_ACCELERATOR_TYPE_MAX_NUM + 1];
+extern const tpbrt_char_t* const EXAMPLE_SHAPE_NAMES[TPBRT_SHAPE_TYPE_MAX_NUM + 1];
+extern const tpbrt_char_t* const EXAMPLE_MATERIAL_NAMES[TPBRT_MATERIAL_TYPE_MAX_NUM + 1];
+extern const tpbrt_char_t* const EXAMPLE_TEXTURE_CLASS_NAMES[TPBRT_TEXTURE_CLASS_MAX_NUM + 1];
+extern const tpbrt_char_t* const EXAMPLE_LIGHT_NAMES[TPBRT_LIGHT_SOURCE_TYPE_MAX_NUM + 1];
+extern const tpbrt_char_t* const EXAMPLE_MEDIA_NAMES[TPBRT_MEDIA_TYPE_MAX_NUM + 1];
 
 #ifdef __GNUC__
 #define EXAMPLE_PRINTF_FORMAT(format_index, args_index) __attribute__((format(printf, format_index, args_index)))

@@ -29,8 +29,10 @@ extern "C" {
 		/// @brief 32-bit floats: EXR, PFM, HDR, and every image converted with
 		/// TPBRT_LOAD_OPTION_FLAG_APPLY_IMAGE_TEXTURE_PARAMS.
 		TPBRT_IMAGE_FORMAT_F32	   = 2,
-		/// @brief Count of available image formats.
-		TPBRT_IMAGE_FORMAT_MAX_NUM = 3,
+		/// @brief Lowest value.
+		TPBRT_IMAGE_FORMAT_MIN_NUM = TPBRT_IMAGE_FORMAT_U8,
+		/// @brief Highest value.
+		TPBRT_IMAGE_FORMAT_MAX_NUM = TPBRT_IMAGE_FORMAT_F32,
 	} tpbrt_image_format_t;
 
 	/**
@@ -48,8 +50,10 @@ extern "C" {
 		TPBRT_IMAGE_CHANNELS_RGB		= 3,
 		/// @brief RGB and alpha channels.
 		TPBRT_IMAGE_CHANNELS_RGB_ALPHA	= 4,
-		/// @brief Count of available channels variants.
-		TPBRT_IMAGE_CHANNELS_MAX_NUM	= 5,
+		/// @brief Lowest value.
+		TPBRT_IMAGE_CHANNELS_MIN_NUM	= TPBRT_IMAGE_CHANNELS_NONE,
+		/// @brief Highest value.
+		TPBRT_IMAGE_CHANNELS_MAX_NUM	= TPBRT_IMAGE_CHANNELS_RGB_ALPHA,
 	} tpbrt_image_channels_t;
 
 	/**

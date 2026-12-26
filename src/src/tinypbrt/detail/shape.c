@@ -13,7 +13,7 @@
 #pragma region SHAPE
 
 tpbrt_result_t tpbrt_shape_type_from_string(const tpbrt_string_t type_str, tpbrt_shape_type_t* const type) {
-	static const tpbrt_string_t TYPES_STRS[TPBRT_SHAPE_TYPE_MAX_NUM] = {
+	static const tpbrt_string_t TYPES_STRS[TPBRT_SHAPE_TYPE_MAX_NUM + 1] = {
 		TPBRT_STRING_INIT("bilinearmesh"),
 		TPBRT_STRING_INIT("curve"),
 		TPBRT_STRING_INIT("cylinder"),
@@ -28,7 +28,7 @@ tpbrt_result_t tpbrt_shape_type_from_string(const tpbrt_string_t type_str, tpbrt
 
 		if (tpbrt_string_empty(type_str) == TPBRT_TRUE) { return TPBRT_ERROR_INVALID_SHAPE_TYPE; }
 
-		for (tpbrt_shape_type_t t = 0; t < TPBRT_SHAPE_TYPE_MAX_NUM; ++t) {
+		for (tpbrt_shape_type_t t = 0; t <= TPBRT_SHAPE_TYPE_MAX_NUM; ++t) {
 				if (tpbrt_string_equals(type_str, TYPES_STRS[t]) == TPBRT_TRUE) {
 					*type = t;
 					return TPBRT_SUCCESS;
@@ -39,7 +39,7 @@ tpbrt_result_t tpbrt_shape_type_from_string(const tpbrt_string_t type_str, tpbrt
 }
 
 tpbrt_result_t tpbrt_shape_curve_basis_from_string(const tpbrt_string_t basis_str, tpbrt_shape_curve_basis_t* const basis) {
-	static const tpbrt_string_t BASIS_STRS[TPBRT_SHAPE_CURVE_BASIS_MAX_NUM] = {
+	static const tpbrt_string_t BASIS_STRS[TPBRT_SHAPE_CURVE_BASIS_MAX_NUM + 1] = {
 		TPBRT_STRING_INIT("bezier"),
 		TPBRT_STRING_INIT("bspline"),
 	};
@@ -48,7 +48,7 @@ tpbrt_result_t tpbrt_shape_curve_basis_from_string(const tpbrt_string_t basis_st
 
 		if (tpbrt_string_empty(basis_str) == TPBRT_TRUE) { return TPBRT_ERROR_INVALID_SHAPE_CURVE_BASIS; }
 
-		for (tpbrt_shape_curve_basis_t b = 0; b < TPBRT_SHAPE_CURVE_BASIS_MAX_NUM; ++b) {
+		for (tpbrt_shape_curve_basis_t b = 0; b <= TPBRT_SHAPE_CURVE_BASIS_MAX_NUM; ++b) {
 				if (tpbrt_string_equals(basis_str, BASIS_STRS[b]) == TPBRT_TRUE) {
 					*basis = b;
 					return TPBRT_SUCCESS;
@@ -59,7 +59,7 @@ tpbrt_result_t tpbrt_shape_curve_basis_from_string(const tpbrt_string_t basis_st
 }
 
 tpbrt_result_t tpbrt_shape_curve_type_from_string(const tpbrt_string_t type_str, tpbrt_shape_curve_type_t* const type) {
-	static const tpbrt_string_t TYPES_STRS[TPBRT_SHAPE_CURVE_TYPE_MAX_NUM] = {
+	static const tpbrt_string_t TYPES_STRS[TPBRT_SHAPE_CURVE_TYPE_MAX_NUM + 1] = {
 		TPBRT_STRING_INIT("flat"),
 		TPBRT_STRING_INIT("cylinder"),
 		TPBRT_STRING_INIT("ribbon"),
@@ -69,7 +69,7 @@ tpbrt_result_t tpbrt_shape_curve_type_from_string(const tpbrt_string_t type_str,
 
 		if (tpbrt_string_empty(type_str) == TPBRT_TRUE) { return TPBRT_ERROR_INVALID_SHAPE_CURVE_TYPE; }
 
-		for (tpbrt_shape_curve_type_t t = 0; t < TPBRT_SHAPE_CURVE_TYPE_MAX_NUM; ++t) {
+		for (tpbrt_shape_curve_type_t t = 0; t <= TPBRT_SHAPE_CURVE_TYPE_MAX_NUM; ++t) {
 				if (tpbrt_string_equals(type_str, TYPES_STRS[t]) == TPBRT_TRUE) {
 					*type = t;
 					return TPBRT_SUCCESS;

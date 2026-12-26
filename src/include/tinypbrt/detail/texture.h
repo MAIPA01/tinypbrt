@@ -28,8 +28,10 @@ extern "C" {
 		TPBRT_TEXTURE_HANDLE_VALUE_TYPE_TEXTURE_IDX = 0,
 		/// @brief Spectrum.
 		TPBRT_TEXTURE_HANDLE_VALUE_TYPE_SPECTRUM	= 1,
-		/// @brief Count of available texture handle value types.
-		TPBRT_TEXTURE_HANDLE_VALUE_TYPE_MAX_NUM		= 2,
+		/// @brief Lowest value.
+		TPBRT_TEXTURE_HANDLE_VALUE_TYPE_MIN_NUM		= TPBRT_TEXTURE_HANDLE_VALUE_TYPE_TEXTURE_IDX,
+		/// @brief Highest value.
+		TPBRT_TEXTURE_HANDLE_VALUE_TYPE_MAX_NUM		= TPBRT_TEXTURE_HANDLE_VALUE_TYPE_SPECTRUM,
 	} tpbrt_texture_handle_value_type_t;
 
 	/**
@@ -58,8 +60,10 @@ extern "C" {
 		TPBRT_TEXTURE_TYPE_FLOAT	= 0,
 		/// @brief Spectrum texture.
 		TPBRT_TEXTURE_TYPE_SPECTRUM = 1,
-		/// @brief Count of available texture types.
-		TPBRT_TEXTURE_TYPE_MAX_NUM	= 2,
+		/// @brief Lowest value.
+		TPBRT_TEXTURE_TYPE_MIN_NUM	= TPBRT_TEXTURE_TYPE_FLOAT,
+		/// @brief Highest value.
+		TPBRT_TEXTURE_TYPE_MAX_NUM	= TPBRT_TEXTURE_TYPE_SPECTRUM,
 	} tpbrt_texture_type_t;
 
 	/**
@@ -93,8 +97,10 @@ extern "C" {
 		TPBRT_TEXTURE_CLASS_WINDY		  = 11,
 		/// @brief Wrinkled texture.
 		TPBRT_TEXTURE_CLASS_WRINKLED	  = 12,
-		/// @brief Count of available texture classes.
-		TPBRT_TEXTURE_CLASS_MAX_NUM		  = 13,
+		/// @brief Lowest value.
+		TPBRT_TEXTURE_CLASS_MIN_NUM		  = TPBRT_TEXTURE_CLASS_BILERP,
+		/// @brief Highest value.
+		TPBRT_TEXTURE_CLASS_MAX_NUM		  = TPBRT_TEXTURE_CLASS_WRINKLED,
 	} tpbrt_texture_class_t;
 
 	/**
@@ -214,8 +220,10 @@ extern "C" {
 		TPBRT_TEXTURE_WRAP_BLACK   = 1,
 		/// @brief Always returns the nearest border texel.
 		TPBRT_TEXTURE_WRAP_CLAMP   = 2,
-		/// @brief Count of available texture wrap types.
-		TPBRT_TEXTURE_WRAP_MAX_NUM = 3,
+		/// @brief Lowest value.
+		TPBRT_TEXTURE_WRAP_MIN_NUM = TPBRT_TEXTURE_WRAP_REPEAT,
+		/// @brief Highest value.
+		TPBRT_TEXTURE_WRAP_MAX_NUM = TPBRT_TEXTURE_WRAP_CLAMP,
 	} tpbrt_texture_wrap_t;
 
 	/**
@@ -231,8 +239,10 @@ extern "C" {
 		TPBRT_TEXTURE_FILTER_TRILINEAR = 2,
 		/// @brief Point sampling.
 		TPBRT_TEXTURE_FILTER_POINT	   = 3,
-		/// @brief Count of available texture filter types.
-		TPBRT_TEXTURE_FILTER_MAX_NUM   = 4,
+		/// @brief Lowest value.
+		TPBRT_TEXTURE_FILTER_MIN_NUM   = TPBRT_TEXTURE_FILTER_BILINEAR,
+		/// @brief Highest value.
+		TPBRT_TEXTURE_FILTER_MAX_NUM   = TPBRT_TEXTURE_FILTER_POINT,
 	} tpbrt_texture_filter_t;
 
 	/**
@@ -246,8 +256,10 @@ extern "C" {
 		TPBRT_TEXTURE_ENCODING_LINEAR  = 1,
 		/// @brief Applies a gamma correction curve with the specified exponent.
 		TPBRT_TEXTURE_ENCODING_GAMMA   = 2,
-		/// @brief Count of available texture encoding types.
-		TPBRT_TEXTURE_ENCODING_MAX_NUM = 3,
+		/// @brief Lowest value.
+		TPBRT_TEXTURE_ENCODING_MIN_NUM = TPBRT_TEXTURE_ENCODING_SRGB,
+		/// @brief Highest value.
+		TPBRT_TEXTURE_ENCODING_MAX_NUM = TPBRT_TEXTURE_ENCODING_GAMMA,
 	} tpbrt_texture_encoding_t;
 
 	/**
@@ -343,8 +355,10 @@ extern "C" {
 		TPBRT_TEXTURE_MAPPING_CYLINDRICAL = 2,
 		/// @brief Planar mapping.
 		TPBRT_TEXTURE_MAPPING_PLANAR	  = 3,
-		/// @brief Count of available texture mapping types.
-		TPBRT_TEXTURE_MAPPING_MAX_NUM	  = 4,
+		/// @brief Lowest value.
+		TPBRT_TEXTURE_MAPPING_MIN_NUM	  = TPBRT_TEXTURE_MAPPING_UV,
+		/// @brief Highest value.
+		TPBRT_TEXTURE_MAPPING_MAX_NUM	  = TPBRT_TEXTURE_MAPPING_PLANAR,
 	} tpbrt_texture_mapping_t;
 
 	/**

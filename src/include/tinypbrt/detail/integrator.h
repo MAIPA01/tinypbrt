@@ -38,8 +38,10 @@ extern "C" {
 		TPBRT_INTEGRATOR_TYPE_SPPM				= 8,
 		/// @brief Volumetric path tracing.
 		TPBRT_INTEGRATOR_TYPE_VOL_PATH			= 9,
-		/// @brief Count of available integrator types.
-		TPBRT_INTEGRATOR_TYPE_MAX_NUM			= 10,
+		/// @brief Lowest value.
+		TPBRT_INTEGRATOR_TYPE_MIN_NUM			= TPBRT_INTEGRATOR_TYPE_AMBIENT_OCCLUSION,
+		/// @brief Highest value.
+		TPBRT_INTEGRATOR_TYPE_MAX_NUM			= TPBRT_INTEGRATOR_TYPE_VOL_PATH,
 	} tpbrt_integrator_type_t;
 
 	/**
@@ -53,8 +55,10 @@ extern "C" {
 		TPBRT_INTEGRATOR_LIGHT_SAMPLER_UNIFORM = 1,
 		/// @brief Sampling lights according to their power.
 		TPBRT_INTEGRATOR_LIGHT_SAMPLER_POWER   = 2,
-		/// @brief Count of available integrator light samplers.
-		TPBRT_INTEGRATOR_LIGHT_SAMPLER_MAX_NUM = 3,
+		/// @brief Lowest value.
+		TPBRT_INTEGRATOR_LIGHT_SAMPLER_MIN_NUM = TPBRT_INTEGRATOR_LIGHT_SAMPLER_BVH,
+		/// @brief Highest value.
+		TPBRT_INTEGRATOR_LIGHT_SAMPLER_MAX_NUM = TPBRT_INTEGRATOR_LIGHT_SAMPLER_POWER,
 	} tpbrt_integrator_light_sampler_t;
 
 	/**

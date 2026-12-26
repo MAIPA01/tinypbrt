@@ -12,7 +12,7 @@
 #pragma region LIGHT_SOURCE
 
 tpbrt_result_t tpbrt_light_source_type_from_string(const tpbrt_string_t type_str, tpbrt_light_source_type_t* const type) {
-	static const tpbrt_string_t TYPES_STRS[TPBRT_LIGHT_SOURCE_TYPE_MAX_NUM] = {
+	static const tpbrt_string_t TYPES_STRS[TPBRT_LIGHT_SOURCE_TYPE_MAX_NUM + 1] = {
 		TPBRT_STRING_INIT("distant"),
 		TPBRT_STRING_INIT("goniometric"),
 		TPBRT_STRING_INIT("infinite"),
@@ -25,7 +25,7 @@ tpbrt_result_t tpbrt_light_source_type_from_string(const tpbrt_string_t type_str
 
 		if (tpbrt_string_empty(type_str) == TPBRT_TRUE) { return TPBRT_ERROR_INVALID_LIGHT_SOURCE_TYPE; }
 
-		for (tpbrt_light_source_type_t t = 0; t < TPBRT_LIGHT_SOURCE_TYPE_MAX_NUM; ++t) {
+		for (tpbrt_light_source_type_t t = 0; t <= TPBRT_LIGHT_SOURCE_TYPE_MAX_NUM; ++t) {
 				if (tpbrt_string_equals(type_str, TYPES_STRS[t]) == TPBRT_TRUE) {
 					*type = t;
 					return TPBRT_SUCCESS;
@@ -364,7 +364,7 @@ void tpbrt_light_source_free(tpbrt_light_source_t* const light_source) {
 #pragma region AREA_LIGHT
 
 tpbrt_result_t tpbrt_area_light_type_from_string(const tpbrt_string_t type_str, tpbrt_area_light_type_t* const type) {
-	static const tpbrt_string_t TYPES_STRS[TPBRT_AREA_LIGHT_TYPE_MAX_NUM] = {
+	static const tpbrt_string_t TYPES_STRS[TPBRT_AREA_LIGHT_TYPE_MAX_NUM + 1] = {
 		TPBRT_STRING_INIT("diffuse"),
 	};
 
@@ -372,7 +372,7 @@ tpbrt_result_t tpbrt_area_light_type_from_string(const tpbrt_string_t type_str, 
 
 		if (tpbrt_string_empty(type_str) == TPBRT_TRUE) { return TPBRT_ERROR_INVALID_AREA_LIGHT_TYPE; }
 
-		for (tpbrt_area_light_type_t t = 0; t < TPBRT_AREA_LIGHT_TYPE_MAX_NUM; ++t) {
+		for (tpbrt_area_light_type_t t = 0; t <= TPBRT_AREA_LIGHT_TYPE_MAX_NUM; ++t) {
 				if (tpbrt_string_equals(type_str, TYPES_STRS[t]) == TPBRT_TRUE) {
 					*type = t;
 					return TPBRT_SUCCESS;

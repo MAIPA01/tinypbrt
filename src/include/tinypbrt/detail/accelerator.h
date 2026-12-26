@@ -22,8 +22,10 @@ extern "C" {
 		TPBRT_ACCELERATOR_TYPE_BVH	   = 0,
 		/// @brief KD Tree acceleration.
 		TPBRT_ACCELERATOR_TYPE_KD_TREE = 1,
-		/// @brief Count of available accelerator types.
-		TPBRT_ACCELERATOR_TYPE_MAX_NUM = 2,
+		/// @brief Lowest value.
+		TPBRT_ACCELERATOR_TYPE_MIN_NUM = TPBRT_ACCELERATOR_TYPE_BVH,
+		/// @brief Highest value.
+		TPBRT_ACCELERATOR_TYPE_MAX_NUM = TPBRT_ACCELERATOR_TYPE_KD_TREE,
 	} tpbrt_accelerator_type_t;
 
 	/**
@@ -39,8 +41,10 @@ extern "C" {
 		TPBRT_ACCELERATOR_BVH_SPLIT_METHOD_EQUAL   = 2,
 		/// @brief HLBVH split method. Selects the HLBVH algorithm, which parallelizes well.
 		TPBRT_ACCELERATOR_BVH_SPLIT_METHOD_HLBVH   = 3,
-		/// @brief Count of available BVH split methods.
-		TPBRT_ACCELERATOR_BVH_SPLIT_METHOD_MAX_NUM = 4,
+		/// @brief Lowest value.
+		TPBRT_ACCELERATOR_BVH_SPLIT_METHOD_MIN_NUM = TPBRT_ACCELERATOR_BVH_SPLIT_METHOD_SAH,
+		/// @brief Highest value.
+		TPBRT_ACCELERATOR_BVH_SPLIT_METHOD_MAX_NUM = TPBRT_ACCELERATOR_BVH_SPLIT_METHOD_HLBVH,
 	} tpbrt_accelerator_bvh_split_method_t;
 
 	/**

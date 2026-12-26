@@ -106,7 +106,7 @@ int main(const int argc, char** argv) {
 	printf("accelerator: %s\n", EXAMPLE_NAME(EXAMPLE_ACCELERATOR_NAMES, scene.accelerator.type));
 	printf("time:        [%g, %g]\n", scene.start_time, scene.end_time);
 
-	tpbrt_size_t shapes_by_type[TPBRT_SHAPE_TYPE_MAX_NUM] = { 0 };
+	tpbrt_size_t shapes_by_type[TPBRT_SHAPE_TYPE_MAX_NUM + 1] = { 0 };
 		for (tpbrt_size_t i = 0; i < scene.shapes.count; ++i) { ++shapes_by_type[scene.shapes.shapes[i].type]; }
 	tpbrt_size_t object_shapes = 0u;
 		for (tpbrt_size_t o = 0; o < scene.objects.count; ++o) {
@@ -117,7 +117,7 @@ int main(const int argc, char** argv) {
 
 	printf("\nshapes:      %zu (+%zu inside %zu object(s), %zu instance(s))\n", scene.shapes.count, object_shapes,
 	  scene.objects.count, scene.instances.count);
-		for (tpbrt_uint_t t = 0; t < TPBRT_SHAPE_TYPE_MAX_NUM; ++t) {
+		for (tpbrt_uint_t t = 0; t <= TPBRT_SHAPE_TYPE_MAX_NUM; ++t) {
 				if (shapes_by_type[t] != 0u) { printf("  %-14s %zu\n", EXAMPLE_NAME(EXAMPLE_SHAPE_NAMES, t), shapes_by_type[t]); }
 		}
 

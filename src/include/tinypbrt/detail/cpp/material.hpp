@@ -52,6 +52,8 @@ namespace tpbrt {
 		Subsurface			= TPBRT_MATERIAL_TYPE_SUBSURFACE,
 		/// @copybrief TPBRT_MATERIAL_TYPE_THIN_DIELECTRIC
 		ThinDielectric		= TPBRT_MATERIAL_TYPE_THIN_DIELECTRIC,
+		/// @copybrief TPBRT_MATERIAL_TYPE_MIN_NUM
+		MinNum				= TPBRT_MATERIAL_TYPE_MIN_NUM,
 		/// @copybrief TPBRT_MATERIAL_TYPE_MAX_NUM
 		MaxNum				= TPBRT_MATERIAL_TYPE_MAX_NUM,
 	};
@@ -77,9 +79,8 @@ namespace tpbrt {
 			case Mix:				  return "mix";
 			case Subsurface:		  return "subsurface";
 			case ThinDielectric:	  return "thindielectric";
-			case MaxNum:			  return "maxnum";
-			default:				  return "UNKNOWN";
 			}
+		return "UNKNOWN";
 	}
 
 	/**
@@ -93,6 +94,8 @@ namespace tpbrt {
 		Displacement = TPBRT_MATERIAL_BUMP_MAP_TYPE_DISPLACEMENT,
 		/// @copybrief TPBRT_MATERIAL_BUMP_MAP_TYPE_NORMAL_MAP
 		NormalMap	 = TPBRT_MATERIAL_BUMP_MAP_TYPE_NORMAL_MAP,
+		/// @copybrief TPBRT_MATERIAL_BUMP_MAP_TYPE_MIN_NUM
+		MinNum		 = TPBRT_MATERIAL_BUMP_MAP_TYPE_MIN_NUM,
 		/// @copybrief TPBRT_MATERIAL_BUMP_MAP_TYPE_MAX_NUM
 		MaxNum		 = TPBRT_MATERIAL_BUMP_MAP_TYPE_MAX_NUM,
 	};
@@ -109,9 +112,8 @@ namespace tpbrt {
 			case None:		   return "none";
 			case Displacement: return "displacement";
 			case NormalMap:	   return "normalmap";
-			case MaxNum:	   return "maxnum";
-			default:		   return "UNKNOWN";
 			}
+		return "UNKNOWN";
 	}
 
 	/**
@@ -152,7 +154,6 @@ namespace tpbrt {
 				switch (type()) {
 				case Displacement: return _native->as.displacement;
 				case NormalMap:	   return _native->as.normal_map;
-				case MaxNum:	   [[fallthrough]];
 				default:		   break;
 				}
 			return std::nullopt;
@@ -240,6 +241,8 @@ namespace tpbrt {
 		EtaK		= TPBRT_MATERIAL_CONDUCTOR_VALUE_TYPE_ETA_K,
 		/// @copybrief TPBRT_MATERIAL_CONDUCTOR_VALUE_TYPE_REFLECTANCE
 		Reflectance = TPBRT_MATERIAL_CONDUCTOR_VALUE_TYPE_REFLECTANCE,
+		/// @copybrief TPBRT_MATERIAL_CONDUCTOR_VALUE_TYPE_MIN_NUM
+		MinNum		= TPBRT_MATERIAL_CONDUCTOR_VALUE_TYPE_MIN_NUM,
 		/// @copybrief TPBRT_MATERIAL_CONDUCTOR_VALUE_TYPE_MAX_NUM
 		MaxNum		= TPBRT_MATERIAL_CONDUCTOR_VALUE_TYPE_MAX_NUM,
 	};
@@ -255,9 +258,8 @@ namespace tpbrt {
 			switch (type) {
 			case EtaK:		  return "etak";
 			case Reflectance: return "reflectance";
-			case MaxNum:	  return "maxnum";
-			default:		  return "UNKNOWN";
 			}
+		return "UNKNOWN";
 	}
 
 	/**
@@ -349,7 +351,6 @@ namespace tpbrt {
 				switch (value_type()) {
 				case EtaK:		  return _native->as.conductor;
 				case Reflectance: return _native->as.reflectance;
-				case MaxNum:	  [[fallthrough]];
 				default:		  break;
 				}
 			return std::nullopt;
@@ -428,7 +429,6 @@ namespace tpbrt {
 				switch (value_type()) {
 				case EtaK:		  return _native->as.conductor;
 				case Reflectance: return _native->as.reflectance;
-				case MaxNum:	  [[fallthrough]];
 				default:		  break;
 				}
 			return std::nullopt;
@@ -596,6 +596,8 @@ namespace tpbrt {
 		Sigma	= TPBRT_MATERIAL_SUBSURFACE_SCATTERING_VALUE_SIGMA,
 		/// @copybrief TPBRT_MATERIAL_SUBSURFACE_SCATTERING_VALUE_BUILTIN
 		Builtin = TPBRT_MATERIAL_SUBSURFACE_SCATTERING_VALUE_BUILTIN,
+		/// @copybrief TPBRT_MATERIAL_SUBSURFACE_SCATTERING_VALUE_MIN_NUM
+		MinNum	= TPBRT_MATERIAL_SUBSURFACE_SCATTERING_VALUE_MIN_NUM,
 		/// @copybrief TPBRT_MATERIAL_SUBSURFACE_SCATTERING_VALUE_MAX_NUM
 		MaxNum	= TPBRT_MATERIAL_SUBSURFACE_SCATTERING_VALUE_MAX_NUM,
 	};
@@ -611,9 +613,8 @@ namespace tpbrt {
 			switch (scattering_value) {
 			case Sigma:	  return "sigma";
 			case Builtin: return "builtin";
-			case MaxNum:  return "maxnum";
-			default:	  return "UNKNOWN";
 			}
+		return "UNKNOWN";
 	}
 
 	/**
@@ -677,7 +678,6 @@ namespace tpbrt {
 				switch (type()) {
 				case Sigma:	  return _native->as.sigma;
 				case Builtin: return static_cast<scattering_builtin>(_native->as.builtin);
-				case MaxNum:  [[fallthrough]];
 				default:	  break;
 				}
 			return std::nullopt;
@@ -881,7 +881,6 @@ namespace tpbrt {
 				case Mix:				  return _native->as.mix;
 				case Subsurface:		  return _native->as.subsurface;
 				case ThinDielectric:	  return _native->as.thin_dielectric;
-				case MaxNum:			  [[fallthrough]];
 				default:				  break;
 				}
 			return std::nullopt;

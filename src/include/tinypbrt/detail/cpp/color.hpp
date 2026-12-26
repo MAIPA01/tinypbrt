@@ -41,6 +41,8 @@ namespace tpbrt {
 		DciP3	   = TPBRT_COLOR_SPACE_DCI_P3,
 		/// @copybrief TPBRT_COLOR_SPACE_SRGB
 		Srgb	   = TPBRT_COLOR_SPACE_SRGB,
+		/// @copybrief TPBRT_COLOR_SPACE_MIN_NUM
+		MinNum	   = TPBRT_COLOR_SPACE_MIN_NUM,
 		/// @copybrief TPBRT_COLOR_SPACE_MAX_NUM
 		MaxNum	   = TPBRT_COLOR_SPACE_MAX_NUM,
 	};
@@ -58,9 +60,8 @@ namespace tpbrt {
 			case Rec2020:	 return "rec2020";
 			case DciP3:		 return "dci-p3";
 			case Srgb:		 return "srgb";
-			case MaxNum:	 return "maxnum";
-			default:		 return "UNKNOWN";
 			}
+		return "UNKNOWN";
 	}
 
 	/**
@@ -80,6 +81,8 @@ namespace tpbrt {
 		Builtin		= TPBRT_SPECTRUM_TYPE_BUILTIN,
 		/// @copybrief TPBRT_SPECTRUM_TYPE_CONSTANT
 		Constant	= TPBRT_SPECTRUM_TYPE_CONSTANT,
+		/// @copybrief TPBRT_SPECTRUM_TYPE_MIN_NUM
+		MinNum		= TPBRT_SPECTRUM_TYPE_MIN_NUM,
 		/// @copybrief TPBRT_SPECTRUM_TYPE_MAX_NUM
 		MaxNum		= TPBRT_SPECTRUM_TYPE_MAX_NUM,
 	};
@@ -99,9 +102,8 @@ namespace tpbrt {
 			case File:		  return "file";
 			case Builtin:	  return "builtin";
 			case Constant:	  return "constant";
-			case MaxNum:	  return "maxnum";
-			default:		  return "UNKNOWN";
 			}
+		return "UNKNOWN";
 	}
 
 	/**
@@ -201,6 +203,8 @@ namespace tpbrt {
 		StdIllumF12	 = TPBRT_SPECTRUM_BUILTIN_STD_ILLUM_F12,
 		/// @copybrief TPBRT_SPECTRUM_BUILTIN_ILLUM_ACES_D60
 		IllumAcesD60 = TPBRT_SPECTRUM_BUILTIN_ILLUM_ACES_D60,
+		/// @copybrief TPBRT_SPECTRUM_BUILTIN_MIN_NUM
+		MinNum		 = TPBRT_SPECTRUM_BUILTIN_MIN_NUM,
 		/// @copybrief TPBRT_SPECTRUM_BUILTIN_MAX_NUM
 		MaxNum		 = TPBRT_SPECTRUM_BUILTIN_MAX_NUM,
 	};
@@ -251,9 +255,8 @@ namespace tpbrt {
 			case StdIllumF11:  return "stdillum-F11";
 			case StdIllumF12:  return "stdillum-F12";
 			case IllumAcesD60: return "illum-acesD60";
-			case MaxNum:	   return "maxnum";
-			default:		   return "UNKNOWN";
 			}
+		return "UNKNOWN";
 	}
 
 	/**
@@ -351,7 +354,6 @@ namespace tpbrt {
 				case File:	   return _native->as.file_name;
 				case Builtin:  return static_cast<spectrum_builtin>(_native->as.builtin);
 				case Constant: return _native->as.constant;
-				case MaxNum:   [[fallthrough]];
 				default:	   break;
 				}
 			return std::nullopt;

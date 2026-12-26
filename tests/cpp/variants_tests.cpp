@@ -214,7 +214,7 @@ TEST(cpp_variants, every_shape_type) {
 
 TEST(cpp_variants, unknown_type_gives_empty_optional) {
 	tpbrt_shape_t native	 = {};
-	native.type				 = TPBRT_SHAPE_TYPE_MAX_NUM;
+	native.type				 = static_cast<tpbrt_shape_type_t>(TPBRT_SHAPE_TYPE_MAX_NUM + 1);
 	const tpbrt::shape shape = native;
 	bool called				 = false;
 	shape.visit([&](const auto&) { called = true; });

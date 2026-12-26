@@ -247,7 +247,7 @@ tpbrt_result_t tpbrt_spectrum_apply_load_settings(tpbrt_spectrum_t* const spectr
 
 		if (spectrum->type == TPBRT_SPECTRUM_TYPE_BUILTIN &&
 			tpbrt_load_settings_has(settings, TPBRT_LOAD_OPTION_FLAG_RESOLVE_BUILTIN_SPECTRA) == TPBRT_TRUE &&
-			spectrum->as.builtin < TPBRT_SPECTRUM_BUILTIN_MAX_NUM) {
+			spectrum->as.builtin <= TPBRT_SPECTRUM_BUILTIN_MAX_NUM) {
 			const tpbrt_builtin_spectrum_data_t* const data = &TPBRT_BUILTIN_SPECTRA[spectrum->as.builtin];
 			tpbrt_wavelength_array_t samples;
 			const tpbrt_result_t res = tpbrt_wavelengths_array_copy(&samples,
@@ -288,7 +288,7 @@ tpbrt_result_t tpbrt_spectrum_to_rgb(const tpbrt_spectrum_t* const spectrum, con
 				return TPBRT_SUCCESS;
 			}
 			case TPBRT_SPECTRUM_TYPE_BUILTIN: {
-					if (spectrum->as.builtin >= TPBRT_SPECTRUM_BUILTIN_MAX_NUM) { return TPBRT_ERROR_INVALID_PARAM_VALUE; }
+					if (spectrum->as.builtin > TPBRT_SPECTRUM_BUILTIN_MAX_NUM) { return TPBRT_ERROR_INVALID_PARAM_VALUE; }
 				// a view of the static samples, nothing is allocated
 				const tpbrt_builtin_spectrum_data_t* const data = &TPBRT_BUILTIN_SPECTRA[spectrum->as.builtin];
 				tpbrt_spectrum_t samples;

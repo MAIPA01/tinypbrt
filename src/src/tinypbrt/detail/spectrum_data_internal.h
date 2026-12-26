@@ -55,7 +55,7 @@ extern "C" {
 
 	/// @brief Samples of every tpbrt_spectrum_builtin_t.
 	/// @ingroup spectrum-data-private
-	extern const tpbrt_builtin_spectrum_data_t TPBRT_BUILTIN_SPECTRA[TPBRT_SPECTRUM_BUILTIN_MAX_NUM];
+	extern const tpbrt_builtin_spectrum_data_t TPBRT_BUILTIN_SPECTRA[TPBRT_SPECTRUM_BUILTIN_MAX_NUM + 1];
 
 	/**
 	 * @brief RGB color space data.
@@ -70,7 +70,7 @@ extern "C" {
 
 	/// @brief Data of every tpbrt_color_space_t.
 	/// @ingroup spectrum-data-private
-	extern const tpbrt_color_space_data_t TPBRT_COLOR_SPACES[TPBRT_COLOR_SPACE_MAX_NUM];
+	extern const tpbrt_color_space_data_t TPBRT_COLOR_SPACES[TPBRT_COLOR_SPACE_MAX_NUM + 1];
 
 #ifdef __cplusplus
 }

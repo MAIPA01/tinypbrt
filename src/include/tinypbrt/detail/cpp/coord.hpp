@@ -33,6 +33,8 @@ namespace tpbrt {
 		Camera		= TPBRT_COORD_SYSTEM_TYPE_CAMERA,
 		/// @copybrief TPBRT_COORD_SYSTEM_TYPE_WORLD
 		World		= TPBRT_COORD_SYSTEM_TYPE_WORLD,
+		/// @copybrief TPBRT_COORD_SYSTEM_TYPE_MIN_NUM
+		MinNum		= TPBRT_COORD_SYSTEM_TYPE_MIN_NUM,
 		/// @copybrief TPBRT_COORD_SYSTEM_TYPE_MAX_NUM
 		MaxNum		= TPBRT_COORD_SYSTEM_TYPE_MAX_NUM,
 	};
@@ -49,9 +51,8 @@ namespace tpbrt {
 			case CameraWorld: return "cameraworld";
 			case Camera:	  return "camera";
 			case World:		  return "world";
-			case MaxNum:	  return "maxnum";
-			default:		  return "UNKNOWN";
 			}
+		return "UNKNOWN";
 	}
 } // namespace tpbrt
 #endif // _TINYPBRT_COORD_HPP_

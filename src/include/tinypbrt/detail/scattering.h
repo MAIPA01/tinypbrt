@@ -112,8 +112,10 @@ extern "C" {
 		TPBRT_SCATTERING_BUILTIN_SUISSE_MOCHA_POWDER		 = 45,
 		/// @brief Pacific ocean surface water.
 		TPBRT_SCATTERING_BUILTIN_PACIFIC_OCEAN_SURFACE_WATER = 46,
-		/// @brief Count of available scattering builtins.
-		TPBRT_SCATTERING_BUILTIN_MAX_NUM					 = 47,
+		/// @brief Lowest value.
+		TPBRT_SCATTERING_BUILTIN_MIN_NUM					 = TPBRT_SCATTERING_BUILTIN_APPLE,
+		/// @brief Highest value.
+		TPBRT_SCATTERING_BUILTIN_MAX_NUM					 = TPBRT_SCATTERING_BUILTIN_PACIFIC_OCEAN_SURFACE_WATER,
 	} tpbrt_scattering_builtin_t;
 
 #ifdef __cplusplus

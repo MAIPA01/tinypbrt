@@ -19,7 +19,7 @@ void tpbrt_texture_handle_free(tpbrt_texture_handle_t* const texture_handle) {
 }
 
 tpbrt_result_t tpbrt_texture_type_from_string(const tpbrt_string_t type_str, tpbrt_texture_type_t* const type_out) {
-	static const tpbrt_string_t TYPES_STRS[TPBRT_TEXTURE_TYPE_MAX_NUM] = {
+	static const tpbrt_string_t TYPES_STRS[TPBRT_TEXTURE_TYPE_MAX_NUM + 1] = {
 		TPBRT_STRING_INIT("float"),
 		TPBRT_STRING_INIT("spectrum"),
 	};
@@ -28,7 +28,7 @@ tpbrt_result_t tpbrt_texture_type_from_string(const tpbrt_string_t type_str, tpb
 
 		if (tpbrt_string_empty(type_str) == TPBRT_TRUE) { return TPBRT_ERROR_INVALID_TEXTURE_TYPE; }
 
-		for (tpbrt_texture_type_t t = 0; t < TPBRT_TEXTURE_TYPE_MAX_NUM; ++t) {
+		for (tpbrt_texture_type_t t = 0; t <= TPBRT_TEXTURE_TYPE_MAX_NUM; ++t) {
 				if (tpbrt_string_equals(type_str, TYPES_STRS[t]) == TPBRT_TRUE) {
 					*type_out = t;
 					return TPBRT_SUCCESS;
@@ -39,7 +39,7 @@ tpbrt_result_t tpbrt_texture_type_from_string(const tpbrt_string_t type_str, tpb
 }
 
 tpbrt_result_t tpbrt_texture_class_from_string(const tpbrt_string_t class_str, tpbrt_texture_class_t* const class_out) {
-	static const tpbrt_string_t CLASSES_STRS[TPBRT_TEXTURE_CLASS_MAX_NUM] = {
+	static const tpbrt_string_t CLASSES_STRS[TPBRT_TEXTURE_CLASS_MAX_NUM + 1] = {
 		TPBRT_STRING_INIT("bilerp"),
 		TPBRT_STRING_INIT("checkerboard"),
 		TPBRT_STRING_INIT("constant"),
@@ -59,7 +59,7 @@ tpbrt_result_t tpbrt_texture_class_from_string(const tpbrt_string_t class_str, t
 
 		if (tpbrt_string_empty(class_str) == TPBRT_TRUE) { return TPBRT_ERROR_INVALID_TEXTURE_CLASS; }
 
-		for (tpbrt_texture_class_t c = 0; c < TPBRT_TEXTURE_CLASS_MAX_NUM; ++c) {
+		for (tpbrt_texture_class_t c = 0; c <= TPBRT_TEXTURE_CLASS_MAX_NUM; ++c) {
 				if (tpbrt_string_equals(class_str, CLASSES_STRS[c]) == TPBRT_TRUE) {
 					*class_out = c;
 					return TPBRT_SUCCESS;
@@ -70,7 +70,7 @@ tpbrt_result_t tpbrt_texture_class_from_string(const tpbrt_string_t class_str, t
 }
 
 tpbrt_result_t tpbrt_texture_wrap_from_string(const tpbrt_string_t wrap_str, tpbrt_texture_wrap_t* const wrap_out) {
-	static const tpbrt_string_t WRAPS_STRS[TPBRT_TEXTURE_WRAP_MAX_NUM] = {
+	static const tpbrt_string_t WRAPS_STRS[TPBRT_TEXTURE_WRAP_MAX_NUM + 1] = {
 		TPBRT_STRING_INIT("repeat"),
 		TPBRT_STRING_INIT("black"),
 		TPBRT_STRING_INIT("clamp"),
@@ -80,7 +80,7 @@ tpbrt_result_t tpbrt_texture_wrap_from_string(const tpbrt_string_t wrap_str, tpb
 
 		if (tpbrt_string_empty(wrap_str) == TPBRT_TRUE) { return TPBRT_ERROR_INVALID_TEXTURE_WRAP; }
 
-		for (tpbrt_texture_wrap_t w = 0; w < TPBRT_TEXTURE_WRAP_MAX_NUM; ++w) {
+		for (tpbrt_texture_wrap_t w = 0; w <= TPBRT_TEXTURE_WRAP_MAX_NUM; ++w) {
 				if (tpbrt_string_equals(wrap_str, WRAPS_STRS[w]) == TPBRT_TRUE) {
 					*wrap_out = w;
 					return TPBRT_SUCCESS;
@@ -91,7 +91,7 @@ tpbrt_result_t tpbrt_texture_wrap_from_string(const tpbrt_string_t wrap_str, tpb
 }
 
 tpbrt_result_t tpbrt_texture_filter_from_string(const tpbrt_string_t filter_str, tpbrt_texture_filter_t* const filter_out) {
-	static const tpbrt_string_t FILTERS_STRS[TPBRT_TEXTURE_FILTER_MAX_NUM] = {
+	static const tpbrt_string_t FILTERS_STRS[TPBRT_TEXTURE_FILTER_MAX_NUM + 1] = {
 		TPBRT_STRING_INIT("bilinear"),
 		TPBRT_STRING_INIT("ewa"),
 		TPBRT_STRING_INIT("trilinear"),
@@ -102,7 +102,7 @@ tpbrt_result_t tpbrt_texture_filter_from_string(const tpbrt_string_t filter_str,
 
 		if (tpbrt_string_empty(filter_str) == TPBRT_TRUE) { return TPBRT_ERROR_INVALID_TEXTURE_FILTER; }
 
-		for (tpbrt_texture_filter_t f = 0; f < TPBRT_TEXTURE_FILTER_MAX_NUM; ++f) {
+		for (tpbrt_texture_filter_t f = 0; f <= TPBRT_TEXTURE_FILTER_MAX_NUM; ++f) {
 				if (tpbrt_string_equals(filter_str, FILTERS_STRS[f]) == TPBRT_TRUE) {
 					*filter_out = f;
 					return TPBRT_SUCCESS;
@@ -114,7 +114,7 @@ tpbrt_result_t tpbrt_texture_filter_from_string(const tpbrt_string_t filter_str,
 
 tpbrt_result_t tpbrt_texture_encoding_from_string(const tpbrt_string_t encoding_str, tpbrt_texture_encoding_t* const encoding_out,
   tpbrt_opt_float_t* const gamma_val_out) {
-	static const tpbrt_string_t ENCODINGS_STRS[TPBRT_TEXTURE_ENCODING_MAX_NUM - 1] = {
+	static const tpbrt_string_t ENCODINGS_STRS[TPBRT_TEXTURE_ENCODING_GAMMA] = {
 		TPBRT_STRING_INIT("sRGB"),
 		TPBRT_STRING_INIT("linear"),
 	};
@@ -124,7 +124,7 @@ tpbrt_result_t tpbrt_texture_encoding_from_string(const tpbrt_string_t encoding_
 
 		if (tpbrt_string_empty(encoding_str) == TPBRT_TRUE) { return TPBRT_ERROR_INVALID_TEXTURE_ENCODING; }
 
-		for (tpbrt_texture_encoding_t e = 0; e < TPBRT_TEXTURE_ENCODING_MAX_NUM - 1; ++e) {
+		for (tpbrt_texture_encoding_t e = 0; e < TPBRT_TEXTURE_ENCODING_GAMMA; ++e) {
 				if (tpbrt_string_equals(encoding_str, ENCODINGS_STRS[e]) == TPBRT_TRUE) {
 					*encoding_out			 = e;
 					gamma_val_out->has_value = TPBRT_FALSE;
@@ -154,7 +154,7 @@ tpbrt_result_t tpbrt_texture_encoding_from_string(const tpbrt_string_t encoding_
 }
 
 tpbrt_result_t tpbrt_texture_mapping_from_string(const tpbrt_string_t mapping_str, tpbrt_texture_mapping_t* const mapping_out) {
-	static const tpbrt_string_t MAPPINGS_STRS[TPBRT_TEXTURE_MAPPING_MAX_NUM] = {
+	static const tpbrt_string_t MAPPINGS_STRS[TPBRT_TEXTURE_MAPPING_MAX_NUM + 1] = {
 		TPBRT_STRING_INIT("uv"),
 		TPBRT_STRING_INIT("spherical"),
 		TPBRT_STRING_INIT("cylindrical"),
@@ -165,7 +165,7 @@ tpbrt_result_t tpbrt_texture_mapping_from_string(const tpbrt_string_t mapping_st
 
 		if (tpbrt_string_empty(mapping_str) == TPBRT_TRUE) { return TPBRT_ERROR_INVALID_TEXTURE_MAPPING; }
 
-		for (tpbrt_texture_mapping_t m = 0; m < TPBRT_TEXTURE_MAPPING_MAX_NUM; ++m) {
+		for (tpbrt_texture_mapping_t m = 0; m <= TPBRT_TEXTURE_MAPPING_MAX_NUM; ++m) {
 				if (tpbrt_string_equals(mapping_str, MAPPINGS_STRS[m]) == TPBRT_TRUE) {
 					*mapping_out = m;
 					return TPBRT_SUCCESS;
@@ -556,7 +556,7 @@ static tpbrt_result_t tpbrt_texture_read_image_map(tpbrt_texture_image_map_param
 
 		if (tpbrt_string_empty(temp_str) == TPBRT_TRUE) { image_map->wrap = TPBRT_TEXTURE_WRAP_REPEAT; }
 		else {
-			tpbrt_texture_wrap_t wrap = TPBRT_TEXTURE_WRAP_MAX_NUM;
+			tpbrt_texture_wrap_t wrap = TPBRT_TEXTURE_WRAP_MAX_NUM + 1;
 			res						  = tpbrt_texture_wrap_from_string(temp_str, &wrap);
 			tpbrt_string_free(&temp_str);
 			image_map->wrap = wrap;
@@ -571,7 +571,7 @@ static tpbrt_result_t tpbrt_texture_read_image_map(tpbrt_texture_image_map_param
 
 		if (tpbrt_string_empty(temp_str) == TPBRT_TRUE) { image_map->filter = TPBRT_TEXTURE_FILTER_BILINEAR; }
 		else {
-			tpbrt_texture_filter_t filter = TPBRT_TEXTURE_FILTER_MAX_NUM;
+			tpbrt_texture_filter_t filter = TPBRT_TEXTURE_FILTER_MAX_NUM + 1;
 			res							  = tpbrt_texture_filter_from_string(temp_str, &filter);
 			tpbrt_string_free(&temp_str);
 			image_map->filter = filter;
@@ -588,7 +588,7 @@ static tpbrt_result_t tpbrt_texture_read_image_map(tpbrt_texture_image_map_param
 			image_map->gamma.has_value = TPBRT_FALSE;
 		}
 		else {
-			tpbrt_texture_encoding_t encoding = TPBRT_TEXTURE_ENCODING_MAX_NUM;
+			tpbrt_texture_encoding_t encoding = TPBRT_TEXTURE_ENCODING_MAX_NUM + 1;
 			res								  = tpbrt_texture_encoding_from_string(temp_str, &encoding, &image_map->gamma);
 			tpbrt_string_free(&temp_str);
 			image_map->encoding = encoding;
@@ -701,7 +701,7 @@ static tpbrt_result_t tpbrt_texture_read_ptex(tpbrt_texture_ptex_params_t* const
 			ptex->gamma	   = GAMMA_DEFAULT;
 		}
 		else {
-			tpbrt_texture_encoding_t encoding = TPBRT_TEXTURE_ENCODING_MAX_NUM;
+			tpbrt_texture_encoding_t encoding = TPBRT_TEXTURE_ENCODING_MAX_NUM + 1;
 			res								  = tpbrt_texture_encoding_from_string(temp_str, &encoding, &ptex->gamma);
 			tpbrt_string_free(&temp_str);
 			ptex->encoding = encoding;
@@ -783,7 +783,7 @@ tpbrt_result_t tpbrt_texture_init(const tpbrt_string_t name, const tpbrt_string_
 
 		if (tpbrt_string_empty(mapping_str) == TPBRT_TRUE) { texture->mapping = TPBRT_TEXTURE_MAPPING_UV; }
 		else {
-			tpbrt_texture_mapping_t mapping = TPBRT_TEXTURE_MAPPING_MAX_NUM;
+			tpbrt_texture_mapping_t mapping = TPBRT_TEXTURE_MAPPING_MAX_NUM + 1;
 			res								= tpbrt_texture_mapping_from_string(mapping_str, &mapping);
 			tpbrt_string_free(&mapping_str);
 			texture->mapping = mapping;

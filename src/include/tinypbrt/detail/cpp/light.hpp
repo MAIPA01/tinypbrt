@@ -47,6 +47,8 @@ namespace tpbrt {
 		Projection	= TPBRT_LIGHT_SOURCE_TYPE_PROJECTION,
 		/// @copybrief TPBRT_LIGHT_SOURCE_TYPE_SPOT
 		Spot		= TPBRT_LIGHT_SOURCE_TYPE_SPOT,
+		/// @copybrief TPBRT_LIGHT_SOURCE_TYPE_MIN_NUM
+		MinNum		= TPBRT_LIGHT_SOURCE_TYPE_MIN_NUM,
 		/// @copybrief TPBRT_LIGHT_SOURCE_TYPE_MAX_NUM
 		MaxNum		= TPBRT_LIGHT_SOURCE_TYPE_MAX_NUM,
 	};
@@ -66,9 +68,8 @@ namespace tpbrt {
 			case Point:		  return "point";
 			case Projection:  return "projection";
 			case Spot:		  return "spot";
-			case MaxNum:	  return "maxnum";
-			default:		  return "UNKNOWN";
 			}
+		return "UNKNOWN";
 	}
 
 	/**
@@ -297,7 +298,6 @@ namespace tpbrt {
 				case Point:		  return _native->as.point;
 				case Projection:  return _native->as.projection;
 				case Spot:		  return _native->as.spot;
-				case MaxNum:	  [[fallthrough]];
 				default:		  break;
 				}
 			return std::nullopt;
@@ -317,6 +317,8 @@ namespace tpbrt {
 	enum class area_light_type : uchar_t {
 		/// @copybrief TPBRT_AREA_LIGHT_TYPE_DIFFUSE
 		Diffuse = TPBRT_AREA_LIGHT_TYPE_DIFFUSE,
+		/// @copybrief TPBRT_AREA_LIGHT_TYPE_MIN_NUM
+		MinNum	= TPBRT_AREA_LIGHT_TYPE_MIN_NUM,
 		/// @copybrief TPBRT_AREA_LIGHT_TYPE_MAX_NUM
 		MaxNum	= TPBRT_AREA_LIGHT_TYPE_MAX_NUM,
 	};
@@ -329,11 +331,12 @@ namespace tpbrt {
 	 */
 	[[nodiscard]] constexpr std::string_view to_string(const area_light_type type) noexcept {
 		using enum area_light_type;
+			// a switch, not an if: a new value of the enum is reported by -Wswitch
+			// NOLINTNEXTLINE(readability-trivial-switch)
 			switch (type) {
 			case Diffuse: return "diffuse";
-			case MaxNum:  return "maxnum";
-			default:	  return "UNKNOWN";
 			}
+		return "UNKNOWN";
 	}
 
 	/**
@@ -389,12 +392,7 @@ namespace tpbrt {
 
 		/// @brief Conversion to variant.
 		[[nodiscard]] constexpr variant_type to_variant() const noexcept {
-			using enum area_light_type;
-				switch (type()) {
-				case Diffuse: return _native->as.diffuse;
-				case MaxNum:  [[fallthrough]];
-				default:	  break;
-				}
+				if (type() == area_light_type::Diffuse) { return _native->as.diffuse; }
 			return std::nullopt;
 		}
 

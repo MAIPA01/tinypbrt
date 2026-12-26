@@ -32,7 +32,7 @@ TEST(cpp_lookups, by_handle) {
 	const tpbrt::shape shape = s.shapes()[0];
 
 	const auto material		 = s.materials().at(shape.material());
-	ASSERT_TRUE(material) << tpbrt::to_string(material.get_error());
+	ASSERT_TRUE(material) << tpbrt::get_result_message(material.get_error());
 	EXPECT_EQ(material->name(), "wall");
 	EXPECT_EQ(tpbrt::get_material(s.materials(), shape.material())->name(), "wall");
 

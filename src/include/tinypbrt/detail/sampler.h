@@ -30,8 +30,10 @@ extern "C" {
 		TPBRT_SAMPLER_TYPE_STRATIFIED	= 4,
 		/// @brief Z-Sobol sampler.
 		TPBRT_SAMPLER_TYPE_Z_SOBOL		= 5,
-		/// @brief Count of available sampler types.
-		TPBRT_SAMPLER_TYPE_MAX_NUM		= 6,
+		/// @brief Lowest value.
+		TPBRT_SAMPLER_TYPE_MIN_NUM		= TPBRT_SAMPLER_TYPE_HALTON,
+		/// @brief Highest value.
+		TPBRT_SAMPLER_TYPE_MAX_NUM		= TPBRT_SAMPLER_TYPE_Z_SOBOL,
 	} tpbrt_sampler_type_t;
 
 	/**
@@ -47,8 +49,10 @@ extern "C" {
 		TPBRT_SAMPLER_RANDOM_OWEN			= 2,
 		/// @brief Applies an efficient approximation to Owen scrambling.
 		TPBRT_SAMPLER_RANDOM_FAST_OWEN		= 3,
-		/// @brief Count of available random types.
-		TPBRT_SAMPLER_RANDOM_MAX_NUM		= 4,
+		/// @brief Lowest value.
+		TPBRT_SAMPLER_RANDOM_MIN_NUM		= TPBRT_SAMPLER_RANDOM_NONE,
+		/// @brief Highest value.
+		TPBRT_SAMPLER_RANDOM_MAX_NUM		= TPBRT_SAMPLER_RANDOM_FAST_OWEN,
 	} tpbrt_sampler_random_t;
 
 	/**

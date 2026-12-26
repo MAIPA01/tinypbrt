@@ -4,6 +4,11 @@
 
 using namespace tpbrt_test;
 
+namespace {
+	/// @brief Not a value of tpbrt_texture_encoding_t: a value read by mistake differs from it.
+	constexpr auto InvalidEncoding = static_cast<tpbrt_texture_encoding_t>(TPBRT_TEXTURE_ENCODING_MAX_NUM + 1);
+} // namespace
+
 TEST(from_string, accelerator_type) {
 	static constexpr from_string_case<tpbrt_accelerator_type_t> CASES[] = {
 		{ .text = "bvh",	.value = TPBRT_ACCELERATOR_TYPE_BVH		},
@@ -267,7 +272,7 @@ TEST(from_string, param_type) {
 		{ .text = "texture",   .value = TPBRT_PARAM_TYPE_TEXTURE   },
 	};
 	check_from_string<tpbrt_param_type_t>(tpbrt_param_type_from_string, CASES, TPBRT_ERROR_INVALID_PARAM_TYPE,
-	  TPBRT_PARAM_TYPE_MAX_NUM);
+	  static_cast<tpbrt_param_type_t>(TPBRT_PARAM_TYPE_MAX_NUM - 1)); // internal enum: *_MAX_NUM is the count
 }
 
 TEST(from_string, sampler_type) {
@@ -433,7 +438,7 @@ TEST(from_string, directive) {
 		{ .text = "TransformEnd",		.value = TPBRT_DIRECTIVE_TRANSFORM_END		 },
 	};
 	check_from_string<tpbrt_directive_t>(tpbrt_directive_from_string, CASES, TPBRT_ERROR_INVALID_DIRECTIVE,
-	  TPBRT_DIRECTIVE_MAX_NUM);
+	  static_cast<tpbrt_directive_t>(TPBRT_DIRECTIVE_MAX_NUM - 1)); // internal enum: *_MAX_NUM is the count
 }
 
 namespace {
@@ -444,7 +449,7 @@ namespace {
 } // namespace
 
 TEST(from_string, texture_encoding_named) {
-	tpbrt_texture_encoding_t e = TPBRT_TEXTURE_ENCODING_MAX_NUM;
+	tpbrt_texture_encoding_t e = InvalidEncoding;
 	tpbrt_opt_float_t gamma;
 	gamma.has_value = TPBRT_TRUE;
 	gamma.value		= 7.0f; // NOLINT(readability-magic-numbers)
@@ -460,7 +465,7 @@ TEST(from_string, texture_encoding_named) {
 }
 
 TEST(from_string, texture_encoding_gamma) {
-	tpbrt_texture_encoding_t e = TPBRT_TEXTURE_ENCODING_MAX_NUM;
+	tpbrt_texture_encoding_t e = InvalidEncoding;
 	tpbrt_opt_float_t gamma;
 
 	ASSERT_EQ(encoding("gamma 2.2", &e, &gamma), TPBRT_SUCCESS);
@@ -485,7 +490,7 @@ TEST(from_string, texture_encoding_gamma) {
 }
 
 TEST(from_string, texture_encoding_invalid) {
-	tpbrt_texture_encoding_t e = TPBRT_TEXTURE_ENCODING_MAX_NUM;
+	tpbrt_texture_encoding_t e = InvalidEncoding;
 	tpbrt_opt_float_t gamma;
 	gamma.has_value = TPBRT_FALSE;
 	gamma.value		= 0.0f;
@@ -502,7 +507,7 @@ TEST(from_string, texture_encoding_invalid) {
 	EXPECT_EQ(encoding("gamma 0", &e, &gamma), TPBRT_ERROR_PARSE_FLOAT); // pbrt-v4: "unable to parse gamma value"
 	EXPECT_EQ(encoding("gamma 2.2 2.4", &e, &gamma), TPBRT_ERROR_INVALID_TEXTURE_ENCODING);
 	EXPECT_EQ(encoding("Gamma 2.2", &e, &gamma), TPBRT_ERROR_INVALID_TEXTURE_ENCODING);
-	EXPECT_EQ(e, TPBRT_TEXTURE_ENCODING_MAX_NUM) << "wartosc nadpisana przy bledzie";
+	EXPECT_EQ(e, InvalidEncoding) << "wartosc nadpisana przy bledzie";
 	EXPECT_EQ(gamma.has_value, TPBRT_FALSE) << "gamma nadpisana przy bledzie";
 
 	{

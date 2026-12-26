@@ -27,7 +27,7 @@ static_assert(Options.validate() == tpbrt::result::Success);
 
 TEST(cpp_module, load_and_read) {
 	const auto loaded = tpbrt::load_scene_from_memory<Options>(Scene.data());
-	ASSERT_TRUE(loaded) << tpbrt::to_string(loaded.get_error());
+	ASSERT_TRUE(loaded) << tpbrt::get_result_message(loaded.get_error());
 
 	const auto shapes = loaded->shapes();
 	ASSERT_EQ(shapes.size(), 2u);

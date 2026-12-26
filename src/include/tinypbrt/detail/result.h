@@ -153,8 +153,10 @@ extern "C" {
 		TPBRT_ERROR_FEATURE_DISABLED						  = 65,
 		/// @brief An image file has an unsupported format or is damaged.
 		TPBRT_ERROR_INVALID_IMAGE							  = 66,
-		/// @brief Count of available result codes.
-		TPBRT_RESULT_MAX_NUM								  = 67,
+		/// @brief Lowest value.
+		TPBRT_RESULT_MIN_NUM								  = TPBRT_SUCCESS,
+		/// @brief Highest value.
+		TPBRT_RESULT_MAX_NUM								  = TPBRT_ERROR_INVALID_IMAGE,
 	} tpbrt_result_t;
 
 	/**

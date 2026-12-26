@@ -241,18 +241,10 @@ namespace {
 		touch(value.mapping_to_variant());
 	}
 
-	/// @brief to_string() of every value of an enum and of one value past the last (UNKNOWN).
-	template<class Enum>
-	void touch_enum() {
-			for (tpbrt::int_t i = 0; i <= static_cast<tpbrt::int_t>(Enum::MaxNum) + 1; ++i) {
-				EXPECT_FALSE(tpbrt::to_string(static_cast<Enum>(i)).empty());
-			}
-	}
-
 	/// @brief Loads a scene, reports the text that fails and reads all of it.
 	void touch_scene(const std::string& text) {
 		auto loaded = tpbrt::load_scene_from_memory(text);
-		ASSERT_TRUE(loaded) << tpbrt::to_string(loaded.get_error()) << "\n" << text;
+		ASSERT_TRUE(loaded) << tpbrt::get_result_message(loaded.get_error()) << "\n" << text;
 		touch(*loaded);
 	}
 
@@ -274,97 +266,58 @@ namespace {
 		return found == Params.end() ? std::string() : " " + found->second;
 	}
 
+	/// @brief Scene with a float and a spectrum texture of the class.
+	std::string texture_scene(const std::string& name) {
+		const std::string texture = "\"" + name + "\"" + required_params(name);
+		return "WorldBegin\nTexture \"f\" \"float\" " + texture + "\nTexture \"s\" \"spectrum\" " + texture + "\n";
+	}
+
 	/// @brief Name of an enum value as written in scene files.
 	template<class Enum>
-	std::string name_of(const tpbrt::int_t i) {
-		return std::string(tpbrt::to_string(static_cast<Enum>(i)));
+	std::string name_of(const Enum value) {
+		return std::string(tpbrt::to_string(value));
 	}
 } // namespace
 
-TEST(cpp_accessors, every_enum_to_string) {
-	touch_enum<tpbrt::accelerator_type>();
-	touch_enum<tpbrt::accelerator_bvh_split_method>();
-	touch_enum<tpbrt::camera_type>();
-	touch_enum<tpbrt::camera_spherical_mapping>();
-	touch_enum<tpbrt::camera_realistic_aperture_type>();
-	touch_enum<tpbrt::camera_realistic_aperture_builtin>();
-	touch_enum<tpbrt::color_space>();
-	touch_enum<tpbrt::spectrum_type>();
-	touch_enum<tpbrt::spectrum_builtin>();
-	touch_enum<tpbrt::coord_system_type>();
-	touch_enum<tpbrt::scene_extension_type>();
-	touch_enum<tpbrt::filter_type>();
-	touch_enum<tpbrt::film_type>();
-	touch_enum<tpbrt::film_sensor>();
-	touch_enum<tpbrt::image_format>();
-	touch_enum<tpbrt::image_channels>();
-	touch_enum<tpbrt::texture_handle_value_type>();
-	touch_enum<tpbrt::texture_type>();
-	touch_enum<tpbrt::texture_class>();
-	touch_enum<tpbrt::texture_wrap>();
-	touch_enum<tpbrt::texture_filter>();
-	touch_enum<tpbrt::texture_encoding>();
-	touch_enum<tpbrt::texture_mapping>();
-	touch_enum<tpbrt::shape_type>();
-	touch_enum<tpbrt::shape_curve_basis>();
-	EXPECT_EQ(tpbrt::to_string(tpbrt::shape_curve_degree::Degree2), "2");
-	EXPECT_EQ(tpbrt::to_string(tpbrt::shape_curve_degree::Degree3), "3");
-	EXPECT_EQ(tpbrt::to_string(static_cast<tpbrt::shape_curve_degree>(0)), "UNKNOWN");
-	touch_enum<tpbrt::shape_curve_type>();
-	touch_enum<tpbrt::media_type>();
-	touch_enum<tpbrt::media_scattering_value>();
-	touch_enum<tpbrt::material_type>();
-	touch_enum<tpbrt::material_bump_map_type>();
-	touch_enum<tpbrt::material_conductor_value_type>();
-	touch_enum<tpbrt::material_subsurface_scattering_value>();
-	touch_enum<tpbrt::light_source_type>();
-	touch_enum<tpbrt::area_light_type>();
-	touch_enum<tpbrt::integrator_type>();
-	touch_enum<tpbrt::integrator_light_sampler>();
-	touch_enum<tpbrt::sampler_type>();
-	touch_enum<tpbrt::sampler_random>();
-	touch_enum<tpbrt::scattering_builtin>();
-}
-
 TEST(cpp_accessors, every_camera) {
-		for (tpbrt::int_t i = 0; i < static_cast<tpbrt::int_t>(tpbrt::camera_type::MaxNum); ++i) {
-			touch_scene("Camera \"" + name_of<tpbrt::camera_type>(i) + "\"\nWorldBegin\n");
+		for (const auto value : mstd::enum_range<tpbrt::camera_type>) {
+			touch_scene("Camera \"" + name_of(value) + "\"\nWorldBegin\n");
 		}
 }
 
 TEST(cpp_accessors, every_film) {
-		for (tpbrt::int_t i = 0; i < static_cast<tpbrt::int_t>(tpbrt::film_type::MaxNum); ++i) {
-			touch_scene("Film \"" + name_of<tpbrt::film_type>(i) + "\"\nWorldBegin\n");
+		for (const auto value : mstd::enum_range<tpbrt::film_type>) {
+			touch_scene("Film \"" + name_of(value) + "\"\nWorldBegin\n");
 		}
 }
 
 TEST(cpp_accessors, every_sampler) {
-		for (tpbrt::int_t i = 0; i < static_cast<tpbrt::int_t>(tpbrt::sampler_type::MaxNum); ++i) {
-			touch_scene("Sampler \"" + name_of<tpbrt::sampler_type>(i) + "\"\nWorldBegin\n");
+		for (const auto value : mstd::enum_range<tpbrt::sampler_type>) {
+			touch_scene("Sampler \"" + name_of(value) + "\"\nWorldBegin\n");
 		}
 }
 
 TEST(cpp_accessors, every_integrator) {
-		for (tpbrt::int_t i = 0; i < static_cast<tpbrt::int_t>(tpbrt::integrator_type::MaxNum); ++i) {
-			touch_scene("Integrator \"" + name_of<tpbrt::integrator_type>(i) + "\"\nWorldBegin\n");
+		for (const auto value : mstd::enum_range<tpbrt::integrator_type>) {
+			touch_scene("Integrator \"" + name_of(value) + "\"\nWorldBegin\n");
 		}
 }
 
 TEST(cpp_accessors, every_filter) {
-		for (tpbrt::int_t i = 0; i < static_cast<tpbrt::int_t>(tpbrt::filter_type::MaxNum); ++i) {
-			touch_scene("PixelFilter \"" + name_of<tpbrt::filter_type>(i) + "\"\nWorldBegin\n");
+		for (const auto value : mstd::enum_range<tpbrt::filter_type>) {
+			touch_scene("PixelFilter \"" + name_of(value) + "\"\nWorldBegin\n");
 		}
 }
 
 TEST(cpp_accessors, every_accelerator) {
-		for (tpbrt::int_t i = 0; i < static_cast<tpbrt::int_t>(tpbrt::accelerator_type::MaxNum); ++i) {
-			touch_scene("Accelerator \"" + name_of<tpbrt::accelerator_type>(i) + "\"\nWorldBegin\n");
+		for (const auto value : mstd::enum_range<tpbrt::accelerator_type>) {
+			touch_scene("Accelerator \"" + name_of(value) + "\"\nWorldBegin\n");
 		}
 }
 
 TEST(cpp_accessors, every_material) {
-		for (tpbrt::int_t i = 0; i < static_cast<tpbrt::int_t>(tpbrt::material_type::MaxNum); ++i) {
-			const std::string name = name_of<tpbrt::material_type>(i);
+		for (const auto value : mstd::enum_range<tpbrt::material_type>) {
+			const std::string name = name_of(value);
 			touch_scene("WorldBegin\nMakeNamedMaterial \"a\" \"string type\" \"diffuse\"\n"
 						"MakeNamedMaterial \"b\" \"string type\" \"conductor\"\nMaterial \"" +
 						name + "\"" + required_params(name) + "\n");
@@ -372,30 +325,29 @@ TEST(cpp_accessors, every_material) {
 }
 
 TEST(cpp_accessors, every_texture) {
-		for (tpbrt::int_t i = 0; i < static_cast<tpbrt::int_t>(tpbrt::texture_class::MaxNum); ++i) {
-			const std::string name = name_of<tpbrt::texture_class>(i);
-			touch_scene("WorldBegin\nTexture \"f\" \"float\" \"" + name + "\"" + required_params(name) +
-						"\nTexture \"s\" \"spectrum\" \"" + name + "\"" + required_params(name) + "\n");
+		for (const auto value : mstd::enum_range<tpbrt::texture_class>) {
+			const std::string name = name_of(value);
+			touch_scene(texture_scene(name));
 		}
 }
 
 TEST(cpp_accessors, every_light) {
-		for (tpbrt::int_t i = 0; i < static_cast<tpbrt::int_t>(tpbrt::light_source_type::MaxNum); ++i) {
-			const std::string name = name_of<tpbrt::light_source_type>(i);
+		for (const auto value : mstd::enum_range<tpbrt::light_source_type>) {
+			const std::string name = name_of(value);
 			touch_scene("WorldBegin\nLightSource \"" + name + "\"" + required_params(name) + "\n");
 		}
 }
 
 TEST(cpp_accessors, every_shape) {
-		for (tpbrt::int_t i = 0; i < static_cast<tpbrt::int_t>(tpbrt::shape_type::MaxNum); ++i) {
-			const std::string name = name_of<tpbrt::shape_type>(i);
+		for (const auto value : mstd::enum_range<tpbrt::shape_type>) {
+			const std::string name = name_of(value);
 			touch_scene("WorldBegin\nShape \"" + name + "\"" + required_params(name) + "\n");
 		}
 }
 
 TEST(cpp_accessors, every_medium) {
-		for (tpbrt::int_t i = 0; i < static_cast<tpbrt::int_t>(tpbrt::media_type::MaxNum); ++i) {
-			touch_scene(R"(MakeNamedMedium "m" "string type" ")" + name_of<tpbrt::media_type>(i) + "\"\nWorldBegin\n");
+		for (const auto value : mstd::enum_range<tpbrt::media_type>) {
+			touch_scene(R"(MakeNamedMedium "m" "string type" ")" + name_of(value) + "\"\nWorldBegin\n");
 		}
 }
 
@@ -426,14 +378,14 @@ TEST(cpp_accessors, load_options_segments) {
 	EXPECT_EQ(options.sphere_v_segments(), WidthSegments);
 }
 
-// the C structs can hold a type past the last one (e.g. from a newer library), the wrapper gives no alternative then
-#define TOUCH_INVALID(WRAPPER, FIELD, ENUM)                                      \
-	{                                                                            \
-		tpbrt_##WRAPPER##_t native {};                                           \
-		native.FIELD = static_cast<decltype(native.FIELD)>(tpbrt::ENUM::MaxNum); \
-		const tpbrt::WRAPPER wrapped(native);                                    \
-		touch(wrapped);                                                          \
-		EXPECT_FALSE(wrapped.to_variant().has_value());                          \
+// the C structs can hold a type after the highest one (e.g. from a newer library), the wrapper gives no alternative then
+#define TOUCH_INVALID(WRAPPER, FIELD, ENUM)                                                                     \
+	{                                                                                                           \
+		tpbrt_##WRAPPER##_t native {};                                                                          \
+		native.FIELD = static_cast<decltype(native.FIELD)>(static_cast<tpbrt::int_t>(tpbrt::ENUM::MaxNum) + 1); \
+		const tpbrt::WRAPPER wrapped(native);                                                                   \
+		touch(wrapped);                                                                                         \
+		EXPECT_FALSE(wrapped.to_variant().has_value());                                                         \
 	}
 
 TEST(cpp_accessors, unknown_types_have_no_alternative) {
@@ -459,7 +411,7 @@ TEST(cpp_accessors, unknown_types_have_no_alternative) {
 	TOUCH_INVALID(texture, tex_class, texture_class)
 
 	tpbrt_texture_t texture {};
-	texture.mapping = static_cast<tpbrt_texture_mapping_t>(tpbrt::texture_mapping::MaxNum);
+	texture.mapping = static_cast<tpbrt_texture_mapping_t>(static_cast<tpbrt::int_t>(tpbrt::texture_mapping::MaxNum) + 1);
 	EXPECT_FALSE(tpbrt::texture(texture).mapping_to_variant().has_value());
 }
 

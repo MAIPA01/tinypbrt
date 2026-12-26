@@ -60,7 +60,8 @@ namespace tpbrt_test {
 	template<typename E, tpbrt_size_t N>
 	void check_from_string(const from_string_fn_t<E> fn, const from_string_case<E> (&cases)[N],
 	  const tpbrt_result_t invalid_error, const E max_num) {
-		ASSERT_EQ(N, static_cast<tpbrt_size_t>(max_num)) << "test nie obejmuje wszystkich wartosci enuma";
+		// values from 0 to the highest one (*_MAX_NUM)
+		ASSERT_EQ(N, static_cast<tpbrt_size_t>(max_num) + 1u) << "test nie obejmuje wszystkich wartosci enuma";
 		std::set<tpbrt_int_t> values;
 		std::set<std::string> texts;
 			for (const from_string_case<E>& c : cases) {
@@ -69,7 +70,7 @@ namespace tpbrt_test {
 				EXPECT_TRUE(texts.insert(c.text).second) << "zdublowany napis \"" << c.text << "\"";
 			}
 
-		const E sentinel = max_num;
+		const auto sentinel = static_cast<E>(max_num + 1);
 
 			for (const from_string_case<E>& c : cases) {
 				SCOPED_TRACE(c.text);

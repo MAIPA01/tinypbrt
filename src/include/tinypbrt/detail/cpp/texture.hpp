@@ -33,6 +33,8 @@ namespace tpbrt {
 		TextureIdx = TPBRT_TEXTURE_HANDLE_VALUE_TYPE_TEXTURE_IDX,
 		/// @copybrief TPBRT_TEXTURE_HANDLE_VALUE_TYPE_SPECTRUM
 		Spectrum   = TPBRT_TEXTURE_HANDLE_VALUE_TYPE_SPECTRUM,
+		/// @copybrief TPBRT_TEXTURE_HANDLE_VALUE_TYPE_MIN_NUM
+		MinNum	   = TPBRT_TEXTURE_HANDLE_VALUE_TYPE_MIN_NUM,
 		/// @copybrief TPBRT_TEXTURE_HANDLE_VALUE_TYPE_MAX_NUM
 		MaxNum	   = TPBRT_TEXTURE_HANDLE_VALUE_TYPE_MAX_NUM,
 	};
@@ -48,9 +50,8 @@ namespace tpbrt {
 			switch (type) {
 			case TextureIdx: return "textureidx";
 			case Spectrum:	 return "spectrum";
-			case MaxNum:	 return "maxnum";
-			default:		 return "UNKNOWN";
 			}
+		return "UNKNOWN";
 	}
 
 	/**
@@ -95,7 +96,6 @@ namespace tpbrt {
 				switch (value_type()) {
 				case TextureIdx: return _native->as.texture_idx;
 				case Spectrum:	 return _native->as.spectrum;
-				case MaxNum:	 [[fallthrough]];
 				default:		 break;
 				}
 			return std::nullopt;
@@ -114,6 +114,8 @@ namespace tpbrt {
 		Float	 = TPBRT_TEXTURE_TYPE_FLOAT,
 		/// @copybrief TPBRT_TEXTURE_TYPE_SPECTRUM
 		Spectrum = TPBRT_TEXTURE_TYPE_SPECTRUM,
+		/// @copybrief TPBRT_TEXTURE_TYPE_MIN_NUM
+		MinNum	 = TPBRT_TEXTURE_TYPE_MIN_NUM,
 		/// @copybrief TPBRT_TEXTURE_TYPE_MAX_NUM
 		MaxNum	 = TPBRT_TEXTURE_TYPE_MAX_NUM,
 	};
@@ -129,9 +131,8 @@ namespace tpbrt {
 			switch (type) {
 			case Float:	   return "float";
 			case Spectrum: return "spectrum";
-			case MaxNum:   return "maxnum";
-			default:	   return "UNKNOWN";
 			}
+		return "UNKNOWN";
 	}
 
 	/**
@@ -165,6 +166,8 @@ namespace tpbrt {
 		Windy		 = TPBRT_TEXTURE_CLASS_WINDY,
 		/// @copybrief TPBRT_TEXTURE_CLASS_WRINKLED
 		Wrinkled	 = TPBRT_TEXTURE_CLASS_WRINKLED,
+		/// @copybrief TPBRT_TEXTURE_CLASS_MIN_NUM
+		MinNum		 = TPBRT_TEXTURE_CLASS_MIN_NUM,
 		/// @copybrief TPBRT_TEXTURE_CLASS_MAX_NUM
 		MaxNum		 = TPBRT_TEXTURE_CLASS_MAX_NUM,
 	};
@@ -191,9 +194,8 @@ namespace tpbrt {
 			case Scale:		   return "scale";
 			case Windy:		   return "windy";
 			case Wrinkled:	   return "wrinkled";
-			case MaxNum:	   return "maxnum";
-			default:		   return "UNKNOWN";
 			}
+		return "UNKNOWN";
 	}
 
 	/**
@@ -377,6 +379,8 @@ namespace tpbrt {
 		Black  = TPBRT_TEXTURE_WRAP_BLACK,
 		/// @copybrief TPBRT_TEXTURE_WRAP_CLAMP
 		Clamp  = TPBRT_TEXTURE_WRAP_CLAMP,
+		/// @copybrief TPBRT_TEXTURE_WRAP_MIN_NUM
+		MinNum = TPBRT_TEXTURE_WRAP_MIN_NUM,
 		/// @copybrief TPBRT_TEXTURE_WRAP_MAX_NUM
 		MaxNum = TPBRT_TEXTURE_WRAP_MAX_NUM,
 	};
@@ -393,9 +397,8 @@ namespace tpbrt {
 			case Repeat: return "repeat";
 			case Black:	 return "black";
 			case Clamp:	 return "clamp";
-			case MaxNum: return "maxnum";
-			default:	 return "UNKNOWN";
 			}
+		return "UNKNOWN";
 	}
 
 	/**
@@ -411,6 +414,8 @@ namespace tpbrt {
 		Trilinear = TPBRT_TEXTURE_FILTER_TRILINEAR,
 		/// @copybrief TPBRT_TEXTURE_FILTER_POINT
 		Point	  = TPBRT_TEXTURE_FILTER_POINT,
+		/// @copybrief TPBRT_TEXTURE_FILTER_MIN_NUM
+		MinNum	  = TPBRT_TEXTURE_FILTER_MIN_NUM,
 		/// @copybrief TPBRT_TEXTURE_FILTER_MAX_NUM
 		MaxNum	  = TPBRT_TEXTURE_FILTER_MAX_NUM,
 	};
@@ -428,9 +433,8 @@ namespace tpbrt {
 			case Ewa:		return "ewa";
 			case Trilinear: return "trilinear";
 			case Point:		return "point";
-			case MaxNum:	return "maxnum";
-			default:		return "UNKNOWN";
 			}
+		return "UNKNOWN";
 	}
 
 	/**
@@ -444,6 +448,8 @@ namespace tpbrt {
 		Linear = TPBRT_TEXTURE_ENCODING_LINEAR,
 		/// @copybrief TPBRT_TEXTURE_ENCODING_GAMMA
 		Gamma  = TPBRT_TEXTURE_ENCODING_GAMMA,
+		/// @copybrief TPBRT_TEXTURE_ENCODING_MIN_NUM
+		MinNum = TPBRT_TEXTURE_ENCODING_MIN_NUM,
 		/// @copybrief TPBRT_TEXTURE_ENCODING_MAX_NUM
 		MaxNum = TPBRT_TEXTURE_ENCODING_MAX_NUM,
 	};
@@ -460,9 +466,8 @@ namespace tpbrt {
 			case Srgb:	 return "sRGB";
 			case Linear: return "linear";
 			case Gamma:	 return "gamma";
-			case MaxNum: return "maxnum";
-			default:	 return "UNKNOWN";
 			}
+		return "UNKNOWN";
 	}
 
 	/**
@@ -614,6 +619,8 @@ namespace tpbrt {
 		Cylindrical = TPBRT_TEXTURE_MAPPING_CYLINDRICAL,
 		/// @copybrief TPBRT_TEXTURE_MAPPING_PLANAR
 		Planar		= TPBRT_TEXTURE_MAPPING_PLANAR,
+		/// @copybrief TPBRT_TEXTURE_MAPPING_MIN_NUM
+		MinNum		= TPBRT_TEXTURE_MAPPING_MIN_NUM,
 		/// @copybrief TPBRT_TEXTURE_MAPPING_MAX_NUM
 		MaxNum		= TPBRT_TEXTURE_MAPPING_MAX_NUM,
 	};
@@ -631,9 +638,8 @@ namespace tpbrt {
 			case Spherical:	  return "spherical";
 			case Cylindrical: return "cylindrical";
 			case Planar:	  return "planar";
-			case MaxNum:	  return "maxnum";
-			default:		  return "UNKNOWN";
 			}
+		return "UNKNOWN";
 	}
 
 	/**
@@ -888,7 +894,6 @@ namespace tpbrt {
 				case Mix:		   return _native->as.mix;
 				case Ptex:		   return _native->as.ptex;
 				case Scale:		   return _native->as.scale;
-				case MaxNum:	   [[fallthrough]];
 				default:		   break;
 				}
 			return std::nullopt;
@@ -950,7 +955,6 @@ namespace tpbrt {
 				case Spherical:	  return texture_mapping_spherical_params(_native->mapping_as.spherical);
 				case Cylindrical: return texture_mapping_cylindrical_params(_native->mapping_as.cylindrical);
 				case Planar:	  return _native->mapping_as.planar;
-				case MaxNum:	  [[fallthrough]];
 				default:		  break;
 				}
 			return std::nullopt;

@@ -34,6 +34,8 @@ namespace tpbrt {
 		Bvh	   = TPBRT_ACCELERATOR_TYPE_BVH,
 		/// @copybrief TPBRT_ACCELERATOR_TYPE_KD_TREE
 		KdTree = TPBRT_ACCELERATOR_TYPE_KD_TREE,
+		/// @copybrief TPBRT_ACCELERATOR_TYPE_MIN_NUM
+		MinNum = TPBRT_ACCELERATOR_TYPE_MIN_NUM,
 		/// @copybrief TPBRT_ACCELERATOR_TYPE_MAX_NUM
 		MaxNum = TPBRT_ACCELERATOR_TYPE_MAX_NUM,
 	};
@@ -49,9 +51,8 @@ namespace tpbrt {
 			switch (type) {
 			case Bvh:	 return "bvh";
 			case KdTree: return "kdtree";
-			case MaxNum: return "maxnum";
-			default:	 return "UNKNOWN";
 			}
+		return "UNKNOWN";
 	}
 
 	/**
@@ -67,6 +68,8 @@ namespace tpbrt {
 		Equal  = TPBRT_ACCELERATOR_BVH_SPLIT_METHOD_EQUAL,
 		/// @copybrief TPBRT_ACCELERATOR_BVH_SPLIT_METHOD_HLBVH
 		Hlbvh  = TPBRT_ACCELERATOR_BVH_SPLIT_METHOD_HLBVH,
+		/// @copybrief TPBRT_ACCELERATOR_BVH_SPLIT_METHOD_MIN_NUM
+		MinNum = TPBRT_ACCELERATOR_BVH_SPLIT_METHOD_MIN_NUM,
 		/// @copybrief TPBRT_ACCELERATOR_BVH_SPLIT_METHOD_MAX_NUM
 		MaxNum = TPBRT_ACCELERATOR_BVH_SPLIT_METHOD_MAX_NUM,
 	};
@@ -84,9 +87,8 @@ namespace tpbrt {
 			case Middle: return "middle";
 			case Equal:	 return "equal";
 			case Hlbvh:	 return "hlbvh";
-			case MaxNum: return "maxnum";
-			default:	 return "UNKNOWN";
 			}
+		return "UNKNOWN";
 	}
 
 	/**
@@ -174,7 +176,6 @@ namespace tpbrt {
 				switch (type()) {
 				case Bvh:	 return _native->as.bvh;
 				case KdTree: return _native->as.kd_tree;
-				case MaxNum: [[fallthrough]];
 				default:	 break;
 				}
 			return std::nullopt;

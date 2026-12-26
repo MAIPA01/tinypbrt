@@ -29,8 +29,10 @@ extern "C" {
 		TPBRT_COLOR_SPACE_DCI_P3	  = 2,
 		/// @brief The venerable sRGB color space; it has the smallest gamut of pbrt-v4's color spaces, but is still widely used.
 		TPBRT_COLOR_SPACE_SRGB		  = 3,
-		/// @brief Count of available color spaces.
-		TPBRT_COLOR_SPACE_MAX_NUM	  = 4,
+		/// @brief Lowest value.
+		TPBRT_COLOR_SPACE_MIN_NUM	  = TPBRT_COLOR_SPACE_ACES_2065_1,
+		/// @brief Highest value.
+		TPBRT_COLOR_SPACE_MAX_NUM	  = TPBRT_COLOR_SPACE_SRGB,
 	} tpbrt_color_space_t;
 
 	/**
@@ -50,8 +52,10 @@ extern "C" {
 		TPBRT_SPECTRUM_TYPE_BUILTIN		= 4,
 		/// @brief Spectrum defined as single constant float value.
 		TPBRT_SPECTRUM_TYPE_CONSTANT	= 5,
-		/// @brief Count of available spectrum value types.
-		TPBRT_SPECTRUM_TYPE_MAX_NUM		= 6,
+		/// @brief Lowest value.
+		TPBRT_SPECTRUM_TYPE_MIN_NUM		= TPBRT_SPECTRUM_TYPE_WAVELENGTHS,
+		/// @brief Highest value.
+		TPBRT_SPECTRUM_TYPE_MAX_NUM		= TPBRT_SPECTRUM_TYPE_CONSTANT,
 	} tpbrt_spectrum_type_t;
 
 	/**
@@ -155,8 +159,10 @@ extern "C" {
 		TPBRT_SPECTRUM_BUILTIN_STD_ILLUM_F12   = 35,
 		/// @brief D60 illuminant from ACES.
 		TPBRT_SPECTRUM_BUILTIN_ILLUM_ACES_D60  = 36,
-		/// @brief Count of available spectrum builtins.
-		TPBRT_SPECTRUM_BUILTIN_MAX_NUM		   = 37,
+		/// @brief Lowest value.
+		TPBRT_SPECTRUM_BUILTIN_MIN_NUM		   = TPBRT_SPECTRUM_BUILTIN_GLASS_BK7,
+		/// @brief Highest value.
+		TPBRT_SPECTRUM_BUILTIN_MAX_NUM		   = TPBRT_SPECTRUM_BUILTIN_ILLUM_ACES_D60,
 	} tpbrt_spectrum_builtin_t;
 
 	/**

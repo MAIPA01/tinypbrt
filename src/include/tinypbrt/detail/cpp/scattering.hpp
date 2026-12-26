@@ -121,6 +121,8 @@ namespace tpbrt {
 		SuisseMochaPowder		 = TPBRT_SCATTERING_BUILTIN_SUISSE_MOCHA_POWDER,
 		/// @copybrief TPBRT_SCATTERING_BUILTIN_PACIFIC_OCEAN_SURFACE_WATER
 		PacificOceanSurfaceWater = TPBRT_SCATTERING_BUILTIN_PACIFIC_OCEAN_SURFACE_WATER,
+		/// @copybrief TPBRT_SCATTERING_BUILTIN_MIN_NUM
+		MinNum					 = TPBRT_SCATTERING_BUILTIN_MIN_NUM,
 		/// @copybrief TPBRT_SCATTERING_BUILTIN_MAX_NUM
 		MaxNum					 = TPBRT_SCATTERING_BUILTIN_MAX_NUM,
 	};
@@ -181,9 +183,8 @@ namespace tpbrt {
 			case SugarPowder:			   return "Sugar Powder";
 			case SuisseMochaPowder:		   return "Suisse Mocha Powder";
 			case PacificOceanSurfaceWater: return "Pacific Ocean Surface Water";
-			case MaxNum:				   return "maxnum";
-			default:					   return "UNKNOWN";
 			}
+		return "UNKNOWN";
 	}
 } // namespace tpbrt
 #endif // _TINYPBRT_SCATTERING_HPP_

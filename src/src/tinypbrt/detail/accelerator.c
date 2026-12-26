@@ -8,7 +8,7 @@
 #include <tinypbrt/detail/result.h>
 
 tpbrt_result_t tpbrt_accelerator_type_from_string(const tpbrt_string_t type_str, tpbrt_accelerator_type_t* const type) {
-	static const tpbrt_string_t TYPES_STRS[TPBRT_ACCELERATOR_TYPE_MAX_NUM] = {
+	static const tpbrt_string_t TYPES_STRS[TPBRT_ACCELERATOR_TYPE_MAX_NUM + 1] = {
 		TPBRT_STRING_INIT("bvh"),
 		TPBRT_STRING_INIT("kdtree"),
 	};
@@ -17,7 +17,7 @@ tpbrt_result_t tpbrt_accelerator_type_from_string(const tpbrt_string_t type_str,
 
 		if (tpbrt_string_empty(type_str) == TPBRT_TRUE) { return TPBRT_ERROR_INVALID_ACCELERATOR_TYPE; }
 
-		for (tpbrt_accelerator_type_t t = 0; t < TPBRT_ACCELERATOR_TYPE_MAX_NUM; ++t) {
+		for (tpbrt_accelerator_type_t t = 0; t <= TPBRT_ACCELERATOR_TYPE_MAX_NUM; ++t) {
 				if (tpbrt_string_equals(type_str, TYPES_STRS[t]) == TPBRT_TRUE) {
 					*type = t;
 					return TPBRT_SUCCESS;
@@ -29,7 +29,7 @@ tpbrt_result_t tpbrt_accelerator_type_from_string(const tpbrt_string_t type_str,
 
 tpbrt_result_t tpbrt_accelerator_bvh_split_method_from_string(const tpbrt_string_t method_str,
   tpbrt_accelerator_bvh_split_method_t* const method) {
-	static const tpbrt_string_t METHODS_STRS[TPBRT_ACCELERATOR_BVH_SPLIT_METHOD_MAX_NUM] = {
+	static const tpbrt_string_t METHODS_STRS[TPBRT_ACCELERATOR_BVH_SPLIT_METHOD_MAX_NUM + 1] = {
 		TPBRT_STRING_INIT("sah"),
 		TPBRT_STRING_INIT("middle"),
 		TPBRT_STRING_INIT("equal"),
@@ -40,7 +40,7 @@ tpbrt_result_t tpbrt_accelerator_bvh_split_method_from_string(const tpbrt_string
 
 		if (tpbrt_string_empty(method_str) == TPBRT_TRUE) { return TPBRT_ERROR_INVALID_ACCELERATOR_BVH_SPLIT_METHOD; }
 
-		for (tpbrt_accelerator_bvh_split_method_t m = 0; m < TPBRT_ACCELERATOR_BVH_SPLIT_METHOD_MAX_NUM; ++m) {
+		for (tpbrt_accelerator_bvh_split_method_t m = 0; m <= TPBRT_ACCELERATOR_BVH_SPLIT_METHOD_MAX_NUM; ++m) {
 				if (tpbrt_string_equals(method_str, METHODS_STRS[m]) == TPBRT_TRUE) {
 					*method = m;
 					return TPBRT_SUCCESS;
@@ -80,7 +80,7 @@ static tpbrt_result_t tpbrt_accelerator_read_bvh(tpbrt_accelerator_bvh_params_t*
 			return TPBRT_SUCCESS;
 		}
 
-	tpbrt_accelerator_bvh_split_method_t split_method = TPBRT_ACCELERATOR_BVH_SPLIT_METHOD_MAX_NUM;
+	tpbrt_accelerator_bvh_split_method_t split_method = TPBRT_ACCELERATOR_BVH_SPLIT_METHOD_MAX_NUM + 1;
 	res												  = tpbrt_accelerator_bvh_split_method_from_string(method_str, &split_method);
 	tpbrt_string_free(&method_str);
 	bvh_params->split_method = split_method;

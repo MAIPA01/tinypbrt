@@ -7,7 +7,7 @@
 #include <tinypbrt/detail/param_internal.h>
 
 tpbrt_result_t tpbrt_filter_type_from_string(const tpbrt_string_t type_str, tpbrt_filter_type_t* const type) {
-	static const tpbrt_string_t TYPES_STRS[TPBRT_FILTER_TYPE_MAX_NUM] = {
+	static const tpbrt_string_t TYPES_STRS[TPBRT_FILTER_TYPE_MAX_NUM + 1] = {
 		TPBRT_STRING_INIT("box"),
 		TPBRT_STRING_INIT("gaussian"),
 		TPBRT_STRING_INIT("mitchell"),
@@ -19,7 +19,7 @@ tpbrt_result_t tpbrt_filter_type_from_string(const tpbrt_string_t type_str, tpbr
 
 		if (tpbrt_string_empty(type_str) == TPBRT_TRUE) { return TPBRT_ERROR_INVALID_FILTER_TYPE; }
 
-		for (tpbrt_filter_type_t t = 0; t < TPBRT_FILTER_TYPE_MAX_NUM; ++t) {
+		for (tpbrt_filter_type_t t = 0; t <= TPBRT_FILTER_TYPE_MAX_NUM; ++t) {
 				if (tpbrt_string_equals(type_str, TYPES_STRS[t]) == TPBRT_TRUE) {
 					*type = t;
 					return TPBRT_SUCCESS;

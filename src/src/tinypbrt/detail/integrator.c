@@ -8,7 +8,7 @@
 #include <tinypbrt/detail/param_internal.h>
 
 tpbrt_result_t tpbrt_integrator_type_from_string(const tpbrt_string_t type_str, tpbrt_integrator_type_t* const type) {
-	static const tpbrt_string_t TYPES_STRS[TPBRT_INTEGRATOR_TYPE_MAX_NUM] = {
+	static const tpbrt_string_t TYPES_STRS[TPBRT_INTEGRATOR_TYPE_MAX_NUM + 1] = {
 		TPBRT_STRING_INIT("ambientocclusion"),
 		TPBRT_STRING_INIT("bdpt"),
 		TPBRT_STRING_INIT("lightpath"),
@@ -25,7 +25,7 @@ tpbrt_result_t tpbrt_integrator_type_from_string(const tpbrt_string_t type_str, 
 
 		if (tpbrt_string_empty(type_str) == TPBRT_TRUE) { return TPBRT_ERROR_INVALID_INTEGRATOR_TYPE; }
 
-		for (tpbrt_integrator_type_t t = 0; t < TPBRT_INTEGRATOR_TYPE_MAX_NUM; ++t) {
+		for (tpbrt_integrator_type_t t = 0; t <= TPBRT_INTEGRATOR_TYPE_MAX_NUM; ++t) {
 				if (tpbrt_string_equals(type_str, TYPES_STRS[t]) == TPBRT_TRUE) {
 					*type = t;
 					return TPBRT_SUCCESS;
@@ -37,7 +37,7 @@ tpbrt_result_t tpbrt_integrator_type_from_string(const tpbrt_string_t type_str, 
 
 tpbrt_result_t tpbrt_integrator_light_sampler_from_string(const tpbrt_string_t sampler_str,
   tpbrt_integrator_light_sampler_t* const sampler) {
-	static const tpbrt_string_t SAMPLERS_STRS[TPBRT_INTEGRATOR_LIGHT_SAMPLER_MAX_NUM] = {
+	static const tpbrt_string_t SAMPLERS_STRS[TPBRT_INTEGRATOR_LIGHT_SAMPLER_MAX_NUM + 1] = {
 		TPBRT_STRING_INIT("bvh"),
 		TPBRT_STRING_INIT("uniform"),
 		TPBRT_STRING_INIT("power"),
@@ -47,7 +47,7 @@ tpbrt_result_t tpbrt_integrator_light_sampler_from_string(const tpbrt_string_t s
 
 		if (tpbrt_string_empty(sampler_str) == TPBRT_TRUE) { return TPBRT_ERROR_INVALID_INTEGRATOR_LIGHT_SAMPLER; }
 
-		for (tpbrt_integrator_light_sampler_t s = 0; s < TPBRT_INTEGRATOR_LIGHT_SAMPLER_MAX_NUM; ++s) {
+		for (tpbrt_integrator_light_sampler_t s = 0; s <= TPBRT_INTEGRATOR_LIGHT_SAMPLER_MAX_NUM; ++s) {
 				if (tpbrt_string_equals(sampler_str, SAMPLERS_STRS[s]) == TPBRT_TRUE) {
 					*sampler = s;
 					return TPBRT_SUCCESS;

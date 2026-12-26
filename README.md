@@ -612,7 +612,7 @@ int main(int argc, char** argv) {
 	if (argc < 2) { return 1; }
 	auto loaded = tpbrt::load_scene_from_file(argv[1]);   // tpbrt::expected<tpbrt::scene>
 	if (!loaded) {
-		std::fprintf(stderr, "%s\n", tpbrt::to_string(loaded.get_error()).c_str());
+		std::fprintf(stderr, "%s\n", tpbrt::get_result_message(loaded.get_error()).c_str());
 		return 1;
 	}
 	const tpbrt::scene scene = std::move(*loaded);          // owns the C scene, frees it in the destructor

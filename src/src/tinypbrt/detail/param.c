@@ -632,7 +632,7 @@ tpbrt_result_t tpbrt_param_as_spectrum(const tpbrt_param_t* const param, tpbrt_s
 					if (param->value_type != TPBRT_PARAM_VALUE_TYPE_STRING) { return TPBRT_ERROR_INVALID_OBJECT_TYPE; }
 
 				// builtin
-				tpbrt_spectrum_builtin_t builtin = TPBRT_SPECTRUM_BUILTIN_MAX_NUM;
+				tpbrt_spectrum_builtin_t builtin = TPBRT_SPECTRUM_BUILTIN_MAX_NUM + 1;
 				res								 = tpbrt_spectrum_builtin_from_string(param->value, &builtin);
 					// possible error: UNKNOWN_SPECTRUM_BUILTIN
 					if (res == TPBRT_SUCCESS) {

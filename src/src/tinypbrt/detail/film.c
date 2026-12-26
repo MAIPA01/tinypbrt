@@ -55,7 +55,7 @@ static const tpbrt_film_sensor_t TPBRT_FILM_SENSOR_DEFAULT		  = TPBRT_FILM_SENSO
 static const tpbrt_float_t TPBRT_FILM_MAX_COMPONENT_VALUE_DEFAULT = INFINITY;
 
 tpbrt_result_t tpbrt_film_type_from_string(const tpbrt_string_t type_str, tpbrt_film_type_t* const type) {
-	static const tpbrt_string_t TYPES_STRS[TPBRT_FILM_TYPE_MAX_NUM] = {
+	static const tpbrt_string_t TYPES_STRS[TPBRT_FILM_TYPE_MAX_NUM + 1] = {
 		TPBRT_STRING_INIT("rgb"),
 		TPBRT_STRING_INIT("gbuffer"),
 		TPBRT_STRING_INIT("spectral"),
@@ -65,7 +65,7 @@ tpbrt_result_t tpbrt_film_type_from_string(const tpbrt_string_t type_str, tpbrt_
 
 		if (tpbrt_string_empty(type_str) == TPBRT_TRUE) { return TPBRT_ERROR_INVALID_FILM_TYPE; }
 
-		for (tpbrt_film_type_t t = 0; t < TPBRT_FILM_TYPE_MAX_NUM; ++t) {
+		for (tpbrt_film_type_t t = 0; t <= TPBRT_FILM_TYPE_MAX_NUM; ++t) {
 				if (tpbrt_string_equals(type_str, TYPES_STRS[t]) == TPBRT_TRUE) {
 					*type = t;
 					return TPBRT_SUCCESS;
@@ -76,7 +76,7 @@ tpbrt_result_t tpbrt_film_type_from_string(const tpbrt_string_t type_str, tpbrt_
 }
 
 tpbrt_result_t tpbrt_film_sensor_from_string(const tpbrt_string_t sensor_str, tpbrt_film_sensor_t* const sensor) {
-	static const tpbrt_string_t SENSORS_STRS[TPBRT_FILM_SENSOR_MAX_NUM] = {
+	static const tpbrt_string_t SENSORS_STRS[TPBRT_FILM_SENSOR_MAX_NUM + 1] = {
 		TPBRT_STRING_INIT("cie1931"),
 		TPBRT_STRING_INIT("canon_eos_100d"),
 		TPBRT_STRING_INIT("canon_eos_1dx_mkii"),
@@ -101,7 +101,7 @@ tpbrt_result_t tpbrt_film_sensor_from_string(const tpbrt_string_t sensor_str, tp
 
 		if (tpbrt_string_empty(sensor_str) == TPBRT_TRUE) { return TPBRT_ERROR_INVALID_FILM_SENSOR; }
 
-		for (tpbrt_film_sensor_t s = 0; s < TPBRT_FILM_SENSOR_MAX_NUM; ++s) {
+		for (tpbrt_film_sensor_t s = 0; s <= TPBRT_FILM_SENSOR_MAX_NUM; ++s) {
 				if (tpbrt_string_equals(sensor_str, SENSORS_STRS[s]) == TPBRT_TRUE) {
 					*sensor = s;
 					return TPBRT_SUCCESS;
@@ -163,7 +163,7 @@ static tpbrt_result_t tpbrt_film_read_gbuffer(tpbrt_film_gbuffer_params_t* const
 			return TPBRT_SUCCESS;
 		}
 
-	tpbrt_coord_system_type_t coordinate_system = TPBRT_COORD_SYSTEM_TYPE_MAX_NUM;
+	tpbrt_coord_system_type_t coordinate_system = TPBRT_COORD_SYSTEM_TYPE_MAX_NUM + 1;
 	res											= tpbrt_coord_system_type_from_string(coordinate_system_str, &coordinate_system);
 	tpbrt_string_free(&coordinate_system_str);
 	gbuffer->coordinate_system = coordinate_system;
@@ -220,7 +220,7 @@ tpbrt_result_t tpbrt_film_init(const tpbrt_string_t type_str, const tpbrt_params
 	tpbrt_result_t res									= TPBRT_SUCCESS;
 	film->type											= TPBRT_FILM_TYPE_RGB;
 		if (tpbrt_string_empty(type_str) == TPBRT_FALSE) {
-			tpbrt_film_type_t type = TPBRT_FILM_TYPE_MAX_NUM;
+			tpbrt_film_type_t type = TPBRT_FILM_TYPE_MAX_NUM + 1;
 			res					   = tpbrt_film_type_from_string(type_str, &type);
 			film->type			   = type;
 		}
@@ -338,7 +338,7 @@ tpbrt_result_t tpbrt_film_init(const tpbrt_string_t type_str, const tpbrt_params
 	res = tpbrt_params_list_get_string(params, SENSOR_STR, TPBRT_EMPTY_STRING, &sensor_str);
 		if (tpbrt_string_empty(sensor_str) == TPBRT_TRUE) { film->sensor = TPBRT_FILM_SENSOR_DEFAULT; }
 		else if (res == TPBRT_SUCCESS) {
-			tpbrt_film_sensor_t sensor = TPBRT_FILM_SENSOR_MAX_NUM;
+			tpbrt_film_sensor_t sensor = TPBRT_FILM_SENSOR_MAX_NUM + 1;
 			res						   = tpbrt_film_sensor_from_string(sensor_str, &sensor);
 			tpbrt_string_free(&sensor_str);
 			film->sensor = sensor;

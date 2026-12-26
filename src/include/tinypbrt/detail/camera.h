@@ -30,8 +30,10 @@ extern "C" {
 		TPBRT_CAMERA_TYPE_REALISTIC	   = 2,
 		/// @brief Spherical camera.
 		TPBRT_CAMERA_TYPE_SPHERICAL	   = 3,
-		/// @brief Count of available camera types.
-		TPBRT_CAMERA_TYPE_MAX_NUM	   = 4,
+		/// @brief Lowest value.
+		TPBRT_CAMERA_TYPE_MIN_NUM	   = TPBRT_CAMERA_TYPE_ORTHOGRAPHIC,
+		/// @brief Highest value.
+		TPBRT_CAMERA_TYPE_MAX_NUM	   = TPBRT_CAMERA_TYPE_SPHERICAL,
 	} tpbrt_camera_type_t;
 
 	/**
@@ -75,8 +77,10 @@ extern "C" {
 		TPBRT_CAMERA_SPHERICAL_MAPPING_EQUAL_AREA		= 0,
 		/// @brief An equirectangular mapping.
 		TPBRT_CAMERA_SPHERICAL_MAPPING_EQUI_RECTANGULAR = 1,
-		/// @brief Count of available spherical camera mappings.
-		TPBRT_CAMERA_SPHERICAL_MAPPING_MAX_NUM			= 2,
+		/// @brief Lowest value.
+		TPBRT_CAMERA_SPHERICAL_MAPPING_MIN_NUM			= TPBRT_CAMERA_SPHERICAL_MAPPING_EQUAL_AREA,
+		/// @brief Highest value.
+		TPBRT_CAMERA_SPHERICAL_MAPPING_MAX_NUM			= TPBRT_CAMERA_SPHERICAL_MAPPING_EQUI_RECTANGULAR,
 	} tpbrt_camera_spherical_mapping_t;
 
 	/**
@@ -97,8 +101,10 @@ extern "C" {
 		TPBRT_CAMERA_REALISTIC_APERTURE_TYPE_FILE_NAME = 0,
 		/// @brief Aperture value is a builtin aperture.
 		TPBRT_CAMERA_REALISTIC_APERTURE_TYPE_BUILTIN   = 1,
-		/// @brief Count of available realistic camera apertures.
-		TPBRT_CAMERA_REALISTIC_APERTURE_TYPE_MAX_NUM   = 2,
+		/// @brief Lowest value.
+		TPBRT_CAMERA_REALISTIC_APERTURE_TYPE_MIN_NUM   = TPBRT_CAMERA_REALISTIC_APERTURE_TYPE_FILE_NAME,
+		/// @brief Highest value.
+		TPBRT_CAMERA_REALISTIC_APERTURE_TYPE_MAX_NUM   = TPBRT_CAMERA_REALISTIC_APERTURE_TYPE_BUILTIN,
 	} tpbrt_camera_realistic_aperture_type_t;
 
 	/**
@@ -116,8 +122,10 @@ extern "C" {
 		TPBRT_CAMERA_REALISTIC_APERTURE_BUILTIN_PENTAGON = 3,
 		/// @brief Star aperture shape.
 		TPBRT_CAMERA_REALISTIC_APERTURE_BUILTIN_STAR	 = 4,
-		/// @brief Count of available realistic camera builtin apertures.
-		TPBRT_CAMERA_REALISTIC_APERTURE_BUILTIN_MAX_NUM	 = 5,
+		/// @brief Lowest value.
+		TPBRT_CAMERA_REALISTIC_APERTURE_BUILTIN_MIN_NUM	 = TPBRT_CAMERA_REALISTIC_APERTURE_BUILTIN_CIRCULAR,
+		/// @brief Highest value.
+		TPBRT_CAMERA_REALISTIC_APERTURE_BUILTIN_MAX_NUM	 = TPBRT_CAMERA_REALISTIC_APERTURE_BUILTIN_STAR,
 	} tpbrt_camera_realistic_aperture_builtin_t;
 
 	/**

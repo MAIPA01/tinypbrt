@@ -48,8 +48,10 @@ extern "C" {
 		TPBRT_MATERIAL_TYPE_SUBSURFACE			 = 10,
 		/// @brief Thin Dielectric.
 		TPBRT_MATERIAL_TYPE_THIN_DIELECTRIC		 = 11,
-		/// @brief Count of available material types.
-		TPBRT_MATERIAL_TYPE_MAX_NUM				 = 12,
+		/// @brief Lowest value.
+		TPBRT_MATERIAL_TYPE_MIN_NUM				 = TPBRT_MATERIAL_TYPE_COATED_DIFFUSE,
+		/// @brief Highest value.
+		TPBRT_MATERIAL_TYPE_MAX_NUM				 = TPBRT_MATERIAL_TYPE_THIN_DIELECTRIC,
 	} tpbrt_material_type_t;
 
 	/**
@@ -72,8 +74,10 @@ extern "C" {
 		TPBRT_MATERIAL_BUMP_MAP_TYPE_DISPLACEMENT = 1,
 		/// @brief Normal map as bump map.
 		TPBRT_MATERIAL_BUMP_MAP_TYPE_NORMAL_MAP	  = 2,
-		/// @brief Count of available material bump map types.
-		TPBRT_MATERIAL_BUMP_MAP_TYPE_MAX_NUM	  = 3,
+		/// @brief Lowest value.
+		TPBRT_MATERIAL_BUMP_MAP_TYPE_MIN_NUM	  = TPBRT_MATERIAL_BUMP_MAP_TYPE_NONE,
+		/// @brief Highest value.
+		TPBRT_MATERIAL_BUMP_MAP_TYPE_MAX_NUM	  = TPBRT_MATERIAL_BUMP_MAP_TYPE_NORMAL_MAP,
 	} tpbrt_material_bump_map_type_t;
 
 	/**
@@ -142,8 +146,10 @@ extern "C" {
 		TPBRT_MATERIAL_CONDUCTOR_VALUE_TYPE_ETA_K		= 0,
 		/// @brief Conductor material value defined as 'reflectance' value.
 		TPBRT_MATERIAL_CONDUCTOR_VALUE_TYPE_REFLECTANCE = 1,
-		/// @brief Count of available conductor material value types.
-		TPBRT_MATERIAL_CONDUCTOR_VALUE_TYPE_MAX_NUM		= 2,
+		/// @brief Lowest value.
+		TPBRT_MATERIAL_CONDUCTOR_VALUE_TYPE_MIN_NUM		= TPBRT_MATERIAL_CONDUCTOR_VALUE_TYPE_ETA_K,
+		/// @brief Highest value.
+		TPBRT_MATERIAL_CONDUCTOR_VALUE_TYPE_MAX_NUM		= TPBRT_MATERIAL_CONDUCTOR_VALUE_TYPE_REFLECTANCE,
 	} tpbrt_material_conductor_value_type_t;
 
 	/**
@@ -309,8 +315,10 @@ extern "C" {
 		TPBRT_MATERIAL_SUBSURFACE_SCATTERING_VALUE_SIGMA   = 0,
 		/// @brief Uses builtin as sigma_s and sigma_a values.
 		TPBRT_MATERIAL_SUBSURFACE_SCATTERING_VALUE_BUILTIN = 1,
-		/// @brief Count of available material scattering values.
-		TPBRT_MATERIAL_SUBSURFACE_SCATTERING_VALUE_MAX_NUM = 2,
+		/// @brief Lowest value.
+		TPBRT_MATERIAL_SUBSURFACE_SCATTERING_VALUE_MIN_NUM = TPBRT_MATERIAL_SUBSURFACE_SCATTERING_VALUE_SIGMA,
+		/// @brief Highest value.
+		TPBRT_MATERIAL_SUBSURFACE_SCATTERING_VALUE_MAX_NUM = TPBRT_MATERIAL_SUBSURFACE_SCATTERING_VALUE_BUILTIN,
 	} tpbrt_material_subsurface_scattering_value_t;
 
 	/**

@@ -165,6 +165,8 @@ namespace tpbrt {
 		FeatureDisabled						  = TPBRT_ERROR_FEATURE_DISABLED,
 		/// @copybrief TPBRT_ERROR_INVALID_IMAGE
 		InvalidImage						  = TPBRT_ERROR_INVALID_IMAGE,
+		/// @copybrief TPBRT_RESULT_MIN_NUM
+		MinNum								  = TPBRT_RESULT_MIN_NUM,
 		/// @copybrief TPBRT_RESULT_MAX_NUM
 		MaxNum								  = TPBRT_RESULT_MAX_NUM,
 	};
@@ -276,17 +278,97 @@ namespace tpbrt {
 	}
 
 	/**
-	 * @brief Returns the message of a result code.
+	 * @brief Returns the message of a result code (tpbrt_get_result_message()).
 	 * @param result_code Result code.
-	 * @return String with the message.
+	 * @return String with the message ("Unknown result" for a value without a name).
 	 * @ingroup error-cpp-public
 	 */
-	[[nodiscard]] inline std::string to_string(const result result_code) {
+	[[nodiscard]] inline std::string get_result_message(const result result_code) {
 		constexpr size_t BufferSize = 256;
 		char_t buffer[BufferSize];
 
 		const size_t count = get_result_message(result_code, buffer, BufferSize);
 		return std::string { buffer, count };
+	}
+
+	/**
+	 * @brief Converts result enum value to string (the name of the value, get_result_message() gives the message).
+	 * @param result_code Result code.
+	 * @return Name of the value, "UNKNOWN" for a value without a name.
+	 * @ingroup error-cpp-public
+	 */
+	[[nodiscard]] constexpr std::string_view to_string(const result result_code) noexcept {
+		using enum result;
+			switch (result_code) {
+			case Success:								return "Success";
+			case EndOfFile:								return "EndOfFile";
+			case InvalidToken:							return "InvalidToken";
+			case ParseFloat:							return "ParseFloat";
+			case ParseInt:								return "ParseInt";
+			case ParseBool:								return "ParseBool";
+			case InvalidDirective:						return "InvalidDirective";
+			case InvalidString:							return "InvalidString";
+			case InvalidOption:							return "InvalidOption";
+			case InvalidCoordSystemType:				return "InvalidCoordSystemType";
+			case InvalidParamName:						return "InvalidParamName";
+			case InvalidParamType:						return "InvalidParamType";
+			case DuplicateParamName:					return "DuplicateParamName";
+			case WorldAlreadyStarted:					return "WorldAlreadyStarted";
+			case TooManyEndAttributes:					return "TooManyEndAttributes";
+			case InvalidObjectType:						return "InvalidObjectType";
+			case UnexpectedToken:						return "UnexpectedToken";
+			case MissingRequiredParameter:				return "MissingRequiredParameter";
+			case NotFound:								return "NotFound";
+			case OutOfMemory:							return "OutOfMemory";
+			case InvalidPointer:						return "InvalidPointer";
+			case InvalidFilmType:						return "InvalidFilmType";
+			case ParseUint:								return "ParseUint";
+			case InvalidColorSpace:						return "InvalidColorSpace";
+			case InvalidSpectrumBuiltin:				return "InvalidSpectrumBuiltin";
+			case TooManyValues:							return "TooManyValues";
+			case InvalidFilmSensor:						return "InvalidFilmSensor";
+			case InvalidCameraType:						return "InvalidCameraType";
+			case InvalidCameraSphericalMapping:			return "InvalidCameraSphericalMapping";
+			case InvalidCameraRealisticApertureBuiltin: return "InvalidCameraRealisticApertureBuiltin";
+			case InvalidIntegratorType:					return "InvalidIntegratorType";
+			case InvalidIntegratorLightSampler:			return "InvalidIntegratorLightSampler";
+			case InvalidAcceleratorType:				return "InvalidAcceleratorType";
+			case InvalidAcceleratorBvhSplitMethod:		return "InvalidAcceleratorBvhSplitMethod";
+			case InvalidSamplerType:					return "InvalidSamplerType";
+			case InvalidSamplerRandom:					return "InvalidSamplerRandom";
+			case InvalidLightSourceType:				return "InvalidLightSourceType";
+			case InvalidAreaLightType:					return "InvalidAreaLightType";
+			case InvalidTextureType:					return "InvalidTextureType";
+			case InvalidTextureClass:					return "InvalidTextureClass";
+			case InvalidTextureWrap:					return "InvalidTextureWrap";
+			case InvalidTextureFilter:					return "InvalidTextureFilter";
+			case InvalidTextureEncoding:				return "InvalidTextureEncoding";
+			case InvalidTextureMapping:					return "InvalidTextureMapping";
+			case DuplicateTextureName:					return "DuplicateTextureName";
+			case InvalidHandle:							return "InvalidHandle";
+			case InvalidMaterialType:					return "InvalidMaterialType";
+			case ParseString:							return "ParseString";
+			case InvalidShapeType:						return "InvalidShapeType";
+			case InvalidShapeCurveBasis:				return "InvalidShapeCurveBasis";
+			case InvalidShapeCurveType:					return "InvalidShapeCurveType";
+			case InvalidParamValue:						return "InvalidParamValue";
+			case InvalidMediaType:						return "InvalidMediaType";
+			case FileNotFound:							return "FileNotFound";
+			case DuplicateObjectName:					return "DuplicateObjectName";
+			case InvalidFilterType:						return "InvalidFilterType";
+			case WrongTextureType:						return "WrongTextureType";
+			case InvalidCoordSystemName:				return "InvalidCoordSystemName";
+			case IndexOutOfRange:						return "IndexOutOfRange";
+			case IncludesStackOverflow:					return "IncludesStackOverflow";
+			case ParamTypeMismatch:						return "ParamTypeMismatch";
+			case DuplicateMaterialName:					return "DuplicateMaterialName";
+			case DuplicateMediumName:					return "DuplicateMediumName";
+			case InvalidScatteringBuiltin:				return "InvalidScatteringBuiltin";
+			case InvalidLoadOptions:					return "InvalidLoadOptions";
+			case FeatureDisabled:						return "FeatureDisabled";
+			case InvalidImage:							return "InvalidImage";
+			}
+		return "UNKNOWN";
 	}
 } // namespace tpbrt
 #endif // _TINYPBRT_RESULT_HPP_

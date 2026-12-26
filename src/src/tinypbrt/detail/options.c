@@ -126,7 +126,7 @@ static tpbrt_result_t tpbrt_options_apply_render_coord_sys(tpbrt_options_t* cons
 	tpbrt_result_t res = tpbrt_param_as_string(param, &coord_str);
 		if (res != TPBRT_SUCCESS) { return res; }
 
-	tpbrt_coord_system_type_t render_coord_sys = TPBRT_COORD_SYSTEM_TYPE_MAX_NUM;
+	tpbrt_coord_system_type_t render_coord_sys = TPBRT_COORD_SYSTEM_TYPE_MAX_NUM + 1;
 	res										   = tpbrt_coord_system_type_from_string(coord_str, &render_coord_sys);
 	tpbrt_string_free(&coord_str);
 	options->render_coord_sys = render_coord_sys;

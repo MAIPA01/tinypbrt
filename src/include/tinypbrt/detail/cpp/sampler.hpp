@@ -39,6 +39,8 @@ namespace tpbrt {
 		Stratified	= TPBRT_SAMPLER_TYPE_STRATIFIED,
 		/// @copybrief TPBRT_SAMPLER_TYPE_Z_SOBOL
 		ZSobol		= TPBRT_SAMPLER_TYPE_Z_SOBOL,
+		/// @copybrief TPBRT_SAMPLER_TYPE_MIN_NUM
+		MinNum		= TPBRT_SAMPLER_TYPE_MIN_NUM,
 		/// @copybrief TPBRT_SAMPLER_TYPE_MAX_NUM
 		MaxNum		= TPBRT_SAMPLER_TYPE_MAX_NUM,
 	};
@@ -58,9 +60,8 @@ namespace tpbrt {
 			case Sobol:		  return "sobol";
 			case Stratified:  return "stratified";
 			case ZSobol:	  return "zsobol";
-			case MaxNum:	  return "maxnum";
-			default:		  return "UNKNOWN";
 			}
+		return "UNKNOWN";
 	}
 
 	/**
@@ -76,6 +77,8 @@ namespace tpbrt {
 		Owen		  = TPBRT_SAMPLER_RANDOM_OWEN,
 		/// @copybrief TPBRT_SAMPLER_RANDOM_FAST_OWEN
 		FastOwen	  = TPBRT_SAMPLER_RANDOM_FAST_OWEN,
+		/// @copybrief TPBRT_SAMPLER_RANDOM_MIN_NUM
+		MinNum		  = TPBRT_SAMPLER_RANDOM_MIN_NUM,
 		/// @copybrief TPBRT_SAMPLER_RANDOM_MAX_NUM
 		MaxNum		  = TPBRT_SAMPLER_RANDOM_MAX_NUM,
 	};
@@ -93,9 +96,8 @@ namespace tpbrt {
 			case PermuteDigits: return "permutedigits";
 			case Owen:			return "owen";
 			case FastOwen:		return "fastowen";
-			case MaxNum:		return "maxnum";
-			default:			return "UNKNOWN";
 			}
+		return "UNKNOWN";
 	}
 
 	/**
@@ -294,7 +296,6 @@ namespace tpbrt {
 				case Sobol:		  return _native->as.sobol;
 				case Stratified:  return _native->as.stratified;
 				case ZSobol:	  return _native->as.z_sobol;
-				case MaxNum:	  [[fallthrough]];
 				default:		  break;
 				}
 			return std::nullopt;

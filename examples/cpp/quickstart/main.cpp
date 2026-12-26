@@ -31,7 +31,7 @@ int main(const int argc, const char* const* const argv) {
 	// expected<scene>: either the loaded scene or an error code (no exceptions)
 	auto loaded = tpbrt::load_scene_from_file(argv[1]);
 		if (!loaded) {
-			std::fprintf(stderr, "cannot load %s: %s\n", argv[1], tpbrt::to_string(loaded.get_error()).c_str());
+			std::fprintf(stderr, "cannot load %s: %s\n", argv[1], tpbrt::get_result_message(loaded.get_error()).c_str());
 			return 1;
 		}
 	// the scene owns the C memory and frees it in its destructor

@@ -42,6 +42,8 @@ namespace tpbrt {
 		RgbGrid		= TPBRT_MEDIA_TYPE_RGB_GRID,
 		/// @copybrief TPBRT_MEDIA_TYPE_UNIFORM_GRID
 		UniformGrid = TPBRT_MEDIA_TYPE_UNIFORM_GRID,
+		/// @copybrief TPBRT_MEDIA_TYPE_MIN_NUM
+		MinNum		= TPBRT_MEDIA_TYPE_MIN_NUM,
 		/// @copybrief TPBRT_MEDIA_TYPE_MAX_NUM
 		MaxNum		= TPBRT_MEDIA_TYPE_MAX_NUM,
 	};
@@ -60,9 +62,8 @@ namespace tpbrt {
 			case NanoVdb:	  return "nanovdb";
 			case RgbGrid:	  return "rgbgrid";
 			case UniformGrid: return "uniformgrid";
-			case MaxNum:	  return "maxnum";
-			default:		  return "UNKNOWN";
 			}
+		return "UNKNOWN";
 	}
 
 	/**
@@ -112,6 +113,8 @@ namespace tpbrt {
 		Sigma  = TPBRT_MEDIA_SCATTERING_VALUE_SIGMA,
 		/// @copybrief TPBRT_MEDIA_SCATTERING_VALUE_PRESET
 		Preset = TPBRT_MEDIA_SCATTERING_VALUE_PRESET,
+		/// @copybrief TPBRT_MEDIA_SCATTERING_VALUE_MIN_NUM
+		MinNum = TPBRT_MEDIA_SCATTERING_VALUE_MIN_NUM,
 		/// @copybrief TPBRT_MEDIA_SCATTERING_VALUE_MAX_NUM
 		MaxNum = TPBRT_MEDIA_SCATTERING_VALUE_MAX_NUM,
 	};
@@ -127,9 +130,8 @@ namespace tpbrt {
 			switch (scattering_value) {
 			case Sigma:	 return "sigma";
 			case Preset: return "preset";
-			case MaxNum: return "maxnum";
-			default:	 return "UNKNOWN";
 			}
+		return "UNKNOWN";
 	}
 
 	/**
@@ -189,7 +191,6 @@ namespace tpbrt {
 				switch (type()) {
 				case Sigma:	 return _native->as.sigma;
 				case Preset: return static_cast<scattering_builtin>(_native->as.preset);
-				case MaxNum: [[fallthrough]];
 				default:	 break;
 				}
 			return std::nullopt;
@@ -447,7 +448,6 @@ namespace tpbrt {
 				case UniformGrid: return _native->as.uniform_grid;
 				case RgbGrid:	  return _native->as.rgb_grid;
 				case NanoVdb:	  return _native->as.nano_vdb;
-				case MaxNum:	  [[fallthrough]];
 				default:		  break;
 				}
 			return std::nullopt;

@@ -21,14 +21,14 @@ const tpbrt_char_t* example_name(const tpbrt_char_t* const* names, const tpbrt_s
 	return value < count && names[value] != NULL ? names[value] : "?";
 }
 
-const tpbrt_char_t* const EXAMPLE_CAMERA_NAMES[TPBRT_CAMERA_TYPE_MAX_NUM] = {
+const tpbrt_char_t* const EXAMPLE_CAMERA_NAMES[TPBRT_CAMERA_TYPE_MAX_NUM + 1] = {
 	"orthographic",
 	"perspective",
 	"realistic",
 	"spherical",
 };
-const tpbrt_char_t* const EXAMPLE_FILM_NAMES[TPBRT_FILM_TYPE_MAX_NUM]		= { "rgb", "gbuffer", "spectral" };
-const tpbrt_char_t* const EXAMPLE_SAMPLER_NAMES[TPBRT_SAMPLER_TYPE_MAX_NUM] = {
+const tpbrt_char_t* const EXAMPLE_FILM_NAMES[TPBRT_FILM_TYPE_MAX_NUM + 1]		= { "rgb", "gbuffer", "spectral" };
+const tpbrt_char_t* const EXAMPLE_SAMPLER_NAMES[TPBRT_SAMPLER_TYPE_MAX_NUM + 1] = {
 	"halton",
 	"independent",
 	"paddedsobol",
@@ -36,7 +36,7 @@ const tpbrt_char_t* const EXAMPLE_SAMPLER_NAMES[TPBRT_SAMPLER_TYPE_MAX_NUM] = {
 	"stratified",
 	"zsobol",
 };
-const tpbrt_char_t* const EXAMPLE_INTEGRATOR_NAMES[TPBRT_INTEGRATOR_TYPE_MAX_NUM] = {
+const tpbrt_char_t* const EXAMPLE_INTEGRATOR_NAMES[TPBRT_INTEGRATOR_TYPE_MAX_NUM + 1] = {
 	"ambientocclusion",
 	"bdpt",
 	"lightpath",
@@ -48,9 +48,10 @@ const tpbrt_char_t* const EXAMPLE_INTEGRATOR_NAMES[TPBRT_INTEGRATOR_TYPE_MAX_NUM
 	"sppm",
 	"volpath",
 };
-const tpbrt_char_t* const EXAMPLE_FILTER_NAMES[TPBRT_FILTER_TYPE_MAX_NUM] = { "box", "gaussian", "mitchell", "sinc", "triangle" };
-const tpbrt_char_t* const EXAMPLE_ACCELERATOR_NAMES[TPBRT_ACCELERATOR_TYPE_MAX_NUM] = { "bvh", "kdtree" };
-const tpbrt_char_t* const EXAMPLE_SHAPE_NAMES[TPBRT_SHAPE_TYPE_MAX_NUM]				= {
+const tpbrt_char_t* const EXAMPLE_FILTER_NAMES[TPBRT_FILTER_TYPE_MAX_NUM + 1]			= { "box", "gaussian", "mitchell", "sinc",
+	"triangle" };
+const tpbrt_char_t* const EXAMPLE_ACCELERATOR_NAMES[TPBRT_ACCELERATOR_TYPE_MAX_NUM + 1] = { "bvh", "kdtree" };
+const tpbrt_char_t* const EXAMPLE_SHAPE_NAMES[TPBRT_SHAPE_TYPE_MAX_NUM + 1]				= {
 	"bilinearmesh",
 	"curve",
 	"cylinder",
@@ -60,7 +61,7 @@ const tpbrt_char_t* const EXAMPLE_SHAPE_NAMES[TPBRT_SHAPE_TYPE_MAX_NUM]				= {
 	"plymesh",
 	"loopsubdiv",
 };
-const tpbrt_char_t* const EXAMPLE_MATERIAL_NAMES[TPBRT_MATERIAL_TYPE_MAX_NUM] = {
+const tpbrt_char_t* const EXAMPLE_MATERIAL_NAMES[TPBRT_MATERIAL_TYPE_MAX_NUM + 1] = {
 	"coateddiffuse",
 	"coatedconductor",
 	"conductor",
@@ -74,7 +75,7 @@ const tpbrt_char_t* const EXAMPLE_MATERIAL_NAMES[TPBRT_MATERIAL_TYPE_MAX_NUM] = 
 	"subsurface",
 	"thindielectric",
 };
-const tpbrt_char_t* const EXAMPLE_TEXTURE_CLASS_NAMES[TPBRT_TEXTURE_CLASS_MAX_NUM] = {
+const tpbrt_char_t* const EXAMPLE_TEXTURE_CLASS_NAMES[TPBRT_TEXTURE_CLASS_MAX_NUM + 1] = {
 	"bilerp",
 	"checkerboard",
 	"constant",
@@ -89,7 +90,7 @@ const tpbrt_char_t* const EXAMPLE_TEXTURE_CLASS_NAMES[TPBRT_TEXTURE_CLASS_MAX_NU
 	"windy",
 	"wrinkled",
 };
-const tpbrt_char_t* const EXAMPLE_LIGHT_NAMES[TPBRT_LIGHT_SOURCE_TYPE_MAX_NUM] = {
+const tpbrt_char_t* const EXAMPLE_LIGHT_NAMES[TPBRT_LIGHT_SOURCE_TYPE_MAX_NUM + 1] = {
 	"distant",
 	"goniometric",
 	"infinite",
@@ -97,7 +98,7 @@ const tpbrt_char_t* const EXAMPLE_LIGHT_NAMES[TPBRT_LIGHT_SOURCE_TYPE_MAX_NUM] =
 	"projection",
 	"spot",
 };
-const tpbrt_char_t* const EXAMPLE_MEDIA_NAMES[TPBRT_MEDIA_TYPE_MAX_NUM] = {
+const tpbrt_char_t* const EXAMPLE_MEDIA_NAMES[TPBRT_MEDIA_TYPE_MAX_NUM + 1] = {
 	"cloud",
 	"homogeneous",
 	"nanovdb",

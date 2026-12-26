@@ -39,6 +39,8 @@ namespace tpbrt {
 		Realistic	 = TPBRT_CAMERA_TYPE_REALISTIC,
 		/// @copybrief TPBRT_CAMERA_TYPE_SPHERICAL
 		Spherical	 = TPBRT_CAMERA_TYPE_SPHERICAL,
+		/// @copybrief TPBRT_CAMERA_TYPE_MIN_NUM
+		MinNum		 = TPBRT_CAMERA_TYPE_MIN_NUM,
 		/// @copybrief TPBRT_CAMERA_TYPE_MAX_NUM
 		MaxNum		 = TPBRT_CAMERA_TYPE_MAX_NUM,
 	};
@@ -56,9 +58,8 @@ namespace tpbrt {
 			case Perspective:  return "perspective";
 			case Realistic:	   return "realistic";
 			case Spherical:	   return "spherical";
-			case MaxNum:	   return "maxnum";
-			default:		   return "UNKNOWN";
 			}
+		return "UNKNOWN";
 	}
 
 	/**
@@ -131,6 +132,8 @@ namespace tpbrt {
 		EqualArea		= TPBRT_CAMERA_SPHERICAL_MAPPING_EQUAL_AREA,
 		/// @copybrief TPBRT_CAMERA_SPHERICAL_MAPPING_EQUI_RECTANGULAR
 		EquiRectangular = TPBRT_CAMERA_SPHERICAL_MAPPING_EQUI_RECTANGULAR,
+		/// @copybrief TPBRT_CAMERA_SPHERICAL_MAPPING_MIN_NUM
+		MinNum			= TPBRT_CAMERA_SPHERICAL_MAPPING_MIN_NUM,
 		/// @copybrief TPBRT_CAMERA_SPHERICAL_MAPPING_MAX_NUM
 		MaxNum			= TPBRT_CAMERA_SPHERICAL_MAPPING_MAX_NUM,
 	};
@@ -146,9 +149,8 @@ namespace tpbrt {
 			switch (mapping) {
 			case EqualArea:		  return "equalarea";
 			case EquiRectangular: return "equirectangular";
-			case MaxNum:		  return "maxnum";
-			default:			  return "UNKNOWN";
 			}
+		return "UNKNOWN";
 	}
 
 	/**
@@ -177,6 +179,8 @@ namespace tpbrt {
 		FileName = TPBRT_CAMERA_REALISTIC_APERTURE_TYPE_FILE_NAME,
 		/// @copybrief TPBRT_CAMERA_REALISTIC_APERTURE_TYPE_BUILTIN
 		Builtin	 = TPBRT_CAMERA_REALISTIC_APERTURE_TYPE_BUILTIN,
+		/// @copybrief TPBRT_CAMERA_REALISTIC_APERTURE_TYPE_MIN_NUM
+		MinNum	 = TPBRT_CAMERA_REALISTIC_APERTURE_TYPE_MIN_NUM,
 		/// @copybrief TPBRT_CAMERA_REALISTIC_APERTURE_TYPE_MAX_NUM
 		MaxNum	 = TPBRT_CAMERA_REALISTIC_APERTURE_TYPE_MAX_NUM,
 	};
@@ -192,9 +196,8 @@ namespace tpbrt {
 			switch (type) {
 			case FileName: return "filename";
 			case Builtin:  return "builtin";
-			case MaxNum:   return "maxnum";
-			default:	   return "UNKNOWN";
 			}
+		return "UNKNOWN";
 	}
 
 	/**
@@ -212,6 +215,8 @@ namespace tpbrt {
 		Pentagon = TPBRT_CAMERA_REALISTIC_APERTURE_BUILTIN_PENTAGON,
 		/// @copybrief TPBRT_CAMERA_REALISTIC_APERTURE_BUILTIN_STAR
 		Star	 = TPBRT_CAMERA_REALISTIC_APERTURE_BUILTIN_STAR,
+		/// @copybrief TPBRT_CAMERA_REALISTIC_APERTURE_BUILTIN_MIN_NUM
+		MinNum	 = TPBRT_CAMERA_REALISTIC_APERTURE_BUILTIN_MIN_NUM,
 		/// @copybrief TPBRT_CAMERA_REALISTIC_APERTURE_BUILTIN_MAX_NUM
 		MaxNum	 = TPBRT_CAMERA_REALISTIC_APERTURE_BUILTIN_MAX_NUM,
 	};
@@ -230,9 +235,8 @@ namespace tpbrt {
 			case Square:   return "square";
 			case Pentagon: return "pentagon";
 			case Star:	   return "star";
-			case MaxNum:   return "maxnum";
-			default:	   return "UNKNOWN";
 			}
+		return "UNKNOWN";
 	}
 
 	/**
@@ -276,7 +280,6 @@ namespace tpbrt {
 				switch (type()) {
 				case FileName: return _native->as.file_name;
 				case Builtin:  return static_cast<camera_realistic_aperture_builtin>(_native->as.builtin);
-				case MaxNum:   [[fallthrough]];
 				default:	   break;
 				}
 			return std::nullopt;
@@ -384,7 +387,6 @@ namespace tpbrt {
 				case Perspective:  return _native->as.perspective;
 				case Spherical:	   return _native->as.spherical;
 				case Realistic:	   return _native->as.realistic;
-				case MaxNum:	   [[fallthrough]];
 				default:		   break;
 				}
 			return std::nullopt;

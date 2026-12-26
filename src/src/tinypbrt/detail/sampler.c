@@ -8,7 +8,7 @@
 #include <tinypbrt/detail/param_internal.h>
 
 tpbrt_result_t tpbrt_sampler_type_from_string(const tpbrt_string_t type_str, tpbrt_sampler_type_t* const type) {
-	static const tpbrt_string_t TYPES_STRS[TPBRT_SAMPLER_TYPE_MAX_NUM] = {
+	static const tpbrt_string_t TYPES_STRS[TPBRT_SAMPLER_TYPE_MAX_NUM + 1] = {
 		TPBRT_STRING_INIT("halton"),
 		TPBRT_STRING_INIT("independent"),
 		TPBRT_STRING_INIT("paddedsobol"),
@@ -21,7 +21,7 @@ tpbrt_result_t tpbrt_sampler_type_from_string(const tpbrt_string_t type_str, tpb
 
 		if (tpbrt_string_empty(type_str) == TPBRT_TRUE) { return TPBRT_ERROR_INVALID_SAMPLER_TYPE; }
 
-		for (tpbrt_sampler_type_t t = 0; t < TPBRT_SAMPLER_TYPE_MAX_NUM; ++t) {
+		for (tpbrt_sampler_type_t t = 0; t <= TPBRT_SAMPLER_TYPE_MAX_NUM; ++t) {
 				if (tpbrt_string_equals(type_str, TYPES_STRS[t]) == TPBRT_TRUE) {
 					*type = t;
 					return TPBRT_SUCCESS;
@@ -32,7 +32,7 @@ tpbrt_result_t tpbrt_sampler_type_from_string(const tpbrt_string_t type_str, tpb
 }
 
 tpbrt_result_t tpbrt_sampler_random_from_string(const tpbrt_string_t random_str, tpbrt_sampler_random_t* const random) {
-	static const tpbrt_string_t RANDOMS_STRS[TPBRT_SAMPLER_RANDOM_MAX_NUM] = {
+	static const tpbrt_string_t RANDOMS_STRS[TPBRT_SAMPLER_RANDOM_MAX_NUM + 1] = {
 		TPBRT_STRING_INIT("none"),
 		TPBRT_STRING_INIT("permutedigits"),
 		TPBRT_STRING_INIT("owen"),
@@ -43,7 +43,7 @@ tpbrt_result_t tpbrt_sampler_random_from_string(const tpbrt_string_t random_str,
 
 		if (tpbrt_string_empty(random_str) == TPBRT_TRUE) { return TPBRT_ERROR_INVALID_SAMPLER_RANDOM; }
 
-		for (tpbrt_sampler_random_t r = 0; r < TPBRT_SAMPLER_RANDOM_MAX_NUM; ++r) {
+		for (tpbrt_sampler_random_t r = 0; r <= TPBRT_SAMPLER_RANDOM_MAX_NUM; ++r) {
 				if (tpbrt_string_equals(random_str, RANDOMS_STRS[r]) == TPBRT_TRUE) {
 					*random = r;
 					return TPBRT_SUCCESS;
@@ -117,7 +117,7 @@ static tpbrt_result_t tpbrt_sampler_read_halton(tpbrt_sampler_halton_params_t* c
 	tpbrt_result_t res										  = tpbrt_sampler_read_pixel_samples(&halton->pixel_samples, params);
 		if (res != TPBRT_SUCCESS) { return res; }
 
-	tpbrt_sampler_random_t randomization = TPBRT_SAMPLER_RANDOM_MAX_NUM;
+	tpbrt_sampler_random_t randomization = TPBRT_SAMPLER_RANDOM_MAX_NUM + 1;
 	res									 = tpbrt_sampler_read_randomization(&randomization, params, RANDOMIZATION_DEFAULT);
 	halton->randomization				 = randomization;
 
@@ -155,7 +155,7 @@ static tpbrt_result_t tpbrt_sampler_read_padded_sobol(tpbrt_sampler_padded_sobol
 		if (res != TPBRT_SUCCESS) { return res; }
 	padded_sobol->pixel_samples			 = tpbrt_next_power_of_two(padded_sobol->pixel_samples);
 
-	tpbrt_sampler_random_t randomization = TPBRT_SAMPLER_RANDOM_MAX_NUM;
+	tpbrt_sampler_random_t randomization = TPBRT_SAMPLER_RANDOM_MAX_NUM + 1;
 	res									 = tpbrt_sampler_read_randomization(&randomization, params, RANDOMIZATION_DEFAULT);
 	padded_sobol->randomization			 = randomization;
 
@@ -179,7 +179,7 @@ static tpbrt_result_t tpbrt_sampler_read_sobol(tpbrt_sampler_sobol_params_t* con
 		if (res != TPBRT_SUCCESS) { return res; }
 	sobol->pixel_samples				 = tpbrt_next_power_of_two(sobol->pixel_samples);
 
-	tpbrt_sampler_random_t randomization = TPBRT_SAMPLER_RANDOM_MAX_NUM;
+	tpbrt_sampler_random_t randomization = TPBRT_SAMPLER_RANDOM_MAX_NUM + 1;
 	res									 = tpbrt_sampler_read_randomization(&randomization, params, RANDOMIZATION_DEFAULT);
 	sobol->randomization				 = randomization;
 
@@ -233,7 +233,7 @@ static tpbrt_result_t tpbrt_sampler_read_z_sobol(tpbrt_sampler_z_sobol_params_t*
 		if (res != TPBRT_SUCCESS) { return res; }
 	z_sobol->pixel_samples				 = tpbrt_next_power_of_two(z_sobol->pixel_samples);
 
-	tpbrt_sampler_random_t randomization = TPBRT_SAMPLER_RANDOM_MAX_NUM;
+	tpbrt_sampler_random_t randomization = TPBRT_SAMPLER_RANDOM_MAX_NUM + 1;
 	res									 = tpbrt_sampler_read_randomization(&randomization, params, RANDOMIZATION_DEFAULT);
 	z_sobol->randomization				 = randomization;
 

@@ -59,7 +59,8 @@ if(DEFINED TINYPBRT_CPP_TESTED)
 		TINYPBRT_EXAMPLE_SCENES_DIR="${PROJECT_SOURCE_DIR}/examples/scenes" TINYPBRT_PROJECT_VERSION="${PROJECT_VERSION}"
 	)
 	tinypbrt_configure_program(tinypbrt-cpp-tests COVERAGE)
-	gtest_discover_tests(tinypbrt-cpp-tests DISCOVERY_MODE PRE_TEST TEST_PREFIX "cpp:")
+	# NO_PRETTY_TYPES: the typed tests of enums have long type names
+	gtest_discover_tests(tinypbrt-cpp-tests DISCOVERY_MODE PRE_TEST TEST_PREFIX "cpp:" NO_PRETTY_TYPES)
 endif()
 # endregion
 

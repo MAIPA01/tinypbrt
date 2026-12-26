@@ -38,6 +38,8 @@ namespace tpbrt {
 		Images		  = TPBRT_SCENE_EXTENSION_TYPE_IMAGES,
 		/// @copybrief TPBRT_SCENE_EXTENSION_TYPE_TEXTURE_IMAGES
 		TextureImages = TPBRT_SCENE_EXTENSION_TYPE_TEXTURE_IMAGES,
+		/// @copybrief TPBRT_SCENE_EXTENSION_TYPE_MIN_NUM
+		MinNum		  = TPBRT_SCENE_EXTENSION_TYPE_MIN_NUM,
 		/// @copybrief TPBRT_SCENE_EXTENSION_TYPE_MAX_NUM
 		MaxNum		  = TPBRT_SCENE_EXTENSION_TYPE_MAX_NUM,
 	};
@@ -54,9 +56,8 @@ namespace tpbrt {
 			case None:			return "none";
 			case Images:		return "images";
 			case TextureImages: return "texture_images";
-			case MaxNum:		return "maxnum";
-			default:			return "UNKNOWN";
 			}
+		return "UNKNOWN";
 	}
 
 	/**

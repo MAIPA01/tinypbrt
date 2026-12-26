@@ -35,8 +35,10 @@ extern "C" {
 		TPBRT_MEDIA_TYPE_RGB_GRID	  = 3,
 		/// @brief Uniform grid.
 		TPBRT_MEDIA_TYPE_UNIFORM_GRID = 4,
-		/// @brief Count of available media types.
-		TPBRT_MEDIA_TYPE_MAX_NUM	  = 5,
+		/// @brief Lowest value.
+		TPBRT_MEDIA_TYPE_MIN_NUM	  = TPBRT_MEDIA_TYPE_CLOUD,
+		/// @brief Highest value.
+		TPBRT_MEDIA_TYPE_MAX_NUM	  = TPBRT_MEDIA_TYPE_UNIFORM_GRID,
 	} tpbrt_media_type_t;
 
 	/**
@@ -71,8 +73,10 @@ extern "C" {
 		TPBRT_MEDIA_SCATTERING_VALUE_SIGMA	 = 0,
 		/// @brief Uses preset as sigma_s and sigma_a values.
 		TPBRT_MEDIA_SCATTERING_VALUE_PRESET	 = 1,
-		/// @brief Count of available media scattering values.
-		TPBRT_MEDIA_SCATTERING_VALUE_MAX_NUM = 2,
+		/// @brief Lowest value.
+		TPBRT_MEDIA_SCATTERING_VALUE_MIN_NUM = TPBRT_MEDIA_SCATTERING_VALUE_SIGMA,
+		/// @brief Highest value.
+		TPBRT_MEDIA_SCATTERING_VALUE_MAX_NUM = TPBRT_MEDIA_SCATTERING_VALUE_PRESET,
 	} tpbrt_media_scattering_value_t;
 
 	/**

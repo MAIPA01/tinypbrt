@@ -115,8 +115,8 @@ TEST(scattering, every_builtin_name_parses) {
 		"Apple Juice", "Cranberry Juice", "Grape Juice", "Ruby Grapefruit Juice", "White Grapefruit Juice", "Shampoo",
 		"Strawberry Shampoo", "Head & Shoulders Shampoo", "Lemon Tea Powder", "Orange Powder", "Pink Lemonade Powder",
 		"Cappuccino Powder", "Salt Powder", "Sugar Powder", "Suisse Mocha Powder", "Pacific Ocean Surface Water" };
-	static_assert(std::size(NAMES) == TPBRT_SCATTERING_BUILTIN_MAX_NUM, "pbrt-v4 has 47 measured media");
-		for (tpbrt_size_t i = 0; i < TPBRT_SCATTERING_BUILTIN_MAX_NUM; ++i) {
+	static_assert(std::size(NAMES) == TPBRT_SCATTERING_BUILTIN_MAX_NUM + 1, "pbrt-v4 has 47 measured media");
+		for (tpbrt_size_t i = 0; i <= TPBRT_SCATTERING_BUILTIN_MAX_NUM; ++i) {
 			const test_scene s(std::string("WorldBegin\nMaterial \"subsurface\" \"string name\" \"") + NAMES[i] + "\"\n");
 			ASSERT_TRUE(s.ok()) << NAMES[i] << ": " << s.error();
 			EXPECT_EQ(static_cast<tpbrt_size_t>(last_material(s).as.subsurface.scattering.as.builtin), i) << NAMES[i];

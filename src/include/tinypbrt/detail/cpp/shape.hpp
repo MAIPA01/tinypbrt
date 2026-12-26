@@ -48,6 +48,8 @@ namespace tpbrt {
 		PlyMesh		 = TPBRT_SHAPE_TYPE_PLY_MESH,
 		/// @copybrief TPBRT_SHAPE_TYPE_LOOP_SUBDIV
 		LoopSubdiv	 = TPBRT_SHAPE_TYPE_LOOP_SUBDIV,
+		/// @copybrief TPBRT_SHAPE_TYPE_MIN_NUM
+		MinNum		 = TPBRT_SHAPE_TYPE_MIN_NUM,
 		/// @copybrief TPBRT_SHAPE_TYPE_MAX_NUM
 		MaxNum		 = TPBRT_SHAPE_TYPE_MAX_NUM,
 	};
@@ -69,9 +71,8 @@ namespace tpbrt {
 			case TriangleMesh: return "trianglemesh";
 			case PlyMesh:	   return "plymesh";
 			case LoopSubdiv:   return "loopsubdiv";
-			case MaxNum:	   return "maxnum";
-			default:		   return "UNKNOWN";
 			}
+		return "UNKNOWN";
 	}
 
 	/**
@@ -83,6 +84,8 @@ namespace tpbrt {
 		Bezier	= TPBRT_SHAPE_CURVE_BASIS_BEZIER,
 		/// @copybrief TPBRT_SHAPE_CURVE_BASIS_BSPLINE
 		Bspline = TPBRT_SHAPE_CURVE_BASIS_BSPLINE,
+		/// @copybrief TPBRT_SHAPE_CURVE_BASIS_MIN_NUM
+		MinNum	= TPBRT_SHAPE_CURVE_BASIS_MIN_NUM,
 		/// @copybrief TPBRT_SHAPE_CURVE_BASIS_MAX_NUM
 		MaxNum	= TPBRT_SHAPE_CURVE_BASIS_MAX_NUM,
 	};
@@ -98,9 +101,8 @@ namespace tpbrt {
 			switch (basis) {
 			case Bezier:  return "bezier";
 			case Bspline: return "bspline";
-			case MaxNum:  return "maxnum";
-			default:	  return "UNKNOWN";
 			}
+		return "UNKNOWN";
 	}
 
 	/**
@@ -112,6 +114,10 @@ namespace tpbrt {
 		Degree2 = TPBRT_SHAPE_CURVE_DEGREE_2,
 		/// @copybrief TPBRT_SHAPE_CURVE_DEGREE_3
 		Degree3 = TPBRT_SHAPE_CURVE_DEGREE_3,
+		/// @copybrief TPBRT_SHAPE_CURVE_DEGREE_MIN_NUM
+		MinNum	= TPBRT_SHAPE_CURVE_DEGREE_MIN_NUM,
+		/// @copybrief TPBRT_SHAPE_CURVE_DEGREE_MAX_NUM
+		MaxNum	= TPBRT_SHAPE_CURVE_DEGREE_MAX_NUM,
 	};
 
 	/**
@@ -125,8 +131,8 @@ namespace tpbrt {
 			switch (degree) {
 			case Degree2: return "2";
 			case Degree3: return "3";
-			default:	  return "UNKNOWN";
 			}
+		return "UNKNOWN";
 	}
 
 	/**
@@ -140,6 +146,8 @@ namespace tpbrt {
 		Cylinder = TPBRT_SHAPE_CURVE_TYPE_CYLINDER,
 		/// @copybrief TPBRT_SHAPE_CURVE_TYPE_RIBBON
 		Ribbon	 = TPBRT_SHAPE_CURVE_TYPE_RIBBON,
+		/// @copybrief TPBRT_SHAPE_CURVE_TYPE_MIN_NUM
+		MinNum	 = TPBRT_SHAPE_CURVE_TYPE_MIN_NUM,
 		/// @copybrief TPBRT_SHAPE_CURVE_TYPE_MAX_NUM
 		MaxNum	 = TPBRT_SHAPE_CURVE_TYPE_MAX_NUM,
 	};
@@ -156,9 +164,8 @@ namespace tpbrt {
 			case Flat:	   return "flat";
 			case Cylinder: return "cylinder";
 			case Ribbon:   return "ribbon";
-			case MaxNum:   return "maxnum";
-			default:	   return "UNKNOWN";
 			}
+		return "UNKNOWN";
 	}
 
 	/**
@@ -513,7 +520,6 @@ namespace tpbrt {
 				case TriangleMesh: return _native->as.triangle_mesh;
 				case PlyMesh:	   return _native->as.ply_mesh;
 				case LoopSubdiv:   return _native->as.loop_subdiv;
-				case MaxNum:	   [[fallthrough]];
 				default:		   break;
 				}
 			return std::nullopt;

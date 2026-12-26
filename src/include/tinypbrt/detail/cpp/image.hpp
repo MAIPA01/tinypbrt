@@ -39,6 +39,8 @@ namespace tpbrt {
 		U16	   = TPBRT_IMAGE_FORMAT_U16,
 		/// @copybrief TPBRT_IMAGE_FORMAT_F32
 		F32	   = TPBRT_IMAGE_FORMAT_F32,
+		/// @copybrief TPBRT_IMAGE_FORMAT_MIN_NUM
+		MinNum = TPBRT_IMAGE_FORMAT_MIN_NUM,
 		/// @copybrief TPBRT_IMAGE_FORMAT_MAX_NUM
 		MaxNum = TPBRT_IMAGE_FORMAT_MAX_NUM,
 	};
@@ -52,12 +54,11 @@ namespace tpbrt {
 	[[nodiscard]] constexpr std::string_view to_string(const image_format format) noexcept {
 		using enum image_format;
 			switch (format) {
-			case U8:	 return "u8";
-			case U16:	 return "u16";
-			case F32:	 return "f32";
-			case MaxNum: return "maxnum";
-			default:	 return "UNKNOWN";
+			case U8:  return "u8";
+			case U16: return "u16";
+			case F32: return "f32";
 			}
+		return "UNKNOWN";
 	}
 
 	/**
@@ -75,6 +76,8 @@ namespace tpbrt {
 		Rgb		  = TPBRT_IMAGE_CHANNELS_RGB,
 		/// @copybrief TPBRT_IMAGE_CHANNELS_RGB_ALPHA
 		RgbAlpha  = TPBRT_IMAGE_CHANNELS_RGB_ALPHA,
+		/// @copybrief TPBRT_IMAGE_CHANNELS_MIN_NUM
+		MinNum	  = TPBRT_IMAGE_CHANNELS_MIN_NUM,
 		/// @copybrief TPBRT_IMAGE_CHANNELS_MAX_NUM
 		MaxNum	  = TPBRT_IMAGE_CHANNELS_MAX_NUM,
 	};
@@ -93,9 +96,8 @@ namespace tpbrt {
 			case GrayAlpha: return "gray_alpha";
 			case Rgb:		return "rgb";
 			case RgbAlpha:	return "rgb_alpha";
-			case MaxNum:	return "maxnum";
-			default:		return "UNKNOWN";
 			}
+		return "UNKNOWN";
 	}
 
 	/**

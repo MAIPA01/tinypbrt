@@ -22,7 +22,7 @@ namespace {
 	loaded_scene load_or_skip(benchmark::State& state, std::string source) {
 		auto loaded = tpbrt::load_scene_from_memory(source);
 			if (!loaded) {
-				state.SkipWithError(tpbrt::to_string(loaded.get_error()));
+				state.SkipWithError(tpbrt::get_result_message(loaded.get_error()));
 				auto empty = tpbrt::load_scene_from_memory("WorldBegin\n");
 				return { .scene = std::move(*empty), .source = std::move(source) };
 			}
@@ -35,7 +35,7 @@ namespace {
 			for (auto _ : state) {
 				const auto scene = tpbrt::load_scene_from_memory(source);
 					if (!scene) {
-						state.SkipWithError(tpbrt::to_string(scene.get_error()));
+						state.SkipWithError(tpbrt::get_result_message(scene.get_error()));
 						return;
 					}
 				benchmark::DoNotOptimize(scene->shapes().size());

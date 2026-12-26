@@ -21,7 +21,7 @@ namespace tpbrt_cpp_test {
 	inline tpbrt::scene load(const std::string& text) {
 		auto loaded = tpbrt::load_scene_from_memory(text);
 			if (!loaded) {
-				ADD_FAILURE() << "scene failed to load: " << tpbrt::to_string(loaded.get_error()) << "\n" << text;
+				ADD_FAILURE() << "scene failed to load: " << tpbrt::get_result_message(loaded.get_error()) << "\n" << text;
 				// an empty but valid scene, so the caller can continue without crashing
 				auto empty = tpbrt::load_scene_from_memory("WorldBegin\n");
 				return std::move(*empty);

@@ -13,7 +13,7 @@
 #define TPBRT_EMPTY_COORD_SYSTEM_MAP (tpbrt_coord_system_map_t) { .entries = TPBRT_NULL, .count = 0, .capacity = 0 }
 
 tpbrt_result_t tpbrt_coord_system_type_from_string(const tpbrt_string_t coord_str, tpbrt_coord_system_type_t* const coord) {
-	static const tpbrt_string_t COORDS_STRS[TPBRT_COORD_SYSTEM_TYPE_MAX_NUM] = {
+	static const tpbrt_string_t COORDS_STRS[TPBRT_COORD_SYSTEM_TYPE_MAX_NUM + 1] = {
 		TPBRT_STRING_INIT("cameraworld"),
 		TPBRT_STRING_INIT("camera"),
 		TPBRT_STRING_INIT("world"),
@@ -23,7 +23,7 @@ tpbrt_result_t tpbrt_coord_system_type_from_string(const tpbrt_string_t coord_st
 
 		if (tpbrt_string_empty(coord_str) == TPBRT_TRUE) { return TPBRT_ERROR_INVALID_COORD_SYSTEM_TYPE; }
 
-		for (tpbrt_coord_system_type_t c = 0; c < TPBRT_COORD_SYSTEM_TYPE_MAX_NUM; ++c) {
+		for (tpbrt_coord_system_type_t c = 0; c <= TPBRT_COORD_SYSTEM_TYPE_MAX_NUM; ++c) {
 				if (tpbrt_string_equals(coord_str, COORDS_STRS[c]) == TPBRT_TRUE) {
 					*coord = c;
 					return TPBRT_SUCCESS;

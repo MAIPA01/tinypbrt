@@ -36,8 +36,10 @@ extern "C" {
 		TPBRT_LIGHT_SOURCE_TYPE_PROJECTION	= 4,
 		/// @brief Spotlight source.
 		TPBRT_LIGHT_SOURCE_TYPE_SPOT		= 5,
-		/// @brief Count of available light source types.
-		TPBRT_LIGHT_SOURCE_TYPE_MAX_NUM		= 6,
+		/// @brief Lowest value.
+		TPBRT_LIGHT_SOURCE_TYPE_MIN_NUM		= TPBRT_LIGHT_SOURCE_TYPE_DISTANT,
+		/// @brief Highest value.
+		TPBRT_LIGHT_SOURCE_TYPE_MAX_NUM		= TPBRT_LIGHT_SOURCE_TYPE_SPOT,
 	} tpbrt_light_source_type_t;
 
 	/**
@@ -161,8 +163,10 @@ extern "C" {
 	typedef enum tpbrt_area_light_type_t {
 		/// @brief Diffuse area light.
 		TPBRT_AREA_LIGHT_TYPE_DIFFUSE = 0,
-		/// @brief Count of available area light types.
-		TPBRT_AREA_LIGHT_TYPE_MAX_NUM = 1,
+		/// @brief Lowest value.
+		TPBRT_AREA_LIGHT_TYPE_MIN_NUM = TPBRT_AREA_LIGHT_TYPE_DIFFUSE,
+		/// @brief Highest value.
+		TPBRT_AREA_LIGHT_TYPE_MAX_NUM = TPBRT_AREA_LIGHT_TYPE_DIFFUSE,
 	} tpbrt_area_light_type_t;
 
 	/**

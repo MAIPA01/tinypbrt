@@ -156,12 +156,12 @@ def main():
         for i in range(0, len(pairs), 4):
             o.append("\t" + ", ".join(pairs[i:i + 4]) + ",")
         o.append("};\n")
-    o.append("const tpbrt_builtin_spectrum_data_t TPBRT_BUILTIN_SPECTRA[TPBRT_SPECTRUM_BUILTIN_MAX_NUM] = {")
+    o.append("const tpbrt_builtin_spectrum_data_t TPBRT_BUILTIN_SPECTRA[TPBRT_SPECTRUM_BUILTIN_MAX_NUM + 1] = {")
     for name, array, norm in BUILTINS:
         o.append("\t{ SPECTRUM_%s, sizeof(SPECTRUM_%s) / sizeof(SPECTRUM_%s[0]) }, // %s" % ((array.upper(),) * 3 + (name,)))
     o.append("};\n")
     builtin_enum = {"illum-acesD60": "TPBRT_SPECTRUM_BUILTIN_ILLUM_ACES_D60", "stdillum-D65": "TPBRT_SPECTRUM_BUILTIN_STD_ILLUM_D65"}
-    o.append("const tpbrt_color_space_data_t TPBRT_COLOR_SPACES[TPBRT_COLOR_SPACE_MAX_NUM] = {")
+    o.append("const tpbrt_color_space_data_t TPBRT_COLOR_SPACES[TPBRT_COLOR_SPACE_MAX_NUM + 1] = {")
     for name, m, illum in spaces:
         rows = ", ".join("{ %s }" % ", ".join("%.17g" % v for v in row) for row in m)
         o.append("\t{ { %s }, %s }, // %s" % (rows, builtin_enum[illum], name))

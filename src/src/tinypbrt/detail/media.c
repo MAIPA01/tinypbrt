@@ -18,7 +18,7 @@
 #pragma region MEDIA
 
 tpbrt_result_t tpbrt_media_type_from_string(const tpbrt_string_t type_str, tpbrt_media_type_t* const type) {
-	static const tpbrt_string_t TYPES_STRS[TPBRT_MEDIA_TYPE_MAX_NUM] = {
+	static const tpbrt_string_t TYPES_STRS[TPBRT_MEDIA_TYPE_MAX_NUM + 1] = {
 		TPBRT_STRING_INIT("cloud"),
 		TPBRT_STRING_INIT("homogeneous"),
 		TPBRT_STRING_INIT("nanovdb"),
@@ -30,7 +30,7 @@ tpbrt_result_t tpbrt_media_type_from_string(const tpbrt_string_t type_str, tpbrt
 
 		if (tpbrt_string_empty(type_str) == TPBRT_TRUE) { return TPBRT_ERROR_INVALID_MEDIA_TYPE; }
 
-		for (tpbrt_media_type_t t = 0; t < TPBRT_MEDIA_TYPE_MAX_NUM; ++t) {
+		for (tpbrt_media_type_t t = 0; t <= TPBRT_MEDIA_TYPE_MAX_NUM; ++t) {
 				if (tpbrt_string_equals(type_str, TYPES_STRS[t]) == TPBRT_TRUE) {
 					*type = t;
 					return TPBRT_SUCCESS;

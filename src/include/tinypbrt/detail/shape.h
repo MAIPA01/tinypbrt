@@ -42,8 +42,10 @@ extern "C" {
 		TPBRT_SHAPE_TYPE_PLY_MESH	   = 6,
 		/// @brief Loop subdivision.
 		TPBRT_SHAPE_TYPE_LOOP_SUBDIV   = 7,
-		/// @brief Count of available shape types.
-		TPBRT_SHAPE_TYPE_MAX_NUM	   = 8,
+		/// @brief Lowest value.
+		TPBRT_SHAPE_TYPE_MIN_NUM	   = TPBRT_SHAPE_TYPE_BILINEAR_MESH,
+		/// @brief Highest value.
+		TPBRT_SHAPE_TYPE_MAX_NUM	   = TPBRT_SHAPE_TYPE_LOOP_SUBDIV,
 	} tpbrt_shape_type_t;
 
 	/**
@@ -55,8 +57,10 @@ extern "C" {
 		TPBRT_SHAPE_CURVE_BASIS_BEZIER	= 0,
 		/// @brief BSpline curve.
 		TPBRT_SHAPE_CURVE_BASIS_BSPLINE = 1,
-		/// @brief Count of available curve shape basis.
-		TPBRT_SHAPE_CURVE_BASIS_MAX_NUM = 2,
+		/// @brief Lowest value.
+		TPBRT_SHAPE_CURVE_BASIS_MIN_NUM = TPBRT_SHAPE_CURVE_BASIS_BEZIER,
+		/// @brief Highest value.
+		TPBRT_SHAPE_CURVE_BASIS_MAX_NUM = TPBRT_SHAPE_CURVE_BASIS_BSPLINE,
 	} tpbrt_shape_curve_basis_t;
 
 	/**
@@ -65,9 +69,13 @@ extern "C" {
 	 */
 	typedef enum tpbrt_shape_curve_degree_t {
 		/// @brief 2 Degree.
-		TPBRT_SHAPE_CURVE_DEGREE_2 = 2,
+		TPBRT_SHAPE_CURVE_DEGREE_2		 = 2,
 		/// @brief 3 Degree.
-		TPBRT_SHAPE_CURVE_DEGREE_3 = 3,
+		TPBRT_SHAPE_CURVE_DEGREE_3		 = 3,
+		/// @brief Lowest value.
+		TPBRT_SHAPE_CURVE_DEGREE_MIN_NUM = TPBRT_SHAPE_CURVE_DEGREE_2,
+		/// @brief Highest value.
+		TPBRT_SHAPE_CURVE_DEGREE_MAX_NUM = TPBRT_SHAPE_CURVE_DEGREE_3,
 	} tpbrt_shape_curve_degree_t;
 
 	/**
@@ -81,8 +89,10 @@ extern "C" {
 		TPBRT_SHAPE_CURVE_TYPE_CYLINDER = 1,
 		/// @brief Curve has a fixed orientation.
 		TPBRT_SHAPE_CURVE_TYPE_RIBBON	= 2,
-		/// @brief Count of available curve types.
-		TPBRT_SHAPE_CURVE_TYPE_MAX_NUM	= 3,
+		/// @brief Lowest value.
+		TPBRT_SHAPE_CURVE_TYPE_MIN_NUM	= TPBRT_SHAPE_CURVE_TYPE_FLAT,
+		/// @brief Highest value.
+		TPBRT_SHAPE_CURVE_TYPE_MAX_NUM	= TPBRT_SHAPE_CURVE_TYPE_RIBBON,
 	} tpbrt_shape_curve_type_t;
 
 	/**

@@ -20,7 +20,7 @@ void tpbrt_scattering_builtin_sigma(const tpbrt_scattering_builtin_t builtin, tp
 	// pbrt-v4 GetMediumScatteringProperties (media.cpp): reduced scattering (sigma_prime_s) and absorption coefficients
 	// in mm^-1, rgb of sRGB. Jensen et al. "A Practical Model for Subsurface Light Transport" (SIGGRAPH 2001) and
 	// Narasimhan et al. "Acquiring Scattering Properties of Participating Media by Dilution" (SIGGRAPH 2006).
-	static const tpbrt_rgb_t SIGMAS[TPBRT_SCATTERING_BUILTIN_MAX_NUM][2] = {
+	static const tpbrt_rgb_t SIGMAS[TPBRT_SCATTERING_BUILTIN_MAX_NUM + 1][2] = {
 		{ TPBRT_RGB_INIT(2.29f, 2.39f, 1.97f), TPBRT_RGB_INIT(0.0030f, 0.0034f, 0.046f) }, // Apple
 		{ TPBRT_RGB_INIT(0.15f, 0.21f, 0.38f), TPBRT_RGB_INIT(0.015f, 0.077f, 0.19f) }, // Chicken1
 		{ TPBRT_RGB_INIT(0.19f, 0.25f, 0.32f), TPBRT_RGB_INIT(0.018f, 0.088f, 0.20f) }, // Chicken2
