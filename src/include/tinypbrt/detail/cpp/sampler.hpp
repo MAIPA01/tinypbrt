@@ -20,7 +20,7 @@ namespace tpbrt {
 	/**
 	 * @defgroup tinypbrt_cpp_sampler Sampler
 	 * @brief Sampler of the C++ wrapper (<tinypbrt/detail/cpp/sampler.hpp>).
-	 * @ingroup tinypbrt_c
+	 * @ingroup tinypbrt_cpp
 	 */
 
 	/**

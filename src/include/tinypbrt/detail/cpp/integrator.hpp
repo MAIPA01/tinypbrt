@@ -20,7 +20,7 @@ namespace tpbrt {
 	/**
 	 * @defgroup tinypbrt_cpp_integrator Integrator
 	 * @brief Integrator of the C++ wrapper (<tinypbrt/detail/cpp/integrator.hpp>).
-	 * @ingroup tinypbrt_c
+	 * @ingroup tinypbrt_cpp
 	 */
 
 	/**

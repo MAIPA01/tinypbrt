@@ -25,7 +25,7 @@ namespace tpbrt {
 	/**
 	 * @defgroup tinypbrt_cpp_shape Shape
 	 * @brief Shape of the C++ wrapper (<tinypbrt/detail/cpp/shape.hpp>).
-	 * @ingroup tinypbrt_c
+	 * @ingroup tinypbrt_cpp
 	 */
 
 	/**

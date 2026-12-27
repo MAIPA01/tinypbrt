@@ -23,7 +23,7 @@ namespace tpbrt {
 	/**
 	 * @defgroup tinypbrt_cpp_math Math
 	 * @brief Math of the C++ wrapper (<tinypbrt/detail/cpp/math.hpp>).
-	 * @ingroup tinypbrt_c
+	 * @ingroup tinypbrt_cpp
 	 */
 
 	/**
