@@ -92,8 +92,7 @@ TEST(scene_basic, defaults) {
 }
 
 TEST(scene_basic, empty_input_and_null_arguments) {
-	const test_scene empty("");
-	EXPECT_TRUE(empty.ok()) << empty.error();
+	EXPECT_EQ(test_scene("").error(), TPBRT_ERROR_UNEXPECTED_END_OF_FILE);
 
 	tpbrt_scene_t scene;
 	EXPECT_EQ(tpbrt_scene_load_from_memory(nullptr, ".", &scene), TPBRT_ERROR_INVALID_POINTER);

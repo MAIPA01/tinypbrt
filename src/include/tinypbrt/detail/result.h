@@ -43,7 +43,7 @@ extern "C" {
 		TPBRT_ERROR_INVALID_PARAM_NAME						  = 10,
 		/// @brief Invalid parameter type.
 		TPBRT_ERROR_INVALID_PARAM_TYPE						  = 11,
-		/// @brief Duplicate parameter name.
+		/// @brief Duplicate parameter name (not returned: the last value of a repeated parameter is used like in pbrt-v4).
 		TPBRT_ERROR_DUPLICATE_PARAM_NAME					  = 12,
 		/// @brief WorldBegin directive already called.
 		TPBRT_ERROR_WORLD_ALREADY_STARTED					  = 13,
@@ -154,7 +154,8 @@ extern "C" {
 		TPBRT_ERROR_FEATURE_DISABLED						  = 65,
 		/// @brief An image file has an unsupported format or is damaged.
 		TPBRT_ERROR_INVALID_IMAGE							  = 66,
-		/// @brief The file ends inside a directive (e.g. an unclosed [ or a missing argument).
+		/// @brief The file ends inside a directive (e.g. an unclosed [ or a missing argument), inside a block (AttributeBegin,
+		/// ObjectBegin) or before WorldBegin.
 		TPBRT_ERROR_UNEXPECTED_END_OF_FILE					  = 67,
 		/// @brief Target of Attribute other than "shape", "light", "material", "medium" and "texture".
 		TPBRT_ERROR_INVALID_ATTRIBUTE_TARGET				  = 68,

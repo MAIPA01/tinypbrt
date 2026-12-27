@@ -133,8 +133,6 @@ typedef struct tpbrt_scene_loader_t {
 	tpbrt_scene_pending_names_t pending;
 	/// @brief TPBRT_TRUE after WorldBegin.
 	tpbrt_bool_t is_world_block;
-	/// @brief TPBRT_TRUE when the camera is created.
-	tpbrt_bool_t camera_created;
 } tpbrt_scene_loader_t;
 
 /**
@@ -862,18 +860,15 @@ static tpbrt_result_t tpbrt_scene_directive_accelerator(const tpbrt_bool_t is_wo
  * @param transforms_list_builder Transforms list builder.
  * @param named_coord_systems Named coordinates systems map.
  * @param is_world_block TPBRT_TRUE if world begin directive was already processed else TPBRT_FALSE.
- * @param camera_created Sets camera create to true if camera was created.
  * @param out_scene Output scene data.
  * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
  * @ingroup scene-private
  */
 static tpbrt_result_t tpbrt_scene_directive_world_begin(tpbrt_state_t* const current_state,
   tpbrt_camera_create_info_t* const camera_create_info, tpbrt_transforms_list_builder_t* const transforms_list_builder,
-  tpbrt_coord_system_map_t* const named_coord_systems, tpbrt_bool_t* const is_world_block, tpbrt_bool_t* const camera_created,
-  tpbrt_scene_t* const out_scene) {
+  tpbrt_coord_system_map_t* const named_coord_systems, tpbrt_bool_t* const is_world_block, tpbrt_scene_t* const out_scene) {
 		if (current_state == TPBRT_NULL || camera_create_info == TPBRT_NULL || transforms_list_builder == TPBRT_NULL ||
-			named_coord_systems == TPBRT_NULL || is_world_block == TPBRT_NULL || camera_created == TPBRT_NULL ||
-			out_scene == TPBRT_NULL) {
+			named_coord_systems == TPBRT_NULL || is_world_block == TPBRT_NULL || out_scene == TPBRT_NULL) {
 			return TPBRT_ERROR_INVALID_POINTER;
 		}
 
@@ -881,7 +876,6 @@ static tpbrt_result_t tpbrt_scene_directive_world_begin(tpbrt_state_t* const cur
 
 	const tpbrt_result_t res = tpbrt_scene_create_camera(camera_create_info, transforms_list_builder, out_scene);
 		if (res != TPBRT_SUCCESS) { return res; }
-	*camera_created						  = TPBRT_TRUE;
 
 	static const tpbrt_string_t WORLD_STR = TPBRT_STRING_INIT("world");
 	*is_world_block						  = TPBRT_TRUE;
@@ -1796,7 +1790,7 @@ static tpbrt_result_t tpbrt_scene_process_directive(tpbrt_scene_loader_t* const 
 
 			case TPBRT_DIRECTIVE_WORLD_BEGIN: {
 				return tpbrt_scene_directive_world_begin(current_state, &loader->camera, transforms_list_builder,
-				  named_coord_systems, &loader->is_world_block, &loader->camera_created, out_scene);
+				  named_coord_systems, &loader->is_world_block, out_scene);
 			}
 			case TPBRT_DIRECTIVE_TRANSFORM_BEGIN: {
 				return tpbrt_scene_directive_transform_begin(current_state, states);
@@ -1971,7 +1965,7 @@ static tpbrt_result_t tpbrt_scene_shrink_to_fit(tpbrt_scene_t* const scene) {
 }
 
 /**
- * @brief Finishes a parsed scene: the camera (when the scene has no WorldBegin), the pending names, the options working on the whole scene
+ * @brief Finishes a parsed scene: the pending names, the options working on the whole scene
  * (instances, final transforms), compact lists and at last the images, so their index arrays follow the final lists.
  * @param loader Loader data.
  * @return Result code.
@@ -1980,10 +1974,11 @@ static tpbrt_result_t tpbrt_scene_shrink_to_fit(tpbrt_scene_t* const scene) {
 static tpbrt_result_t tpbrt_scene_finish(tpbrt_scene_loader_t* const loader) {
 	const tpbrt_load_settings_t* const settings = loader->settings;
 	tpbrt_scene_t* const scene					= loader->scene;
-	tpbrt_result_t res							= loader->camera_created == TPBRT_FALSE ?
-													tpbrt_scene_create_camera(&loader->camera, &loader->transforms, scene) :
-													TPBRT_SUCCESS;
-		if (res == TPBRT_SUCCESS) { res = tpbrt_scene_resolve_pending_names(loader); }
+
+		// every scene has WorldBegin and ends every block
+		if (loader->is_world_block == TPBRT_FALSE || loader->states.count > 0u) { return TPBRT_ERROR_UNEXPECTED_END_OF_FILE; }
+
+	tpbrt_result_t res = tpbrt_scene_resolve_pending_names(loader);
 		if (res == TPBRT_SUCCESS) { res = tpbrt_load_settings_apply_to_scene(settings, &loader->transforms, scene); }
 		if (res == TPBRT_SUCCESS) { res = tpbrt_scene_shrink_to_fit(scene); }
 #if defined(TPBRT_LOAD_IMAGES)
@@ -2178,7 +2173,6 @@ static tpbrt_result_t tpbrt_scene_load(const tpbrt_char_t* const data, const tpb
 		.buffers		   = TPBRT_EMPTY_STRING_ARRAY_INIT,
 		.pending		   = { .names = TPBRT_NULL, .count = 0u },
 		.is_world_block	   = TPBRT_FALSE,
-		.camera_created	   = TPBRT_FALSE,
 	};
 	res = tpbrt_scene_loader_init(&loader, file_view);
 		if (res == TPBRT_SUCCESS) { res = tpbrt_scene_load_files(&loader); }

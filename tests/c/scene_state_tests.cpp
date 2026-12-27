@@ -66,7 +66,7 @@ TEST(scene_state, make_named_material_requires_type) {
 }
 
 TEST(scene_state, unknown_named_material) {
-	EXPECT_NE(test_scene("WorldBegin\nNamedMaterial \"nope\"\n").error(), TPBRT_SUCCESS);
+	EXPECT_EQ(test_scene("WorldBegin\nNamedMaterial \"nope\"\nShape \"sphere\"\n").error(), TPBRT_ERROR_NOT_FOUND);
 }
 
 TEST(scene_state, reverse_orientation) {
@@ -138,4 +138,6 @@ TEST(scene_state, medium_interface) {
 	EXPECT_EQ(s->shapes.shapes[2].interior_media_handle.media_idx, TPBRT_MEDIA_IDX_INVALID);
 }
 
-TEST(scene_state, unknown_medium) { EXPECT_NE(test_scene("WorldBegin\nMediumInterface \"nope\"\n").error(), TPBRT_SUCCESS); }
+TEST(scene_state, unknown_medium) {
+	EXPECT_EQ(test_scene("WorldBegin\nMediumInterface \"nope\"\nShape \"sphere\"\n").error(), TPBRT_ERROR_NOT_FOUND);
+}

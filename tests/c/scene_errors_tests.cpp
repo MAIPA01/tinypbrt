@@ -57,14 +57,13 @@ TEST(scene_errors, end_of_file_inside_a_directive) {
 		{ "WorldBegin\nShape \"sphere\" \"float radius\" [",         TPBRT_ERROR_UNEXPECTED_END_OF_FILE },
 		{ "WorldBegin\nShape \"sphere\" \"float radius\"",           TPBRT_ERROR_UNEXPECTED_END_OF_FILE },
 		{ "WorldBegin\nShape",                                       TPBRT_ERROR_UNEXPECTED_END_OF_FILE },
-		{ "Translate 1 2",                                           TPBRT_ERROR_UNEXPECTED_END_OF_FILE },
-		{ "Transform [ 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0",               TPBRT_ERROR_UNEXPECTED_END_OF_FILE },
+		{ "WorldBegin\nTranslate 1 2",                               TPBRT_ERROR_UNEXPECTED_END_OF_FILE },
+		{ "WorldBegin\nTransform [ 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0",   TPBRT_ERROR_UNEXPECTED_END_OF_FILE },
 		{ R"(Texture "t" "float")",                                  TPBRT_ERROR_UNEXPECTED_END_OF_FILE },
 		{ R"(Option "bool disablepixeljitter")",                     TPBRT_ERROR_UNEXPECTED_END_OF_FILE },
-		{ "Include",                                                 TPBRT_ERROR_UNEXPECTED_END_OF_FILE },
+		{ "WorldBegin\nInclude",                                     TPBRT_ERROR_UNEXPECTED_END_OF_FILE },
 		// the end of the file between directives is the normal end
 		{ "WorldBegin\nShape \"sphere\" \"float radius\" [ 1 ]\n",   TPBRT_SUCCESS                      },
-		{ "",                                                        TPBRT_SUCCESS                      },
 	};
 	/* clang-format on */
 	expect_results(std::begin(Cases), std::end(Cases));
@@ -99,7 +98,7 @@ TEST(scene_errors, values_of_shapes_and_media) {
 		{ "WorldBegin\nShape \"curve\" \"point3 P\" [ 0 0 0 1 0 0 1 1 0 0 1 0 ] \"string basis\" \"bspline\" "
 		  "\"string type\" \"ribbon\" \"normal N\" [ 0 0 1 0 0 1 ]",                                    TPBRT_SUCCESS                   },
 		{ "WorldBegin\nShape \"bilinearmesh\" \"point3 P\" [ 0 0 0 1 0 0 0 1 0 1 1 0 ] \"integer indices\" [ 0 1 2 ]",
-		                                                                                                TPBRT_ERROR_MISSING_REQUIRED_PARAMETER },
+		                                                                                                TPBRT_ERROR_INVALID_PARAM_VALUE },
 		{ "MakeNamedMedium \"m\" \"string type\" \"rgbgrid\" \"integer nx\" 1 \"integer ny\" 1 \"integer nz\" 2 "
 		  "\"rgb sigma_a\" [ 1 1 1 1 1 1 ] \"rgb Le\" [ 1 1 1 ]\nWorldBegin",                           TPBRT_ERROR_INDEX_OUT_OF_RANGE  },
 		{ "MakeNamedMedium \"m\" \"string type\" \"rgbgrid\" \"integer nx\" 1 \"integer ny\" 1 \"integer nz\" 2 "

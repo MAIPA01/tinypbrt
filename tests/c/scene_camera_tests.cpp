@@ -55,9 +55,9 @@ TEST(scene_camera, explicit_screen_window) {
 	expect_screen_window(s->camera, -2.0f, 2.0f, -1.0f, 1.0f);
 }
 
-TEST(scene_camera, file_without_world_begin) {
+TEST(scene_camera, film_of_the_screen_window) {
 	const test_scene s(
-	  "Film \"rgb\" \"integer xresolution\" 400 \"integer yresolution\" 800\nCamera \"perspective\" \"float fov\" 30\n"
+	  "Film \"rgb\" \"integer xresolution\" 400 \"integer yresolution\" 800\nCamera \"perspective\" \"float fov\" 30\nWorldBegin\n"
 	);
 	ASSERT_TRUE(s.ok()) << s.error();
 	EXPECT_FLOAT_EQ(s->camera.as.perspective.fov, 30.0f);

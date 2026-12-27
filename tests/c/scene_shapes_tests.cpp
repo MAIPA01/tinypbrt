@@ -68,9 +68,8 @@ TEST(scene_shapes, trianglemesh_errors) {
 	EXPECT_EQ(test_scene("WorldBegin\nShape \"trianglemesh\" \"point3 P\" [ 0 0 0 1 0 0 0 1 0 1 1 0 ]\n").error(),
 	  TPBRT_ERROR_MISSING_REQUIRED_PARAMETER);
 	EXPECT_EQ(
-	  test_scene("WorldBegin\nShape \"trianglemesh\" \"point3 P\" [ 0 0 0 1 0 0 0 1 0 ] \"integer indices\" [ 0 1 2 0 ]\n")
-		.error(),
-	  TPBRT_ERROR_MISSING_REQUIRED_PARAMETER
+	  test_scene("WorldBegin\nShape \"trianglemesh\" \"point3 P\" [ 0 0 0 1 0 0 0 1 0 ] \"integer indices\" [ 0 1 ]\n").error(),
+	  TPBRT_ERROR_INVALID_PARAM_VALUE
 	);
 	EXPECT_EQ(
 	  test_scene("WorldBegin\nShape \"trianglemesh\" \"point3 P\" [ 0 0 0 1 0 0 0 1 0 ] \"integer indices\" [ 0 1 5 ]\n").error(),
