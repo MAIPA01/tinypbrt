@@ -59,7 +59,8 @@ tpbrt_result_t tpbrt_param_init(const tpbrt_string_t declaration, const tpbrt_pa
 
 	const tpbrt_string_t type_str = tpbrt_next_value(token.data, end);
 		if (type_str.data == TPBRT_NULL || type_str.size == 0) { return TPBRT_ERROR_INVALID_PARAM_TYPE; }
-	token.data += type_str.size;
+	// type_str starts after the leading spaces
+	token.data = type_str.data + type_str.size;
 
 	tpbrt_param_type_t param_type;
 	const tpbrt_result_t error = tpbrt_param_type_from_string(type_str, &param_type);
