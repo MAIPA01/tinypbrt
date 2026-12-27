@@ -1,0 +1,495 @@
+// Behavior taken from the source of pbrt-v4 (src/pbrt/parser.cpp, scene.cpp, paramdict.cpp, shapes.cpp).
+#include <pch.hpp>
+
+#include <test_helpers.hpp>
+
+#include <string>
+#include <vector>
+
+using namespace tpbrt_test;
+
+namespace {
+	/// @brief Error of a scene loaded with given flags.
+	tpbrt_result_t load_error(const std::string& source, const tpbrt_uint_t flags = 0u) {
+		tpbrt_load_options_t options = TPBRT_LOAD_OPTIONS_INIT;
+		options.flags				 = flags;
+		return test_scene(source, &options).error();
+	}
+
+	/// @brief x of the translation of a transform.
+	tpbrt_float_t translation_x(const tpbrt_scene_t& scene, const tpbrt_transform_handle_t handle) {
+		return origin(scene, handle)[0];
+	}
+} // namespace
+
+#pragma region TRANSFORMS
+
+TEST(pbrt_v4, world_begin_makes_both_transforms_active) {
+	const test_scene s("ActiveTransform StartTime\nWorldBegin\nTranslate 3 0 0\nShape \"sphere\"\n");
+	ASSERT_TRUE(s.ok()) << s.error();
+	EXPECT_FLOAT_EQ(translation_x(*s, s->shapes.shapes[0].transform.start_transform), 3.0f);
+	EXPECT_FLOAT_EQ(translation_x(*s, s->shapes.shapes[0].transform.end_transform), 3.0f);
+}
+
+TEST(pbrt_v4, world_coordinate_system) {
+	const test_scene s("Translate 7 0 0\nWorldBegin\nTranslate 5 0 0\nCoordSysTransform \"world\"\nShape \"sphere\"\n");
+	ASSERT_TRUE(s.ok()) << s.error();
+	EXPECT_FLOAT_EQ(translation_x(*s, s->shapes.shapes[0].transform.start_transform), 0.0f);
+}
+
+TEST(pbrt_v4, degenerate_look_at) {
+	EXPECT_EQ(load_error("LookAt 0 0 0  0 1 0  0 1 0\nWorldBegin\n"), TPBRT_ERROR_INVALID_PARAM_VALUE);
+	EXPECT_EQ(load_error("LookAt 0 0 0  0 -2 0  0 1 0\nWorldBegin\n"), TPBRT_ERROR_INVALID_PARAM_VALUE);
+	EXPECT_EQ(load_error("LookAt 1 2 3  1 2 3  0 1 0\nWorldBegin\n"), TPBRT_ERROR_INVALID_PARAM_VALUE);
+	EXPECT_EQ(load_error("LookAt 0 0 0  0 0 1  0 1 0\nWorldBegin\n"), TPBRT_SUCCESS);
+}
+
+#pragma endregion
+
+#pragma region MESHES
+
+TEST(pbrt_v4, mesh_attributes_with_a_wrong_count_are_discarded) {
+	const test_scene s(
+	  "WorldBegin\nShape \"trianglemesh\" \"point3 P\" [0 0 0 1 0 0 0 1 0] \"integer indices\" [0 1 2]"
+	  " \"normal N\" [0 0 1] \"vector3 S\" [1 0 0 1 0 0] \"point2 uv\" [0 0]\n"
+	  "Shape \"trianglemesh\" \"point3 P\" [0 0 0 1 0 0 0 1 0] \"integer indices\" [0 1 2]"
+	  " \"normal N\" [0 0 1 0 0 1 0 0 1] \"point2 uv\" [0 0 1 0 0 1]\n"
+	  "Shape \"bilinearmesh\" \"point3 P\" [0 0 0 1 0 0 0 1 0 1 1 0] \"normal N\" [0 0 1] \"point2 uv\" [0 0]\n"
+	);
+	ASSERT_TRUE(s.ok()) << s.error();
+	const tpbrt_shape_triangle_mesh_params_t& wrong = s->shapes.shapes[0].as.triangle_mesh;
+	EXPECT_EQ(wrong.n.count, 0u);
+	EXPECT_EQ(wrong.n.data, nullptr);
+	EXPECT_EQ(wrong.s.count, 0u);
+	EXPECT_EQ(wrong.uv.count, 0u);
+	EXPECT_EQ(s->shapes.shapes[1].as.triangle_mesh.n.count, 3u);
+	EXPECT_EQ(s->shapes.shapes[1].as.triangle_mesh.uv.count, 3u);
+	EXPECT_EQ(s->shapes.shapes[2].as.bilinear_mesh.n.count, 0u);
+	EXPECT_EQ(s->shapes.shapes[2].as.bilinear_mesh.uv.count, 0u);
+}
+
+TEST(pbrt_v4, excess_indices_are_discarded) {
+	const test_scene s("WorldBegin\nShape \"trianglemesh\" \"point3 P\" [0 0 0 1 0 0 0 1 0] \"integer indices\" [0 1 2 0 1]\n"
+					   "Shape \"bilinearmesh\" \"point3 P\" [0 0 0 1 0 0 0 1 0 1 1 0] \"integer indices\" [0 1 2 3 0 1 2]\n");
+	ASSERT_TRUE(s.ok()) << s.error();
+	EXPECT_EQ(s->shapes.shapes[0].as.triangle_mesh.indices.count, 3u);
+	EXPECT_EQ(s->shapes.shapes[1].as.bilinear_mesh.indices.count, 4u);
+	// nothing is left
+	EXPECT_EQ(load_error("WorldBegin\nShape \"trianglemesh\" \"point3 P\" [0 0 0 1 0 0 0 1 0] \"integer indices\" [0 1]\n"),
+	  TPBRT_ERROR_INVALID_PARAM_VALUE);
+	EXPECT_EQ(load_error("WorldBegin\nShape \"bilinearmesh\" \"point3 P\" [0 0 0 1 0 0 0 1 0 1 1 0] \"integer indices\" [0]\n"),
+	  TPBRT_ERROR_INVALID_PARAM_VALUE);
+}
+
+#pragma endregion
+
+#pragma region IMPORT
+
+TEST(pbrt_v4, import_has_its_own_state) {
+	const temp_dir dir;
+	const std::string main = dir.write("main.pbrt",
+	  "WorldBegin\nTranslate 1 0 0\nImport \"part.pbrt\"\nShape \"disk\"\nNamedMaterial \"imported\"\nShape \"cylinder\"\n");
+	std::ignore			   = dir.write("part.pbrt",
+	  "MakeNamedMaterial \"imported\" \"string type\" \"conductor\"\nMaterial \"dielectric\"\nTranslate 10 0 0\n"
+	  "Attribute \"shape\" \"float radius\" 4\nReverseOrientation\nShape \"sphere\"\n");
+
+	const test_scene s	   = test_scene::from_file(main);
+	ASSERT_TRUE(s.ok()) << s.error();
+	ASSERT_EQ(s->shapes.count, 3u);
+	// the state of the importing file is the start of the imported one
+	const tpbrt_shape_t& sphere = s->shapes.shapes[0];
+	EXPECT_FLOAT_EQ(translation_x(*s, sphere.transform.start_transform), 11.0f);
+	EXPECT_FLOAT_EQ(sphere.as.sphere.radius, 4.0f);
+	// and its changes end with the file
+	const tpbrt_shape_t& disk = s->shapes.shapes[1];
+	EXPECT_FLOAT_EQ(translation_x(*s, disk.transform.start_transform), 1.0f);
+	EXPECT_FLOAT_EQ(disk.as.disk.radius, 1.0f);
+	EXPECT_EQ(disk.reverse_orientation, TPBRT_FALSE);
+	EXPECT_EQ(disk.material.material_idx, TPBRT_MATERIAL_IDX_INVALID);
+	// named entities stay
+	EXPECT_EQ(s->materials.materials[s->shapes.shapes[2].material.material_idx].type, TPBRT_MATERIAL_TYPE_CONDUCTOR);
+}
+
+TEST(pbrt_v4, import_has_its_own_coordinate_systems) {
+	const temp_dir dir;
+	const std::string main = dir.write("main.pbrt",
+	  "WorldBegin\nAttributeBegin\nTranslate 2 0 0\nCoordinateSystem \"outer\"\nAttributeEnd\nImport \"part.pbrt\"\n"
+	  "CoordSysTransform \"inner\"\nShape \"sphere\"\nCoordSysTransform \"outer\"\nShape \"sphere\"\n");
+	std::ignore			   = dir.write("part.pbrt",
+	  "CoordSysTransform \"outer\"\nShape \"sphere\"\nTranslate 9 0 0\nCoordinateSystem \"inner\"\nInclude \"deep.pbrt\"\n");
+	std::ignore			   = dir.write("deep.pbrt", "Identity\nCoordSysTransform \"inner\"\nShape \"sphere\"\n");
+
+	const test_scene s	   = test_scene::from_file(main);
+	ASSERT_TRUE(s.ok()) << s.error();
+	ASSERT_EQ(s->shapes.count, 4u);
+	const std::vector<tpbrt_float_t> expected { 0.0f, 9.0f, 0.0f, 2.0f };
+		for (tpbrt_size_t i = 0; i < expected.size(); ++i) {
+			EXPECT_FLOAT_EQ(translation_x(*s, s->shapes.shapes[i].transform.start_transform), expected[i]) << i;
+		}
+}
+
+TEST(pbrt_v4, import_inside_an_object) {
+	const temp_dir dir;
+	const std::string main =
+	  dir.write("main.pbrt", "WorldBegin\nObjectBegin \"o\"\nImport \"part.pbrt\"\nObjectEnd\nObjectInstance \"o\"\n");
+	std::ignore		   = dir.write("part.pbrt", "Shape \"sphere\"\nAttributeBegin\nShape \"disk\"\nAttributeEnd\n");
+
+	const test_scene s = test_scene::from_file(main);
+	ASSERT_TRUE(s.ok()) << s.error();
+	EXPECT_EQ(s->shapes.count, 0u);
+	ASSERT_EQ(s->objects.count, 1u);
+	EXPECT_EQ(s->objects.objects[0].children.count, 2u);
+}
+
+TEST(pbrt_v4, import_errors) {
+	const temp_dir dir;
+	std::ignore		= dir.write("shape.pbrt", "Shape \"sphere\"\n");
+	std::ignore		= dir.write("open.pbrt", "AttributeBegin\nShape \"sphere\"\n");
+	std::ignore		= dir.write("close.pbrt", "AttributeEnd\n");
+	std::ignore		= dir.write("object_end.pbrt", "ObjectEnd\n");
+	const auto load = [&](const std::string& source) { return test_scene(source, dir.path().c_str()).error(); };
+
+	EXPECT_EQ(load("Import \"shape.pbrt\"\nWorldBegin\n"), TPBRT_ERROR_UNEXPECTED_TOKEN);
+	EXPECT_EQ(load("WorldBegin\nImport \"open.pbrt\"\nAttributeEnd\n"), TPBRT_ERROR_UNEXPECTED_END_OF_FILE);
+	EXPECT_EQ(load("WorldBegin\nAttributeBegin\nImport \"close.pbrt\"\n"), TPBRT_ERROR_UNEXPECTED_TOKEN);
+	EXPECT_EQ(load("WorldBegin\nObjectBegin \"o\"\nImport \"object_end.pbrt\"\n"), TPBRT_ERROR_UNEXPECTED_TOKEN);
+	EXPECT_EQ(load("WorldBegin\nImport \"missing.pbrt\"\n"), TPBRT_ERROR_FILE_NOT_FOUND);
+	// Include has the state of the including file
+	EXPECT_EQ(load("WorldBegin\nInclude \"open.pbrt\"\nAttributeEnd\n"), TPBRT_SUCCESS);
+}
+
+#pragma endregion
+
+#pragma region REFERENCES
+
+TEST(pbrt_v4, names_defined_after_their_use) {
+	const test_scene s("WorldBegin\nObjectInstance \"o\"\nNamedMaterial \"m\"\nMediumInterface \"in\" \"out\"\nShape \"sphere\"\n"
+					   "LightSource \"point\"\nObjectBegin \"o\"\nShape \"disk\"\nObjectEnd\n"
+					   "MakeNamedMedium \"out\" \"string type\" \"homogeneous\"\n"
+					   "MakeNamedMaterial \"m\" \"string type\" \"conductor\"\n"
+					   "MakeNamedMedium \"in\" \"string type\" \"homogeneous\"\nShape \"cylinder\"\n");
+	ASSERT_TRUE(s.ok()) << s.error();
+	ASSERT_EQ(s->instances.count, 1u);
+	EXPECT_EQ(s->instances.instances[0].object.object_idx, 0u);
+
+	const auto expect_names = [&](const tpbrt_shape_t& shape) {
+		EXPECT_EQ(shape.material.material_idx, 0u);
+		EXPECT_EQ(shape.interior_media_handle.media_idx, 1u);
+		EXPECT_EQ(shape.exterior_media_handle.media_idx, 0u);
+	};
+	ASSERT_EQ(s->shapes.count, 2u);
+	expect_names(s->shapes.shapes[0]);
+	expect_names(s->shapes.shapes[1]);
+	expect_names(s->objects.objects[0].children.shapes[0]);
+	EXPECT_EQ(s->lights.lights_sources.lights[0].exterior_media_handle.media_idx, 0u);
+	EXPECT_EQ(s->lights.lights_sources.lights[0].interior_media_handle.media_idx, 1u);
+}
+
+TEST(pbrt_v4, camera_medium_defined_after_the_camera) {
+	const test_scene s("MediumInterface \"\" \"fog\"\nCamera \"perspective\"\n"
+					   "MakeNamedMedium \"fog\" \"string type\" \"homogeneous\"\nWorldBegin\n");
+	ASSERT_TRUE(s.ok()) << s.error();
+	EXPECT_EQ(s->camera.interior_media_handle.media_idx, TPBRT_MEDIA_IDX_INVALID);
+	EXPECT_EQ(s->camera.exterior_media_handle.media_idx, 0u);
+}
+
+TEST(pbrt_v4, undefined_names_are_errors_only_when_used) {
+	EXPECT_EQ(load_error("WorldBegin\nObjectInstance \"o\"\n"), TPBRT_ERROR_NOT_FOUND);
+	EXPECT_EQ(load_error("WorldBegin\nNamedMaterial \"m\"\nShape \"sphere\"\n"), TPBRT_ERROR_NOT_FOUND);
+	EXPECT_EQ(load_error("WorldBegin\nMediumInterface \"m\" \"\"\nShape \"sphere\"\n"), TPBRT_ERROR_NOT_FOUND);
+	EXPECT_EQ(load_error("WorldBegin\nMediumInterface \"\" \"m\"\nLightSource \"point\"\n"), TPBRT_ERROR_NOT_FOUND);
+	EXPECT_EQ(load_error("WorldBegin\nObjectBegin \"o\"\nNamedMaterial \"m\"\nShape \"sphere\"\nObjectEnd\n"),
+	  TPBRT_ERROR_NOT_FOUND);
+	EXPECT_EQ(load_error("WorldBegin\nNamedMaterial \"m\"\nMediumInterface \"m\"\n"), TPBRT_SUCCESS);
+}
+
+#pragma endregion
+
+#pragma region OBJECTS
+
+TEST(pbrt_v4, objects_cannot_be_nested) {
+	EXPECT_EQ(load_error("WorldBegin\nObjectBegin \"a\"\nObjectBegin \"b\"\nObjectEnd\nObjectEnd\n"),
+	  TPBRT_ERROR_UNEXPECTED_TOKEN);
+	EXPECT_EQ(load_error("WorldBegin\nObjectBegin \"a\"\nObjectEnd\nObjectBegin \"b\"\nObjectInstance \"a\"\nObjectEnd\n"),
+	  TPBRT_ERROR_UNEXPECTED_TOKEN);
+}
+
+TEST(pbrt_v4, shapes_of_objects_are_not_lights) {
+	const test_scene s(
+	  "WorldBegin\nAreaLightSource \"diffuse\"\nObjectBegin \"o\"\nShape \"sphere\"\nObjectEnd\nShape \"disk\"\n"
+	);
+	ASSERT_TRUE(s.ok()) << s.error();
+	EXPECT_EQ(s->objects.objects[0].children.shapes[0].area_light.area_light_idx, TPBRT_AREA_LIGHT_IDX_INVALID);
+	EXPECT_EQ(s->shapes.shapes[0].area_light.area_light_idx, 0u);
+}
+
+#pragma endregion
+
+#pragma region END_OF_SCENE
+
+TEST(pbrt_v4, end_of_the_scene) {
+	EXPECT_EQ(load_error(""), TPBRT_ERROR_UNEXPECTED_END_OF_FILE);
+	EXPECT_EQ(load_error("Camera \"perspective\"\n"), TPBRT_ERROR_UNEXPECTED_END_OF_FILE);
+	EXPECT_EQ(load_error("WorldBegin\nAttributeBegin\nShape \"sphere\"\n"), TPBRT_ERROR_UNEXPECTED_END_OF_FILE);
+	EXPECT_EQ(load_error("WorldBegin\nObjectBegin \"o\"\nShape \"sphere\"\n"), TPBRT_ERROR_UNEXPECTED_END_OF_FILE);
+	EXPECT_EQ(load_error("WorldBegin"), TPBRT_SUCCESS);
+}
+
+#pragma endregion
+
+#pragma region PARAMETERS
+
+TEST(pbrt_v4, last_value_of_a_repeated_parameter) {
+	const test_scene s("WorldBegin\nAttribute \"shape\" \"float radius\" 5 \"float zmin\" -0.5\n"
+					   "Shape \"sphere\" \"float radius\" 1 \"float radius\" 2\n");
+	ASSERT_TRUE(s.ok()) << s.error();
+	EXPECT_FLOAT_EQ(s->shapes.shapes[0].as.sphere.radius, 2.0f);
+	EXPECT_FLOAT_EQ(s->shapes.shapes[0].as.sphere.z_min, -0.5f);
+}
+
+TEST(pbrt_v4, unused_parameters) {
+	static const std::vector<std::string> Scenes {
+		"Camera \"perspective\" \"float foo\" 1\nWorldBegin\n",
+		"Film \"rgb\" \"float fov\" 1\nWorldBegin\n",
+		"Sampler \"halton\" \"integer foo\" 1\nWorldBegin\n",
+		"Integrator \"path\" \"integer foo\" 1\nWorldBegin\n",
+		"Accelerator \"bvh\" \"integer foo\" 1\nWorldBegin\n",
+		"PixelFilter \"box\" \"float foo\" 1\nWorldBegin\n",
+		"WorldBegin\nShape \"sphere\" \"float Radius\" 1\n",
+		"WorldBegin\nShape \"disk\" \"float zmin\" 1\n",
+		"WorldBegin\nMaterial \"diffuse\" \"float roughness\" 1\n",
+		"WorldBegin\nMakeNamedMaterial \"m\" \"string type\" \"diffuse\" \"rgb foo\" [1 1 1]\n",
+		"WorldBegin\nTexture \"t\" \"float\" \"constant\" \"float foo\" 1\n",
+		"WorldBegin\nLightSource \"point\" \"float foo\" 1\n",
+		"WorldBegin\nAreaLightSource \"diffuse\" \"float foo\" 1\n",
+		"WorldBegin\nMakeNamedMedium \"m\" \"string type\" \"cloud\" \"float foo\" 1\n",
+		// the same name with another type is another parameter
+		"WorldBegin\nShape \"sphere\" \"integer radius\" 1 \"float radius\" 2\n",
+	};
+		for (const std::string& scene : Scenes) {
+			EXPECT_EQ(load_error(scene), TPBRT_ERROR_UNUSED_PARAMETER) << scene;
+			EXPECT_EQ(load_error(scene, TPBRT_LOAD_OPTION_FLAG_IGNORE_UNKNOWN_PARAMETERS), TPBRT_SUCCESS) << scene;
+		}
+	// parameters of Attribute can be unused
+	EXPECT_EQ(
+	  load_error("WorldBegin\nAttribute \"shape\" \"float foo\" 1 \"float radius\" 2\nShape \"disk\"\nShape \"sphere\"\n"),
+	  TPBRT_SUCCESS
+	);
+}
+
+/// @brief A directive of pbrt-v4 and the parameters pbrt-v4 reads for it.
+struct known_params {
+	const tpbrt_char_t* directive;
+	std::vector<std::string> params;
+	bool in_world = true;
+};
+
+// every parameter pbrt-v4 reads (also the ones without a field in the C API) is a known one
+TEST(pbrt_v4, parameters_of_pbrt_are_known) {
+	static const std::vector<std::string> Roughness { "\"float roughness\" 0.1", "\"float uroughness\" 0.1",
+		"\"float vroughness\" 0.1", "\"bool remaproughness\" false" };
+	static const std::vector<std::string> Bump { "\"texture displacement\" \"f\"", "\"string normalmap\" \"n.png\"",
+		"\"texture displacement\" \"f\" \"string normalmap\" \"n.png\"" };
+	static const std::vector<std::string> CameraBase { "\"float shutteropen\" 0.1", "\"float shutterclose\" 0.9" };
+	static const std::vector<std::string> CameraLens { "\"float lensradius\" 0.1", "\"float focaldistance\" 10",
+		"\"float frameaspectratio\" 1", "\"float screenwindow\" [-1 1 -1 1]" };
+	static const std::vector<std::string> FilmBase { "\"string filename\" \"a.exr\"", "\"integer xresolution\" 4",
+		"\"integer yresolution\" 4", "\"integer pixelbounds\" [0 1 0 1]", "\"float cropwindow\" [0 1 0 1]",
+		"\"float diagonal\" 35", "\"float iso\" 100", "\"float whitebalance\" 5000", "\"string sensor\" \"cie1931\"",
+		"\"float maxcomponentvalue\" 10", "\"bool savefp16\" true" };
+	static const std::vector<std::string> Mapping { "\"string mapping\" \"uv\"", "\"float uscale\" 2", "\"float vscale\" 2",
+		"\"float udelta\" 1", "\"float vdelta\" 1",
+		"\"string mapping\" \"planar\" \"vector3 v1\" [1 0 0] \"vector3 v2\" [0 1 0]" };
+	static const std::vector<std::string> Image { "\"float maxanisotropy\" 8", "\"string filter\" \"bilinear\"",
+		"\"string wrap\" \"repeat\"", "\"float scale\" 2", "\"bool invert\" true", "\"string encoding\" \"sRGB\"" };
+	static const std::vector<std::string> Sigma { "\"rgb sigma_a\" [1 1 1]", "\"rgb sigma_s\" [1 1 1]", "\"float g\" 0.1" };
+	static const std::vector<std::string> Box { "\"point3 p0\" [0 0 0]", "\"point3 p1\" [1 1 1]" };
+	static const std::vector<std::string> Temperature { "\"float temperatureoffset\" 1", "\"float temperaturecutoff\" 1",
+		"\"float temperaturescale\" 1", "\"float Lescale\" 1", "\"float scale\" 1" };
+	static const std::vector<std::string> Layers { "\"float thickness\" 0.1", "\"integer maxdepth\" 1", "\"integer nsamples\" 1",
+		"\"float g\" 0.1", "\"rgb albedo\" [1 1 1]", "\"rgb reflectance\" [1 1 1]" };
+	static const std::vector<std::string> Seed { "\"integer pixelsamples\" 4", "\"integer seed\" 1" };
+	static const std::vector<std::string> Randomization { "\"string randomization\" \"none\"" };
+	const auto join = [](std::vector<std::vector<std::string>> lists) {
+		std::vector<std::string> all;
+			for (const std::vector<std::string>& list : lists) { all.insert(all.end(), list.begin(), list.end()); }
+		return all;
+	};
+	static constexpr const tpbrt_char_t* Triangle = "Shape \"trianglemesh\" \"point3 P\" [0 0 0 1 0 0 0 1 0]";
+	static constexpr const tpbrt_char_t* Patch	  = "Shape \"bilinearmesh\" \"point3 P\" [0 0 0 1 0 0 0 1 0 1 1 0]";
+
+	const std::vector<known_params> known {
+		{ "Camera \"orthographic\"", join({ CameraBase, CameraLens }), false },
+		{ "Camera \"perspective\"", join({ CameraBase, CameraLens, { "\"float fov\" 40" } }), false },
+		{ "Camera \"spherical\"", join({ CameraBase, CameraLens, { "\"string mapping\" \"equalarea\"" } }), false },
+		{ "Camera \"realistic\"",
+		 join({ CameraBase, { "\"string lensfile\" \"a.dat\"", "\"float aperturediameter\" 1", "\"float focusdistance\" 1",
+								   "\"string aperture\" \"gaussian\"" } }),
+		 false },
+		{ "Film \"rgb\"", FilmBase, false },
+		{ "Film \"gbuffer\"", join({ FilmBase, { "\"string coordinatesystem\" \"world\"" } }), false },
+		{ "Film \"spectral\"",
+		 join({ FilmBase, { "\"integer nbuckets\" 8", "\"float lambdamin\" 400", "\"float lambdamax\" 700" } }), false },
+		{ "Sampler \"halton\"", join({ Seed, Randomization }), false },
+		{ "Sampler \"paddedsobol\"", join({ Seed, Randomization }), false },
+		{ "Sampler \"zsobol\"", join({ Seed, Randomization }), false },
+		{ "Sampler \"sobol\"", join({ Seed, Randomization }), false },
+		{ "Sampler \"independent\"", Seed, false },
+		{ "Sampler \"stratified\"",
+		 { "\"bool jitter\" true", "\"integer xsamples\" 2", "\"integer ysamples\" 2", "\"integer seed\" 1" }, false },
+		{ "PixelFilter \"box\"", { "\"float xradius\" 1", "\"float yradius\" 1" }, false },
+		{ "PixelFilter \"triangle\"", { "\"float xradius\" 1", "\"float yradius\" 1" }, false },
+		{ "PixelFilter \"gaussian\"", { "\"float xradius\" 1", "\"float yradius\" 1", "\"float sigma\" 1" }, false },
+		{ "PixelFilter \"mitchell\"", { "\"float xradius\" 1", "\"float yradius\" 1", "\"float B\" 1", "\"float C\" 1" }, false },
+		{ "PixelFilter \"sinc\"", { "\"float xradius\" 1", "\"float yradius\" 1", "\"float tau\" 1" }, false },
+		{ "Integrator \"randomwalk\"", { "\"integer maxdepth\" 1" }, false },
+		{ "Integrator \"simplepath\"", { "\"integer maxdepth\" 1", "\"bool samplelights\" true", "\"bool samplebsdf\" true" },
+		 false },
+		{ "Integrator \"lightpath\"", { "\"integer maxdepth\" 1" }, false },
+		{ "Integrator \"path\"", { "\"integer maxdepth\" 1", "\"string lightsampler\" \"bvh\"", "\"bool regularize\" true" },
+		 false },
+		{ "Integrator \"simplevolpath\"", { "\"integer maxdepth\" 1" }, false },
+		{ "Integrator \"volpath\"", { "\"integer maxdepth\" 1", "\"string lightsampler\" \"bvh\"", "\"bool regularize\" true" },
+		 false },
+		{ "Integrator \"ambientocclusion\"", { "\"bool cossample\" true", "\"float maxdistance\" 1" }, false },
+		{ "Integrator \"bdpt\"",
+		 { "\"integer maxdepth\" 1", "\"bool visualizestrategies\" true", "\"bool visualizeweights\" true",
+				"\"bool regularize\" true" },
+		 false },
+		{ "Integrator \"mlt\"",
+		 { "\"integer maxdepth\" 1", "\"integer bootstrapsamples\" 1", "\"integer chains\" 1",
+				"\"integer mutationsperpixel\" 1", "\"float largestepprobability\" 0.1", "\"float sigma\" 0.1",
+				"\"bool regularize\" true" },
+		 false },
+		{ "Integrator \"sppm\"",
+		 { "\"integer maxdepth\" 1", "\"integer photonsperiteration\" 1", "\"float radius\" 1", "\"integer seed\" 1" },
+		 false },
+		{ "Accelerator \"bvh\"", { "\"string splitmethod\" \"sah\"", "\"integer maxnodeprims\" 1" }, false },
+		{ "Accelerator \"kdtree\"",
+		 { "\"integer intersectcost\" 1", "\"integer traversalcost\" 1", "\"float emptybonus\" 0.1", "\"integer maxprims\" 1",
+				"\"integer maxdepth\" 1" },
+		 false },
+		{ "LightSource \"point\"", { "\"rgb I\" [1 1 1]", "\"float scale\" 1", "\"float power\" 1", "\"point3 from\" [0 0 0]" } },
+		{ "LightSource \"distant\"", { "\"rgb L\" [1 1 1]", "\"float scale\" 1", "\"float illuminance\" 1",
+										 "\"point3 from\" [0 0 0]", "\"point3 to\" [0 0 1]" } },
+		{ "LightSource \"projection\" \"string filename\" \"a.png\"",
+		 { "\"float scale\" 1", "\"float power\" 1", "\"float fov\" 1" } },
+		{ "LightSource \"goniometric\" \"string filename\" \"a.png\"",
+		 { "\"rgb I\" [1 1 1]", "\"float scale\" 1", "\"float power\" 1" } },
+		{ "LightSource \"spot\"", { "\"rgb I\" [1 1 1]", "\"float scale\" 1", "\"float power\" 1", "\"float coneangle\" 1",
+									  "\"float conedeltaangle\" 1", "\"point3 from\" [0 0 0]", "\"point3 to\" [0 0 1]" } },
+		{ "LightSource \"infinite\"", { "\"rgb L\" [1 1 1]", "\"float scale\" 1", "\"float illuminance\" 1",
+										  "\"string filename\" \"a.png\"", "\"point3 portal\" [0 0 0 1 0 0 1 1 0 0 1 0]" } },
+		{ "AreaLightSource \"diffuse\"", { "\"rgb L\" [1 1 1]", "\"float scale\" 1", "\"float power\" 1",
+											 "\"bool twosided\" true", "\"string filename\" \"a.png\"" } },
+		{ "MakeNamedMedium \"m\" \"string type\" \"homogeneous\"",
+		 join({ Sigma,
+				{ "\"string preset\" \"Apple\"", "\"rgb Le\" [1 1 1]", "\"float Lescale\" 1", "\"float scale\" 1" } }) },
+		{ "MakeNamedMedium \"m\" \"string type\" \"uniformgrid\"",
+		 join({ Sigma, Box, Temperature,
+				{ "\"float density\" [1]", "\"float temperature\" [1]", "\"integer nx\" 1", "\"integer ny\" 1",
+					"\"integer nz\" 1", "\"rgb Le\" [1 1 1]" } }) },
+		{ "MakeNamedMedium \"m\" \"string type\" \"rgbgrid\"",
+		 join({ Sigma, Box,
+				{ "\"rgb Le\" [1 1 1] \"rgb sigma_a\" [1 1 1]", "\"integer nx\" 1", "\"integer ny\" 1", "\"integer nz\" 1",
+					"\"float Lescale\" 1", "\"float scale\" 1" } }) },
+		{ "MakeNamedMedium \"m\" \"string type\" \"cloud\"",
+		 join({ Sigma, Box, { "\"float density\" 1", "\"float wispiness\" 1", "\"float frequency\" 1" } }) },
+		{ "MakeNamedMedium \"m\" \"string type\" \"nanovdb\" \"string filename\" \"a.nvdb\"",
+		 join({ Sigma, Temperature, { "\"string gridname\" \"density\"", "\"string temperaturename\" \"temperature\"" } }) },
+		{ "Texture \"t\" \"spectrum\" \"constant\"", { "\"rgb value\" [1 1 1]" } },
+		{ "Texture \"t\" \"float\" \"bilerp\"",
+		 join({ Mapping, { "\"float v00\" 1", "\"float v01\" 1", "\"float v10\" 1", "\"float v11\" 1" } }) },
+		{ "Texture \"t\" \"float\" \"checkerboard\"",
+		 join({ Mapping, { "\"integer dimension\" 2", "\"float tex1\" 1", "\"float tex2\" 1" } }) },
+		{ "Texture \"t\" \"float\" \"checkerboard\" \"integer dimension\" 3", { "\"float tex1\" 1" } },
+		{ "Texture \"t\" \"float\" \"dots\"", join({ Mapping, { "\"float inside\" 1", "\"float outside\" 1" } }) },
+		{ "Texture \"t\" \"float\" \"fbm\"", { "\"integer octaves\" 8", "\"float roughness\" 0.5" } },
+		{ "Texture \"t\" \"float\" \"windy\"", {} },
+		{ "Texture \"t\" \"float\" \"wrinkled\"", { "\"integer octaves\" 8", "\"float roughness\" 0.5" } },
+		{ "Texture \"t\" \"spectrum\" \"marble\"",
+		 { "\"integer octaves\" 8", "\"float roughness\" 0.5", "\"float scale\" 1", "\"float variation\" 1" } },
+		{ "Texture \"t\" \"spectrum\" \"imagemap\" \"string filename\" \"a.png\"", join({ Mapping, Image }) },
+		{ "Texture \"t\" \"float\" \"imagemap\" \"string filename\" \"a.png\"", join({ Mapping, Image }) },
+		{ "Texture \"t\" \"spectrum\" \"mix\"", { "\"rgb tex1\" [1 1 1]", "\"rgb tex2\" [1 1 1]", "\"float amount\" 0.1" } },
+		{ "Texture \"t\" \"spectrum\" \"directionmix\"",
+		 { "\"rgb tex1\" [1 1 1]", "\"rgb tex2\" [1 1 1]", "\"vector3 dir\" [0 1 0]" } },
+		{ "Texture \"t\" \"spectrum\" \"ptex\" \"string filename\" \"a.ptx\"",
+		 { "\"string encoding\" \"sRGB\"", "\"float scale\" 1" } },
+		{ "Texture \"t\" \"spectrum\" \"scale\"", { "\"rgb tex\" [1 1 1]", "\"float scale\" 1" } },
+		{ "Material \"diffuse\"", join({ Bump, { "\"rgb reflectance\" [1 1 1]" } }) },
+		{ "Material \"diffusetransmission\"",
+		 join({ Bump, { "\"rgb reflectance\" [1 1 1]", "\"rgb transmittance\" [1 1 1]", "\"float scale\" 1" } }) },
+		{ "Material \"dielectric\"", join({ Bump, Roughness, { "\"float eta\" 1.5" } }) },
+		{ "Material \"thindielectric\"", join({ Bump, { "\"float eta\" 1.5" } }) },
+		{ "Material \"conductor\"",
+		 join({ Bump, Roughness,
+				{ "\"spectrum eta\" \"metal-Ag-eta\"", "\"spectrum k\" \"metal-Ag-k\"", "\"rgb reflectance\" [1 1 1]" } }) },
+		{ "Material \"coateddiffuse\"", join({ Bump, Roughness, Layers, { "\"float eta\" 1.5" } }) },
+		{ "Material \"coatedconductor\"",
+		 join({ Bump, Layers,
+				{ "\"float interface.roughness\" 0.1", "\"float interface.uroughness\" 0.1", "\"float interface.vroughness\" 0.1",
+					"\"float interface.eta\" 1.5", "\"float conductor.roughness\" 0.1", "\"float conductor.uroughness\" 0.1",
+					"\"float conductor.vroughness\" 0.1", "\"spectrum conductor.eta\" \"metal-Ag-eta\"",
+					"\"spectrum conductor.k\" \"metal-Ag-k\"", "\"bool remaproughness\" false" } }) },
+		{ "Material \"subsurface\"",
+		 join({ Bump, Roughness, Sigma,
+				{ "\"string name\" \"Apple\"", "\"rgb reflectance\" [1 1 1]", "\"float scale\" 1", "\"float eta\" 1.5" } }) },
+		{ "Material \"hair\"", join({ Bump, { "\"rgb sigma_a\" [1 1 1]", "\"rgb reflectance\" [1 1 1]", "\"rgb color\" [1 1 1]",
+												"\"float eumelanin\" 1", "\"float pheomelanin\" 1", "\"float eta\" 1.5",
+												"\"float beta_m\" 0.1", "\"float beta_n\" 0.1", "\"float alpha\" 2" } }) },
+		{ "Material \"measured\" \"string filename\" \"a.bsdf\"", Bump },
+		{ "Material \"mix\" \"string materials\" [\"a\" \"b\"]", { "\"float amount\" 0.1" } },
+		{ "Material \"interface\"", { "\"string normalmap\" \"n.png\"" } },
+		{ "Shape \"sphere\"", { "\"float radius\" 1", "\"float zmin\" -1", "\"float zmax\" 1", "\"float phimax\" 90",
+								  "\"float alpha\" 1", "\"texture alpha\" \"f\"" } },
+		{ "Shape \"cylinder\"", { "\"float radius\" 1", "\"float zmin\" -1", "\"float zmax\" 1", "\"float phimax\" 90" } },
+		{ "Shape \"disk\"", { "\"float radius\" 1", "\"float height\" 1", "\"float innerradius\" 0.1", "\"float phimax\" 90" } },
+		{ Triangle, { "\"integer indices\" [0 1 2]", "\"point2 uv\" [0 0 1 0 0 1]", "\"vector3 S\" [1 0 0 1 0 0 1 0 0]",
+						"\"normal N\" [0 0 1 0 0 1 0 0 1]", "\"integer faceIndices\" [0]" } },
+		{ Patch, { "\"integer indices\" [0 1 2 3]", "\"point2 uv\" [0 0 1 0 0 1 1 1]", "\"normal N\" [0 0 1 0 0 1 0 0 1 0 0 1]",
+					 "\"integer faceIndices\" [0]", "\"string emissionfilename\" \"a.png\"" } },
+		{ "Shape \"curve\" \"point3 P\" [0 0 0 1 0 0 2 0 0 3 0 0]",
+		 { "\"float width\" 1", "\"float width0\" 1", "\"float width1\" 1", "\"integer degree\" 3",
+				"\"string basis\" \"bezier\"", "\"string type\" \"cylinder\"", "\"normal N\" [0 0 1 0 0 1]",
+				"\"integer splitdepth\" 1" } },
+		{ "Shape \"plymesh\" \"string filename\" \"a.ply\"", { "\"float edgelength\" 1", "\"texture displacement\" \"f\"" } },
+		{ "Shape \"loopsubdiv\" \"point3 P\" [0 0 0 1 0 0 0 1 0] \"integer indices\" [0 1 2]",
+		 { "\"integer levels\" 1", "\"string scheme\" \"loop\"" } },
+	};
+	static constexpr const tpbrt_char_t* World = "WorldBegin\nTexture \"f\" \"float\" \"constant\"\n"
+												 "MakeNamedMaterial \"a\" \"string type\" \"diffuse\"\n"
+												 "MakeNamedMaterial \"b\" \"string type\" \"diffuse\"\n";
+		for (const known_params& directive : known) {
+			std::vector<std::string> all = directive.params;
+			all.emplace_back(); // and without any
+				for (const std::string& param : all) {
+					const std::string text = std::string(directive.directive) + " " + param + "\n";
+					EXPECT_EQ(load_error(directive.in_world ? World + text : text + World), TPBRT_SUCCESS) << text;
+				}
+		}
+}
+
+TEST(pbrt_v4, negative_rgb) {
+	EXPECT_EQ(load_error("WorldBegin\nMaterial \"diffuse\" \"rgb reflectance\" [-0.1 0 0]\n"), TPBRT_ERROR_INVALID_PARAM_VALUE);
+	EXPECT_EQ(load_error("WorldBegin\nLightSource \"point\" \"rgb I\" [1 1 -1]\n"), TPBRT_ERROR_INVALID_PARAM_VALUE);
+	EXPECT_EQ(load_error("WorldBegin\nMaterial \"conductor\" \"rgb eta\" [3 0 0]\n"), TPBRT_SUCCESS);
+}
+
+TEST(pbrt_v4, values_of_spectra) {
+	EXPECT_EQ(load_error("WorldBegin\nMaterial \"diffuse\" \"spectrum reflectance\" [400 0.5 500]\n"),
+	  TPBRT_ERROR_INVALID_PARAM_VALUE);
+	EXPECT_EQ(load_error("WorldBegin\nMaterial \"conductor\" \"spectrum eta\" [ \"metal-Ag-eta\" \"metal-Au-eta\" ]\n"),
+	  TPBRT_ERROR_TOO_MANY_VALUES);
+
+	// a name in brackets, like in the scenes of pbrt-v4
+	const test_scene s("WorldBegin\nMaterial \"conductor\" \"spectrum eta\" [ \"metal-Ag-eta\" ] \"spectrum k\" [ \"a.spd\" ]\n");
+	ASSERT_TRUE(s.ok()) << s.error();
+	const tpbrt_material_conductor_params_t& conductor = s->materials.materials[0].as.conductor;
+	EXPECT_EQ(conductor.as.conductor.eta.as.spectrum.type, TPBRT_SPECTRUM_TYPE_BUILTIN);
+	EXPECT_EQ(conductor.as.conductor.eta.as.spectrum.as.builtin, TPBRT_SPECTRUM_BUILTIN_METAL_AG_ETA);
+	EXPECT_EQ(conductor.as.conductor.k.as.spectrum.type, TPBRT_SPECTRUM_TYPE_FILE);
+	EXPECT_EQ(to_std(conductor.as.conductor.k.as.spectrum.as.file_name), "a.spd");
+}
+
+#pragma endregion

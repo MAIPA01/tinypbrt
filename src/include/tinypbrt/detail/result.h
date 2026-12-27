@@ -158,10 +158,13 @@ extern "C" {
 		TPBRT_ERROR_UNEXPECTED_END_OF_FILE					  = 67,
 		/// @brief Target of Attribute other than "shape", "light", "material", "medium" and "texture".
 		TPBRT_ERROR_INVALID_ATTRIBUTE_TARGET				  = 68,
+		/// @brief Parameter not read by its directive (e.g. a wrong name), see
+		/// TPBRT_LOAD_OPTION_FLAG_IGNORE_UNKNOWN_PARAMETERS.
+		TPBRT_ERROR_UNUSED_PARAMETER						  = 69,
 		/// @brief Lowest value.
 		TPBRT_RESULT_MIN_NUM								  = TPBRT_SUCCESS,
 		/// @brief Highest value.
-		TPBRT_RESULT_MAX_NUM								  = TPBRT_ERROR_INVALID_ATTRIBUTE_TARGET,
+		TPBRT_RESULT_MAX_NUM								  = TPBRT_ERROR_UNUSED_PARAMETER,
 		/// @brief Keeps the enumeration a signed 32-bit integer: every int value is a value of the enumeration in C++ too
 		/// (a newer library can add codes).
 		TPBRT_RESULT_MIN_ENUM								  = -0x7FFFFFFF - 1,

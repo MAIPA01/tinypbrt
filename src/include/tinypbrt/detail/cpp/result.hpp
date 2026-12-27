@@ -170,6 +170,8 @@ namespace tpbrt {
 		UnexpectedEndOfFile					  = TPBRT_ERROR_UNEXPECTED_END_OF_FILE,
 		/// @copybrief TPBRT_ERROR_INVALID_ATTRIBUTE_TARGET
 		InvalidAttributeTarget				  = TPBRT_ERROR_INVALID_ATTRIBUTE_TARGET,
+		/// @copybrief TPBRT_ERROR_UNUSED_PARAMETER
+		UnusedParameter						  = TPBRT_ERROR_UNUSED_PARAMETER,
 		/// @copybrief TPBRT_RESULT_MIN_NUM
 		MinNum								  = TPBRT_RESULT_MIN_NUM,
 		/// @copybrief TPBRT_RESULT_MAX_NUM
@@ -374,6 +376,7 @@ namespace tpbrt {
 			case InvalidImage:							return "InvalidImage";
 			case UnexpectedEndOfFile:					return "UnexpectedEndOfFile";
 			case InvalidAttributeTarget:				return "InvalidAttributeTarget";
+			case UnusedParameter:						return "UnusedParameter";
 			}
 		return "UNKNOWN";
 	}
