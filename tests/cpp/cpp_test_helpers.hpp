@@ -49,6 +49,11 @@ namespace tpbrt_cpp_test {
 		return found == Params.end() ? std::string() : " " + found->second;
 	}
 
+	/// @brief Parameters a texture class needs to be loaded ("mix" is also a material, which needs others).
+	inline std::string required_texture_params(const std::string& name) {
+		return name == "mix" ? std::string() : required_params(name);
+	}
+
 	/// @brief Error returned when loading given scene text.
 	inline tpbrt::result load_error(const std::string& text) { return tpbrt::load_scene_from_memory(text).get_error(); }
 } // namespace tpbrt_cpp_test

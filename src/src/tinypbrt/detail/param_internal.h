@@ -85,6 +85,8 @@ extern "C" {
 		tpbrt_param_type_t type				: 6;
 		/// @brief Parameter value type.
 		tpbrt_param_value_type_t value_type : 3;
+		/// @brief TPBRT_TRUE when the parameter was read, or came from Attribute (which can have parameters of other types).
+		tpbrt_bool_t used					: 1;
 	} tpbrt_param_t;
 
 	/**
@@ -642,6 +644,20 @@ extern "C" {
 	 */
 	tpbrt_result_t tpbrt_params_list_get_const(const tpbrt_params_list_t* params_list, tpbrt_string_t param_name,
 	  const tpbrt_param_t** param);
+	/**
+	 * @brief Marks a parameter as used: pbrt-v4 reads it, but it has no field in the C API.
+	 * @param params_list Parameters list.
+	 * @param param_name Parameter name.
+	 * @ingroup param-private
+	 */
+	void tpbrt_params_list_mark_used(const tpbrt_params_list_t* params_list, tpbrt_string_t param_name);
+	/**
+	 * @brief Checks that every parameter was used, or is an earlier value of a repeated one.
+	 * @param params_list Parameters list.
+	 * @return Result code (possible errors TPBRT_ERROR_UNUSED_PARAMETER).
+	 * @ingroup param-private
+	 */
+	tpbrt_result_t tpbrt_params_list_check_used(const tpbrt_params_list_t* params_list);
 	/**
 	 * @brief Frees parameters list data.
 	 * @param params_list Parameters list data to free.

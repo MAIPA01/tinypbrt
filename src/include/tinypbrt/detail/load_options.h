@@ -63,7 +63,8 @@ extern "C" {
 		/// to the next directive, instead of returning TPBRT_ERROR_INVALID_DIRECTIVE.
 		TPBRT_LOAD_OPTION_FLAG_IGNORE_UNKNOWN_DIRECTIVES			  = 1u << 9,
 		/// @brief Skips parameters of unknown type (e.g. "color Kd" from pbrt-v3) instead of returning
-		/// TPBRT_ERROR_INVALID_PARAM_TYPE. Parameters with unknown names are always ignored.
+		/// TPBRT_ERROR_INVALID_PARAM_TYPE, and parameters not read by their directive (e.g. an unknown name) instead of
+		/// returning TPBRT_ERROR_UNUSED_PARAMETER. Unused parameters of Attribute are never an error.
 		TPBRT_LOAD_OPTION_FLAG_IGNORE_UNKNOWN_PARAMETERS			  = 1u << 10,
 		/// @brief Replaces relative paths of input files (textures, PLY meshes, spectra, lens and aperture files, normal maps,
 		/// light images, measured materials, NanoVDB media, MSE reference image) with absolute normalized paths. They are

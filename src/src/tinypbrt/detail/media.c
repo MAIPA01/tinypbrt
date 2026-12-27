@@ -181,6 +181,14 @@ static tpbrt_result_t tpbrt_media_read_nano_vdb(tpbrt_media_nano_vdb_params_t* c
   const tpbrt_params_list_t* const params) {
 		if (nano_vdb == TPBRT_NULL || params == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
+	// read by pbrt-v4, without a field in the C API
+	static const tpbrt_string_t TEMPERATURE_CUTOFF_STR = TPBRT_STRING_INIT("temperaturecutoff");
+	static const tpbrt_string_t GRID_NAME_STR		   = TPBRT_STRING_INIT("gridname");
+	static const tpbrt_string_t TEMPERATURE_NAME_STR   = TPBRT_STRING_INIT("temperaturename");
+	tpbrt_params_list_mark_used(params, GRID_NAME_STR);
+	tpbrt_params_list_mark_used(params, TEMPERATURE_NAME_STR);
+	tpbrt_params_list_mark_used(params, TEMPERATURE_CUTOFF_STR);
+
 	static const tpbrt_string_t G_STR					  = TPBRT_STRING_INIT("g");
 	static const tpbrt_string_t LE_SCALE_STR			  = TPBRT_STRING_INIT("Lescale");
 	static const tpbrt_string_t SIGMA_A_STR				  = TPBRT_STRING_INIT("sigma_a");
@@ -307,6 +315,10 @@ static tpbrt_result_t tpbrt_media_read_rgb_grid(tpbrt_media_rgb_grid_params_t* c
 static tpbrt_result_t tpbrt_media_read_uniform_grid(tpbrt_media_uniform_grid_params_t* const uniform_grid,
   const tpbrt_params_list_t* const params) {
 		if (uniform_grid == TPBRT_NULL || params == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
+
+	// read by pbrt-v4, without a field in the C API
+	static const tpbrt_string_t TEMPERATURE_CUTOFF_STR = TPBRT_STRING_INIT("temperaturecutoff");
+	tpbrt_params_list_mark_used(params, TEMPERATURE_CUTOFF_STR);
 
 	static const tpbrt_string_t DENSITY_STR				  = TPBRT_STRING_INIT("density");
 	static const tpbrt_string_t G_STR					  = TPBRT_STRING_INIT("g");

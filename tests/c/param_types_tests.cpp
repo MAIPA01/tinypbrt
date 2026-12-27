@@ -67,6 +67,6 @@ TEST(param_types, error_message_names_the_problem) {
 	EXPECT_NE(std::string(message).find("different type"), std::string::npos) << message;
 }
 
-TEST(param_types, unknown_parameter_names_are_still_ignored) {
-	EXPECT_TRUE(test_scene("WorldBegin\nShape \"sphere\" \"string something\" \"x\"\n").ok());
+TEST(param_types, unknown_parameter_names_are_errors) {
+	EXPECT_EQ(test_scene("WorldBegin\nShape \"sphere\" \"string something\" \"x\"\n").error(), TPBRT_ERROR_UNUSED_PARAMETER);
 }

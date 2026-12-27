@@ -246,7 +246,14 @@ static tpbrt_result_t tpbrt_camera_read_spherical(tpbrt_camera_spherical_params_
   const tpbrt_params_list_t* const params) {
 		if (spherical_params == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	static const tpbrt_string_t MAPPING_STR		= TPBRT_STRING_INIT("mapping");
+	static const tpbrt_string_t MAPPING_STR	  = TPBRT_STRING_INIT("mapping");
+
+	// read by pbrt-v4 (and not used), without fields in the C API
+	static const tpbrt_string_t LENS_PARAMS[] = { TPBRT_STRING_INIT("lensradius"), TPBRT_STRING_INIT("focaldistance"),
+		TPBRT_STRING_INIT("frameaspectratio"), TPBRT_STRING_INIT("screenwindow") };
+		for (tpbrt_size_t i = 0u; i < sizeof(LENS_PARAMS) / sizeof(LENS_PARAMS[0]); ++i) {
+			tpbrt_params_list_mark_used(params, LENS_PARAMS[i]);
+		}
 
 	static const tpbrt_string_t MAPPING_DEFAULT = TPBRT_EMPTY_STRING_INIT;
 

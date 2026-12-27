@@ -68,6 +68,7 @@ static tpbrt_result_t tpbrt_material_read_bump_map(tpbrt_material_bump_map_param
 			(bump_map->as.displacement.value_type == TPBRT_TEXTURE_HANDLE_VALUE_TYPE_TEXTURE_IDX &&
 			  bump_map->as.displacement.as.texture_idx != TPBRT_TEXTURE_IDX_INVALID)) {
 			bump_map->type = TPBRT_MATERIAL_BUMP_MAP_TYPE_DISPLACEMENT;
+			tpbrt_params_list_mark_used(params, NORMAL_MAP_STR);
 			return TPBRT_SUCCESS;
 		}
 
@@ -232,14 +233,20 @@ static tpbrt_result_t tpbrt_material_read_coated_conductor(tpbrt_material_coated
 	static const tpbrt_string_t INTERFACE_V_ROUGHNESS_STR	  = TPBRT_STRING_INIT("interface.vroughness");
 	static const tpbrt_string_t INTERFACE_REMAP_ROUGHNESS_STR = TPBRT_STRING_INIT("interface.remaproughness");
 
-	static const tpbrt_texture_handle_t ALBEDO_DEFAULT		  = TPBRT_TEXTURE_HANDLE_SPECTRUM_CONSTANT_INIT(0.0f);
-	static const tpbrt_texture_handle_t G_DEFAULT			  = TPBRT_TEXTURE_HANDLE_SPECTRUM_CONSTANT_INIT(0.0f);
-	static const tpbrt_uint_t MAX_DEPTH_DEFAULT				  = 10u;
-	static const tpbrt_uint_t N_SAMPLES_DEFAULT				  = 1u;
-	static const tpbrt_float_t THICKNESS_DEFAULT			  = 0.01f;
+	// read by pbrt-v4, without fields in the C API
+	static const tpbrt_string_t INTERFACE_ETA_STR			  = TPBRT_STRING_INIT("interface.eta");
+	static const tpbrt_string_t REMAP_ROUGHNESS_STR			  = TPBRT_STRING_INIT("remaproughness");
+	tpbrt_params_list_mark_used(params, INTERFACE_ETA_STR);
+	tpbrt_params_list_mark_used(params, REMAP_ROUGHNESS_STR);
 
-	static const tpbrt_spectrum_t CONDUCTOR_ETA_DEFAULT		  = TPBRT_SPECTRUM_BUILTIN_INIT(TPBRT_SPECTRUM_BUILTIN_METAL_CU_ETA);
-	static const tpbrt_spectrum_t CONDUCTOR_K_DEFAULT		  = TPBRT_SPECTRUM_BUILTIN_INIT(TPBRT_SPECTRUM_BUILTIN_METAL_CU_K);
+	static const tpbrt_texture_handle_t ALBEDO_DEFAULT	= TPBRT_TEXTURE_HANDLE_SPECTRUM_CONSTANT_INIT(0.0f);
+	static const tpbrt_texture_handle_t G_DEFAULT		= TPBRT_TEXTURE_HANDLE_SPECTRUM_CONSTANT_INIT(0.0f);
+	static const tpbrt_uint_t MAX_DEPTH_DEFAULT			= 10u;
+	static const tpbrt_uint_t N_SAMPLES_DEFAULT			= 1u;
+	static const tpbrt_float_t THICKNESS_DEFAULT		= 0.01f;
+
+	static const tpbrt_spectrum_t CONDUCTOR_ETA_DEFAULT = TPBRT_SPECTRUM_BUILTIN_INIT(TPBRT_SPECTRUM_BUILTIN_METAL_CU_ETA);
+	static const tpbrt_spectrum_t CONDUCTOR_K_DEFAULT	= TPBRT_SPECTRUM_BUILTIN_INIT(TPBRT_SPECTRUM_BUILTIN_METAL_CU_K);
 
 	tpbrt_result_t res = tpbrt_material_read_bump_map(&coated_conductor->bump_map, params, textures);
 		if (res != TPBRT_SUCCESS) { return res; }
@@ -430,14 +437,18 @@ static tpbrt_result_t tpbrt_material_read_hair(tpbrt_material_hair_params_t* con
   const tpbrt_textures_list_t* const textures) {
 		if (hair == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	static const tpbrt_string_t SIGMA_A_STR					= TPBRT_STRING_INIT("sigma_a");
-	static const tpbrt_string_t REFLECTANCE_STR				= TPBRT_STRING_INIT("reflectance");
-	static const tpbrt_string_t EUMELANIN_STR				= TPBRT_STRING_INIT("eumelanin");
-	static const tpbrt_string_t PHEOMELANIN_STR				= TPBRT_STRING_INIT("pheomelanin");
-	static const tpbrt_string_t ETA_STR						= TPBRT_STRING_INIT("eta");
-	static const tpbrt_string_t BETA_M_STR					= TPBRT_STRING_INIT("beta_m");
-	static const tpbrt_string_t BETA_N_STR					= TPBRT_STRING_INIT("beta_n");
-	static const tpbrt_string_t ALPHA_STR					= TPBRT_STRING_INIT("alpha");
+	static const tpbrt_string_t SIGMA_A_STR		= TPBRT_STRING_INIT("sigma_a");
+	static const tpbrt_string_t REFLECTANCE_STR = TPBRT_STRING_INIT("reflectance");
+	static const tpbrt_string_t EUMELANIN_STR	= TPBRT_STRING_INIT("eumelanin");
+	static const tpbrt_string_t PHEOMELANIN_STR = TPBRT_STRING_INIT("pheomelanin");
+	static const tpbrt_string_t ETA_STR			= TPBRT_STRING_INIT("eta");
+	static const tpbrt_string_t BETA_M_STR		= TPBRT_STRING_INIT("beta_m");
+	static const tpbrt_string_t BETA_N_STR		= TPBRT_STRING_INIT("beta_n");
+	static const tpbrt_string_t ALPHA_STR		= TPBRT_STRING_INIT("alpha");
+
+	// read by pbrt-v4 (an old name of reflectance), without a field in the C API
+	static const tpbrt_string_t COLOR_STR		= TPBRT_STRING_INIT("color");
+	tpbrt_params_list_mark_used(params, COLOR_STR);
 
 	static const tpbrt_texture_handle_t SIGMA_A_DEFAULT		= TPBRT_TEXTURE_HANDLE_INVALID_INIT;
 	static const tpbrt_texture_handle_t REFLECTANCE_DEFAULT = TPBRT_TEXTURE_HANDLE_INVALID_INIT;
@@ -703,6 +714,8 @@ tpbrt_result_t tpbrt_material_init(const tpbrt_string_t type_str, const tpbrt_pa
 				break;
 			}
 			case TPBRT_MATERIAL_TYPE_INTERFACE: {
+					// pbrt-v4 does not check the parameters of a material which is not created
+					for (tpbrt_size_t i = 0u; i < params->count; ++i) { params->params[i].used = TPBRT_TRUE; }
 				res = TPBRT_SUCCESS;
 				break;
 			}

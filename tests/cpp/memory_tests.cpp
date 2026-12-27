@@ -41,8 +41,8 @@ namespace {
 			}
 			for (const auto value : mstd::enum_range<tpbrt::texture_class>) {
 				const std::string name = name_of(value);
-				scene << R"(Texture "f)" << name << R"(" "float" ")" << name << '"' << required_params(name) << '\n';
-				scene << R"(Texture "s)" << name << R"(" "spectrum" ")" << name << '"' << required_params(name) << '\n';
+				scene << R"(Texture "f)" << name << R"(" "float" ")" << name << '"' << required_texture_params(name) << '\n';
+				scene << R"(Texture "s)" << name << R"(" "spectrum" ")" << name << '"' << required_texture_params(name) << '\n';
 			}
 			for (const auto value : mstd::enum_range<tpbrt::material_type>) {
 				const std::string name = name_of(value);

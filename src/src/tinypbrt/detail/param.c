@@ -73,6 +73,7 @@ tpbrt_result_t tpbrt_param_init(const tpbrt_string_t declaration, const tpbrt_pa
 		.type		= param_type,
 		.value_type = value_type,
 		.value		= value_str,
+		.used		= TPBRT_FALSE,
 	};
 	return TPBRT_SUCCESS;
 }
@@ -1091,6 +1092,7 @@ tpbrt_result_t tpbrt_params_list_extend_missing(tpbrt_params_list_t* const dst_p
 
 			const tpbrt_result_t res = tpbrt_params_list_append(dst_params_list, &src_params_list->params[i]);
 				if (res != TPBRT_SUCCESS) { return res; }
+			dst_params_list->params[dst_params_list->count - 1u].used = TPBRT_TRUE;
 		}
 	return TPBRT_SUCCESS;
 }
@@ -1101,9 +1103,10 @@ tpbrt_result_t tpbrt_params_list_get(const tpbrt_params_list_t* const params_lis
 
 		if (tpbrt_string_empty(param_name) == TPBRT_TRUE) { return TPBRT_ERROR_INVALID_PARAM_NAME; }
 
-		for (tpbrt_size_t i = 0; i < params_list->count; i++) {
-				if (tpbrt_string_equals(params_list->params[i].name, param_name) == TPBRT_TRUE) {
-					*param = &params_list->params[i];
+		// the last one of a repeated parameter, like in pbrt-v4
+		for (tpbrt_size_t i = params_list->count; i > 0u; --i) {
+				if (tpbrt_string_equals(params_list->params[i - 1u].name, param_name) == TPBRT_TRUE) {
+					*param = &params_list->params[i - 1u];
 					return TPBRT_SUCCESS;
 				}
 		}
@@ -1117,6 +1120,37 @@ tpbrt_result_t tpbrt_params_list_get_const(const tpbrt_params_list_t* const para
 	const tpbrt_result_t res	   = tpbrt_params_list_get(params_list, param_name, &non_const_param);
 	*param						   = (const tpbrt_param_t*)non_const_param;
 	return res;
+}
+
+void tpbrt_params_list_mark_used(const tpbrt_params_list_t* const params_list, const tpbrt_string_t param_name) {
+	tpbrt_param_t* param;
+		if (tpbrt_params_list_get(params_list, param_name, &param) == TPBRT_SUCCESS) { param->used = TPBRT_TRUE; }
+}
+
+/**
+ * @brief Checks if a used parameter has the same name and type as given one.
+ * @ingroup param-private
+ */
+static tpbrt_bool_t tpbrt_params_list_is_repeated(const tpbrt_params_list_t* const params_list,
+  const tpbrt_param_t* const param) {
+		for (tpbrt_size_t i = 0u; i < params_list->count; ++i) {
+			const tpbrt_param_t* const other = &params_list->params[i];
+				if (other->used == TPBRT_TRUE && other->type == param->type &&
+					tpbrt_string_equals(other->name, param->name) == TPBRT_TRUE) {
+					return TPBRT_TRUE;
+				}
+		}
+	return TPBRT_FALSE;
+}
+
+tpbrt_result_t tpbrt_params_list_check_used(const tpbrt_params_list_t* const params_list) {
+		for (tpbrt_size_t i = 0u; i < params_list->count; ++i) {
+			const tpbrt_param_t* const param = &params_list->params[i];
+				if (param->used == TPBRT_FALSE && tpbrt_params_list_is_repeated(params_list, param) == TPBRT_FALSE) {
+					return TPBRT_ERROR_UNUSED_PARAMETER;
+				}
+		}
+	return TPBRT_SUCCESS;
 }
 
 /**
@@ -1177,8 +1211,11 @@ enum {
  */
 static tpbrt_result_t tpbrt_params_list_find(const tpbrt_params_list_t* const params_list, const tpbrt_string_t param_name,
   const tpbrt_uint_t accepted_types, const tpbrt_param_t** const param) {
-	const tpbrt_result_t res = tpbrt_params_list_get_const(params_list, param_name, param);
+	tpbrt_param_t* found	 = TPBRT_NULL;
+	const tpbrt_result_t res = tpbrt_params_list_get(params_list, param_name, &found);
+	*param					 = found;
 		if (res != TPBRT_SUCCESS) { return res; }
+	found->used = TPBRT_TRUE;
 
 		if (((accepted_types >> (tpbrt_uint_t)(*param)->type) & 1u) == 0u) {
 			*param = TPBRT_NULL;

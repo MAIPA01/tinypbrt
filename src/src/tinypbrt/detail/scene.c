@@ -854,35 +854,39 @@ static tpbrt_result_t tpbrt_scene_directive_accelerator(const tpbrt_bool_t is_wo
 }
 
 /**
- * @brief Process world begin directive.
- * @param current_state Current state.
- * @param camera_create_info Camera create info.
- * @param transforms_list_builder Transforms list builder.
- * @param named_coord_systems Named coordinates systems map.
- * @param is_world_block TPBRT_TRUE if world begin directive was already processed else TPBRT_FALSE.
- * @param out_scene Output scene data.
- * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
+ * @brief Checks that all parameters were used, unless the load options ignore unknown ones.
+ * @param settings Load settings.
+ * @param params Parameters list.
+ * @return Result code (possible errors TPBRT_ERROR_UNUSED_PARAMETER).
  * @ingroup scene-private
  */
-static tpbrt_result_t tpbrt_scene_directive_world_begin(tpbrt_state_t* const current_state,
-  tpbrt_camera_create_info_t* const camera_create_info, tpbrt_transforms_list_builder_t* const transforms_list_builder,
-  tpbrt_coord_system_map_t* const named_coord_systems, tpbrt_bool_t* const is_world_block, tpbrt_scene_t* const out_scene) {
-		if (current_state == TPBRT_NULL || camera_create_info == TPBRT_NULL || transforms_list_builder == TPBRT_NULL ||
-			named_coord_systems == TPBRT_NULL || is_world_block == TPBRT_NULL || out_scene == TPBRT_NULL) {
-			return TPBRT_ERROR_INVALID_POINTER;
+static tpbrt_result_t tpbrt_scene_check_params(const tpbrt_load_settings_t* const settings,
+  const tpbrt_params_list_t* const params) {
+		if (tpbrt_load_settings_has(settings, TPBRT_LOAD_OPTION_FLAG_IGNORE_UNKNOWN_PARAMETERS) == TPBRT_TRUE) {
+			return TPBRT_SUCCESS;
 		}
+	return tpbrt_params_list_check_used(params);
+}
 
-		if (*is_world_block == TPBRT_TRUE) { return TPBRT_ERROR_WORLD_ALREADY_STARTED; }
+/**
+ * @brief Process world begin directive: creates the camera and resets the current transforms.
+ * @param loader Loader data.
+ * @return Result code (possible errors TPBRT_ERROR_WORLD_ALREADY_STARTED and the ones of the camera parameters).
+ * @ingroup scene-private
+ */
+static tpbrt_result_t tpbrt_scene_directive_world_begin(tpbrt_scene_loader_t* const loader) {
+		if (loader->is_world_block == TPBRT_TRUE) { return TPBRT_ERROR_WORLD_ALREADY_STARTED; }
 
-	const tpbrt_result_t res = tpbrt_scene_create_camera(camera_create_info, transforms_list_builder, out_scene);
+	tpbrt_result_t res = tpbrt_scene_create_camera(&loader->camera, &loader->transforms, loader->scene);
+		if (res == TPBRT_SUCCESS) { res = tpbrt_scene_check_params(loader->settings, &loader->camera.params); }
 		if (res != TPBRT_SUCCESS) { return res; }
 
 	static const tpbrt_string_t WORLD_STR = TPBRT_STRING_INIT("world");
-	*is_world_block						  = TPBRT_TRUE;
-	tpbrt_mat4_identity(&current_state->ctm.start);
-	tpbrt_mat4_identity(&current_state->ctm.end);
-	current_state->active_ctm = TPBRT_ACTIVE_CTM_ALL;
-	return tpbrt_coord_system_map_insert(named_coord_systems, WORLD_STR, &current_state->ctm);
+	loader->is_world_block				  = TPBRT_TRUE;
+	tpbrt_mat4_identity(&loader->state.ctm.start);
+	tpbrt_mat4_identity(&loader->state.ctm.end);
+	loader->state.active_ctm = TPBRT_ACTIVE_CTM_ALL;
+	return tpbrt_coord_system_map_insert(&loader->coord_systems, WORLD_STR, &loader->state.ctm);
 }
 
 /**
@@ -1693,13 +1697,13 @@ static tpbrt_bool_t tpbrt_scene_is_skipped(const tpbrt_load_settings_t* const se
 #pragma endregion
 
 /**
- * @brief Process directive.
+ * @brief Runs the function of a directive.
  * @param loader Loader data.
  * @param element Parsed element data.
  * @return Result code.
  * @ingroup scene-private
  */
-static tpbrt_result_t tpbrt_scene_process_directive(tpbrt_scene_loader_t* const loader, tpbrt_element_t* const element) {
+static tpbrt_result_t tpbrt_scene_run_directive(tpbrt_scene_loader_t* const loader, tpbrt_element_t* const element) {
 	const tpbrt_load_settings_t* const settings					   = loader->settings;
 	tpbrt_scene_t* const out_scene								   = loader->scene;
 	tpbrt_state_t* const current_state							   = &loader->state;
@@ -1712,8 +1716,6 @@ static tpbrt_result_t tpbrt_scene_process_directive(tpbrt_scene_loader_t* const 
 			const tpbrt_result_t res = tpbrt_scene_resolve_element_paths(element, settings->base_directory, &loader->buffers);
 				if (res != TPBRT_SUCCESS) { return res; }
 		}
-
-		if (tpbrt_scene_is_skipped(settings, element->type) == TPBRT_TRUE) { return TPBRT_SUCCESS; }
 
 	// skipped textures: references to named textures become invalid handles
 	tpbrt_textures_list_t* const textures =
@@ -1789,8 +1791,7 @@ static tpbrt_result_t tpbrt_scene_process_directive(tpbrt_scene_loader_t* const 
 			}
 
 			case TPBRT_DIRECTIVE_WORLD_BEGIN: {
-				return tpbrt_scene_directive_world_begin(current_state, &loader->camera, transforms_list_builder,
-				  named_coord_systems, &loader->is_world_block, out_scene);
+				return tpbrt_scene_directive_world_begin(loader);
 			}
 			case TPBRT_DIRECTIVE_TRANSFORM_BEGIN: {
 				return tpbrt_scene_directive_transform_begin(current_state, states);
@@ -1875,6 +1876,26 @@ static tpbrt_result_t tpbrt_scene_process_directive(tpbrt_scene_loader_t* const 
 				return TPBRT_ERROR_INVALID_DIRECTIVE;
 			}
 		}
+}
+
+/**
+ * @brief Process directive (if it is not skipped by the load options) and checks that it used all its parameters.
+ * @param loader Loader data.
+ * @param element Parsed element data.
+ * @return Result code.
+ * @ingroup scene-private
+ */
+static tpbrt_result_t tpbrt_scene_process_directive(tpbrt_scene_loader_t* const loader, tpbrt_element_t* const element) {
+		if (tpbrt_scene_is_skipped(loader->settings, element->type) == TPBRT_TRUE) { return TPBRT_SUCCESS; }
+
+	const tpbrt_result_t res				= tpbrt_scene_run_directive(loader, element);
+	const tpbrt_params_list_t* const params = tpbrt_scene_element_params(element);
+		// Attribute can have parameters of other types, the ones of the camera are read at WorldBegin
+		if (res != TPBRT_SUCCESS || params == TPBRT_NULL || element->type == TPBRT_DIRECTIVE_ATTRIBUTE ||
+			element->type == TPBRT_DIRECTIVE_CAMERA) {
+			return res;
+		}
+	return tpbrt_scene_check_params(loader->settings, params);
 }
 
 /**

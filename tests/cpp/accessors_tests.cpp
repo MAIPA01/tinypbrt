@@ -250,7 +250,7 @@ namespace {
 
 	/// @brief Scene with a float and a spectrum texture of the class.
 	std::string texture_scene(const std::string& name) {
-		const std::string texture = "\"" + name + "\"" + required_params(name);
+		const std::string texture = "\"" + name + "\"" + required_texture_params(name);
 		return "WorldBegin\nTexture \"f\" \"float\" " + texture + "\nTexture \"s\" \"spectrum\" " + texture + "\n";
 	}
 

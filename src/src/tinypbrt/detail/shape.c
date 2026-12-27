@@ -148,6 +148,12 @@ static tpbrt_result_t tpbrt_shape_read_bilinear_mesh(tpbrt_shape_bilinear_mesh_p
 		}
 		else if (res != TPBRT_SUCCESS) { return res; }
 
+	// read by pbrt-v4, without fields in the C API
+	static const tpbrt_string_t FACE_INDICES_STR	  = TPBRT_STRING_INIT("faceIndices");
+	static const tpbrt_string_t EMISSION_FILENAME_STR = TPBRT_STRING_INIT("emissionfilename");
+	tpbrt_params_list_mark_used(params, FACE_INDICES_STR);
+	tpbrt_params_list_mark_used(params, EMISSION_FILENAME_STR);
+
 	res = tpbrt_shape_check_indices(&bilinear_mesh->indices, 4u, bilinear_mesh->p.count);
 		if (res != TPBRT_SUCCESS) { return res; }
 
@@ -239,6 +245,7 @@ static tpbrt_result_t tpbrt_shape_read_curve(tpbrt_shape_curve_params_t* const c
 				if (res != TPBRT_SUCCESS) { return res; }
 				if (curve->n.count != segments + 1u) { return TPBRT_ERROR_INVALID_PARAM_VALUE; }
 		}
+		else { tpbrt_params_list_mark_used(params, N_STR); }
 
 	res = tpbrt_params_list_get_float(params, WIDTH_STR, WIDTH_DEFAULT, &curve->width);
 		if (res == TPBRT_SUCCESS) { res = tpbrt_params_list_get_opt_float(params, WIDTH0_STR, &curve->width0); }
@@ -378,6 +385,10 @@ static tpbrt_result_t tpbrt_shape_read_triangle_mesh(tpbrt_shape_triangle_mesh_p
 		}
 		else if (res != TPBRT_SUCCESS) { return res; }
 
+	// read by pbrt-v4, without a field in the C API
+	static const tpbrt_string_t FACE_INDICES_STR = TPBRT_STRING_INIT("faceIndices");
+	tpbrt_params_list_mark_used(params, FACE_INDICES_STR);
+
 	res = tpbrt_shape_check_indices(&triangle_mesh->indices, 3u, triangle_mesh->p.count);
 		if (res != TPBRT_SUCCESS) { return res; }
 
@@ -441,6 +452,10 @@ static tpbrt_result_t tpbrt_shape_read_loop_subdiv(tpbrt_shape_loop_subdiv_param
 	static const tpbrt_string_t P_STR		 = TPBRT_STRING_INIT("P");
 
 	static const tpbrt_uint_t LEVELS_DEFAULT = 3u;
+
+	// read by pbrt-v4 (and not used), without a field in the C API
+	static const tpbrt_string_t SCHEME_STR	 = TPBRT_STRING_INIT("scheme");
+	tpbrt_params_list_mark_used(params, SCHEME_STR);
 
 	tpbrt_result_t res = tpbrt_params_list_get_uint(params, LEVELS_STR, LEVELS_DEFAULT, &loop_subdiv->levels);
 		if (res != TPBRT_SUCCESS) { return res; }
