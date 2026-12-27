@@ -14,6 +14,8 @@
 
 #include <tinypbrt/detail/result.h>
 
+#include <tinypbrt/detail/cpp/assert.hpp>
+
 #include <concepts>
 #include <string>
 #include <type_traits>
@@ -200,8 +202,10 @@ namespace tpbrt {
 		variant_type _data;
 
 	public:
-		/// @brief Conversion constructor for error.
-		constexpr expected(const error_type res) noexcept : _data(std::in_place_type<error_type>, res) {} // NOLINT
+		/// @brief Conversion constructor for error (asserted: result::Success is not an error).
+		constexpr expected(const error_type res) noexcept : _data(std::in_place_type<error_type>, res) { // NOLINT
+			tpbrt_assert(res != error_type::Success, "result::Success is not an error");
+		}
 
 		/// @brief Conversion constructor for value.
 		constexpr expected(const value_type& val) : _data(std::in_place_type<value_type>, val) {} // NOLINT
