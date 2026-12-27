@@ -12,10 +12,13 @@
 
 #include <tinypbrt/detail/cpp/config.hpp>
 
+#include <tinypbrt/detail/extension.h>
 #include <tinypbrt/detail/fwd.h>
+#include <tinypbrt/detail/result.h>
 
 #include <cstddef>
 #include <cstdint>
+#include <type_traits>
 
 namespace tpbrt {
 #pragma region COMMON_DEFINES
@@ -533,7 +536,7 @@ namespace tpbrt {
 #pragma endregion
 
 #pragma region EXTENSION
-	enum class scene_extension_type : int_t;
+	enum class scene_extension_type : std::underlying_type_t<tpbrt_scene_extension_type_t>;
 	struct scene_extension;
 #pragma endregion
 
@@ -553,7 +556,7 @@ namespace tpbrt {
 #pragma endregion
 
 #pragma region RESULT
-	enum class result : uchar_t;
+	enum class result : std::underlying_type_t<tpbrt_result_t>;
 #pragma endregion
 } // namespace tpbrt
 #endif // _TINYPBRT_FWD_HPP_

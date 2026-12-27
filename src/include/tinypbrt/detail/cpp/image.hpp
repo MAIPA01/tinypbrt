@@ -55,9 +55,9 @@ namespace tpbrt {
 	[[nodiscard]] constexpr std::string_view to_string(const image_format format) noexcept {
 		using enum image_format;
 			switch (format) {
-			case U8:  return "u8";
-			case U16: return "u16";
-			case F32: return "f32";
+			case U8:  return "U8";
+			case U16: return "U16";
+			case F32: return "F32";
 			}
 		return "UNKNOWN";
 	}
@@ -92,11 +92,11 @@ namespace tpbrt {
 	[[nodiscard]] constexpr std::string_view to_string(const image_channels channels) noexcept {
 		using enum image_channels;
 			switch (channels) {
-			case None:		return "none";
-			case Gray:		return "gray";
-			case GrayAlpha: return "grayalpha";
-			case Rgb:		return "rgb";
-			case RgbAlpha:	return "rgbalpha";
+			case None:		return "None";
+			case Gray:		return "Gray";
+			case GrayAlpha: return "GrayAlpha";
+			case Rgb:		return "Rgb";
+			case RgbAlpha:	return "RgbAlpha";
 			}
 		return "UNKNOWN";
 	}

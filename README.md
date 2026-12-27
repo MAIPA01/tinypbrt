@@ -705,8 +705,9 @@ Things worth knowing:
 - **Comparison and hashes.** Views compare by value (`==` and `<=>` compare the contents, not the addresses). Handles and
   `tpbrt::string` have `std::hash` (e.g. `std::unordered_map<tpbrt::material_handle, my_material>`), the hash of strings
   is transparent; vectors and matrices have the hash of mstd after `to_vec()` and `to_mat()`.
-- **Names.** `tpbrt::to_string` gives the names used in scene files for the types of pbrt (`"trianglemesh"`); flags,
-  extensions and results have the same format (`"converttorhs"`, `"textureimages"`, `"outofmemory"`).
+- **Names.** `tpbrt::to_string` gives the names used in scene files for the enums of pbrt (`"trianglemesh"`); load option
+  flags, extensions, results and the formats and channels of images have the names of their C++ values (`"ConvertToRhs"`,
+  `"TextureImages"`, `"OutOfMemory"`, `"GrayAlpha"`).
 - **Load options.** `tpbrt::load_options` starts with the defaults (no `TPBRT_LOAD_OPTIONS_INIT`), converts from flags
   and is a structural type, so it can be a template argument checked at compile time or a function argument checked at
   run time; both forms keep the name of the function and the options are optional in both:

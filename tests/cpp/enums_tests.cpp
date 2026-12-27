@@ -28,8 +28,14 @@ extern "C" {
 namespace {
 	// a constant expression in every standard
 	static_assert(tpbrt::to_string(tpbrt::camera_type::Perspective) == "perspective");
-	static_assert(tpbrt::to_string(tpbrt::result::NotFound) == "notfound");
-	static_assert(tpbrt::to_string(tpbrt::load_option_flag::None) == "none");
+	static_assert(tpbrt::to_string(tpbrt::result::NotFound) == "NotFound");
+	static_assert(tpbrt::to_string(tpbrt::load_option_flag::None) == "None");
+
+	// codes and extensions of a newer library have the same value in C and in C++
+	static_assert(std::is_same_v<std::underlying_type_t<tpbrt::result>, std::underlying_type_t<tpbrt_result_t>>);
+	static_assert(
+	  std::is_same_v<std::underlying_type_t<tpbrt::scene_extension_type>, std::underlying_type_t<tpbrt_scene_extension_type_t>>
+	);
 
 	/// @brief True when the value has a name.
 	template<class Enum>
@@ -148,8 +154,8 @@ namespace {
 		constexpr int Digits = std::numeric_limits<value_type>::digits;
 		const auto flag		 = [](const int bit) -> value_type { return value_type { 1 } << static_cast<unsigned>(bit); };
 		const tpbrt::load_option_flags all(tpbrt::load_option_flag::All);
-		EXPECT_EQ(tpbrt::to_string(tpbrt::load_option_flag::None), "none");
-		EXPECT_EQ(tpbrt::to_string(tpbrt::load_option_flag::All), "all");
+		EXPECT_EQ(tpbrt::to_string(tpbrt::load_option_flag::None), "None");
+		EXPECT_EQ(tpbrt::to_string(tpbrt::load_option_flag::All), "All");
 		EXPECT_EQ(static_cast<value_type>(tpbrt::load_option_flag::All), static_cast<value_type>(TPBRT_LOAD_OPTION_FLAG_ALL));
 			for (int bit = 0; bit != Digits; ++bit) {
 				bool named = has_name<tpbrt::load_option_flag>(flag(bit));
@@ -174,13 +180,16 @@ namespace {
 	}
 
 	// the names of the enums which are not in scene files have the format of the ones which are ("trianglemesh")
-	TEST(cpp_enums, names_have_the_format_of_pbrt) {
+	TEST(cpp_enums, names_of_enums_without_names_in_scene_files_are_camel_case) {
 		const auto expect_format = []<class Enum>(const Enum value) {
 			const std::string_view name = tpbrt::to_string(value);
-			EXPECT_EQ(name.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789"), std::string_view::npos) << name;
+			ASSERT_FALSE(name.empty());
+			EXPECT_TRUE(name.front() >= 'A' && name.front() <= 'Z') << name;
+			EXPECT_EQ(name.find_first_of("_- "), std::string_view::npos) << name;
 		};
 			for (const auto value : mstd::enum_range<tpbrt::result>) { expect_format(value); }
 			for (const auto value : mstd::enum_range<tpbrt::scene_extension_type>) { expect_format(value); }
+			for (const auto value : mstd::enum_range<tpbrt::image_format>) { expect_format(value); }
 			for (const auto value : mstd::enum_range<tpbrt::image_channels>) { expect_format(value); }
 			for (tpbrt::uint_t bit = 0u; bit < std::numeric_limits<tpbrt::uint_t>::digits; ++bit) {
 				const auto flag = static_cast<tpbrt::load_option_flag>(1u << bit);
@@ -204,8 +213,8 @@ namespace {
 
 	TEST(cpp_enums, flags_to_string) {
 		const tpbrt::load_option_flags flags = tpbrt::load_option_flag::SkipLights | tpbrt::load_option_flag::SkipShapes;
-		EXPECT_EQ(mstd::to_string(flags), "skiplights | skipshapes");
-		EXPECT_EQ(mstd::to_string(tpbrt::load_option_flags {}), "none");
+		EXPECT_EQ(mstd::to_string(flags), "SkipLights | SkipShapes");
+		EXPECT_EQ(mstd::to_string(tpbrt::load_option_flags {}), "None");
 	}
 
 	/// @brief Every value of the C++ enum, written by to_string(), is read by the parser of the C library.

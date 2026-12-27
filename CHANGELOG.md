@@ -17,14 +17,16 @@ the major version was increased.
 - Enums of the C++ wrapper: `MaxNum` is the highest value and `MinNum` the lowest one (they have no name of their own,
   `to_string(MaxNum)` gives the name of the highest value, not `"maxnum"`). Use `mstd::enum_range<E>` and
   `mstd::enum_size<E>()` for loops.
-- `tpbrt::to_string(tpbrt::result)` gives the name of the value (`constexpr std::string_view`, e.g. `"notfound"`) like for
+- `tpbrt::to_string(tpbrt::result)` gives the name of the value (`constexpr std::string_view`, e.g. `"NotFound"`) like for
   every other enum; the message is `tpbrt::get_result_message(tpbrt::result)`.
-- `tpbrt::to_string` of `load_option_flag`, `scene_extension_type` and `image_channels` has the format of the types of
-  pbrt: lowercase without separators (e.g. `"converttorhs"`, `"textureimages"`, `"grayalpha"`).
+- `tpbrt::to_string` of `load_option_flag`, `scene_extension_type`, `image_format` and `image_channels` gives the name of
+  the C++ value (e.g. `"ConvertToRhs"`, `"TextureImages"`, `"U8"`, `"GrayAlpha"`), before it was `"convert_to_rhs"`. The
+  enums of pbrt-v4 keep the names used in scene files (e.g. `"trianglemesh"`).
 - An exception of a standard allocator is thrown again by the load functions, `tpbrt::allocator::allocate()` and
   `reallocate()` (they are not `noexcept` anymore), before it was `tpbrt::result::OutOfMemory`; now this code is only the
   error `TPBRT_ERROR_OUT_OF_MEMORY` of the C library.
-- The underlying type of `tpbrt::scene_extension_type` is `tpbrt::int_t` like in C (was `tpbrt::uint_t`).
+- `tpbrt::result` and `tpbrt::scene_extension_type` have the underlying type of their C enums (were `tpbrt::uchar_t` and
+  `tpbrt::uint_t`), so a code of a newer library is not cut to 8 bits.
 - The macros `TPBRT_CPLUSPLUS`, `TPBRT_HAS_CXX23` and `TPBRT_HAS_IF_CONSTEVAL` of `tinypbrt/detail/cpp/config.hpp` are
   internal: `_TPBRT_CPLUSPLUS`, `_TPBRT_HAS_CXX20`, `_TPBRT_HAS_CXX23` and `_TPBRT_HAS_CXX26` (`TPBRT_HAS_IF_CONSTEVAL` is
   removed).
@@ -121,6 +123,8 @@ the major version was increased.
   now the load function throws it again.
 - `tpbrt::allocator` of a standard allocator refuses sizes too large for its blocks, before a size close to the largest
   `size_t` was rounded up to 0 and a block of 16 bytes was returned.
+- Running out of memory while `AttributeBegin`, `ObjectBegin` or `Import` copied the graphics state was ignored: the scene
+  could load without the values of `Attribute`, now it is `TPBRT_ERROR_OUT_OF_MEMORY`.
 - A moved-from `tpbrt::scene` is empty, before it was a view of the data of the new owner.
 
 ## 2.1.0

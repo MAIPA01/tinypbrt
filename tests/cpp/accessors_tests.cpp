@@ -334,8 +334,8 @@ TEST(cpp_accessors, every_medium) {
 }
 
 TEST(cpp_accessors, every_load_option_flag) {
-	EXPECT_EQ(tpbrt::to_string(tpbrt::load_option_flag::None), "none");
-	EXPECT_EQ(tpbrt::to_string(tpbrt::load_option_flag::All), "all");
+	EXPECT_EQ(tpbrt::to_string(tpbrt::load_option_flag::None), "None");
+	EXPECT_EQ(tpbrt::to_string(tpbrt::load_option_flag::All), "All");
 		for (tpbrt::uint_t bit = 0; bit < sizeof(tpbrt::load_option_flags_t) * CHAR_BIT; ++bit) {
 			const auto flag = static_cast<tpbrt::load_option_flag>(tpbrt::load_option_flags_t { 1 } << bit);
 			EXPECT_FALSE(tpbrt::to_string(flag).empty()) << bit;

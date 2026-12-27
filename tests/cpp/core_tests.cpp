@@ -194,7 +194,7 @@ TEST(cpp_error, messages) {
 			EXPECT_NE(tpbrt::get_result_message(code), "Unknown result") << tpbrt::to_string(code);
 		}
 	// the name of the value (like every enum of the wrapper), not the message
-	static_assert(tpbrt::to_string(tpbrt::result::ParamTypeMismatch) == "paramtypemismatch");
+	static_assert(tpbrt::to_string(tpbrt::result::ParamTypeMismatch) == "ParamTypeMismatch");
 	// C and C++ error codes are the same values
 	EXPECT_EQ(static_cast<tpbrt::int_t>(tpbrt::result::InvalidScatteringBuiltin), TPBRT_ERROR_INVALID_SCATTERING_BUILTIN);
 	EXPECT_EQ(static_cast<tpbrt::int_t>(tpbrt::result::MaxNum), TPBRT_RESULT_MAX_NUM);

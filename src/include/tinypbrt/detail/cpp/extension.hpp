@@ -32,7 +32,7 @@ namespace tpbrt {
 	 */
 	// 32 bits like tpbrt_scene_extension_type_t: the chain can have types of a newer library
 	// NOLINTNEXTLINE(performance-enum-size)
-	enum class scene_extension_type : int_t {
+	enum class scene_extension_type : std::underlying_type_t<tpbrt_scene_extension_type_t> {
 		/// @copybrief TPBRT_SCENE_EXTENSION_TYPE_NONE
 		None		  = TPBRT_SCENE_EXTENSION_TYPE_NONE,
 		/// @copybrief TPBRT_SCENE_EXTENSION_TYPE_IMAGES
@@ -58,9 +58,9 @@ namespace tpbrt {
 	[[nodiscard]] constexpr std::string_view to_string(const scene_extension_type type) noexcept {
 		using enum scene_extension_type;
 			switch (type) {
-			case None:			return "none";
-			case Images:		return "images";
-			case TextureImages: return "textureimages";
+			case None:			return "None";
+			case Images:		return "Images";
+			case TextureImages: return "TextureImages";
 			case MinEnum:
 			case MaxEnum:		break;
 			}
