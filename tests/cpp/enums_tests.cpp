@@ -28,7 +28,7 @@ extern "C" {
 namespace {
 	// a constant expression in every standard
 	static_assert(tpbrt::to_string(tpbrt::camera_type::Perspective) == "perspective");
-	static_assert(tpbrt::to_string(tpbrt::result::NotFound) == "NotFound");
+	static_assert(tpbrt::to_string(tpbrt::result::NotFound) == "notfound");
 	static_assert(tpbrt::to_string(tpbrt::load_option_flag::None) == "none");
 
 	/// @brief True when the value has a name.
@@ -173,9 +173,38 @@ namespace {
 		EXPECT_EQ(tpbrt::to_string(static_cast<tpbrt::shape_curve_degree>(0)), "UNKNOWN");
 	}
 
+	// the names of the enums which are not in scene files have the format of the ones which are ("trianglemesh")
+	TEST(cpp_enums, names_have_the_format_of_pbrt) {
+		const auto expect_format = []<class Enum>(const Enum value) {
+			const std::string_view name = tpbrt::to_string(value);
+			EXPECT_EQ(name.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789"), std::string_view::npos) << name;
+		};
+			for (const auto value : mstd::enum_range<tpbrt::result>) { expect_format(value); }
+			for (const auto value : mstd::enum_range<tpbrt::scene_extension_type>) { expect_format(value); }
+			for (const auto value : mstd::enum_range<tpbrt::image_channels>) { expect_format(value); }
+			for (tpbrt::uint_t bit = 0u; bit < std::numeric_limits<tpbrt::uint_t>::digits; ++bit) {
+				const auto flag = static_cast<tpbrt::load_option_flag>(1u << bit);
+					if (tpbrt::to_string(flag) != "UNKNOWN") { expect_format(flag); }
+			}
+	}
+
+	TEST(cpp_enums, extension_types_of_a_newer_library) {
+		using enum tpbrt::scene_extension_type;
+		EXPECT_EQ(static_cast<std::int64_t>(MinEnum), std::numeric_limits<std::int32_t>::min());
+		EXPECT_EQ(static_cast<std::int64_t>(MaxEnum), std::numeric_limits<std::int32_t>::max());
+		EXPECT_EQ(tpbrt::to_string(MinEnum), "UNKNOWN");
+		EXPECT_EQ(tpbrt::to_string(MaxEnum), "UNKNOWN");
+			for (const auto type : { -1, 3, 1 << 20 }) {
+				tpbrt_scene_extension_t header {};
+				header.type = static_cast<tpbrt_scene_extension_type_t>(type);
+				EXPECT_EQ(static_cast<int>(tpbrt::scene_extension(header).type()), type);
+				EXPECT_EQ(tpbrt::to_string(tpbrt::scene_extension(header).type()), "UNKNOWN");
+			}
+	}
+
 	TEST(cpp_enums, flags_to_string) {
 		const tpbrt::load_option_flags flags = tpbrt::load_option_flag::SkipLights | tpbrt::load_option_flag::SkipShapes;
-		EXPECT_EQ(mstd::to_string(flags), "skip_lights | skip_shapes");
+		EXPECT_EQ(mstd::to_string(flags), "skiplights | skipshapes");
 		EXPECT_EQ(mstd::to_string(tpbrt::load_option_flags {}), "none");
 	}
 

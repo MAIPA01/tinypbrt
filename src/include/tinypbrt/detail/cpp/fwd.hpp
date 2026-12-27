@@ -533,7 +533,7 @@ namespace tpbrt {
 #pragma endregion
 
 #pragma region EXTENSION
-	enum class scene_extension_type : uint_t;
+	enum class scene_extension_type : int_t;
 	struct scene_extension;
 #pragma endregion
 

@@ -151,7 +151,7 @@ TEST(cpp_load_options, flags) {
 	EXPECT_EQ(options.native.flags,
 	  TPBRT_LOAD_OPTION_FLAG_SKIP_LIGHTS | TPBRT_LOAD_OPTION_FLAG_SKIP_SHAPES | TPBRT_LOAD_OPTION_FLAG_CONVERT_SPECTRA_TO_RGB);
 	EXPECT_EQ(tpbrt::supported_load_option_flags().value(), tpbrt_supported_load_option_flags());
-	EXPECT_EQ(tpbrt::to_string(tpbrt::load_option_flag::ConvertToRhs), "convert_to_rhs");
+	EXPECT_EQ(tpbrt::to_string(tpbrt::load_option_flag::ConvertToRhs), "converttorhs");
 }
 
 TEST(cpp_load_options, validate_like_the_c_library) {

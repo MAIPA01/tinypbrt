@@ -94,9 +94,9 @@ namespace tpbrt {
 			switch (channels) {
 			case None:		return "none";
 			case Gray:		return "gray";
-			case GrayAlpha: return "gray_alpha";
+			case GrayAlpha: return "grayalpha";
 			case Rgb:		return "rgb";
-			case RgbAlpha:	return "rgb_alpha";
+			case RgbAlpha:	return "rgbalpha";
 			}
 		return "UNKNOWN";
 	}

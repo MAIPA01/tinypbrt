@@ -38,6 +38,9 @@ extern "C" {
 		TPBRT_SCENE_EXTENSION_TYPE_MIN_NUM		  = TPBRT_SCENE_EXTENSION_TYPE_NONE,
 		/// @brief Highest value.
 		TPBRT_SCENE_EXTENSION_TYPE_MAX_NUM		  = TPBRT_SCENE_EXTENSION_TYPE_TEXTURE_IMAGES,
+		/// @brief Keeps the enumeration a signed 32-bit integer: every int value is a value of the enumeration in C++ too
+		/// (a newer library can add extensions).
+		TPBRT_SCENE_EXTENSION_TYPE_MIN_ENUM		  = -0x7FFFFFFF - 1,
 		/// @brief Keeps the enumeration 32 bits wide.
 		TPBRT_SCENE_EXTENSION_TYPE_MAX_ENUM		  = 0x7FFFFFFF,
 	} tpbrt_scene_extension_type_t;
