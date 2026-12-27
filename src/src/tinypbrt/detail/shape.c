@@ -80,6 +80,41 @@ tpbrt_result_t tpbrt_shape_curve_type_from_string(const tpbrt_string_t type_str,
 }
 
 /**
+ * @brief Checks the indices of a mesh like pbrt-v4: the ones after the last whole face are discarded.
+ * @param indices Indices of the mesh.
+ * @param face_size Number of indices of a face.
+ * @param vertices_count Number of vertices.
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_PARAM_VALUE without a whole face, TPBRT_ERROR_INDEX_OUT_OF_RANGE).
+ * @ingroup shape-private
+ */
+static tpbrt_result_t tpbrt_shape_check_indices(tpbrt_uint_array_t* const indices, const tpbrt_size_t face_size,
+  const tpbrt_size_t vertices_count) {
+	indices->count -= indices->count % face_size;
+		if (indices->count == 0u) { return TPBRT_ERROR_INVALID_PARAM_VALUE; }
+
+		for (tpbrt_size_t i = 0u; i < indices->count; ++i) {
+				if (indices->data[i] >= vertices_count) { return TPBRT_ERROR_INDEX_OUT_OF_RANGE; }
+		}
+	return TPBRT_SUCCESS;
+}
+
+/**
+ * @brief Discards the values of the vertices of a mesh when there is not one for every vertex, like pbrt-v4.
+ * @ingroup shape-private
+ */
+static void tpbrt_shape_check_vertex_vec3s(tpbrt_vec3_array_t* const values, const tpbrt_size_t vertices_count) {
+		if (values->count != vertices_count) { tpbrt_vec3_array_free(values); }
+}
+
+/**
+ * @brief Discards the texture coordinates of a mesh when there is not one for every vertex, like pbrt-v4.
+ * @ingroup shape-private
+ */
+static void tpbrt_shape_check_vertex_vec2s(tpbrt_vec2_array_t* const values, const tpbrt_size_t vertices_count) {
+		if (values->count != vertices_count) { tpbrt_vec2_array_free(values); }
+}
+
+/**
  * @brief Reads bilinear mesh parameters.
  * @param bilinear_mesh Bilinear mesh data.
  * @param params Parameters list.
@@ -113,16 +148,16 @@ static tpbrt_result_t tpbrt_shape_read_bilinear_mesh(tpbrt_shape_bilinear_mesh_p
 		}
 		else if (res != TPBRT_SUCCESS) { return res; }
 
-		if (bilinear_mesh->indices.count % 4u != 0u) { return TPBRT_ERROR_MISSING_REQUIRED_PARAMETER; }
-		for (tpbrt_size_t i = 0; i < bilinear_mesh->indices.count; ++i) {
-				if (bilinear_mesh->indices.data[i] >= bilinear_mesh->p.count) { return TPBRT_ERROR_INDEX_OUT_OF_RANGE; }
-		}
+	res = tpbrt_shape_check_indices(&bilinear_mesh->indices, 4u, bilinear_mesh->p.count);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 	res = tpbrt_params_list_get_normals(params, N_STR, &bilinear_mesh->n);
 		if (res != TPBRT_SUCCESS && res != TPBRT_ERROR_NOT_FOUND) { return res; }
+	tpbrt_shape_check_vertex_vec3s(&bilinear_mesh->n, bilinear_mesh->p.count);
 
 	res = tpbrt_params_list_get_point2s(params, UV_STR, &bilinear_mesh->uv);
 		if (res != TPBRT_SUCCESS && res != TPBRT_ERROR_NOT_FOUND) { return res; }
+	tpbrt_shape_check_vertex_vec2s(&bilinear_mesh->uv, bilinear_mesh->p.count);
 
 	return TPBRT_SUCCESS;
 }
@@ -343,19 +378,20 @@ static tpbrt_result_t tpbrt_shape_read_triangle_mesh(tpbrt_shape_triangle_mesh_p
 		}
 		else if (res != TPBRT_SUCCESS) { return res; }
 
-		if (triangle_mesh->indices.count % 3u != 0u) { return TPBRT_ERROR_MISSING_REQUIRED_PARAMETER; }
-		for (tpbrt_size_t i = 0u; i < triangle_mesh->indices.count; ++i) {
-				if (triangle_mesh->indices.data[i] >= triangle_mesh->p.count) { return TPBRT_ERROR_INDEX_OUT_OF_RANGE; }
-		}
+	res = tpbrt_shape_check_indices(&triangle_mesh->indices, 3u, triangle_mesh->p.count);
+		if (res != TPBRT_SUCCESS) { return res; }
 
 	res = tpbrt_params_list_get_normals(params, N_STR, &triangle_mesh->n);
 		if (res != TPBRT_SUCCESS && res != TPBRT_ERROR_NOT_FOUND) { return res; }
+	tpbrt_shape_check_vertex_vec3s(&triangle_mesh->n, triangle_mesh->p.count);
 
 	res = tpbrt_params_list_get_vec3s(params, S_STR, &triangle_mesh->s);
 		if (res != TPBRT_SUCCESS && res != TPBRT_ERROR_NOT_FOUND) { return res; }
+	tpbrt_shape_check_vertex_vec3s(&triangle_mesh->s, triangle_mesh->p.count);
 
 	res = tpbrt_params_list_get_point2s(params, UV_STR, &triangle_mesh->uv);
 		if (res != TPBRT_SUCCESS && res != TPBRT_ERROR_NOT_FOUND) { return res; }
+	tpbrt_shape_check_vertex_vec2s(&triangle_mesh->uv, triangle_mesh->p.count);
 
 	return TPBRT_SUCCESS;
 }
