@@ -277,6 +277,13 @@ TEST(pbrt_v4, unused_parameters) {
 	);
 }
 
+TEST(pbrt_v4, spaces_in_a_parameter_declaration) {
+	const test_scene s("WorldBegin\nShape \"sphere\" \" float radius\" 2 \"\tfloat\t zmin \" -1\n");
+	ASSERT_TRUE(s.ok()) << s.error();
+	EXPECT_FLOAT_EQ(s->shapes.shapes[0].as.sphere.radius, 2.0f);
+	EXPECT_FLOAT_EQ(s->shapes.shapes[0].as.sphere.z_min, -1.0f);
+}
+
 /// @brief A directive of pbrt-v4 and the parameters pbrt-v4 reads for it.
 struct known_params {
 	const tpbrt_char_t* directive;
