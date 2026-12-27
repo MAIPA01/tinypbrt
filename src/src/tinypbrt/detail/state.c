@@ -66,16 +66,18 @@ tpbrt_result_t tpbrt_state_clone(tpbrt_state_t* const dest, const tpbrt_state_t*
 
 	*dest = *src;
 	tpbrt_params_list_init(&dest->shape_params);
-	tpbrt_params_list_extend(&dest->shape_params, &src->shape_params);
 	tpbrt_params_list_init(&dest->light_params);
-	tpbrt_params_list_extend(&dest->light_params, &src->light_params);
 	tpbrt_params_list_init(&dest->material_params);
-	tpbrt_params_list_extend(&dest->material_params, &src->material_params);
 	tpbrt_params_list_init(&dest->medium_params);
-	tpbrt_params_list_extend(&dest->medium_params, &src->medium_params);
 	tpbrt_params_list_init(&dest->texture_params);
-	tpbrt_params_list_extend(&dest->texture_params, &src->texture_params);
-	return TPBRT_SUCCESS;
+
+	tpbrt_result_t res = tpbrt_params_list_extend(&dest->shape_params, &src->shape_params);
+		if (res == TPBRT_SUCCESS) { res = tpbrt_params_list_extend(&dest->light_params, &src->light_params); }
+		if (res == TPBRT_SUCCESS) { res = tpbrt_params_list_extend(&dest->material_params, &src->material_params); }
+		if (res == TPBRT_SUCCESS) { res = tpbrt_params_list_extend(&dest->medium_params, &src->medium_params); }
+		if (res == TPBRT_SUCCESS) { res = tpbrt_params_list_extend(&dest->texture_params, &src->texture_params); }
+		if (res != TPBRT_SUCCESS) { tpbrt_state_free(dest); }
+	return res;
 }
 
 void tpbrt_state_free(tpbrt_state_t* const state) {

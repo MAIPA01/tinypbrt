@@ -106,7 +106,7 @@ extern "C" {
 	 * @brief Clones state data.
 	 * @param dest Destination state data.
 	 * @param src Source state data.
-	 * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
+	 * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_OUT_OF_MEMORY: dest has nothing to free then).
 	 * @ingroup state-private
 	 */
 	tpbrt_result_t tpbrt_state_clone(tpbrt_state_t* dest, const tpbrt_state_t* src);
