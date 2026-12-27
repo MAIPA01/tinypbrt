@@ -45,10 +45,10 @@ extern "C" {
 	tpbrt_result_t tpbrt_shape_curve_type_from_string(tpbrt_string_t type_str, tpbrt_shape_curve_type_t* type);
 
 	/**
-	 * @brief Initializes shape.
+	 * @brief Initializes shape. Handles of named textures (alpha, displacement) are invalid: the scene finds the textures,
+	 * because they can be defined after the shape.
 	 * @param type_str Shape type string.
 	 * @param params Parameters list.
-	 * @param textures Textures list.
 	 * @param transform Animated transform.
 	 * @param material_handle Handle to material.
 	 * @param area_light_handle Handle to area light.
@@ -60,9 +60,9 @@ extern "C" {
 	 * @ingroup shape-private
 	 */
 	tpbrt_result_t tpbrt_shape_init(tpbrt_string_t type_str, const tpbrt_params_list_t* params,
-	  const tpbrt_textures_list_t* textures, tpbrt_transform_animated_t transform, tpbrt_material_handle_t material_handle,
-	  tpbrt_area_light_handle_t area_light_handle, tpbrt_media_handle_t interior_media_handle,
-	  tpbrt_media_handle_t exterior_media_handle, tpbrt_bool_t reverse_orientation, tpbrt_shape_t* shape);
+	  tpbrt_transform_animated_t transform, tpbrt_material_handle_t material_handle, tpbrt_area_light_handle_t area_light_handle,
+	  tpbrt_media_handle_t interior_media_handle, tpbrt_media_handle_t exterior_media_handle, tpbrt_bool_t reverse_orientation,
+	  tpbrt_shape_t* shape);
 	/**
 	 * @brief Frees all shape resources.
 	 * @param shape Shape data containing resources to free.

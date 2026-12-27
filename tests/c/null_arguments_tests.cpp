@@ -555,10 +555,8 @@ TEST(null_arguments, shape) {
 	}
 	{
 		const tpbrt_params_list_t params_value {};
-		const tpbrt_textures_list_t textures_value {};
-		EXPECT_EQ(tpbrt_shape_init(tpbrt_string_t {}, &params_value, &textures_value, tpbrt_transform_animated_t {},
-					tpbrt_material_handle_t {}, tpbrt_area_light_handle_t {}, tpbrt_media_handle_t {}, tpbrt_media_handle_t {},
-					tpbrt_bool_t {}, nullptr),
+		EXPECT_EQ(tpbrt_shape_init(tpbrt_string_t {}, &params_value, tpbrt_transform_animated_t {}, tpbrt_material_handle_t {},
+					tpbrt_area_light_handle_t {}, tpbrt_media_handle_t {}, tpbrt_media_handle_t {}, tpbrt_bool_t {}, nullptr),
 		  TPBRT_ERROR_INVALID_POINTER);
 	}
 	{

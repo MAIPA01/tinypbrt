@@ -1022,47 +1022,93 @@ static tpbrt_result_t tpbrt_scene_directive_reverse_orientation(tpbrt_state_t* c
 }
 
 /**
- * @brief Process shape directive.
- * @param current_state Current state.
- * @param is_world_block TPBRT_TRUE if world begin directive was already processed else TPBRT_FALSE.
- * @param transforms_list_builder Transforms list builder.
- * @param element Parsed element data.
- * @param textures Textures list (TPBRT_NULL when textures are skipped).
- * @param settings Load settings (shape conversions).
- * @param out_scene Output scene data.
- * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
+ * @brief Finds the float texture of a shape, a texture that is not defined yet gets a pending name.
+ * @param loader Loader data.
+ * @param params Parameters of the shape.
+ * @param param_name Name of the parameter with the texture.
+ * @param handle Handle of the parameter: changed only when the value is the name of a texture.
+ * @return Result code (possible errors TPBRT_ERROR_OUT_OF_MEMORY).
  * @ingroup scene-private
  */
-static tpbrt_result_t tpbrt_scene_directive_shape(const tpbrt_state_t* const current_state, const tpbrt_bool_t is_world_block,
-  tpbrt_transforms_list_builder_t* const transforms_list_builder, tpbrt_element_t* const element,
-  const tpbrt_textures_list_t* const textures, const tpbrt_load_settings_t* const settings, tpbrt_scene_t* const out_scene) {
-		if (current_state == TPBRT_NULL || transforms_list_builder == TPBRT_NULL || element == TPBRT_NULL ||
-			settings == TPBRT_NULL || out_scene == TPBRT_NULL) {
-			return TPBRT_ERROR_INVALID_POINTER;
+static tpbrt_result_t tpbrt_scene_find_shape_texture(tpbrt_scene_loader_t* const loader, const tpbrt_params_list_t* const params,
+  const tpbrt_string_t param_name, tpbrt_texture_handle_t* const handle) {
+	const tpbrt_param_t* param;
+		// references to skipped textures stay invalid
+		if (handle->value_type != TPBRT_TEXTURE_HANDLE_VALUE_TYPE_TEXTURE_IDX ||
+			tpbrt_load_settings_has(loader->settings, TPBRT_LOAD_OPTION_FLAG_SKIP_TEXTURES) == TPBRT_TRUE ||
+			tpbrt_params_list_get_const(params, param_name, &param) != TPBRT_SUCCESS) {
+			return TPBRT_SUCCESS;
 		}
 
-		if (is_world_block == TPBRT_FALSE) { return TPBRT_ERROR_UNEXPECTED_TOKEN; }
+	tpbrt_string_t name;
+	tpbrt_result_t res = tpbrt_param_as_string(param, &name);
+		if (res != TPBRT_SUCCESS) { return res; }
 
-	tpbrt_result_t res = tpbrt_params_list_extend_missing(&element->as.generic_with_params.params, &current_state->shape_params);
+		if (tpbrt_textures_list_get_handle_with_type(&loader->scene->textures, name, TPBRT_TEXTURE_TYPE_FLOAT, handle) ==
+			TPBRT_SUCCESS) {
+			tpbrt_string_free(&name);
+			return TPBRT_SUCCESS;
+		}
+
+	res = tpbrt_scene_keep_buffer(&loader->buffers, name);
+		if (res != TPBRT_SUCCESS) {
+			tpbrt_string_free(&name);
+			return res;
+		}
+	return tpbrt_scene_add_pending_name(&loader->pending, name, &handle->as.texture_idx);
+}
+
+/**
+ * @brief Finds the textures of a shape made by tpbrt_shape_init().
+ * @param loader Loader data.
+ * @param params Parameters of the shape.
+ * @param shape Shape.
+ * @return Result code (possible errors TPBRT_ERROR_OUT_OF_MEMORY).
+ * @ingroup scene-private
+ */
+static tpbrt_result_t tpbrt_scene_find_shape_textures(tpbrt_scene_loader_t* const loader, const tpbrt_params_list_t* const params,
+  tpbrt_shape_t* const shape) {
+	static const tpbrt_string_t ALPHA_STR		 = TPBRT_STRING_INIT("alpha");
+	static const tpbrt_string_t DISPLACEMENT_STR = TPBRT_STRING_INIT("displacement");
+
+	const tpbrt_result_t res					 = tpbrt_scene_find_shape_texture(loader, params, ALPHA_STR, &shape->alpha);
+		if (res != TPBRT_SUCCESS || shape->type != TPBRT_SHAPE_TYPE_PLY_MESH) { return res; }
+	return tpbrt_scene_find_shape_texture(loader, params, DISPLACEMENT_STR, &shape->as.ply_mesh.displacement);
+}
+
+/**
+ * @brief Process shape directive.
+ * @param loader Loader data.
+ * @param element Parsed element data.
+ * @return Result code.
+ * @ingroup scene-private
+ */
+static tpbrt_result_t tpbrt_scene_directive_shape(tpbrt_scene_loader_t* const loader, tpbrt_element_t* const element) {
+		if (loader->is_world_block == TPBRT_FALSE) { return TPBRT_ERROR_UNEXPECTED_TOKEN; }
+
+	const tpbrt_state_t* const current_state = &loader->state;
+	tpbrt_params_list_t* const params		 = &element->as.generic_with_params.params;
+	tpbrt_result_t res						 = tpbrt_params_list_extend_missing(params, &current_state->shape_params);
 		if (res != TPBRT_SUCCESS) { return res; }
 
 	tpbrt_transform_animated_t transform;
-	res = tpbrt_transforms_list_builder_append_animated(transforms_list_builder, &current_state->ctm, &transform);
+	res = tpbrt_transforms_list_builder_append_animated(&loader->transforms, &current_state->ctm, &transform);
 		if (res != TPBRT_SUCCESS) { return res; }
 
 	// pbrt-v4 has no area lights in objects
 	const tpbrt_area_light_handle_t area_light =
 	  current_state->active_object != TPBRT_NULL ? TPBRT_AREA_LIGHT_HANDLE_INVALID : current_state->current_area_light;
 	tpbrt_shape_t shape;
-	res = tpbrt_shape_init(element->as.generic_with_params.type_name, &element->as.generic_with_params.params, textures,
-	  transform, current_state->material_handle, area_light, current_state->current_inside_medium,
-	  current_state->current_outside_medium, current_state->reverse_orientation, &shape);
+	res =
+	  tpbrt_shape_init(element->as.generic_with_params.type_name, params, transform, current_state->material_handle, area_light,
+		current_state->current_inside_medium, current_state->current_outside_medium, current_state->reverse_orientation, &shape);
 		if (res != TPBRT_SUCCESS) { return res; }
 
-	res = tpbrt_shape_apply_load_settings(&shape, settings);
+	res = tpbrt_scene_find_shape_textures(loader, params, &shape);
+		if (res == TPBRT_SUCCESS) { res = tpbrt_shape_apply_load_settings(&shape, loader->settings); }
 		if (res == TPBRT_SUCCESS) {
 			res = current_state->active_object != TPBRT_NULL ? tpbrt_object_add_shape(current_state->active_object, &shape) :
-															   tpbrt_shapes_list_append(&out_scene->shapes, &shape);
+															   tpbrt_shapes_list_append(&loader->scene->shapes, &shape);
 		}
 		// the list takes ownership only on success
 		if (res != TPBRT_SUCCESS) { tpbrt_shape_free(&shape); }
@@ -1770,10 +1816,6 @@ static tpbrt_result_t tpbrt_scene_run_directive(tpbrt_scene_loader_t* const load
 				if (res != TPBRT_SUCCESS) { return res; }
 		}
 
-	// skipped textures: references to named textures become invalid handles
-	tpbrt_textures_list_t* const textures =
-	  tpbrt_load_settings_has(settings, TPBRT_LOAD_OPTION_FLAG_SKIP_TEXTURES) == TPBRT_TRUE ? TPBRT_NULL : &out_scene->textures;
-
 		switch (element->type) {
 			case TPBRT_DIRECTIVE_IDENTITY: {
 				return tpbrt_scene_directive_identity(current_state);
@@ -1867,8 +1909,7 @@ static tpbrt_result_t tpbrt_scene_run_directive(tpbrt_scene_loader_t* const load
 			}
 
 			case TPBRT_DIRECTIVE_SHAPE: {
-				return tpbrt_scene_directive_shape(current_state, is_world_block, transforms_list_builder, element, textures,
-				  settings, out_scene);
+				return tpbrt_scene_directive_shape(loader, element);
 			}
 			case TPBRT_DIRECTIVE_OBJECT_BEGIN: {
 				return tpbrt_scene_directive_object_begin(current_state, is_world_block, element, states);
@@ -1960,8 +2001,23 @@ static tpbrt_result_t tpbrt_scene_resolve_medium(const tpbrt_scene_loader_t* con
 }
 
 /**
- * @brief Resolves the pending names of shapes: their materials and media.
- * @return Result code (possible errors TPBRT_ERROR_NOT_FOUND).
+ * @brief Resolves a handle of a float texture with a pending name.
+ * @return Result code (possible errors TPBRT_ERROR_NOT_FOUND, TPBRT_ERROR_WRONG_TEXTURE_TYPE).
+ * @ingroup scene-private
+ */
+static tpbrt_result_t tpbrt_scene_resolve_texture(const tpbrt_scene_loader_t* const loader,
+  tpbrt_texture_handle_t* const handle) {
+		if (handle->value_type != TPBRT_TEXTURE_HANDLE_VALUE_TYPE_TEXTURE_IDX) { return TPBRT_SUCCESS; }
+
+	const tpbrt_string_t* const name = tpbrt_scene_pending_name(&loader->pending, handle->as.texture_idx);
+	return name == TPBRT_NULL ?
+			 TPBRT_SUCCESS :
+			 tpbrt_textures_list_get_handle_with_type(&loader->scene->textures, *name, TPBRT_TEXTURE_TYPE_FLOAT, handle);
+}
+
+/**
+ * @brief Resolves the pending names of shapes: their materials, media and textures.
+ * @return Result code (possible errors TPBRT_ERROR_NOT_FOUND, TPBRT_ERROR_WRONG_TEXTURE_TYPE).
  * @ingroup scene-private
  */
 static tpbrt_result_t tpbrt_scene_resolve_shapes(const tpbrt_scene_loader_t* const loader,
@@ -1975,6 +2031,10 @@ static tpbrt_result_t tpbrt_scene_resolve_shapes(const tpbrt_scene_loader_t* con
 								   tpbrt_materials_list_get_handle(&loader->scene->materials, *material, &shape->material);
 				if (res == TPBRT_SUCCESS) { res = tpbrt_scene_resolve_medium(loader, &shape->interior_media_handle); }
 				if (res == TPBRT_SUCCESS) { res = tpbrt_scene_resolve_medium(loader, &shape->exterior_media_handle); }
+				if (res == TPBRT_SUCCESS) { res = tpbrt_scene_resolve_texture(loader, &shape->alpha); }
+				if (res == TPBRT_SUCCESS && shape->type == TPBRT_SHAPE_TYPE_PLY_MESH) {
+					res = tpbrt_scene_resolve_texture(loader, &shape->as.ply_mesh.displacement);
+				}
 				if (res != TPBRT_SUCCESS) { return res; }
 		}
 	return TPBRT_SUCCESS;

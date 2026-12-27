@@ -411,12 +411,11 @@ static tpbrt_result_t tpbrt_shape_read_triangle_mesh(tpbrt_shape_triangle_mesh_p
  * @brief Reads ply mesh parameters.
  * @param ply_mesh Ply mesh data.
  * @param params Parameters list.
- * @param textures Textures list.
  * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
  * @ingroup shape-private
  */
 static tpbrt_result_t tpbrt_shape_read_ply_mesh(tpbrt_shape_ply_mesh_params_t* const ply_mesh,
-  const tpbrt_params_list_t* const params, const tpbrt_textures_list_t* const textures) {
+  const tpbrt_params_list_t* const params) {
 		if (ply_mesh == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	static const tpbrt_string_t FILE_NAME_STR				 = TPBRT_STRING_INIT("filename");
@@ -429,7 +428,7 @@ static tpbrt_result_t tpbrt_shape_read_ply_mesh(tpbrt_shape_ply_mesh_params_t* c
 	tpbrt_result_t res = tpbrt_params_list_get_string_required(params, FILE_NAME_STR, &ply_mesh->file_name);
 		if (res != TPBRT_SUCCESS) { return res; }
 
-	res = tpbrt_params_list_get_texture_of_type(params, DISPLACEMENT_STR, textures, TPBRT_TEXTURE_TYPE_FLOAT,
+	res = tpbrt_params_list_get_texture_of_type(params, DISPLACEMENT_STR, TPBRT_NULL, TPBRT_TEXTURE_TYPE_FLOAT,
 	  &DISPLACEMENT_DEFAULT, &ply_mesh->displacement);
 		if (res != TPBRT_SUCCESS) { return res; }
 
@@ -467,10 +466,9 @@ static tpbrt_result_t tpbrt_shape_read_loop_subdiv(tpbrt_shape_loop_subdiv_param
 }
 
 tpbrt_result_t tpbrt_shape_init(const tpbrt_string_t type_str, const tpbrt_params_list_t* const params,
-  const tpbrt_textures_list_t* const textures, const tpbrt_transform_animated_t transform,
-  const tpbrt_material_handle_t material_handle, const tpbrt_area_light_handle_t area_light_handle,
-  const tpbrt_media_handle_t interior_media_handle, const tpbrt_media_handle_t exterior_media_handle,
-  const tpbrt_bool_t reverse_orientation, tpbrt_shape_t* const shape) {
+  const tpbrt_transform_animated_t transform, const tpbrt_material_handle_t material_handle,
+  const tpbrt_area_light_handle_t area_light_handle, const tpbrt_media_handle_t interior_media_handle,
+  const tpbrt_media_handle_t exterior_media_handle, const tpbrt_bool_t reverse_orientation, tpbrt_shape_t* const shape) {
 		if (shape == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 		if (shape == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
@@ -487,8 +485,8 @@ tpbrt_result_t tpbrt_shape_init(const tpbrt_string_t type_str, const tpbrt_param
 
 	static const tpbrt_texture_handle_t ALPHA_DEFAULT = TPBRT_TEXTURE_HANDLE_SPECTRUM_CONSTANT_INIT(1.0f);
 
-	tpbrt_result_t res =
-	  tpbrt_params_list_get_texture_of_type(params, ALPHA_STR, textures, TPBRT_TEXTURE_TYPE_FLOAT, &ALPHA_DEFAULT, &shape->alpha);
+	tpbrt_result_t res = tpbrt_params_list_get_texture_of_type(params, ALPHA_STR, TPBRT_NULL, TPBRT_TEXTURE_TYPE_FLOAT,
+	  &ALPHA_DEFAULT, &shape->alpha);
 		if (res != TPBRT_SUCCESS) {
 			tpbrt_shape_free(shape);
 			return res;
@@ -529,7 +527,7 @@ tpbrt_result_t tpbrt_shape_init(const tpbrt_string_t type_str, const tpbrt_param
 				break;
 			}
 			case TPBRT_SHAPE_TYPE_PLY_MESH: {
-				res = tpbrt_shape_read_ply_mesh(&shape->as.ply_mesh, params, textures);
+				res = tpbrt_shape_read_ply_mesh(&shape->as.ply_mesh, params);
 				break;
 			}
 			case TPBRT_SHAPE_TYPE_LOOP_SUBDIV: {
