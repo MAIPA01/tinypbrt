@@ -185,6 +185,36 @@ TEST(pbrt_v4, names_defined_after_their_use) {
 	EXPECT_EQ(s->lights.lights_sources.lights[0].interior_media_handle.media_idx, 1u);
 }
 
+TEST(pbrt_v4, textures_and_materials_defined_after_a_material) {
+	const test_scene s(
+	  "ColorSpace \"rec2020\"\nWorldBegin\nMaterial \"diffuse\" \"texture reflectance\" \"t\"\nShape \"sphere\"\n"
+	  "MakeNamedMaterial \"m\" \"string type\" \"diffuse\" \"texture displacement\" \"d\"\n"
+	  "Material \"mix\" \"string materials\" [ \"m\" \"later\" ]\nShape \"disk\"\n"
+	  "MakeNamedMaterial \"later\" \"string type\" \"conductor\"\n"
+	  "Texture \"d\" \"float\" \"constant\"\nTexture \"t\" \"spectrum\" \"constant\"\n"
+	);
+	ASSERT_TRUE(s.ok()) << s.error();
+	ASSERT_EQ(s->materials.count, 4u);
+	const tpbrt_material_t* const materials = s->materials.materials;
+		for (tpbrt_idx_t i = 0u; i < 4u; ++i) { EXPECT_EQ(materials[i].idx, i); }
+	EXPECT_EQ(s->shapes.shapes[0].material.material_idx, 0u);
+	EXPECT_EQ(materials[0].type, TPBRT_MATERIAL_TYPE_DIFFUSE);
+	EXPECT_EQ(materials[0].as.diffuse.reflectance.as.texture_idx, 1u);
+	EXPECT_EQ(to_std(materials[1].name), "m");
+	EXPECT_EQ(materials[1].as.diffuse.bump_map.as.displacement.as.texture_idx, 0u);
+	EXPECT_EQ(s->shapes.shapes[1].material.material_idx, 2u);
+	EXPECT_EQ(materials[2].as.mix.materials[0].material_idx, 1u);
+	EXPECT_EQ(materials[2].as.mix.materials[1].material_idx, 3u);
+
+	EXPECT_EQ(load_error("WorldBegin\nMaterial \"diffuse\" \"texture reflectance\" \"t\"\n"), TPBRT_ERROR_NOT_FOUND);
+	// a named material can use only the named ones before it, so there are no cycles
+	EXPECT_EQ(load_error("WorldBegin\nMakeNamedMaterial \"a\" \"string type\" \"mix\" \"string materials\" [ \"b\" \"b\" ]\n"
+						 "MakeNamedMaterial \"b\" \"string type\" \"diffuse\"\n"),
+	  TPBRT_ERROR_NOT_FOUND);
+	EXPECT_EQ(load_error("WorldBegin\nMakeNamedMaterial \"a\" \"string type\" \"mix\" \"string materials\" [ \"a\" \"a\" ]\n"),
+	  TPBRT_ERROR_NOT_FOUND);
+}
+
 TEST(pbrt_v4, camera_medium_defined_after_the_camera) {
 	const test_scene s("MediumInterface \"\" \"fog\"\nCamera \"perspective\"\n"
 					   "MakeNamedMedium \"fog\" \"string type\" \"homogeneous\"\nWorldBegin\n");
