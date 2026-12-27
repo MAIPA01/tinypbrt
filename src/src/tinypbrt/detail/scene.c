@@ -725,6 +725,7 @@ static tpbrt_result_t tpbrt_scene_directive_accelerator(const tpbrt_bool_t is_wo
  * @param current_state Current state.
  * @param camera_create_info Camera create info.
  * @param transforms_list_builder Transforms list builder.
+ * @param named_coord_systems Named coordinates systems map.
  * @param is_world_block TPBRT_TRUE if world begin directive was already processed else TPBRT_FALSE.
  * @param camera_created Sets camera create to true if camera was created.
  * @param out_scene Output scene data.
@@ -733,9 +734,11 @@ static tpbrt_result_t tpbrt_scene_directive_accelerator(const tpbrt_bool_t is_wo
  */
 static tpbrt_result_t tpbrt_scene_directive_world_begin(tpbrt_state_t* const current_state,
   tpbrt_camera_create_info_t* const camera_create_info, tpbrt_transforms_list_builder_t* const transforms_list_builder,
-  tpbrt_bool_t* const is_world_block, tpbrt_bool_t* const camera_created, tpbrt_scene_t* const out_scene) {
+  tpbrt_coord_system_map_t* const named_coord_systems, tpbrt_bool_t* const is_world_block, tpbrt_bool_t* const camera_created,
+  tpbrt_scene_t* const out_scene) {
 		if (current_state == TPBRT_NULL || camera_create_info == TPBRT_NULL || transforms_list_builder == TPBRT_NULL ||
-			is_world_block == TPBRT_NULL || camera_created == TPBRT_NULL || out_scene == TPBRT_NULL) {
+			named_coord_systems == TPBRT_NULL || is_world_block == TPBRT_NULL || camera_created == TPBRT_NULL ||
+			out_scene == TPBRT_NULL) {
 			return TPBRT_ERROR_INVALID_POINTER;
 		}
 
@@ -743,12 +746,14 @@ static tpbrt_result_t tpbrt_scene_directive_world_begin(tpbrt_state_t* const cur
 
 	const tpbrt_result_t res = tpbrt_scene_create_camera(camera_create_info, transforms_list_builder, out_scene);
 		if (res != TPBRT_SUCCESS) { return res; }
-	*camera_created = TPBRT_TRUE;
+	*camera_created						  = TPBRT_TRUE;
 
-	*is_world_block = TPBRT_TRUE;
+	static const tpbrt_string_t WORLD_STR = TPBRT_STRING_INIT("world");
+	*is_world_block						  = TPBRT_TRUE;
 	tpbrt_mat4_identity(&current_state->ctm.start);
 	tpbrt_mat4_identity(&current_state->ctm.end);
-	return TPBRT_SUCCESS;
+	current_state->active_ctm = TPBRT_ACTIVE_CTM_ALL;
+	return tpbrt_coord_system_map_insert(named_coord_systems, WORLD_STR, &current_state->ctm);
 }
 
 /**
@@ -1668,7 +1673,7 @@ static tpbrt_result_t tpbrt_scene_process_directive(tpbrt_state_t* const current
 
 			case TPBRT_DIRECTIVE_WORLD_BEGIN: {
 				return tpbrt_scene_directive_world_begin(current_state, camera_create_info, transforms_list_builder,
-				  is_world_block, camera_created, out_scene);
+				  named_coord_systems, is_world_block, camera_created, out_scene);
 			}
 			case TPBRT_DIRECTIVE_TRANSFORM_BEGIN: {
 				return tpbrt_scene_directive_transform_begin(current_state, states);
