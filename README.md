@@ -320,7 +320,8 @@ show the C API and then the wrapper.
     - world: `AttributeBegin`/`AttributeEnd`, `Attribute` defaults, `ReverseOrientation`, `Shape`,
       `Material`, `MakeNamedMaterial`/`NamedMaterial`, `Texture`, `LightSource`, `AreaLightSource`,
       `MakeNamedMedium`/`MediumInterface`, `ObjectBegin`/`ObjectEnd`/`ObjectInstance`
-    - `Include` and `Import` (paths relative to the directory of the main file)
+    - `Include` and `Import` (paths relative to the directory of the main file); a file of `Import` has its own copy of
+      the graphics state and its own coordinate systems, it can be used only after `WorldBegin`
     - deprecated `TransformBegin`/`TransformEnd` are accepted
 - **Parameters** of every type (`integer`, `float`, `point2/3`, `vector2/3`, `normal`, `bool`,
   `string`, `rgb`, `spectrum`, `blackbody`, `texture`) with pbrt-v4 defaults applied
@@ -328,10 +329,13 @@ show the C API and then the wrapper.
   `"stdillum-D65"`, ...) or a file name
 - **pbrt-v4 semantics** where they matter: the camera is created at `WorldBegin`, so `Film`
   may come after `Camera`; `uroughness`/`vroughness` default to `roughness`; the explicit parameter wins over
-  `Attribute`; string escapes (`\n`, `\t`, `\\`, escaped quotes, ...) are decoded
-- **Validation**: unknown types, wrong parameter types, out-of-range mesh indices, mismatched
-  `AttributeBegin`/`ObjectBegin` nesting, unknown targets of `Attribute`, the end of the file inside a directive,
-  include cycles - every problem is reported as an error code
+  `Attribute` and the last one over the repeated ones; textures, materials, media and objects can be used before their
+  definition (a named material in `mix` only after it); `WorldBegin` resets the transform and defines the coordinate
+  system `"world"`; vertex values of a mesh with a wrong count and excess indices are discarded; string escapes (`\n`, `\t`, `\\`, escaped quotes, ...) are decoded
+- **Validation**: unknown types, wrong parameter types, parameters not used by their directive, a wrong number of
+  values, negative RGB values, out-of-range mesh indices, mismatched `AttributeBegin`/`ObjectBegin` nesting, unknown
+  targets of `Attribute`, a degenerate `LookAt`, the end of the file inside a directive or a block or before
+  `WorldBegin`, include cycles - every problem is reported as an error code
 - **Compact output**: identical matrices are stored once and referenced by handles
 - **Optional image loading** (`TINYPBRT_ENABLE_LOAD_IMAGES`): PNG, JPEG, TGA, BMP, HDR, ... (stb_image), OpenEXR
   (tinyexr) and PFM, raw or converted to linear floats
@@ -418,7 +422,7 @@ tpbrt_result_t res = tpbrt_scene_load_from_file_ex("scene.pbrt", &options, &scen
 | `..._APPLY_REVERSE_ORIENTATION`                     | triangle meshes created with `ReverseOrientation` get reversed winding and normals                                                                                                                                                                        |
 | `..._RESOLVE_FILE_PATHS`                            | relative input file paths (textures, PLY, spectra, lens, normal maps, ...) become absolute, resolved like `Include` against the main file's directory; the output image is kept                                                                           |
 | `..._IGNORE_UNKNOWN_DIRECTIVES`                     | unknown directives are skipped with their arguments instead of an error                                                                                                                                                                                   |
-| `..._IGNORE_UNKNOWN_PARAMETERS`                     | parameters of unknown type (e.g. `"color Kd"` from pbrt-v3) are skipped instead of an error                                                                                                                                                               |
+| `..._IGNORE_UNKNOWN_PARAMETERS`                     | parameters of unknown type (e.g. `"color Kd"` from pbrt-v3) and parameters not used by their directive (e.g. a wrong name) are skipped instead of an error                                                                                                                                                               |
 | `..._SKIP_MATERIALS/TEXTURES/LIGHTS/SHAPES/MEDIAS`  | the directives are only parsed; handles pointing to skipped elements are invalid, `SKIP_LIGHTS` includes area lights, `SKIP_SHAPES` includes objects and instances, `SKIP_MEDIAS` makes `MediumInterface` set no media                                    |
 | `..._FLATTEN_INSTANCES`                             | every `ObjectInstance` becomes copies of the object shapes (transform = instance * shape), objects and instances are removed                                                                                                                              |
 | `..._BAKE_TRANSFORMS`                               | static transforms of meshes are applied to vertices, normals and tangents (transform becomes identity); a handedness flip moves to `reverse_orientation` like in pbrt-v4                                                                                  |
@@ -674,6 +678,7 @@ int main(int argc, char** argv) {
 | `tpbrt_scene_find_extension`                      | `find_extension(type)`, `find_extension<type>()`, `find_extension<tpbrt::scene_images>()`, `images()`, `texture_images()` → `std::optional` |
 | `tpbrt_material_handle_t`, ...                    | `tpbrt::material_handle` = `tpbrt::handle<...>`: `idx()`, `is_valid()`                                                                      |
 | `tpbrt_result_t` + output parameter               | `tpbrt::expected<T>` (`if (r)`, `*r`, `r->`, `get_error()`, `value_or()`, `visit()`)                                                        |
+| `tpbrt_vec3_t`, `tpbrt_mat4_t`, ...               | `tpbrt::vec3`, `tpbrt::mat4`: `to_vec()` → `mstd::vec`, `to_mat()` → `mstd::mat` (column-major, transposed) |
 | `tpbrt_string_t`                                  | `tpbrt::string` (`std::string_view`-like, comparable with strings)                                                                          |
 | `{ data, count }` arrays and lists                | `tpbrt::array<...>`: `size()`, `[]`, `at()`, iterators, `std::ranges`                                             |
 | `tpbrt_byte_t`, `tpbrt_int_t`, ...                | `tpbrt::byte_t` (= `std::byte`), `tpbrt::int_t`, ...                                                                                        |
@@ -686,16 +691,22 @@ Things worth knowing:
 
 - **Views.** All wrappers (except `tpbrt::scene`) are non-owning, pointer-sized and cheap to copy - take them by value.
   They stay valid as long as the scene lives, also after the `tpbrt::scene` object was moved (the C data does not
-  move). `.native()` returns the C structure, so both APIs can be mixed freely.
+  move, the moved-from scene is empty). `.native()` returns the C structure, so both APIs can be mixed freely.
 - **Variants.** Every alternative of a variant is a distinct type, so `std::visit` always knows what it got: a blackbody
   temperature is `tpbrt::blackbody`, not a `float` like a constant spectrum, and `fbm`/`wrinkled`/`windy` textures have
   their own parameter types. `visit` returns `std::optional` with the visitor's result (empty for an unknown type), or
   nothing for a `void` visitor.
-- **No exceptions, no allocations.** Errors are values (`tpbrt::expected<T>` holds a value or a `tpbrt::result`
-  error code); `operator[]` is checked only by an assert and `*expected` is unchecked like in
-  the standard library, `at()` and `get_value()` check. Only `get_value()` on an error throws
-  (`std::bad_variant_access`).
-- **Comparison.** Views compare by value (`==` and `<=>` compare the contents, not the addresses).
+- **Errors.** Errors of the C library are values (`tpbrt::expected<T>` holds a value or a `tpbrt::result` error code,
+  e.g. `OutOfMemory` when an allocation of the C library failed). Exceptions of the C++ standard library, of a standard
+  allocator and of callbacks stay exceptions: they do not go through the C code, the load function throws them again.
+  `operator[]` is checked only by an assert and `*expected` is unchecked like in the standard library, `at()` and
+  `get_value()` check (`get_value()` on an error throws `std::bad_variant_access`). The wrapper also works with
+  `-fno-exceptions`.
+- **Comparison and hashes.** Views compare by value (`==` and `<=>` compare the contents, not the addresses). Handles and
+  `tpbrt::string` have `std::hash` (e.g. `std::unordered_map<tpbrt::material_handle, my_material>`), the hash of strings
+  is transparent; vectors and matrices have the hash of mstd after `to_vec()` and `to_mat()`.
+- **Names.** `tpbrt::to_string` gives the names used in scene files for the types of pbrt (`"trianglemesh"`); flags,
+  extensions and results have the same format (`"converttorhs"`, `"textureimages"`, `"outofmemory"`).
 - **Load options.** `tpbrt::load_options` starts with the defaults (no `TPBRT_LOAD_OPTIONS_INIT`), converts from flags
   and is a structural type, so it can be a template argument checked at compile time or a function argument checked at
   run time; both forms keep the name of the function and the options are optional in both:

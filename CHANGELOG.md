@@ -17,8 +17,14 @@ the major version was increased.
 - Enums of the C++ wrapper: `MaxNum` is the highest value and `MinNum` the lowest one (they have no name of their own,
   `to_string(MaxNum)` gives the name of the highest value, not `"maxnum"`). Use `mstd::enum_range<E>` and
   `mstd::enum_size<E>()` for loops.
-- `tpbrt::to_string(tpbrt::result)` gives the name of the value (`constexpr std::string_view`, e.g. `"NotFound"`) like for
+- `tpbrt::to_string(tpbrt::result)` gives the name of the value (`constexpr std::string_view`, e.g. `"notfound"`) like for
   every other enum; the message is `tpbrt::get_result_message(tpbrt::result)`.
+- `tpbrt::to_string` of `load_option_flag`, `scene_extension_type`, `image_format` and `image_channels` has the format of
+  the types of pbrt: lowercase without separators (e.g. `"converttorhs"`, `"textureimages"`, `"grayalpha"`).
+- An exception of a standard allocator is thrown again by the load functions, `tpbrt::allocator::allocate()` and
+  `reallocate()` (they are not `noexcept` anymore), before it was `tpbrt::result::OutOfMemory`; now this code is only the
+  error `TPBRT_ERROR_OUT_OF_MEMORY` of the C library.
+- The underlying type of `tpbrt::scene_extension_type` is `tpbrt::int_t` like in C (was `tpbrt::uint_t`).
 - The macros `TPBRT_CPLUSPLUS`, `TPBRT_HAS_CXX23` and `TPBRT_HAS_IF_CONSTEVAL` of `tinypbrt/detail/cpp/config.hpp` are
   internal: `_TPBRT_CPLUSPLUS`, `_TPBRT_HAS_CXX20`, `_TPBRT_HAS_CXX23` and `_TPBRT_HAS_CXX26` (`TPBRT_HAS_IF_CONSTEVAL` is
   removed).
@@ -40,6 +46,15 @@ the major version was increased.
 - The oldest compilers of the C++ wrapper are GCC 13 and Clang 16 (C++20 and C++23), GCC 14 and Clang 17 (C++26).
 - Scenes which pbrt-v4 rejects fail: the end of the file inside a directive (e.g. an unclosed `[`) is
   `TPBRT_ERROR_UNEXPECTED_END_OF_FILE` and an `Attribute` with an unknown target `TPBRT_ERROR_INVALID_ATTRIBUTE_TARGET`.
+  Also:
+  - a scene without `WorldBegin` or with an open `AttributeBegin` or `ObjectBegin` is `TPBRT_ERROR_UNEXPECTED_END_OF_FILE`;
+  - a parameter not read by its directive (e.g. a wrong name) is `TPBRT_ERROR_UNUSED_PARAMETER`, except the parameters of
+    `Attribute`; `TPBRT_LOAD_OPTION_FLAG_IGNORE_UNKNOWN_PARAMETERS` ignores them;
+  - a degenerate `LookAt`, negative `rgb` values and a wrong number of values of a vector or a spectrum are
+    `TPBRT_ERROR_INVALID_PARAM_VALUE`;
+  - `Import` before `WorldBegin` and `ObjectBegin` or `ObjectInstance` in an object are `TPBRT_ERROR_UNEXPECTED_TOKEN`.
+- Shapes of objects have no area light (pbrt-v4 does not support them).
+- The last value of a repeated parameter is used, `TPBRT_ERROR_DUPLICATE_PARAM_NAME` is not returned anymore.
 - The files of the repository: the module is `src/module/tinypbrt.mpp`, the benchmarks are in `benchmarks/`, the Doxygen
   configuration is the `Doxyfile` of the repository (was `docs/Doxyfile.in`), the presets are named
   `<platform>-<compiler>-<debug|release>-cpp<20|23|26>` and the checks (`linux-clang-coverage`, `linux-clang-tidy`, ...).
@@ -56,6 +71,12 @@ the major version was increased.
 - `TPBRT_RESULT_MIN_ENUM` and `TPBRT_RESULT_MAX_ENUM`: `tpbrt_result_t` is a signed 32-bit enumeration, so codes of a
   newer library are values of it in C++ too (like `TPBRT_SCENE_EXTENSION_TYPE_MAX_ENUM`); `tpbrt_get_result_message`
   gives "Unknown result" for every unknown code, also the negative ones.
+- Result code `TPBRT_ERROR_UNUSED_PARAMETER` (`tpbrt::result::UnusedParameter`).
+- `TPBRT_SCENE_EXTENSION_TYPE_MIN_ENUM`, `tpbrt::scene_extension_type::MinEnum` and `MaxEnum`: a type of a newer library is
+  a value of the enumeration.
+- Conversions to the types of mstd: `to_vec()` of `tpbrt::vec2`, `vec3` (also points, normals and colors) and `vec4`,
+  `to_mat()` of `tpbrt::mat4` (`mstd::mat` is column-major, so the values are transposed).
+- `std::hash` of `tpbrt::handle` and of `tpbrt::string` (transparent, the same as of `std::string_view`).
 - The component `no_assert_on_release` of the package `tinypbrt_cpp`.
 - CMake options `TINYPBRT_BUILD_FUZZERS`, `TINYPBRT_ENABLE_THREAD_SANITIZER` and `TINYPBRT_ENABLE_CLANG_FORMAT`
   (targets `tinypbrt_format` and `tinypbrt_format_check`).
@@ -75,6 +96,7 @@ the major version was increased.
   `tinypbrt_cpp_<file>`).
 - The README follows the order of the README of mstd, describes both libraries (C and C++) and has tables of the oldest
   compilers of the C library and of the C++ wrapper.
+- `tpbrt::expected` made from `result::Success` is a failed assert.
 - The documentation and the coverage report are published by `docs.yml` (was `pages.yml`).
 
 ### Fixed
@@ -86,6 +108,20 @@ the major version was increased.
 - The end of the file inside a directive was the normal end: `Shape "sphere" "float radius" [ 1` loaded without the
   shape.
 - `Attribute` with a target other than `shape`, `light`, `material`, `medium` and `texture` was ignored.
+- Scenes are read like by pbrt-v4:
+  - `WorldBegin` resets `ActiveTransform` and defines the coordinate system `"world"`;
+  - normals, tangents and texture coordinates of a mesh with a wrong count and excess indices are discarded, before they
+    were an error;
+  - a file of `Import` has its own copy of the graphics state and its own coordinate systems, before its changes stayed in
+    the file that imports it;
+  - textures, materials, media and objects can be used before their definition (a named material in `mix` only after it);
+  - names of spectra can be in brackets (`"spectrum eta" [ "metal-Ag-eta" ]`) and the declaration of a parameter can start
+    with spaces (`" float roughness"`).
+- An exception of the callback of `load_options::set_texture_image_resolution()` ended the program (`std::terminate`),
+  now the load function throws it again.
+- `tpbrt::allocator` of a standard allocator refuses sizes too large for its blocks, before a size close to the largest
+  `size_t` was rounded up to 0 and a block of 16 bytes was returned.
+- A moved-from `tpbrt::scene` is empty, before it was a view of the data of the new owner.
 
 ## 2.1.0
 

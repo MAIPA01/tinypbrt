@@ -25,7 +25,9 @@
 | `tinypbrt/detail/cpp/extension.hpp`    | `tpbrt::scene_extension`, `tpbrt::scene_extension_type`                                                     |
 | `tinypbrt/detail/cpp/image.hpp`        | `tpbrt::image`, `tpbrt::scene_images`, `tpbrt::scene_texture_images`                                        |
 | `tinypbrt/detail/cpp/result.hpp`       | `tpbrt::result`, `tpbrt::expected<T>`, `tpbrt::to_string(result)` (name), `tpbrt::get_result_message` (message) |
-| `tinypbrt/detail/cpp/common.hpp`       | `tpbrt::string`, `tpbrt::array` (views or owning, see its docs), `tpbrt::handle<T>`                          |
+| `tinypbrt/detail/cpp/common.hpp`       | `tpbrt::string`, `tpbrt::array` (views or owning, see its docs), `tpbrt::handle<T>`, `std::hash` of handles and strings |
+| `tinypbrt/detail/cpp/math.hpp`         | `tpbrt::vec2/3/4`, `tpbrt::mat4` (`to_vec()`, `to_mat()`: types of mstd), arrays of numbers                 |
+| `tinypbrt/detail/cpp/exceptions.hpp`   | internal: exceptions of callbacks and allocators, thrown again after the C functions                        |
 | `tinypbrt/detail/cpp/assert.hpp`       | `tpbrt_assert` (mstd assert, off in release with `TPBRT_DISABLE_ASSERT_ON_RELEASE`)                         |
 | `tinypbrt/detail/cpp/fwd.hpp`          | forward declarations, scalar aliases (`tpbrt::byte_t` = `std::byte`) and constants                          |
 | `tinypbrt/detail/cpp/config.hpp`       | detection of the C++ standard (internal `_TPBRT_HAS_CXX20/23/26`): C++20 minimum, newer ones used inside |
