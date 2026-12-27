@@ -210,6 +210,8 @@ namespace tpbrt_test {
 		std::atomic<tpbrt_longlong_t> calls { 0 };
 		/// allocate and reallocate fail after this many calls (negative: never).
 		tpbrt_longlong_t fail_after = -1;
+		/// only the first call after fail_after fails.
+		bool fail_once				= false;
 		tpbrt_allocator_t native {};
 
 		explicit counting_allocator(const bool with_reallocate = true) {
@@ -221,7 +223,7 @@ namespace tpbrt_test {
 
 		bool should_fail() {
 			const tpbrt_longlong_t call = calls++;
-			return fail_after >= 0 && call >= fail_after;
+			return fail_after >= 0 && (fail_once ? call == fail_after : call >= fail_after);
 		}
 
 		static void* allocate(void* const user, const tpbrt_size_t size) {

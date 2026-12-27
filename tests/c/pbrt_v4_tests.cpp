@@ -215,6 +215,29 @@ TEST(pbrt_v4, textures_and_materials_defined_after_a_material) {
 	  TPBRT_ERROR_NOT_FOUND);
 }
 
+TEST(pbrt_v4, textures_defined_after_a_shape) {
+	const test_scene s("WorldBegin\nTexture \"name\" \"spectrum\" \"constant\"\n"
+					   "Shape \"sphere\" \"texture alpha\" \"mask\"\n"
+					   "Shape \"plymesh\" \"string filename\" \"a.ply\" \"texture displacement\" \"bumps\"\n"
+					   "ObjectBegin \"o\"\nShape \"disk\" \"texture alpha\" \"name\"\nObjectEnd\n"
+					   "Texture \"bumps\" \"float\" \"constant\"\nTexture \"mask\" \"float\" \"constant\"\n"
+					   "Shape \"sphere\" \"texture alpha\" \"mask\"\nTexture \"name\" \"float\" \"constant\"\n");
+	ASSERT_TRUE(s.ok()) << s.error();
+	const auto expect_texture = [](const tpbrt_texture_handle_t& handle, const tpbrt_idx_t idx) {
+		ASSERT_EQ(handle.value_type, TPBRT_TEXTURE_HANDLE_VALUE_TYPE_TEXTURE_IDX);
+		EXPECT_EQ(handle.as.texture_idx, idx);
+	};
+	expect_texture(s->shapes.shapes[0].alpha, 2u);
+	expect_texture(s->shapes.shapes[1].as.ply_mesh.displacement, 1u);
+	expect_texture(s->shapes.shapes[2].alpha, 2u);
+	// the float texture, not the spectrum texture with the same name defined before the shape
+	expect_texture(s->objects.objects[0].children.shapes[0].alpha, 3u);
+
+	EXPECT_EQ(load_error("WorldBegin\nShape \"sphere\" \"texture alpha\" \"t\"\n"), TPBRT_ERROR_NOT_FOUND);
+	EXPECT_EQ(load_error("WorldBegin\nShape \"sphere\" \"texture alpha\" \"t\"\nTexture \"t\" \"spectrum\" \"constant\"\n"),
+	  TPBRT_ERROR_WRONG_TEXTURE_TYPE);
+}
+
 TEST(pbrt_v4, camera_medium_defined_after_the_camera) {
 	const test_scene s("MediumInterface \"\" \"fog\"\nCamera \"perspective\"\n"
 					   "MakeNamedMedium \"fog\" \"string type\" \"homogeneous\"\nWorldBegin\n");

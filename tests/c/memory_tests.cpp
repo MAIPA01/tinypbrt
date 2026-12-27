@@ -90,6 +90,45 @@ TEST(memory, allocator_is_used_for_the_file_and_only_for_its_scene) {
 	EXPECT_EQ(counter.bytes.load(), 0);
 }
 
+TEST(memory, one_failed_allocation_does_not_lose_attributes) {
+	static const tpbrt_char_t* const Source = "WorldBegin\n"
+											  "Attribute \"shape\" \"float radius\" 2\n"
+											  "Attribute \"light\" \"float scale\" 3\n"
+											  "Attribute \"material\" \"float roughness\" 0.25\n"
+											  "Attribute \"medium\" \"float g\" 0.5\n"
+											  "Attribute \"texture\" \"float value\" 4\n"
+											  "AttributeBegin\nAttributeEnd\n"
+											  "Shape \"sphere\"\nLightSource \"point\"\nMaterial \"conductor\"\n"
+											  "MakeNamedMedium \"m\" \"string type\" \"homogeneous\"\n"
+											  "Texture \"t\" \"float\" \"constant\"\n";
+	bool failed								= true;
+		for (tpbrt_longlong_t call = 0; failed; ++call) {
+			counting_allocator counter;
+			counter.fail_after				   = call;
+			counter.fail_once				   = true;
+			const tpbrt_load_options_t options = options_with_allocator(&counter.native);
+			tpbrt_scene_t scene;
+			const tpbrt_result_t res = tpbrt_scene_load_from_memory_ex(Source, ".", &options, &scene);
+			failed					 = counter.calls.load() > call;
+				if (res != TPBRT_SUCCESS) {
+					ASSERT_EQ(res, TPBRT_ERROR_OUT_OF_MEMORY) << "failing call " << call;
+					continue;
+				}
+			// e.g. a list that could not be shrunk
+			EXPECT_EQ(scene.shapes.shapes[0].as.sphere.radius, 2.0f) << "failing call " << call;
+			EXPECT_EQ(scene.lights.lights_sources.lights[0].scale, 3.0f) << "failing call " << call;
+			EXPECT_EQ(
+			  scene.materials.materials[scene.materials.count - 1u]
+				.as.conductor.roughness_params.u_roughness.as.spectrum.as.constant,
+			  0.25f
+			) << "failing call "
+			  << call;
+			EXPECT_EQ(scene.medias.medias[0].as.homogeneous.g, 0.5f) << "failing call " << call;
+			EXPECT_EQ(scene.textures.textures[0].as.constant.value.as.spectrum.as.constant, 4.0f) << "failing call " << call;
+			tpbrt_scene_free(&scene);
+		}
+}
+
 TEST(memory, out_of_memory_at_any_point_leaks_nothing) {
 	const tpbrt_uint_t flags = TPBRT_LOAD_OPTION_FLAG_CONVERT_SPHERE_TO_TRIANGLE_MESH | TPBRT_LOAD_OPTION_FLAG_FLATTEN_INSTANCES |
 							   TPBRT_LOAD_OPTION_FLAG_CONVERT_SPECTRA_TO_RGB;
