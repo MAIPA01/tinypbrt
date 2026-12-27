@@ -17,6 +17,7 @@
 #include <tinypbrt/detail/cpp/accelerator.hpp>
 #include <tinypbrt/detail/cpp/camera.hpp>
 #include <tinypbrt/detail/cpp/common.hpp>
+#include <tinypbrt/detail/cpp/exceptions.hpp>
 #include <tinypbrt/detail/cpp/extension.hpp>
 #include <tinypbrt/detail/cpp/film.hpp>
 #include <tinypbrt/detail/cpp/filter.hpp>
@@ -174,7 +175,11 @@ namespace tpbrt {
 	/**
 	 * @brief Scene loaded from a pbrt-v4 file or string, owning all its memory (move only, freed in the destructor).
 	 * @details All accessors from tpbrt::scene_view return views into the scene memory: they stay valid while the scene
-	 * lives, also after the scene object is moved (the C scene lives on the heap and does not move).
+	 * lives, also after the scene object is moved (the C scene lives on the heap and does not move). A moved-from scene
+	 * has no elements.
+	 *
+	 * The load functions return the errors of the C library as tpbrt::result. Exceptions of the C++ standard library, of a
+	 * standard allocator and of callbacks in the options are not changed into a result: the load functions throw them.
 	 * @ingroup tinypbrt_cpp_scene
 	 */
 	class scene : public scene_view {
@@ -187,6 +192,9 @@ namespace tpbrt {
 			}
 		};
 
+		/// @brief Scene without elements seen after a move.
+		static constexpr tpbrt_scene_t _MovedFrom {};
+
 		/// @brief Owned C scene.
 		std::unique_ptr<tpbrt_scene_t, deleter> _owned;
 
@@ -198,29 +206,34 @@ namespace tpbrt {
 		[[nodiscard]] static expected<scene> _load(const load_options& options, const Loader& loader) {
 			tpbrt_assert(options.validate() == result::Success, "invalid load options (see tpbrt::load_options::validate)");
 			auto owned = std::unique_ptr<tpbrt_scene_t, deleter>(new tpbrt_scene_t {}); // NOLINT
+			const detail::pending_exception pending;
+			const auto res = static_cast<result>(loader(&options.native, owned.get()));
 				// on error the C loader already freed everything it allocated, only the struct itself is left
-				if (const auto res = static_cast<result>(loader(&options.native, owned.get())); res != result::Success) {
-					delete owned.release(); // NOLINT(cppcoreguidelines-owning-memory)
-					return res;
-				}
+				if (res != result::Success) { delete owned.release(); } // NOLINT(cppcoreguidelines-owning-memory)
+			pending.rethrow();
+				if (res != result::Success) { return res; }
 			return scene(std::move(owned));
 		}
 
 	public:
-		/// @brief Moves scene (views created from other stay valid, they point to the same heap memory).
-		scene(scene&& other) noexcept			 = default;
+		/// @brief Moves scene (views created from other stay valid, they point to the same heap memory), other is left empty.
+		scene(scene&& other) noexcept : scene_view(*std::exchange(other._native, &_MovedFrom)), _owned(std::move(other._owned)) {}
 
-		/// @brief Moves scene (the scene held before is freed).
-		scene& operator=(scene&& other) noexcept = default;
+		/// @brief Moves scene (the scene held before is freed), other is left empty.
+		scene& operator=(scene&& other) noexcept {
+			_owned	= std::move(other._owned);
+			_native = std::exchange(other._native, &_MovedFrom); // a scene moved to itself keeps its data
+			return *this;
+		}
 
 		/// @brief Scene owns C memory, so it cannot be copied.
-		scene(const scene&)						 = delete;
+		scene(const scene&)			   = delete;
 
 		/// @brief Scene owns C memory, so it cannot be copied.
-		scene& operator=(const scene&)			 = delete;
+		scene& operator=(const scene&) = delete;
 
 		/// @brief Frees the scene.
-		~scene()								 = default;
+		~scene()					   = default;
 
 		/**
 		 * @brief Loads scene from given file.

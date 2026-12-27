@@ -16,6 +16,7 @@
 
 #include <tinypbrt/detail/cpp/allocator.hpp>
 #include <tinypbrt/detail/cpp/assert.hpp>
+#include <tinypbrt/detail/cpp/exceptions.hpp>
 #include <tinypbrt/detail/cpp/mstd.hpp>
 #include <tinypbrt/detail/cpp/result.hpp>
 #include <tinypbrt/detail/cpp/texture.hpp>
@@ -169,7 +170,8 @@ namespace tpbrt {
 	 * @brief Callback choosing the resolution of the image of a texture (see tpbrt_texture_image_resolution_t):
 	 * std::optional<mstd::uvec2>(texture texture, textures_list textures, mstd::uvec2 size). size (width(), height()) is
 	 * the resolution chosen by the rules of the options, std::nullopt (or a width or height of 0) means no
-	 * image. textures are all textures of the scene, the inputs of a texture have smaller indices.
+	 * image. textures are all textures of the scene, the inputs of a texture have smaller indices. An exception of the
+	 * callback is thrown again by the load functions of the wrapper.
 	 * @ingroup tinypbrt_cpp_load_options
 	 */
 	template<class Callback>
@@ -196,14 +198,18 @@ namespace tpbrt {
 		template<class Callback>
 		static tpbrt_bool_t _texture_image_resolution(void* const user_data, const tpbrt_textures_list_t* const textures,
 		  const tpbrt_size_t texture_idx, tpbrt_uint_t* const width, tpbrt_uint_t* const height) noexcept {
+				if (detail::pending_exception::captured()) { return TPBRT_FALSE; } // the loading fails anyway
 			const textures_list list(*textures);
 			const mstd::uvec2 size(*width, *height);
 			std::optional<mstd::uvec2> chosen;
-				if constexpr (detail::stateless<Callback>) {
-					Callback callback {};
-					chosen = std::invoke(callback, list[texture_idx], list, size);
-				}
-				else { chosen = std::invoke(*static_cast<Callback*>(user_data), list[texture_idx], list, size); }
+			_TPBRT_TRY {
+					if constexpr (detail::stateless<Callback>) {
+						Callback callback {};
+						chosen = std::invoke(callback, list[texture_idx], list, size);
+					}
+					else { chosen = std::invoke(*static_cast<Callback*>(user_data), list[texture_idx], list, size); }
+			}
+			_TPBRT_CATCH_ALL { detail::pending_exception::capture(); }
 				if (!chosen || chosen->width() == 0u || chosen->height() == 0u) { return TPBRT_FALSE; }
 			*width	= chosen->width();
 			*height = chosen->height();

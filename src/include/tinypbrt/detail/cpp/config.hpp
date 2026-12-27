@@ -64,4 +64,15 @@
 #endif
 #pragma endregion
 
+#pragma region EXCEPTIONS
+// handling exceptions of other code (standard allocators, callbacks), nothing without exceptions (-fno-exceptions)
+#ifdef __cpp_exceptions
+#define _TPBRT_TRY		 try
+#define _TPBRT_CATCH_ALL catch (...)
+#else
+#define _TPBRT_TRY		 if constexpr (true)
+#define _TPBRT_CATCH_ALL else
+#endif
+#pragma endregion
+
 #endif // _TINYPBRT_CONFIG_HPP_

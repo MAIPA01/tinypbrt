@@ -15,6 +15,7 @@
 #include <tinypbrt/detail/allocator.h>
 
 #include <tinypbrt/detail/cpp/common.hpp>
+#include <tinypbrt/detail/cpp/exceptions.hpp>
 #include <tinypbrt/detail/cpp/mstd.hpp>
 
 #include <algorithm>
@@ -49,7 +50,7 @@ namespace tpbrt {
 
 		/**
 		 * @brief Functions of tpbrt_allocator_t calling a standard allocator rebound to std::max_align_t (blocks aligned
-		 * like malloc). Exceptions of the allocator are failed allocations.
+		 * like malloc). Exceptions of the allocator are captured (pending_exception) and give a failed allocation in C.
 		 */
 		template<class Allocator>
 		class allocator_functions {
@@ -67,28 +68,36 @@ namespace tpbrt {
 					else { return typename block_traits::allocator_type(*static_cast<Allocator*>(user_data)); }
 			}
 
-			/// @brief Returns the number of blocks of size bytes (at least 1).
+			/// @brief Returns the number of blocks of size bytes (at least 1), 0 when the size is too large for blocks.
 			[[nodiscard]] static constexpr size_t _blocks(const size_t size) noexcept {
-				return std::max<size_t>(1u, (size + sizeof(std::max_align_t) - 1u) / sizeof(std::max_align_t));
+				size_t rounded = 0u;
+					if (mstd::add_overflow(size, sizeof(std::max_align_t) - 1u, rounded)) { return 0u; }
+				return std::max<size_t>(1u, rounded / sizeof(std::max_align_t));
 			}
 
 			/// @brief tpbrt_allocator_t::allocate.
 			[[nodiscard]] static void* _allocate(void* const user_data, const tpbrt_size_t size) noexcept {
-				_MSTD_TRY {
+				const size_t count = _blocks(size);
+					if (count == 0u) { return nullptr; }
+				_TPBRT_TRY {
 					auto blocks = _get(user_data);
-					return std::to_address(block_traits::allocate(blocks, _blocks(size)));
+					return std::to_address(block_traits::allocate(blocks, count));
 				}
-				_MSTD_CATCH_ALL { return nullptr; }
+				_TPBRT_CATCH_ALL { pending_exception::capture(); }
+				return nullptr;
 			}
 
 			/// @brief tpbrt_allocator_t::reallocate (only for an allocator with reallocate).
 			[[nodiscard]] static void* _reallocate(void* const user_data, void* const ptr, const tpbrt_size_t old_size,
 			  const tpbrt_size_t new_size) noexcept {
-				_MSTD_TRY {
+				const size_t new_count = _blocks(new_size);
+					if (new_count == 0u) { return nullptr; }
+				_TPBRT_TRY {
 					auto blocks = _get(user_data);
-					return std::to_address(blocks.reallocate(_pointer(ptr), _blocks(old_size), _blocks(new_size)));
+					return std::to_address(blocks.reallocate(_pointer(ptr), _blocks(old_size), new_count));
 				}
-				_MSTD_CATCH_ALL { return nullptr; }
+				_TPBRT_CATCH_ALL { pending_exception::capture(); }
+				return nullptr;
 			}
 
 			/// @brief Returns tpbrt_allocator_t::reallocate: _reallocate for an allocator with reallocate, nullptr otherwise.
@@ -122,8 +131,9 @@ namespace tpbrt {
 	 * @details Blocks of a standard allocator are arrays of std::max_align_t, so they are aligned like malloc. An allocator
 	 * without state (e.g. std::allocator, of()) is created in every call; an allocator with state is used by reference and
 	 * has to live until the scene is freed (destructor of tpbrt::scene). The wrapper is copied into the scene, so it has to
-	 * live only until the loading ends (see load_options::set_allocator()). An exception of the allocator is a failed
-	 * allocation (result::OutOfMemory).
+	 * live only until the loading ends (see load_options::set_allocator()). An exception of a standard allocator is thrown
+	 * again by allocate(), reallocate() and the load functions of the wrapper; C code calling native() gets a null pointer.
+	 * result::OutOfMemory means that the C library ran out of memory (e.g. a C allocator returned a null pointer).
 	 *
 	 * Standard allocators cannot resize a block, so the library allocates a new one and copies the data. An allocator with
 	 * a method pointer reallocate(pointer ptr, size_type old_count, size_type new_count) (like allocate and deallocate)
@@ -157,15 +167,28 @@ namespace tpbrt {
 			return allocator(detail::allocator_functions<Allocator>::make(nullptr));
 		}
 
-		/// @brief Allocates size bytes aligned like malloc (nullptr when it fails).
-		[[nodiscard]] void* allocate(const size_t size) const noexcept { return _native.allocate(_native.user_data, size); }
+		/// @brief Allocates size bytes aligned like malloc (nullptr when it fails), throws the exceptions of a standard allocator.
+		[[nodiscard]] void* allocate(const size_t size) const {
+			const detail::pending_exception pending;
+			void* const allocated = _native.allocate(_native.user_data, size);
+			pending.rethrow();
+			return allocated;
+		}
 
 		/// @brief Returns true when the allocator resizes blocks itself (otherwise reallocate() allocates and copies).
 		[[nodiscard]] constexpr bool has_reallocate() const noexcept { return _native.reallocate != nullptr; }
 
-		/// @brief Resizes a block of old_size bytes to new_size bytes (nullptr when it fails, the old block stays valid).
-		[[nodiscard]] void* reallocate(void* const ptr, const size_t old_size, const size_t new_size) const noexcept {
-				if (has_reallocate()) { return _native.reallocate(_native.user_data, ptr, old_size, new_size); }
+		/**
+		 * @brief Resizes a block of old_size bytes to new_size bytes (nullptr when it fails), throws the exceptions of a
+		 * standard allocator. The old block stays valid after a failure and after an exception.
+		 */
+		[[nodiscard]] void* reallocate(void* const ptr, const size_t old_size, const size_t new_size) const {
+				if (has_reallocate()) {
+					const detail::pending_exception pending;
+					void* const reallocated = _native.reallocate(_native.user_data, ptr, old_size, new_size);
+					pending.rethrow();
+					return reallocated;
+				}
 			void* const resized = allocate(new_size);
 				if (resized != nullptr) {
 					std::copy_n(static_cast<const std::byte*>(ptr), std::min(old_size, new_size),
