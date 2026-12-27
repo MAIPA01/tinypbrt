@@ -78,6 +78,15 @@ tpbrt_result_t tpbrt_param_init(const tpbrt_string_t declaration, const tpbrt_pa
 	return TPBRT_SUCCESS;
 }
 
+tpbrt_bool_t tpbrt_param_is_string(const tpbrt_param_t* const param) {
+		if (param->value_type != TPBRT_PARAM_VALUE_TYPE_ARRAY) {
+			return param->value_type == TPBRT_PARAM_VALUE_TYPE_STRING ? TPBRT_TRUE : TPBRT_FALSE;
+		}
+
+	const tpbrt_string_t first = tpbrt_next_value(param->value.data, param->value.data + param->value.size);
+	return first.data != TPBRT_NULL && first.size > 0u && first.data[0] == '"' ? TPBRT_TRUE : TPBRT_FALSE;
+}
+
 #pragma region STRING
 
 tpbrt_result_t tpbrt_param_as_strings(const tpbrt_param_t* const param, tpbrt_string_array_t* const out_vals) {
@@ -547,7 +556,7 @@ tpbrt_result_t tpbrt_param_as_wavelengths(const tpbrt_param_t* const param, tpbr
 
 		if (count % 2 != 0) {
 			*out_vals = TPBRT_EMPTY_WAVELENGTHS_ARRAY;
-			return TPBRT_ERROR_MISSING_REQUIRED_PARAMETER;
+			return TPBRT_ERROR_INVALID_PARAM_VALUE;
 		}
 
 	count /= 2;
@@ -608,8 +617,12 @@ tpbrt_result_t tpbrt_param_as_spectrum(const tpbrt_param_t* const param, tpbrt_s
 
 		switch (param->type) {
 			case TPBRT_PARAM_TYPE_RGB: {
-				out_val->type = TPBRT_SPECTRUM_TYPE_RGB;
-				return tpbrt_param_as_rgb(param, &out_val->as.rgb);
+				out_val->type			 = TPBRT_SPECTRUM_TYPE_RGB;
+				const tpbrt_result_t res = tpbrt_param_as_rgb(param, &out_val->as.rgb);
+					if (res != TPBRT_SUCCESS) { return res; }
+
+				const tpbrt_rgb_t rgb = out_val->as.rgb;
+				return rgb.r < 0.0f || rgb.g < 0.0f || rgb.b < 0.0f ? TPBRT_ERROR_INVALID_PARAM_VALUE : TPBRT_SUCCESS;
 			}
 			case TPBRT_PARAM_TYPE_BLACKBODY: {
 				out_val->type = TPBRT_SPECTRUM_TYPE_BLACKBODY;
@@ -620,31 +633,27 @@ tpbrt_result_t tpbrt_param_as_spectrum(const tpbrt_param_t* const param, tpbrt_s
 				return tpbrt_param_as_float(param, &out_val->as.constant);
 			}
 			case TPBRT_PARAM_TYPE_SPECTRUM: {
-				// wavelengths list
-				tpbrt_result_t res = tpbrt_param_as_wavelengths(param, &out_val->as.wavelengths);
-					// possible error: PARSE_FLOAT, PARSE_UINT, MISSING_REQUIRED_PARAMETER, ERROR_INVALID_POINTER, INVALID_OBJECT_TYPE
-					if (res == TPBRT_SUCCESS) {
+					if (tpbrt_param_is_string(param) == TPBRT_FALSE) {
 						out_val->type = TPBRT_SPECTRUM_TYPE_WAVELENGTHS;
-						return TPBRT_SUCCESS;
+						return tpbrt_param_as_wavelengths(param, &out_val->as.wavelengths);
 					}
 
-					if (res != TPBRT_ERROR_INVALID_OBJECT_TYPE) { return res; }
+				// name of a builtin spectrum or of a file
+				tpbrt_string_t name;
+				const tpbrt_result_t res = tpbrt_param_as_string(param, &name);
+					if (res != TPBRT_SUCCESS) { return res; }
 
-					if (param->value_type != TPBRT_PARAM_VALUE_TYPE_STRING) { return TPBRT_ERROR_INVALID_OBJECT_TYPE; }
-
-				// builtin
 				tpbrt_spectrum_builtin_t builtin = TPBRT_SPECTRUM_BUILTIN_MAX_NUM + 1;
-				res								 = tpbrt_spectrum_builtin_from_string(param->value, &builtin);
-					// possible error: UNKNOWN_SPECTRUM_BUILTIN
-					if (res == TPBRT_SUCCESS) {
+					if (tpbrt_spectrum_builtin_from_string(name, &builtin) == TPBRT_SUCCESS) {
+						tpbrt_string_free(&name);
 						out_val->type		= TPBRT_SPECTRUM_TYPE_BUILTIN;
 						out_val->as.builtin = builtin;
 						return TPBRT_SUCCESS;
 					}
 
-				// filename
-				out_val->type = TPBRT_SPECTRUM_TYPE_FILE;
-				return tpbrt_string_copy_unescaped(&out_val->as.file_name, param->value);
+				out_val->type		  = TPBRT_SPECTRUM_TYPE_FILE;
+				out_val->as.file_name = name;
+				return TPBRT_SUCCESS;
 			}
 			default: {
 				return TPBRT_ERROR_INVALID_PARAM_TYPE;
@@ -675,7 +684,7 @@ tpbrt_result_t tpbrt_param_as_vec2s(const tpbrt_param_t* const param, tpbrt_vec2
 
 		if (count % 2 != 0) {
 			*out_vals = TPBRT_EMPTY_VEC2_ARRAY;
-			return TPBRT_ERROR_MISSING_REQUIRED_PARAMETER;
+			return TPBRT_ERROR_INVALID_PARAM_VALUE;
 		}
 
 	count /= 2;
@@ -777,7 +786,7 @@ tpbrt_result_t tpbrt_param_as_vec3s(const tpbrt_param_t* const param, tpbrt_vec3
 
 		if (count % 3 != 0) {
 			*out_vals = TPBRT_EMPTY_VEC3_ARRAY;
-			return TPBRT_ERROR_MISSING_REQUIRED_PARAMETER;
+			return TPBRT_ERROR_INVALID_PARAM_VALUE;
 		}
 
 	count /= 3;

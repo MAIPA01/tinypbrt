@@ -456,11 +456,16 @@ static tpbrt_result_t tpbrt_scene_directive_rotate(tpbrt_state_t* const current_
  * @brief Process look at directive.
  * @param current_state Current state.
  * @param element Parsed element data.
- * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_INVALID_PARAM_VALUE).
  * @ingroup scene-private
  */
 static tpbrt_result_t tpbrt_scene_directive_look_at(tpbrt_state_t* const current_state, const tpbrt_element_t* const element) {
 		if (current_state == TPBRT_NULL || element == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
+
+	// the viewing direction and "up" have to give a plane (like in pbrt-v4)
+	const tpbrt_vec3_t dir	 = tpbrt_vec3_normalize(tpbrt_vec3_subtract(element->as.look_at.look_at, element->as.look_at.eye));
+	const tpbrt_vec3_t right = tpbrt_vec3_cross(tpbrt_vec3_normalize(element->as.look_at.up), dir);
+		if (!(tpbrt_vec3_dot(right, right) > 0.0f)) { return TPBRT_ERROR_INVALID_PARAM_VALUE; }
 
 	tpbrt_mat4_t look_at;
 	tpbrt_mat4_look_at_lh(&look_at, element->as.look_at.eye, element->as.look_at.look_at, element->as.look_at.up);
@@ -1536,16 +1541,8 @@ static tpbrt_bool_t tpbrt_scene_is_file_param(const tpbrt_directive_t directive,
 		TPBRT_STRING_INIT("normalmap"), TPBRT_STRING_INIT("aperture"), TPBRT_STRING_INIT("msereferenceimage") };
 	static const tpbrt_string_t FILE_NAME	  = TPBRT_STRING_INIT("filename");
 
-		if (param->type == TPBRT_PARAM_TYPE_SPECTRUM) {
-				// spectrum from a file is a single quoted string (a list of numbers are wavelengths)
-				if (param->value_type == TPBRT_PARAM_VALUE_TYPE_STRING) { return TPBRT_TRUE; }
-				if (param->value_type != TPBRT_PARAM_VALUE_TYPE_ARRAY) { return TPBRT_FALSE; }
-				for (tpbrt_size_t i = 0u; i < param->value.size; ++i) {
-					const tpbrt_char_t c = param->value.data[i];
-						if (c != ' ' && c != '\t' && c != '\n' && c != '\r') { return c == '"' ? TPBRT_TRUE : TPBRT_FALSE; }
-				}
-			return TPBRT_FALSE;
-		}
+		// a list of numbers are wavelengths
+		if (param->type == TPBRT_PARAM_TYPE_SPECTRUM) { return tpbrt_param_is_string(param); }
 
 		if (param->type != TPBRT_PARAM_TYPE_STRING) { return TPBRT_FALSE; }
 		// Film "filename" is the output image

@@ -66,7 +66,7 @@ namespace {
 			}
 			if (family.incomplete != nullptr) {
 				const tpbrt_param_t param = param_of(family.incomplete, TPBRT_PARAM_VALUE_TYPE_ARRAY);
-				EXPECT_EQ(family.many(&param, &values), TPBRT_ERROR_MISSING_REQUIRED_PARAMETER);
+				EXPECT_EQ(family.many(&param, &values), TPBRT_ERROR_INVALID_PARAM_VALUE);
 			}
 
 		ASSERT_EQ(family.many(&two, &values), TPBRT_SUCCESS);

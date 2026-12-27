@@ -110,6 +110,14 @@ extern "C" {
 	tpbrt_result_t tpbrt_param_init(tpbrt_string_t declaration, tpbrt_param_value_type_t value_type, tpbrt_string_t value_str,
 	  tpbrt_param_t* param);
 
+	/**
+	 * @brief Checks if the value of a parameter is a quoted string, or an array which starts with one.
+	 * @param param Parameter data.
+	 * @return TPBRT_TRUE if it is else TPBRT_FALSE.
+	 * @ingroup param-private
+	 */
+	tpbrt_bool_t tpbrt_param_is_string(const tpbrt_param_t* param);
+
 #pragma region STRING
 	/**
 	 * @brief Read parameter value as array of strings.
