@@ -67,6 +67,25 @@ TEST(cpp_scene, views_survive_moving_the_scene) {
 	EXPECT_FLOAT_EQ(third.shapes()[0].as_sphere()->radius(), 7.0f);
 }
 
+TEST(cpp_scene, moved_from_scene_is_empty) {
+	tpbrt::scene first	= load("WorldBegin\nMaterial \"diffuse\"\nShape \"sphere\"\n");
+	tpbrt::scene second = std::move(first);
+	// NOLINTBEGIN(bugprone-use-after-move): the state after the move is tested
+	EXPECT_NE(&first.native(), &second.native()) << "it does not see the data of the new owner";
+	EXPECT_TRUE(first.shapes().empty());
+	EXPECT_TRUE(first.materials().empty());
+	EXPECT_FALSE(first.images().has_value());
+
+	first = std::move(second);
+	EXPECT_EQ(first.shapes().size(), 1u);
+	EXPECT_TRUE(second.shapes().empty());
+	// NOLINTEND(bugprone-use-after-move)
+
+	tpbrt::scene& same = first;
+	first			   = std::move(same);
+	EXPECT_EQ(first.shapes().size(), 1u) << "moved to itself";
+}
+
 TEST(cpp_scene, scene_view_over_a_c_scene) {
 	tpbrt_scene_t c_scene = {};
 	ASSERT_EQ(tpbrt_scene_load_from_memory("WorldBegin\nMakeNamedMaterial \"m\" \"string type\" \"diffuse\"\n", ".", &c_scene),

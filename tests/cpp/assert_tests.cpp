@@ -51,6 +51,11 @@ TEST(cpp_asserts, loading_with_invalid_options_is_reported_and_fails) {
 	  [](const tpbrt::expected<tpbrt::scene>& loaded) { EXPECT_EQ(loaded.get_error(), tpbrt::result::InvalidLoadOptions); });
 }
 
+TEST(cpp_asserts, expected_with_success_as_the_error_is_reported) {
+	expect_failed_assert([] { return tpbrt::expected<int>(tpbrt::result::Success); }, "result::Success is not an error",
+	  [](const tpbrt::expected<int>& value) { EXPECT_FALSE(value.has_value()); });
+}
+
 TEST(cpp_asserts, owning_array_with_more_elements_than_its_capacity_keeps_the_capacity) {
 	using owned_array									  = tpbrt::array<std::array<tpbrt::float_t, 2>>;
 	static constexpr std::array<tpbrt::float_t, 2> Values = { 1.0f, 2.0f };

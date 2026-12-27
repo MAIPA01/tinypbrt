@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <limits>
 #include <memory>
 #include <memory_resource>
 #include <optional>
@@ -285,6 +286,16 @@ TEST(cpp_load_options, allocator_functions) {
 			allocator.deallocate(resized, 2u * Size);
 		}
 	EXPECT_EQ(counted.reallocated, 1u);
+	EXPECT_EQ(counted.freed, counted.allocated);
+
+	// sizes that overflow when they are rounded up to blocks
+		for (const tpbrt::allocator allocator : { tpbrt::allocator(reallocating), tpbrt::allocator(counting) }) {
+			constexpr tpbrt::size_t Huge = std::numeric_limits<tpbrt::size_t>::max();
+			EXPECT_EQ(allocator.allocate(Huge), nullptr);
+			void* const block = allocator.allocate(Size);
+			EXPECT_EQ(allocator.reallocate(block, Size, Huge), nullptr) << "the old block stays valid";
+			allocator.deallocate(block, Size);
+		}
 	EXPECT_EQ(counted.freed, counted.allocated);
 
 	// a C allocator
