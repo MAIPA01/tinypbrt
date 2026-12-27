@@ -1030,9 +1030,12 @@ static tpbrt_result_t tpbrt_scene_directive_shape(const tpbrt_state_t* const cur
 	res = tpbrt_transforms_list_builder_append_animated(transforms_list_builder, &current_state->ctm, &transform);
 		if (res != TPBRT_SUCCESS) { return res; }
 
+	// pbrt-v4 has no area lights in objects
+	const tpbrt_area_light_handle_t area_light =
+	  current_state->active_object != TPBRT_NULL ? TPBRT_AREA_LIGHT_HANDLE_INVALID : current_state->current_area_light;
 	tpbrt_shape_t shape;
 	res = tpbrt_shape_init(element->as.generic_with_params.type_name, &element->as.generic_with_params.params, textures,
-	  transform, current_state->material_handle, current_state->current_area_light, current_state->current_inside_medium,
+	  transform, current_state->material_handle, area_light, current_state->current_inside_medium,
 	  current_state->current_outside_medium, current_state->reverse_orientation, &shape);
 		if (res != TPBRT_SUCCESS) { return res; }
 
@@ -1059,9 +1062,7 @@ static tpbrt_result_t tpbrt_scene_directive_object_begin(tpbrt_state_t* const cu
   const tpbrt_element_t* const element, tpbrt_states_stack_t* const states) {
 		if (current_state == TPBRT_NULL || element == TPBRT_NULL || states == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-		if (is_world_block == TPBRT_FALSE) { return TPBRT_ERROR_UNEXPECTED_TOKEN; }
-
-		if (current_state->active_object != TPBRT_NULL) { return TPBRT_ERROR_INVALID_TOKEN; }
+		if (is_world_block == TPBRT_FALSE || current_state->active_object != TPBRT_NULL) { return TPBRT_ERROR_UNEXPECTED_TOKEN; }
 
 	const tpbrt_result_t res = tpbrt_scene_push_state(current_state, TPBRT_STATE_TYPE_OBJECT, states);
 		if (res != TPBRT_SUCCESS) { return res; }
