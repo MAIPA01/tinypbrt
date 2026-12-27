@@ -103,6 +103,21 @@ static const tpbrt_string_t* tpbrt_scene_pending_name(const tpbrt_scene_pending_
 }
 
 /**
+ * @brief Material of the list created at the end of the scene, when every texture and material it uses is defined.
+ * @ingroup scene-private
+ */
+typedef struct tpbrt_scene_pending_material_t {
+	/// @brief Name of MakeNamedMaterial (empty for Material).
+	tpbrt_string_t name;
+	/// @brief Type of Material (empty for MakeNamedMaterial, whose type is a parameter).
+	tpbrt_string_t type;
+	/// @brief Parameters.
+	tpbrt_params_list_t params;
+	/// @brief Color space of the parameters.
+	tpbrt_color_space_t color_space;
+} tpbrt_scene_pending_material_t;
+
+/**
  * @brief Data used while a scene is loaded.
  * @ingroup scene-private
  */
@@ -131,6 +146,8 @@ typedef struct tpbrt_scene_loader_t {
 	tpbrt_string_array_t buffers;
 	/// @brief Names used before their definition.
 	tpbrt_scene_pending_names_t pending;
+	/// @brief Data of every material of the scene (in the order of its list).
+	tpbrt_scene_pending_material_t* materials;
 	/// @brief TPBRT_TRUE after WorldBegin.
 	tpbrt_bool_t is_world_block;
 } tpbrt_scene_loader_t;
@@ -1239,101 +1256,140 @@ static tpbrt_result_t tpbrt_scene_directive_area_light_source(tpbrt_state_t* con
 }
 
 /**
- * @brief Applies the spectrum load options to a new material, frees it on error.
- * @param material Material.
- * @param settings Load settings.
- * @param color_space Current color space.
- * @return Result code, see tpbrt_spectrum_apply_load_settings().
+ * @brief Adds a material to the list, it is created by tpbrt_scene_create_materials(). Takes the parameters.
+ * @param loader Loader data.
+ * @param name Name of the material (empty for Material).
+ * @param type Type of the material (empty for MakeNamedMaterial).
+ * @param params Parameters list.
+ * @param out_handle Output handle.
+ * @return Result code (possible errors TPBRT_ERROR_OUT_OF_MEMORY).
  * @ingroup scene-private
  */
-static tpbrt_result_t tpbrt_scene_material_apply_settings(tpbrt_material_t* const material,
-  const tpbrt_load_settings_t* const settings, const tpbrt_color_space_t color_space) {
-		if (tpbrt_load_settings_has_spectrum_flags(settings) == TPBRT_FALSE) { return TPBRT_SUCCESS; }
+static tpbrt_result_t tpbrt_scene_add_material(tpbrt_scene_loader_t* const loader, const tpbrt_string_t name,
+  const tpbrt_string_t type, tpbrt_params_list_t* const params, tpbrt_material_handle_t* const out_handle) {
+	tpbrt_materials_list_t* const materials = &loader->scene->materials;
+	tpbrt_result_t res						= tpbrt_params_list_extend_missing(params, &loader->state.material_params);
+		if (res != TPBRT_SUCCESS) { return res; }
 
-	const tpbrt_result_t res = tpbrt_material_apply_spectrum_settings(material, settings, color_space);
-		if (res != TPBRT_SUCCESS) { tpbrt_material_free(material); }
-	return res;
+	tpbrt_scene_pending_material_t* const pending =
+	  tpbrt_array_reserve_append(loader->materials, materials->count, sizeof(tpbrt_scene_pending_material_t));
+		if (pending == TPBRT_NULL) { return TPBRT_ERROR_OUT_OF_MEMORY; }
+	loader->materials = pending;
+
+	// the name is needed by the materials and shapes which use this one
+	tpbrt_material_t material;
+	tpbrt_memory_zero(&material, sizeof(material));
+	material.type = TPBRT_MATERIAL_TYPE_INTERFACE;
+	res			  = tpbrt_string_copy(&material.name, name);
+		if (res == TPBRT_SUCCESS) { res = tpbrt_materials_list_append(materials, &material, out_handle); }
+		if (res != TPBRT_SUCCESS) {
+			tpbrt_material_free(&material);
+			return res;
+		}
+
+	pending[materials->count - 1u] = (tpbrt_scene_pending_material_t) {
+		.name		 = name,
+		.type		 = type,
+		.params		 = *params,
+		.color_space = loader->state.current_color_space,
+	};
+	return tpbrt_params_list_init(params);
 }
 
 /**
  * @brief Process material directive.
- * @param current_state Current state.
- * @param is_world_block TPBRT_TRUE if world begin directive was already processed else TPBRT_FALSE.
+ * @param loader Loader data.
  * @param element Parsed element data.
- * @param textures Textures list (TPBRT_NULL when textures are skipped).
- * @param settings Load settings.
- * @param materials Materials list.
- * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
+ * @return Result code (possible errors TPBRT_ERROR_UNEXPECTED_TOKEN, TPBRT_ERROR_OUT_OF_MEMORY).
  * @ingroup scene-private
  */
-static tpbrt_result_t tpbrt_scene_directive_material(tpbrt_state_t* const current_state, const tpbrt_bool_t is_world_block,
-  tpbrt_element_t* const element, const tpbrt_textures_list_t* const textures, const tpbrt_load_settings_t* const settings,
-  tpbrt_materials_list_t* const materials) {
-		if (current_state == TPBRT_NULL || element == TPBRT_NULL || settings == TPBRT_NULL || materials == TPBRT_NULL) {
-			return TPBRT_ERROR_INVALID_POINTER;
-		}
+static tpbrt_result_t tpbrt_scene_directive_material(tpbrt_scene_loader_t* const loader, tpbrt_element_t* const element) {
+		if (loader->is_world_block == TPBRT_FALSE) { return TPBRT_ERROR_UNEXPECTED_TOKEN; }
 
-		if (is_world_block == TPBRT_FALSE) { return TPBRT_ERROR_UNEXPECTED_TOKEN; }
-
-	tpbrt_result_t res =
-	  tpbrt_params_list_extend_missing(&element->as.generic_with_params.params, &current_state->material_params);
-		if (res != TPBRT_SUCCESS) { return res; }
-
-	tpbrt_material_t mat;
-	res = tpbrt_material_init(element->as.generic_with_params.type_name, &element->as.generic_with_params.params, textures,
-	  materials, &mat);
-		if (res != TPBRT_SUCCESS) { return res; }
-
-	res = tpbrt_scene_material_apply_settings(&mat, settings, current_state->current_color_space);
-		if (res != TPBRT_SUCCESS) { return res; }
-
-	res = tpbrt_materials_list_append(materials, &mat, &current_state->material_handle);
-		// the list takes ownership only on success
-		if (res != TPBRT_SUCCESS) { tpbrt_material_free(&mat); }
-	return res;
+	return tpbrt_scene_add_material(loader, TPBRT_EMPTY_STRING, element->as.generic_with_params.type_name,
+	  &element->as.generic_with_params.params, &loader->state.material_handle);
 }
 
 /**
  * @brief Process make named material directive.
- * @param current_state Current state.
- * @param is_world_block TPBRT_TRUE if world begin directive was already processed else TPBRT_FALSE.
+ * @param loader Loader data.
  * @param element Parsed element data.
- * @param textures Textures list (TPBRT_NULL when textures are skipped).
- * @param settings Load settings.
- * @param materials Materials list.
- * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
+ * @return Result code (possible errors TPBRT_ERROR_UNEXPECTED_TOKEN, TPBRT_ERROR_INVALID_STRING,
+ * TPBRT_ERROR_DUPLICATE_MATERIAL_NAME, TPBRT_ERROR_OUT_OF_MEMORY).
  * @ingroup scene-private
  */
-static tpbrt_result_t tpbrt_scene_directive_make_named_material(const tpbrt_state_t* const current_state,
-  const tpbrt_bool_t is_world_block, tpbrt_element_t* const element, const tpbrt_textures_list_t* const textures,
-  const tpbrt_load_settings_t* const settings, tpbrt_materials_list_t* const materials) {
-		if (current_state == TPBRT_NULL || element == TPBRT_NULL || settings == TPBRT_NULL || materials == TPBRT_NULL) {
-			return TPBRT_ERROR_INVALID_POINTER;
-		}
+static tpbrt_result_t tpbrt_scene_directive_make_named_material(tpbrt_scene_loader_t* const loader,
+  tpbrt_element_t* const element) {
+		if (loader->is_world_block == TPBRT_FALSE) { return TPBRT_ERROR_UNEXPECTED_TOKEN; }
 
-		if (is_world_block == TPBRT_FALSE) { return TPBRT_ERROR_UNEXPECTED_TOKEN; }
-
-	tpbrt_result_t res = tpbrt_params_list_extend_missing(&element->as.named_with_params.params, &current_state->material_params);
-		if (res != TPBRT_SUCCESS) { return res; }
+	const tpbrt_string_t name = element->as.named_with_params.name;
+		if (tpbrt_string_empty(name) == TPBRT_TRUE) { return TPBRT_ERROR_INVALID_STRING; }
 
 	const tpbrt_material_t* existing = TPBRT_NULL;
-		if (tpbrt_materials_list_get(materials, element->as.named_with_params.name, &existing) == TPBRT_SUCCESS) {
+		if (tpbrt_materials_list_get(&loader->scene->materials, name, &existing) == TPBRT_SUCCESS) {
 			return TPBRT_ERROR_DUPLICATE_MATERIAL_NAME;
 		}
 
-	tpbrt_material_t mat;
-	res = tpbrt_material_init_named(element->as.named_with_params.name, &element->as.named_with_params.params, textures,
-	  materials, &mat);
+	tpbrt_material_handle_t handle;
+	return tpbrt_scene_add_material(loader, name, TPBRT_EMPTY_STRING, &element->as.named_with_params.params, &handle);
+}
+
+/**
+ * @brief Creates a material of the list from its data.
+ * @param loader Loader data.
+ * @param idx Index of the material.
+ * @param textures Textures list (TPBRT_NULL when textures are skipped).
+ * @return Result code.
+ * @ingroup scene-private
+ */
+static tpbrt_result_t tpbrt_scene_create_material(const tpbrt_scene_loader_t* const loader, const tpbrt_size_t idx,
+  const tpbrt_textures_list_t* const textures) {
+	const tpbrt_scene_pending_material_t* const data = &loader->materials[idx];
+	const tpbrt_materials_list_t* const materials	 = &loader->scene->materials;
+	const tpbrt_bool_t is_named						 = tpbrt_string_empty(data->name) == TPBRT_TRUE ? TPBRT_FALSE : TPBRT_TRUE;
+
+	tpbrt_material_t material;
+	tpbrt_result_t res = is_named == TPBRT_TRUE ?
+						   tpbrt_material_init_named(data->name, &data->params, textures, materials, &material) :
+						   tpbrt_material_init(data->type, &data->params, textures, materials, &material);
 		if (res != TPBRT_SUCCESS) { return res; }
 
-	res = tpbrt_scene_material_apply_settings(&mat, settings, current_state->current_color_space);
-		if (res != TPBRT_SUCCESS) { return res; }
+		// a named material can mix only the ones before it (like in pbrt-v4), so there are no cycles
+		if (is_named == TPBRT_TRUE && material.type == TPBRT_MATERIAL_TYPE_MIX &&
+			(material.as.mix.materials[0].material_idx >= idx || material.as.mix.materials[1].material_idx >= idx)) {
+			res = TPBRT_ERROR_NOT_FOUND;
+		}
+		if (res == TPBRT_SUCCESS) { res = tpbrt_scene_check_params(loader->settings, &data->params); }
+		if (res == TPBRT_SUCCESS && tpbrt_load_settings_has_spectrum_flags(loader->settings) == TPBRT_TRUE) {
+			res = tpbrt_material_apply_spectrum_settings(&material, loader->settings, data->color_space);
+		}
+		if (res != TPBRT_SUCCESS) {
+			tpbrt_material_free(&material);
+			return res;
+		}
 
-	tpbrt_material_handle_t mat_handle;
-	res = tpbrt_materials_list_append(materials, &mat, &mat_handle);
-		// the list takes ownership only on success
-		if (res != TPBRT_SUCCESS) { tpbrt_material_free(&mat); }
-	return res;
+	material.idx = (tpbrt_idx_t)idx;
+	tpbrt_material_free(&materials->materials[idx]);
+	materials->materials[idx] = material;
+	return TPBRT_SUCCESS;
+}
+
+/**
+ * @brief Creates the materials of the scene.
+ * @param loader Loader data.
+ * @return Result code.
+ * @ingroup scene-private
+ */
+static tpbrt_result_t tpbrt_scene_create_materials(const tpbrt_scene_loader_t* const loader) {
+	// skipped textures: references to named textures become invalid handles
+	const tpbrt_textures_list_t* const textures =
+	  tpbrt_load_settings_has(loader->settings, TPBRT_LOAD_OPTION_FLAG_SKIP_TEXTURES) == TPBRT_TRUE ? TPBRT_NULL :
+																									  &loader->scene->textures;
+		for (tpbrt_size_t i = 0u; i < loader->scene->materials.count; ++i) {
+			const tpbrt_result_t res = tpbrt_scene_create_material(loader, i, textures);
+				if (res != TPBRT_SUCCESS) { return res; }
+		}
+	return TPBRT_SUCCESS;
 }
 
 /**
@@ -1838,12 +1894,10 @@ static tpbrt_result_t tpbrt_scene_run_directive(tpbrt_scene_loader_t* const load
 			}
 
 			case TPBRT_DIRECTIVE_MATERIAL: {
-				return tpbrt_scene_directive_material(current_state, is_world_block, element, textures, settings,
-				  &out_scene->materials);
+				return tpbrt_scene_directive_material(loader, element);
 			}
 			case TPBRT_DIRECTIVE_MAKE_NAMED_MATERIAL: {
-				return tpbrt_scene_directive_make_named_material(current_state, is_world_block, element, textures, settings,
-				  &out_scene->materials);
+				return tpbrt_scene_directive_make_named_material(loader, element);
 			}
 			case TPBRT_DIRECTIVE_NAMED_MATERIAL: {
 					// skipped materials: shapes get an invalid material handle
@@ -1983,7 +2037,7 @@ static tpbrt_result_t tpbrt_scene_shrink_to_fit(tpbrt_scene_t* const scene) {
 }
 
 /**
- * @brief Finishes a parsed scene: the pending names, the options working on the whole scene
+ * @brief Finishes a parsed scene: the materials, the pending names, the options working on the whole scene
  * (instances, final transforms), compact lists and at last the images, so their index arrays follow the final lists.
  * @param loader Loader data.
  * @return Result code.
@@ -1996,7 +2050,8 @@ static tpbrt_result_t tpbrt_scene_finish(tpbrt_scene_loader_t* const loader) {
 		// every scene has WorldBegin and ends every block
 		if (loader->is_world_block == TPBRT_FALSE || loader->states.count > 0u) { return TPBRT_ERROR_UNEXPECTED_END_OF_FILE; }
 
-	tpbrt_result_t res = tpbrt_scene_resolve_pending_names(loader);
+	tpbrt_result_t res = tpbrt_scene_create_materials(loader);
+		if (res == TPBRT_SUCCESS) { res = tpbrt_scene_resolve_pending_names(loader); }
 		if (res == TPBRT_SUCCESS) { res = tpbrt_load_settings_apply_to_scene(settings, &loader->transforms, scene); }
 		if (res == TPBRT_SUCCESS) { res = tpbrt_scene_shrink_to_fit(scene); }
 #if defined(TPBRT_LOAD_IMAGES)
@@ -2130,6 +2185,10 @@ static void tpbrt_scene_loader_free(tpbrt_scene_loader_t* const loader) {
 				}
 		}
 
+		for (tpbrt_size_t i = 0u; i < loader->scene->materials.count; ++i) {
+			tpbrt_params_list_free(&loader->materials[i].params);
+		}
+	tpbrt_free(loader->materials);
 	tpbrt_free(loader->pending.names);
 	tpbrt_string_array_free(&loader->buffers);
 	tpbrt_transforms_list_builder_finish(&loader->transforms);
@@ -2190,6 +2249,7 @@ static tpbrt_result_t tpbrt_scene_load(const tpbrt_char_t* const data, const tpb
 		.files_count	   = 1u,
 		.buffers		   = TPBRT_EMPTY_STRING_ARRAY_INIT,
 		.pending		   = { .names = TPBRT_NULL, .count = 0u },
+		.materials		   = TPBRT_NULL,
 		.is_world_block	   = TPBRT_FALSE,
 	};
 	res = tpbrt_scene_loader_init(&loader, file_view);
