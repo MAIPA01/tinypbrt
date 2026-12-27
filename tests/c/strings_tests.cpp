@@ -83,6 +83,11 @@ TEST(strings, error_message) {
 	// the first value after the highest one
 	EXPECT_GT(tpbrt_get_result_message(static_cast<tpbrt_result_t>(TPBRT_RESULT_MAX_NUM + 1), buf, sizeof(buf)), 0u);
 	EXPECT_STREQ(buf, "Unknown result");
+	// every int is a value of tpbrt_result_t (_MIN_ENUM and _MAX_ENUM), also the negative ones
+		for (const tpbrt_result_t unknown : { static_cast<tpbrt_result_t>(-1), TPBRT_RESULT_MIN_ENUM, TPBRT_RESULT_MAX_ENUM }) {
+			EXPECT_GT(tpbrt_get_result_message(unknown, buf, sizeof(buf)), 0u);
+			EXPECT_STREQ(buf, "Unknown result");
+		}
 
 	tpbrt_char_t tiny[1] = { 'x' };
 	EXPECT_EQ(tpbrt_get_result_message(TPBRT_SUCCESS, tiny, sizeof(tiny)), 0u);

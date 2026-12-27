@@ -162,6 +162,11 @@ extern "C" {
 		TPBRT_RESULT_MIN_NUM								  = TPBRT_SUCCESS,
 		/// @brief Highest value.
 		TPBRT_RESULT_MAX_NUM								  = TPBRT_ERROR_INVALID_ATTRIBUTE_TARGET,
+		/// @brief Keeps the enumeration a signed 32-bit integer: every int value is a value of the enumeration in C++ too
+		/// (a newer library can add codes).
+		TPBRT_RESULT_MIN_ENUM								  = -0x7FFFFFFF - 1,
+		/// @brief Keeps the enumeration 32 bits wide.
+		TPBRT_RESULT_MAX_ENUM								  = 0x7FFFFFFF,
 	} tpbrt_result_t;
 
 	/**
