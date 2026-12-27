@@ -12,7 +12,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 INCLUDE = ROOT / 'src' / 'include'
 MODULE = ROOT / 'src' / 'module' / 'tinypbrt.mpp'
 # names of mstd used in the API of the wrapper (also exported by import mstd; when mstd is built with modules)
-MSTD_NAMES = ['flags', 'uvec2', 'vec']
+MSTD_NAMES = ['flags', 'mat', 'uvec2', 'vec']
 
 
 def first(env, pattern):

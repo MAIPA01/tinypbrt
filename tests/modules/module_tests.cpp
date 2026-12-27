@@ -6,6 +6,7 @@
 #include <optional>
 #include <ranges>
 #include <string_view>
+#include <unordered_set>
 
 import tinypbrt;
 
@@ -37,4 +38,17 @@ TEST(cpp_module, load_and_read) {
 	const auto images = loaded->texture_images();
 	ASSERT_TRUE(images);
 	EXPECT_EQ(images->at(images->textures()[0])->width(), 8u);
+}
+
+TEST(cpp_module, hashes_and_types_of_mstd) {
+	const auto loaded = tpbrt::load_scene_from_memory("WorldBegin\nMaterial \"diffuse\"\nTranslate 1 2 3\nShape \"sphere\"\n");
+	ASSERT_TRUE(loaded);
+	const tpbrt::shape sphere = loaded->shapes()[0];
+	const std::unordered_set<tpbrt::material_handle> materials { sphere.material() };
+	EXPECT_TRUE(materials.contains(sphere.material()));
+
+	const auto transform = tpbrt::get_transform(loaded->transforms(), sphere.transform().start_transform());
+	ASSERT_TRUE(transform);
+	const mstd::mat<4, 4, float> matrix = transform->to_mat();
+	EXPECT_TRUE((matrix[3] == mstd::vec<4, float>(1.0f, 2.0f, 3.0f, 1.0f))) << "translation";
 }

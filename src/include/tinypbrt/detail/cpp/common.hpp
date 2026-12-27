@@ -15,6 +15,7 @@
 #include <tinypbrt/detail/common.h>
 
 #include <tinypbrt/detail/cpp/assert.hpp>
+#include <tinypbrt/detail/cpp/mstd.hpp>
 #include <tinypbrt/detail/cpp/result.hpp>
 
 #include <algorithm>
@@ -22,6 +23,7 @@
 #include <compare>
 #include <concepts>
 #include <cstddef>
+#include <functional>
 #include <iterator>
 #include <optional>
 #include <ranges>
@@ -713,5 +715,20 @@ template<class T>
 requires std::derived_from<T, tpbrt::detail::array_base>
 inline constexpr bool std::ranges::enable_borrowed_range<T> = T::IsView; // NOLINT
 /// @endcond
+
+/// @brief Hash of a handle (of its index, equal for handles that compare equal).
+template<class Native>
+struct std::hash<tpbrt::handle<Native>> {
+	/// @brief Hash of the handle.
+	[[nodiscard]] size_t operator()(const tpbrt::handle<Native>& handle) const noexcept {
+		size_t seed = 0;
+		mstd::hash_append(seed, handle.idx());
+		return seed;
+	}
+};
+
+/// @brief Hash of the characters, the same for tpbrt::string, std::string, std::string_view and C strings (transparent).
+template<>
+struct std::hash<tpbrt::string> : mstd::string_hash {};
 
 #endif // _TINYPBRT_COMMON_HPP_

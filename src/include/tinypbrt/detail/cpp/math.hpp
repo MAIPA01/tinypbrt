@@ -15,6 +15,7 @@
 #include <tinypbrt/detail/math.h>
 
 #include <tinypbrt/detail/cpp/common.hpp>
+#include <tinypbrt/detail/cpp/mstd.hpp>
 
 #include <algorithm>
 #include <optional>
@@ -108,6 +109,11 @@ namespace tpbrt {
 	public:
 		/// @brief Returns vec length.
 		[[nodiscard]] static constexpr size_t length() noexcept { return Length; }
+
+		/// @brief Converts to mstd::vec (a copy with the math of mstd).
+		[[nodiscard]] constexpr mstd::vec<Length, float_t> to_vec() const noexcept {
+			return mstd::vec<Length, float_t>(_native->v);
+		}
 	};
 
 	/**
@@ -240,6 +246,15 @@ namespace tpbrt {
 
 		/// @brief Conversion to values span.
 		[[nodiscard]] constexpr std::span<const float_t, ValuesCount> to_values_span() const noexcept { return { _native->m }; }
+
+		/**
+		 * @brief Converts to mstd::mat (a copy with the math of mstd).
+		 * @details mat4 is row-major and mstd::mat is column-major, so the values are transposed: the element in a given row
+		 * and column stays the same and to_mat() * vector transforms a column vector like in pbrt.
+		 */
+		[[nodiscard]] constexpr mstd::mat<RowLength, RowsCount, float_t> to_mat() const noexcept {
+			return mstd::mat<RowsCount, RowLength, float_t>(_native->m).transposed();
+		}
 
 		/// @brief Returns element at given index.
 		[[nodiscard]] constexpr float_t value_at(const size_t index) const noexcept { return _native->m[index]; }

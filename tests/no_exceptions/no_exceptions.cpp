@@ -1,5 +1,5 @@
-// The C++ wrapper without exceptions (-fno-exceptions): GoogleTest needs them, so it is a program without it. The
-// allocator of a standard allocator turns its exceptions into failed allocations, without exceptions it has none.
+// The C++ wrapper without exceptions (-fno-exceptions): GoogleTest needs them, so it is a program without it. The macros
+// _TPBRT_TRY and _TPBRT_CATCH_ALL handle the exceptions of callbacks and standard allocators, without exceptions there are none.
 #include <tinypbrt/tinypbrt.hpp>
 
 #include <cstdlib>
