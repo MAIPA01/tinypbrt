@@ -53,6 +53,9 @@ the major version was increased.
 - `tpbrt::get_result_message(tpbrt::result)` (`std::string`).
 - Result codes `TPBRT_ERROR_UNEXPECTED_END_OF_FILE` and `TPBRT_ERROR_INVALID_ATTRIBUTE_TARGET`
   (`tpbrt::result::UnexpectedEndOfFile` and `tpbrt::result::InvalidAttributeTarget`).
+- `TPBRT_RESULT_MIN_ENUM` and `TPBRT_RESULT_MAX_ENUM`: `tpbrt_result_t` is a signed 32-bit enumeration, so codes of a
+  newer library are values of it in C++ too (like `TPBRT_SCENE_EXTENSION_TYPE_MAX_ENUM`); `tpbrt_get_result_message`
+  gives "Unknown result" for every unknown code, also the negative ones.
 - The component `no_assert_on_release` of the package `tinypbrt_cpp`.
 - CMake options `TINYPBRT_BUILD_FUZZERS`, `TINYPBRT_ENABLE_THREAD_SANITIZER` and `TINYPBRT_ENABLE_CLANG_FORMAT`
   (targets `tinypbrt_format` and `tinypbrt_format_check`).
