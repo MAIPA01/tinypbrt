@@ -86,7 +86,9 @@ tpbrt_size_t tpbrt_get_result_message(const tpbrt_result_t result, tpbrt_char_t*
 
 		if (buffer == TPBRT_NULL || buffer_size == 0) { return 0; }
 
-	const tpbrt_size_t idx	 = TPBRT_MIN(result, TPBRT_RESULT_MAX_NUM + 1);
+	// unknown codes (also the negative ones) get the last message
+	const tpbrt_size_t idx =
+	  result < TPBRT_RESULT_MIN_NUM || result > TPBRT_RESULT_MAX_NUM ? TPBRT_RESULT_MAX_NUM + 1 : (tpbrt_size_t)result;
 	tpbrt_size_t size		 = 0;
 	const tpbrt_result_t res = tpbrt_string_copy_to(MESSAGES[idx], buffer, buffer_size, &size);
 	return res == TPBRT_SUCCESS ? size : 0;
