@@ -193,7 +193,7 @@ namespace tpbrt {
 		};
 
 		/// @brief Scene without elements seen after a move.
-		static constexpr tpbrt_scene_t _MovedFrom {};
+		static constexpr tpbrt_scene_t MovedFrom {};
 
 		/// @brief Owned C scene.
 		std::unique_ptr<tpbrt_scene_t, deleter> _owned;
@@ -217,12 +217,12 @@ namespace tpbrt {
 
 	public:
 		/// @brief Moves scene (views created from other stay valid, they point to the same heap memory), other is left empty.
-		scene(scene&& other) noexcept : scene_view(*std::exchange(other._native, &_MovedFrom)), _owned(std::move(other._owned)) {}
+		scene(scene&& other) noexcept : scene_view(*std::exchange(other._native, &MovedFrom)), _owned(std::move(other._owned)) {}
 
 		/// @brief Moves scene (the scene held before is freed), other is left empty.
 		scene& operator=(scene&& other) noexcept {
 			_owned	= std::move(other._owned);
-			_native = std::exchange(other._native, &_MovedFrom); // a scene moved to itself keeps its data
+			_native = std::exchange(other._native, &MovedFrom); // a scene moved to itself keeps its data
 			return *this;
 		}
 

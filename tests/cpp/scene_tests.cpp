@@ -70,7 +70,7 @@ TEST(cpp_scene, views_survive_moving_the_scene) {
 TEST(cpp_scene, moved_from_scene_is_empty) {
 	tpbrt::scene first	= load("WorldBegin\nMaterial \"diffuse\"\nShape \"sphere\"\n");
 	tpbrt::scene second = std::move(first);
-	// NOLINTBEGIN(bugprone-use-after-move): the state after the move is tested
+	// NOLINTBEGIN(bugprone-use-after-move,clang-analyzer-cplusplus.Move): the state after the move is tested
 	EXPECT_NE(&first.native(), &second.native()) << "it does not see the data of the new owner";
 	EXPECT_TRUE(first.shapes().empty());
 	EXPECT_TRUE(first.materials().empty());
@@ -79,7 +79,7 @@ TEST(cpp_scene, moved_from_scene_is_empty) {
 	first = std::move(second);
 	EXPECT_EQ(first.shapes().size(), 1u);
 	EXPECT_TRUE(second.shapes().empty());
-	// NOLINTEND(bugprone-use-after-move)
+	// NOLINTEND(bugprone-use-after-move,clang-analyzer-cplusplus.Move)
 
 	tpbrt::scene& same = first;
 	first			   = std::move(same);
