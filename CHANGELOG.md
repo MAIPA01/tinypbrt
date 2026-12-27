@@ -19,8 +19,8 @@ the major version was increased.
   `mstd::enum_size<E>()` for loops.
 - `tpbrt::to_string(tpbrt::result)` gives the name of the value (`constexpr std::string_view`, e.g. `"notfound"`) like for
   every other enum; the message is `tpbrt::get_result_message(tpbrt::result)`.
-- `tpbrt::to_string` of `load_option_flag`, `scene_extension_type`, `image_format` and `image_channels` has the format of
-  the types of pbrt: lowercase without separators (e.g. `"converttorhs"`, `"textureimages"`, `"grayalpha"`).
+- `tpbrt::to_string` of `load_option_flag`, `scene_extension_type` and `image_channels` has the format of the types of
+  pbrt: lowercase without separators (e.g. `"converttorhs"`, `"textureimages"`, `"grayalpha"`).
 - An exception of a standard allocator is thrown again by the load functions, `tpbrt::allocator::allocate()` and
   `reallocate()` (they are not `noexcept` anymore), before it was `tpbrt::result::OutOfMemory`; now this code is only the
   error `TPBRT_ERROR_OUT_OF_MEMORY` of the C library.
