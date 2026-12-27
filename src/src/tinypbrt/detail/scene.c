@@ -17,6 +17,7 @@
 #include <tinypbrt/detail/math_internal.h>
 #include <tinypbrt/detail/media_internal.h>
 #include <tinypbrt/detail/memory_internal.h>
+#include <tinypbrt/detail/name_index_internal.h>
 #include <tinypbrt/detail/object_instance_internal.h>
 #include <tinypbrt/detail/object_internal.h>
 #include <tinypbrt/detail/options_internal.h>
@@ -58,6 +59,50 @@ typedef struct tpbrt_scene_file_t {
 } tpbrt_scene_file_t;
 
 /**
+ * @brief Names used before their definition. Handles of the scene keep the position of the name counted down from the
+ * highest index until the end of the scene, when every name is defined (like in pbrt-v4).
+ * @ingroup scene-private
+ */
+typedef struct tpbrt_scene_pending_names_t {
+	/// @brief Names (views on the buffers of the loader).
+	tpbrt_string_t* names;
+	/// @brief Number of names.
+	tpbrt_size_t count;
+} tpbrt_scene_pending_names_t;
+
+/**
+ * @brief Adds a name used before its definition.
+ * @param pending Pending names.
+ * @param name Name.
+ * @param out_idx Output index for the handle.
+ * @return Result code (possible errors TPBRT_ERROR_OUT_OF_MEMORY).
+ * @ingroup scene-private
+ */
+static tpbrt_result_t tpbrt_scene_add_pending_name(tpbrt_scene_pending_names_t* const pending, const tpbrt_string_t name,
+  tpbrt_idx_t* const out_idx) {
+	tpbrt_string_t* const names = tpbrt_array_reserve_append(pending->names, pending->count, sizeof(tpbrt_string_t));
+		if (names == TPBRT_NULL) { return TPBRT_ERROR_OUT_OF_MEMORY; }
+
+	names[pending->count] = name;
+	pending->names		  = names;
+	++pending->count;
+	*out_idx = TPBRT_IDX_INVALID - (tpbrt_idx_t)pending->count;
+	return TPBRT_SUCCESS;
+}
+
+/**
+ * @brief Finds the name of an index made by tpbrt_scene_add_pending_name().
+ * @param pending Pending names.
+ * @param idx Index of a handle.
+ * @return Name or TPBRT_NULL for an index of an element (also for the invalid one).
+ * @ingroup scene-private
+ */
+static const tpbrt_string_t* tpbrt_scene_pending_name(const tpbrt_scene_pending_names_t* const pending, const tpbrt_idx_t idx) {
+	const tpbrt_size_t position = TPBRT_IDX_INVALID - idx;
+	return position > 0u && position <= pending->count ? &pending->names[position - 1u] : TPBRT_NULL;
+}
+
+/**
  * @brief Data used while a scene is loaded.
  * @ingroup scene-private
  */
@@ -84,6 +129,8 @@ typedef struct tpbrt_scene_loader_t {
 	tpbrt_size_t files_count;
 	/// @brief Buffers the parsed strings point to.
 	tpbrt_string_array_t buffers;
+	/// @brief Names used before their definition.
+	tpbrt_scene_pending_names_t pending;
 	/// @brief TPBRT_TRUE after WorldBegin.
 	tpbrt_bool_t is_world_block;
 	/// @brief TPBRT_TRUE when the camera is created.
@@ -1068,19 +1115,21 @@ static tpbrt_result_t tpbrt_scene_directive_object_end(tpbrt_state_t* const curr
  * @param transforms_list_builder Transforms list builder.
  * @param is_world_block TPBRT_TRUE if world begin directive was already processed else TPBRT_FALSE.
  * @param element Parsed element data.
+ * @param pending Names used before their definition.
  * @param out_scene Output scene data.
- * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_UNEXPECTED_TOKEN in an object).
  * @ingroup scene-private
  */
 static tpbrt_result_t tpbrt_scene_directive_object_instance(const tpbrt_state_t* const current_state,
   tpbrt_transforms_list_builder_t* const transforms_list_builder, const tpbrt_bool_t is_world_block,
-  const tpbrt_element_t* const element, tpbrt_scene_t* const out_scene) {
+  const tpbrt_element_t* const element, tpbrt_scene_pending_names_t* const pending, tpbrt_scene_t* const out_scene) {
 		if (current_state == TPBRT_NULL || transforms_list_builder == TPBRT_NULL || element == TPBRT_NULL ||
 			out_scene == TPBRT_NULL) {
 			return TPBRT_ERROR_INVALID_POINTER;
 		}
 
-		if (is_world_block == TPBRT_FALSE) { return TPBRT_ERROR_UNEXPECTED_TOKEN; }
+		// pbrt-v4 has no instances in objects
+		if (is_world_block == TPBRT_FALSE || current_state->active_object != TPBRT_NULL) { return TPBRT_ERROR_UNEXPECTED_TOKEN; }
 
 	tpbrt_transform_animated_t transform;
 	tpbrt_result_t res = tpbrt_transforms_list_builder_append_animated(transforms_list_builder, &current_state->ctm, &transform);
@@ -1088,6 +1137,9 @@ static tpbrt_result_t tpbrt_scene_directive_object_instance(const tpbrt_state_t*
 
 	tpbrt_object_instance_t inst;
 	res = tpbrt_object_instance_init(element->as.named_entity.name, &out_scene->objects, transform, &inst);
+		if (res == TPBRT_ERROR_NOT_FOUND) {
+			res = tpbrt_scene_add_pending_name(pending, element->as.named_entity.name, &inst.object.object_idx);
+		}
 		if (res != TPBRT_SUCCESS) { return res; }
 
 	return tpbrt_objects_instances_list_append(&out_scene->instances, &inst);
@@ -1286,16 +1338,22 @@ static tpbrt_result_t tpbrt_scene_directive_make_named_material(const tpbrt_stat
  * @param is_world_block TPBRT_TRUE if world begin directive was already processed else TPBRT_FALSE.
  * @param element Parsed element data.
  * @param materials Materials list.
+ * @param pending Names used before their definition.
  * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
  * @ingroup scene-private
  */
 static tpbrt_result_t tpbrt_scene_directive_named_material(tpbrt_state_t* const current_state, const tpbrt_bool_t is_world_block,
-  const tpbrt_element_t* const element, const tpbrt_materials_list_t* const materials) {
+  const tpbrt_element_t* const element, const tpbrt_materials_list_t* const materials,
+  tpbrt_scene_pending_names_t* const pending) {
 		if (current_state == TPBRT_NULL || element == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 		if (is_world_block == TPBRT_FALSE) { return TPBRT_ERROR_UNEXPECTED_TOKEN; }
 
-	return tpbrt_materials_list_get_handle(materials, element->as.named_entity.name, &current_state->material_handle);
+	const tpbrt_string_t name = element->as.named_entity.name;
+	const tpbrt_result_t res  = tpbrt_materials_list_get_handle(materials, name, &current_state->material_handle);
+	return res == TPBRT_ERROR_NOT_FOUND ?
+			 tpbrt_scene_add_pending_name(pending, name, &current_state->material_handle.material_idx) :
+			 res;
 }
 
 /**
@@ -1404,17 +1462,19 @@ static tpbrt_result_t tpbrt_scene_directive_make_named_medium(const tpbrt_state_
  * @brief Finds the handle of a named medium of MediumInterface.
  * @param medias Medias list, TPBRT_NULL when media are skipped (TPBRT_LOAD_OPTION_FLAG_SKIP_MEDIAS).
  * @param name Name of the medium, empty for no medium.
+ * @param pending Names used before their definition.
  * @param out_handle Output handle (TPBRT_MEDIA_HANDLE_INVALID for no medium).
- * @return Result code (possible errors TPBRT_ERROR_NOT_FOUND).
+ * @return Result code (possible errors TPBRT_ERROR_OUT_OF_MEMORY).
  * @ingroup scene-private
  */
 static tpbrt_result_t tpbrt_scene_medium_handle(const tpbrt_medias_list_t* const medias, const tpbrt_string_t name,
-  tpbrt_media_handle_t* const out_handle) {
+  tpbrt_scene_pending_names_t* const pending, tpbrt_media_handle_t* const out_handle) {
 		if (medias == TPBRT_NULL || tpbrt_string_empty(name) == TPBRT_TRUE) {
 			*out_handle = TPBRT_MEDIA_HANDLE_INVALID;
 			return TPBRT_SUCCESS;
 		}
-	return tpbrt_medias_list_get_handle(medias, name, out_handle);
+	const tpbrt_result_t res = tpbrt_medias_list_get_handle(medias, name, out_handle);
+	return res == TPBRT_ERROR_NOT_FOUND ? tpbrt_scene_add_pending_name(pending, name, &out_handle->media_idx) : res;
 }
 
 /**
@@ -1422,17 +1482,19 @@ static tpbrt_result_t tpbrt_scene_medium_handle(const tpbrt_medias_list_t* const
  * @param current_state Current state.
  * @param element Parsed element data.
  * @param medias Medias list, TPBRT_NULL when media are skipped (both media become invalid handles).
- * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_NOT_FOUND).
+ * @param pending Names used before their definition.
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_OUT_OF_MEMORY).
  * @ingroup scene-private
  */
 static tpbrt_result_t tpbrt_scene_directive_medium_interface(tpbrt_state_t* const current_state,
-  const tpbrt_element_t* const element, const tpbrt_medias_list_t* const medias) {
+  const tpbrt_element_t* const element, const tpbrt_medias_list_t* const medias, tpbrt_scene_pending_names_t* const pending) {
 		if (current_state == TPBRT_NULL || element == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	const tpbrt_result_t res =
-	  tpbrt_scene_medium_handle(medias, element->as.medium_interface.interior, &current_state->current_inside_medium);
+	  tpbrt_scene_medium_handle(medias, element->as.medium_interface.interior, pending, &current_state->current_inside_medium);
 		if (res != TPBRT_SUCCESS) { return res; }
-	return tpbrt_scene_medium_handle(medias, element->as.medium_interface.exterior, &current_state->current_outside_medium);
+	return tpbrt_scene_medium_handle(medias, element->as.medium_interface.exterior, pending,
+	  &current_state->current_outside_medium);
 }
 
 #pragma region RESOLVE_FILE_PATHS
@@ -1770,7 +1832,7 @@ static tpbrt_result_t tpbrt_scene_process_directive(tpbrt_scene_loader_t* const 
 			}
 			case TPBRT_DIRECTIVE_OBJECT_INSTANCE: {
 				return tpbrt_scene_directive_object_instance(current_state, transforms_list_builder, is_world_block, element,
-				  out_scene);
+				  &loader->pending, out_scene);
 			}
 
 			case TPBRT_DIRECTIVE_LIGHT_SOURCE: {
@@ -1796,7 +1858,8 @@ static tpbrt_result_t tpbrt_scene_process_directive(tpbrt_scene_loader_t* const 
 						current_state->material_handle = TPBRT_MATERIAL_HANDLE_INVALID;
 						return is_world_block == TPBRT_TRUE ? TPBRT_SUCCESS : TPBRT_ERROR_UNEXPECTED_TOKEN;
 					}
-				return tpbrt_scene_directive_named_material(current_state, is_world_block, element, &out_scene->materials);
+				return tpbrt_scene_directive_named_material(current_state, is_world_block, element, &out_scene->materials,
+				  &loader->pending);
 			}
 
 			case TPBRT_DIRECTIVE_TEXTURE: {
@@ -1811,12 +1874,76 @@ static tpbrt_result_t tpbrt_scene_process_directive(tpbrt_scene_loader_t* const 
 			case TPBRT_DIRECTIVE_MEDIUM_INTERFACE: {
 				const tpbrt_bool_t skip = tpbrt_load_settings_has(settings, TPBRT_LOAD_OPTION_FLAG_SKIP_MEDIAS);
 				return tpbrt_scene_directive_medium_interface(current_state, element,
-				  skip == TPBRT_TRUE ? TPBRT_NULL : &out_scene->medias);
+				  skip == TPBRT_TRUE ? TPBRT_NULL : &out_scene->medias, &loader->pending);
 			}
 			default: {
 				return TPBRT_ERROR_INVALID_DIRECTIVE;
 			}
 		}
+}
+
+/**
+ * @brief Resolves a media handle with a pending name.
+ * @return Result code (possible errors TPBRT_ERROR_NOT_FOUND).
+ * @ingroup scene-private
+ */
+static tpbrt_result_t tpbrt_scene_resolve_medium(const tpbrt_scene_loader_t* const loader, tpbrt_media_handle_t* const handle) {
+	const tpbrt_string_t* const name = tpbrt_scene_pending_name(&loader->pending, handle->media_idx);
+	return name == TPBRT_NULL ? TPBRT_SUCCESS : tpbrt_medias_list_get_handle(&loader->scene->medias, *name, handle);
+}
+
+/**
+ * @brief Resolves the pending names of shapes: their materials and media.
+ * @return Result code (possible errors TPBRT_ERROR_NOT_FOUND).
+ * @ingroup scene-private
+ */
+static tpbrt_result_t tpbrt_scene_resolve_shapes(const tpbrt_scene_loader_t* const loader,
+  const tpbrt_shapes_list_t* const shapes) {
+		for (tpbrt_size_t i = 0u; i < shapes->count; ++i) {
+			tpbrt_shape_t* const shape			 = &shapes->shapes[i];
+			const tpbrt_string_t* const material = tpbrt_scene_pending_name(&loader->pending, shape->material.material_idx);
+
+			tpbrt_result_t res = material == TPBRT_NULL ?
+								   TPBRT_SUCCESS :
+								   tpbrt_materials_list_get_handle(&loader->scene->materials, *material, &shape->material);
+				if (res == TPBRT_SUCCESS) { res = tpbrt_scene_resolve_medium(loader, &shape->interior_media_handle); }
+				if (res == TPBRT_SUCCESS) { res = tpbrt_scene_resolve_medium(loader, &shape->exterior_media_handle); }
+				if (res != TPBRT_SUCCESS) { return res; }
+		}
+	return TPBRT_SUCCESS;
+}
+
+/**
+ * @brief Replaces every pending name in the scene with the handle of the element with the name. Names not used by anything
+ * (e.g. NamedMaterial without a shape) do not have to be defined, like in pbrt-v4.
+ * @param loader Loader data.
+ * @return Result code (possible errors TPBRT_ERROR_NOT_FOUND).
+ * @ingroup scene-private
+ */
+static tpbrt_result_t tpbrt_scene_resolve_pending_names(const tpbrt_scene_loader_t* const loader) {
+		if (loader->pending.count == 0u) { return TPBRT_SUCCESS; }
+
+	tpbrt_scene_t* const scene = loader->scene;
+	tpbrt_result_t res		   = tpbrt_scene_resolve_shapes(loader, &scene->shapes);
+		for (tpbrt_size_t i = 0u; res == TPBRT_SUCCESS && i < scene->objects.count; ++i) {
+			res = tpbrt_scene_resolve_shapes(loader, &scene->objects.objects[i].children);
+		}
+
+		for (tpbrt_size_t i = 0u; res == TPBRT_SUCCESS && i < scene->instances.count; ++i) {
+			tpbrt_object_handle_t* const object = &scene->instances.instances[i].object;
+			const tpbrt_string_t* const name	= tpbrt_scene_pending_name(&loader->pending, object->object_idx);
+				if (name != TPBRT_NULL) { res = tpbrt_objects_list_get_handle(&scene->objects, *name, object); }
+		}
+
+		for (tpbrt_size_t i = 0u; res == TPBRT_SUCCESS && i < scene->lights.lights_sources.count; ++i) {
+			tpbrt_light_source_t* const light = &scene->lights.lights_sources.lights[i];
+			res								  = tpbrt_scene_resolve_medium(loader, &light->interior_media_handle);
+				if (res == TPBRT_SUCCESS) { res = tpbrt_scene_resolve_medium(loader, &light->exterior_media_handle); }
+		}
+
+		if (res == TPBRT_SUCCESS) { res = tpbrt_scene_resolve_medium(loader, &scene->camera.interior_media_handle); }
+		if (res == TPBRT_SUCCESS) { res = tpbrt_scene_resolve_medium(loader, &scene->camera.exterior_media_handle); }
+	return res;
 }
 
 /**
@@ -1843,7 +1970,7 @@ static tpbrt_result_t tpbrt_scene_shrink_to_fit(tpbrt_scene_t* const scene) {
 }
 
 /**
- * @brief Finishes a parsed scene: the camera (when the scene has no WorldBegin), the options working on the whole scene
+ * @brief Finishes a parsed scene: the camera (when the scene has no WorldBegin), the pending names, the options working on the whole scene
  * (instances, final transforms), compact lists and at last the images, so their index arrays follow the final lists.
  * @param loader Loader data.
  * @return Result code.
@@ -1855,6 +1982,7 @@ static tpbrt_result_t tpbrt_scene_finish(tpbrt_scene_loader_t* const loader) {
 	tpbrt_result_t res							= loader->camera_created == TPBRT_FALSE ?
 													tpbrt_scene_create_camera(&loader->camera, &loader->transforms, scene) :
 													TPBRT_SUCCESS;
+		if (res == TPBRT_SUCCESS) { res = tpbrt_scene_resolve_pending_names(loader); }
 		if (res == TPBRT_SUCCESS) { res = tpbrt_load_settings_apply_to_scene(settings, &loader->transforms, scene); }
 		if (res == TPBRT_SUCCESS) { res = tpbrt_scene_shrink_to_fit(scene); }
 #if defined(TPBRT_LOAD_IMAGES)
@@ -1988,6 +2116,7 @@ static void tpbrt_scene_loader_free(tpbrt_scene_loader_t* const loader) {
 				}
 		}
 
+	tpbrt_free(loader->pending.names);
 	tpbrt_string_array_free(&loader->buffers);
 	tpbrt_transforms_list_builder_finish(&loader->transforms);
 	tpbrt_state_free(&loader->state);
@@ -2046,6 +2175,7 @@ static tpbrt_result_t tpbrt_scene_load(const tpbrt_char_t* const data, const tpb
 		.scene			   = out_scene,
 		.files_count	   = 1u,
 		.buffers		   = TPBRT_EMPTY_STRING_ARRAY_INIT,
+		.pending		   = { .names = TPBRT_NULL, .count = 0u },
 		.is_world_block	   = TPBRT_FALSE,
 		.camera_created	   = TPBRT_FALSE,
 	};
