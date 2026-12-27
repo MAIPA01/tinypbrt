@@ -46,8 +46,10 @@ extern "C" {
 		TPBRT_STATE_TYPE_OBJECT	   = 1,
 		/// @brief AttributeBegin state. Ends with AttributeEnd.
 		TPBRT_STATE_TYPE_ATTRIBUTE = 2,
+		/// @brief State of the file with Import. Ends with the end of the imported file.
+		TPBRT_STATE_TYPE_IMPORT	   = 3,
 		/// @brief Number of all state types.
-		TPBRT_STATE_TYPE_MAX_NUM   = 3,
+		TPBRT_STATE_TYPE_MAX_NUM   = 4,
 	} tpbrt_state_type_t;
 
 	/**
