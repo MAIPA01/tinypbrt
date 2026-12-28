@@ -37,6 +37,22 @@ TEST(pbrt_v4, world_coordinate_system) {
 	EXPECT_FLOAT_EQ(translation_x(*s, s->shapes.shapes[0].transform.start_transform), 0.0f);
 }
 
+TEST(pbrt_v4, coord_sys_transform_changes_both_transforms) {
+	const test_scene s("WorldBegin\nTranslate 1 0 0\nCoordinateSystem \"a\"\nIdentity\nActiveTransform StartTime\n"
+					   "CoordSysTransform \"a\"\nTranslate 2 0 0\nShape \"sphere\"\n");
+	ASSERT_TRUE(s.ok()) << s.error();
+	EXPECT_FLOAT_EQ(translation_x(*s, s->shapes.shapes[0].transform.start_transform), 3.0f);
+	EXPECT_FLOAT_EQ(translation_x(*s, s->shapes.shapes[0].transform.end_transform), 1.0f);
+}
+
+TEST(pbrt_v4, directives_only_after_world_begin) {
+		for (const tpbrt_char_t* const directive :
+		  { "AttributeBegin\nAttributeEnd", "TransformBegin\nTransformEnd", "ReverseOrientation" }) {
+			EXPECT_EQ(load_error(std::string(directive) + "\nWorldBegin\n"), TPBRT_ERROR_UNEXPECTED_TOKEN) << directive;
+			EXPECT_EQ(load_error("WorldBegin\n" + std::string(directive) + "\n"), TPBRT_SUCCESS) << directive;
+		}
+}
+
 TEST(pbrt_v4, degenerate_look_at) {
 	EXPECT_EQ(load_error("LookAt 0 0 0  0 1 0  0 1 0\nWorldBegin\n"), TPBRT_ERROR_INVALID_PARAM_VALUE);
 	EXPECT_EQ(load_error("LookAt 0 0 0  0 -2 0  0 1 0\nWorldBegin\n"), TPBRT_ERROR_INVALID_PARAM_VALUE);
@@ -330,11 +346,120 @@ TEST(pbrt_v4, unused_parameters) {
 	);
 }
 
+TEST(pbrt_v4, directive_continued_after_an_included_file) {
+	const temp_dir dir;
+	const auto load = [&dir](const std::string& source, const tpbrt_uint_t flags = 0u) {
+		tpbrt_load_options_t options = TPBRT_LOAD_OPTIONS_INIT;
+		options.flags				 = flags;
+		return test_scene(source, &options, dir.path().c_str());
+	};
+	std::ignore = dir.write("shape.pbrt", "Shape \"sphere\" \"float radius\" 2 # comment");
+	std::ignore = dir.write("nested.pbrt", "Shape \"disk\"\nInclude \"shape.pbrt\"");
+	std::ignore = dir.write("translate.pbrt", "Translate 1");
+	std::ignore = dir.write("array.pbrt", "Shape \"trianglemesh\" \"point3 P\" [0 0 0 1");
+	std::ignore = dir.write("unknown.pbrt", "Unknown \"a\"");
+	std::ignore = dir.write("empty.pbrt", "\n");
+	std::ignore = dir.write("string.pbrt", "Shape \"sph");
+
+		for (const tpbrt_char_t* const file : { "shape.pbrt", "nested.pbrt" }) {
+			const test_scene s =
+			  load("WorldBegin\nInclude \"" + std::string(file) + "\"\n\"float zmin\" -1 \"float zmax\" 1\nShape \"disk\"\n");
+			ASSERT_TRUE(s.ok()) << file << ": " << s.error();
+			const tpbrt_shape_t& sphere = s->shapes.shapes[s->shapes.count - 2u];
+			ASSERT_EQ(sphere.type, TPBRT_SHAPE_TYPE_SPHERE) << file;
+			EXPECT_FLOAT_EQ(sphere.as.sphere.radius, 2.0f) << file;
+			EXPECT_FLOAT_EQ(sphere.as.sphere.z_min, -1.0f) << file;
+			EXPECT_FLOAT_EQ(sphere.as.sphere.z_max, 1.0f) << file;
+		}
+
+	const test_scene translated = load("WorldBegin\nInclude \"translate.pbrt\" 2 3\nShape \"sphere\"\n");
+	ASSERT_TRUE(translated.ok()) << translated.error();
+	TPBRT_EXPECT_VEC3_NEAR(origin(*translated, translated->shapes.shapes[0].transform.start_transform), 1.0f, 2.0f, 3.0f);
+
+	const test_scene mesh = load("WorldBegin\nInclude \"array.pbrt\"\n0 0 0 1 0]\n");
+	ASSERT_TRUE(mesh.ok()) << mesh.error();
+	EXPECT_EQ(mesh->shapes.shapes[0].as.triangle_mesh.p.count, 3u);
+
+	EXPECT_EQ(
+	  load("WorldBegin\nInclude \"unknown.pbrt\"\n\"b\" [ 1 ]\n", TPBRT_LOAD_OPTION_FLAG_IGNORE_UNKNOWN_DIRECTIVES).error(),
+	  TPBRT_SUCCESS
+	);
+
+	// nothing to continue
+	EXPECT_NE(load("WorldBegin\nShape \"sphere\"\nInclude \"empty.pbrt\"\n\"float radius\" 2\n").error(), TPBRT_SUCCESS);
+	EXPECT_NE(load("WorldBegin\nInclude \"translate.pbrt\" 2 3\n\"float radius\" 2\n").error(), TPBRT_SUCCESS);
+	EXPECT_EQ(load("WorldBegin\nInclude \"translate.pbrt\"\n").error(), TPBRT_ERROR_UNEXPECTED_END_OF_FILE);
+	EXPECT_NE(load("WorldBegin\nInclude \"string.pbrt\"\nere\"\n").error(), TPBRT_SUCCESS);
+	// a file of Import is parsed alone
+	EXPECT_NE(load("WorldBegin\nImport \"shape.pbrt\"\n\"float zmin\" -1\n").error(), TPBRT_SUCCESS);
+	EXPECT_EQ(load("WorldBegin\nImport \"translate.pbrt\"\n2 3\n").error(), TPBRT_ERROR_UNEXPECTED_END_OF_FILE);
+}
+
 TEST(pbrt_v4, spaces_in_a_parameter_declaration) {
 	const test_scene s("WorldBegin\nShape \"sphere\" \" float radius\" 2 \"\tfloat\t zmin \" -1\n");
 	ASSERT_TRUE(s.ok()) << s.error();
 	EXPECT_FLOAT_EQ(s->shapes.shapes[0].as.sphere.radius, 2.0f);
 	EXPECT_FLOAT_EQ(s->shapes.shapes[0].as.sphere.z_min, -1.0f);
+}
+
+TEST(pbrt_v4, old_names_of_the_interface_material) {
+	const test_scene s("WorldBegin\nMaterial \"\"\nMaterial \"none\"\nMakeNamedMaterial \"a\" \"string type\" \"none\"\n");
+	ASSERT_TRUE(s.ok()) << s.error();
+		for (tpbrt_size_t i = 0; i < s->materials.count; ++i) {
+			EXPECT_EQ(s->materials.materials[i].type, TPBRT_MATERIAL_TYPE_INTERFACE) << i;
+		}
+	// a named material must have a type
+	EXPECT_NE(load_error("WorldBegin\nMakeNamedMaterial \"a\" \"string type\" \"\"\n"), TPBRT_SUCCESS);
+	EXPECT_NE(load_error("WorldBegin\nMakeNamedMaterial \"a\"\n"), TPBRT_SUCCESS);
+}
+
+TEST(pbrt_v4, normal_map_is_used_instead_of_displacement) {
+	const test_scene s("WorldBegin\nTexture \"bumps\" \"float\" \"constant\"\n"
+					   "Material \"diffuse\" \"texture displacement\" \"bumps\" \"string normalmap\" \"n.png\"\n"
+					   "Material \"diffuse\" \"texture displacement\" \"bumps\" \"string normalmap\" \"\"\n");
+	ASSERT_TRUE(s.ok()) << s.error();
+	const tpbrt_material_bump_map_params_t& both = s->materials.materials[0].as.diffuse.bump_map;
+	ASSERT_EQ(both.type, TPBRT_MATERIAL_BUMP_MAP_TYPE_NORMAL_MAP);
+	EXPECT_EQ(to_std(both.as.normal_map), "n.png");
+	EXPECT_EQ(s->materials.materials[1].as.diffuse.bump_map.type, TPBRT_MATERIAL_BUMP_MAP_TYPE_DISPLACEMENT);
+}
+
+TEST(pbrt_v4, mean_free_path_is_a_spectrum) {
+	const test_scene s("WorldBegin\nTexture \"path\" \"spectrum\" \"constant\"\n"
+					   "Material \"subsurface\" \"rgb mfp\" [1 2 3]\nMaterial \"subsurface\" \"texture mfp\" \"path\"\n"
+					   "Material \"subsurface\" \"float mfp\" 2\n");
+	ASSERT_TRUE(s.ok()) << s.error();
+	const tpbrt_texture_handle_t& rgb = s->materials.materials[0].as.subsurface.mfp;
+	ASSERT_EQ(rgb.value_type, TPBRT_TEXTURE_HANDLE_VALUE_TYPE_SPECTRUM);
+	EXPECT_EQ(rgb.as.spectrum.type, TPBRT_SPECTRUM_TYPE_RGB);
+	EXPECT_EQ(s->materials.materials[1].as.subsurface.mfp.as.texture_idx, 0u);
+	EXPECT_FLOAT_EQ(s->materials.materials[2].as.subsurface.mfp.as.spectrum.as.constant, 2.0f);
+}
+
+TEST(pbrt_v4, remap_roughness_of_the_coated_conductor) {
+	const test_scene s("WorldBegin\nMaterial \"coatedconductor\" \"bool remaproughness\" false\nMaterial \"coatedconductor\"\n"
+					   "Material \"coatedconductor\" \"bool conductor.remaproughness\" false\n");
+	ASSERT_TRUE(s.ok()) << s.error();
+	const tpbrt_material_t* const materials = s->materials.materials;
+	EXPECT_EQ(materials[0].as.coated_conductor.conductor_roughness_params.remap_roughness, TPBRT_FALSE);
+	EXPECT_EQ(materials[0].as.coated_conductor.interface_roughness_params.remap_roughness, TPBRT_FALSE);
+	EXPECT_NE(materials[1].as.coated_conductor.conductor_roughness_params.remap_roughness, TPBRT_FALSE);
+	EXPECT_NE(materials[1].as.coated_conductor.interface_roughness_params.remap_roughness, TPBRT_FALSE);
+	EXPECT_EQ(materials[2].as.coated_conductor.conductor_roughness_params.remap_roughness, TPBRT_FALSE);
+	EXPECT_NE(materials[2].as.coated_conductor.interface_roughness_params.remap_roughness, TPBRT_FALSE);
+}
+
+TEST(pbrt_v4, old_names_of_parameters) {
+	const test_scene s("WorldBegin\nMaterial \"hair\" \"rgb color\" [.1 .2 .3]\n"
+					   "MakeNamedMedium \"a\" \"string type\" \"uniformgrid\" \"float density\" 1 \"float temperaturecutoff\" 5\n"
+					   "MakeNamedMedium \"b\" \"string type\" \"nanovdb\" \"string filename\" \"b.nvdb\""
+					   " \"float temperaturecutoff\" 5 \"float temperatureoffset\" 6\n");
+	ASSERT_TRUE(s.ok()) << s.error();
+	const tpbrt_texture_handle_t& reflectance = s->materials.materials[0].as.hair.reflectance;
+	ASSERT_EQ(reflectance.value_type, TPBRT_TEXTURE_HANDLE_VALUE_TYPE_SPECTRUM);
+	EXPECT_EQ(reflectance.as.spectrum.type, TPBRT_SPECTRUM_TYPE_RGB);
+	EXPECT_FLOAT_EQ(s->medias.medias[0].as.uniform_grid.temperature_offset, 5.0f);
+	EXPECT_FLOAT_EQ(s->medias.medias[1].as.nano_vdb.temperature_offset, 6.0f) << "the new name wins";
 }
 
 /// @brief A directive of pbrt-v4 and the parameters pbrt-v4 reads for it.
