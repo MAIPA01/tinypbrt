@@ -25,9 +25,10 @@ original licenses.
 - Project: https://github.com/nothings/stb (`stb_image.h` v2.34, downloaded by CMake or provided by your project)
 - Copyright (c) 2017 Sean Barrett
 - License: MIT License or public domain (your choice) - [licenses/stb-LICENSE.txt](licenses/stb-LICENSE.txt)
-- Used in: `src/images/image_stb.c`, only with `TINYPBRT_ENABLE_LOAD_IMAGES=ON`
-- What is used: the decoders of PNG, JPEG, TGA, BMP, PSD, GIF, HDR, PIC and PNM. It is compiled unchanged with
-  `STB_IMAGE_STATIC`, `STBI_NO_STDIO` and the allocation functions of tinypbrt.
+- Used in: `src/src/tinypbrt/detail/image_decode_stb.c` with `TINYPBRT_ENABLE_LOAD_IMAGES=ON` and
+  `src/src/tinypbrt/detail/gzip.c` with `TINYPBRT_ENABLE_LOAD_GZIP=ON`
+- What is used: the decoders of PNG, JPEG, TGA, BMP, PSD, GIF, HDR, PIC and PNM and, for `.gz` scene files, only the
+  zlib decoder. It is compiled unchanged with `STB_IMAGE_STATIC`, `STBI_NO_STDIO` and the allocation functions of tinypbrt.
 
 ## tinyexr
 
@@ -38,7 +39,7 @@ original licenses.
   code come from fpnge (Copyright 2021 Google LLC, Apache License 2.0, full text in
   [licenses/pbrt-v4-LICENSE.txt](licenses/pbrt-v4-LICENSE.txt)) and fpng (public domain); their notices are in
   [licenses/tinyexr-NOTICE.txt](licenses/tinyexr-NOTICE.txt), the NOTICE file of tinyexr.
-- Used in: `src/images/image_exr.c`, only with `TINYPBRT_ENABLE_LOAD_IMAGES=ON`
+- Used in: `src/src/tinypbrt/detail/image_decode_exr.c`, only with `TINYPBRT_ENABLE_LOAD_IMAGES=ON`
 - What is used: the reading part of the library (`src/*.c` without stdio, the writer, tone mapping, spectral helpers,
   GPU backends and libdeflate), compiled unchanged with the allocator of tinypbrt.
 

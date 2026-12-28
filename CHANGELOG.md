@@ -57,7 +57,13 @@ the major version was increased.
     `Attribute`; `TPBRT_LOAD_OPTION_FLAG_IGNORE_UNKNOWN_PARAMETERS` ignores them;
   - a degenerate `LookAt`, negative `rgb` values and a wrong number of values of a vector or a spectrum are
     `TPBRT_ERROR_INVALID_PARAM_VALUE`;
-  - `Import` before `WorldBegin` and `ObjectBegin` or `ObjectInstance` in an object are `TPBRT_ERROR_UNEXPECTED_TOKEN`.
+  - `AttributeBegin`, `TransformBegin`, `ReverseOrientation` and `Import` before `WorldBegin` and `ObjectBegin` or
+    `ObjectInstance` in an object are `TPBRT_ERROR_UNEXPECTED_TOKEN`.
+- Coated materials have textures where pbrt-v4 reads them: `thickness` of `tpbrt_material_coated_diffuse_params_t` and
+  `tpbrt_material_coated_conductor_params_t` (was `tpbrt_float_t`) and `as.conductor.eta`, `as.conductor.k` and
+  `as.reflectance` of `tpbrt_material_coated_conductor_params_t` (were `tpbrt_spectrum_t`) are `tpbrt_texture_handle_t`, in
+  the wrapper `tpbrt::texture_handle`.
+- A material with a normal map and a displacement map has the normal map, before it had the displacement map.
 - Shapes of objects have no area light (pbrt-v4 does not support them).
 - The last value of a repeated parameter is used, `TPBRT_ERROR_DUPLICATE_PARAM_NAME` is not returned anymore.
 - The files of the repository: the module is `src/module/tinypbrt.mpp`, the benchmarks are in `benchmarks/`, the Doxygen
@@ -77,11 +83,18 @@ the major version was increased.
   newer library are values of it in C++ too (like `TPBRT_SCENE_EXTENSION_TYPE_MAX_ENUM`); `tpbrt_get_result_message`
   gives "Unknown result" for every unknown code, also the negative ones.
 - Result code `TPBRT_ERROR_UNUSED_PARAMETER` (`tpbrt::result::UnusedParameter`).
+- `TINYPBRT_ENABLE_LOAD_GZIP` (off by default): the main file and the files of `Include` and `Import` can be `.gz` files.
+  A damaged one is `TPBRT_ERROR_INVALID_GZIP` (`tpbrt::result::InvalidGzip`), without the option a `.gz` file is
+  `TPBRT_ERROR_FEATURE_DISABLED`.
+- Parameters of pbrt-v4 which were not read: the sampler `pmj02bn` (`TPBRT_SAMPLER_TYPE_PMJ02BN`), `interface.eta` of
+  `coatedconductor` (`interface_eta`), `gridname` and `temperaturename` of `nanovdb` (`grid_name`, `temperature_name`),
+  `faceIndices` of `trianglemesh` and `bilinearmesh` (`face_indices`) and `emissionfilename` of `bilinearmesh`
+  (`emission_file_name`).
 - `TPBRT_SCENE_EXTENSION_TYPE_MIN_ENUM`, `tpbrt::scene_extension_type::MinEnum` and `MaxEnum`: a type of a newer library is
   a value of the enumeration.
 - Conversions to the types of mstd: `to_vec()` of `tpbrt::vec2`, `vec3` (also points, normals and colors) and `vec4`,
   `to_mat()` of `tpbrt::mat4` (`mstd::mat` is column-major, so the values are transposed).
-- `std::hash` of `tpbrt::handle` and of `tpbrt::string` (transparent, the same as of `std::string_view`).
+- `std::hash` of `tpbrt::handle`, of `tpbrt::load_option_flags` (from mstd) and of `tpbrt::string` (transparent, the same as of `std::string_view`).
 - The component `no_assert_on_release` of the package `tinypbrt_cpp`.
 - CMake options `TINYPBRT_BUILD_FUZZERS`, `TINYPBRT_ENABLE_THREAD_SANITIZER` and `TINYPBRT_ENABLE_CLANG_FORMAT`
   (targets `tinypbrt_format` and `tinypbrt_format_check`).
@@ -121,7 +134,13 @@ the major version was increased.
     the file that imports it;
   - textures, materials, media and objects can be used before their definition (a named material in `mix` only after it);
   - names of spectra can be in brackets (`"spectrum eta" [ "metal-Ag-eta" ]`) and the declaration of a parameter can start
-    with spaces (`" float roughness"`).
+    with spaces (`" float roughness"`);
+  - `CoordSysTransform` sets the start and the end transform also when `ActiveTransform` selects one of them;
+  - a file of `Include` can continue the last directive before it (e.g. with more parameters);
+  - `Material ""` and `Material "none"` are `interface`;
+  - `mfp` of `subsurface` is a spectrum texture (`float` values are still read), `color` of `hair` is read as
+    `reflectance` and `temperaturecutoff` of `nanovdb` as `temperatureoffset`;
+  - `remaproughness` of `coatedconductor` is used for both layers, before it was ignored.
 - An exception of the callback of `load_options::set_texture_image_resolution()` ended the program (`std::terminate`),
   now the load function throws it again.
 - `tpbrt::allocator` of a standard allocator refuses sizes too large for its blocks, before a size close to the largest

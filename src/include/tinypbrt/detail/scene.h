@@ -85,7 +85,7 @@ extern "C" {
 
 	/**
 	 * @brief Loads scene from given file.
-	 * @param filepath Filepath to scene file.
+	 * @param filepath Filepath to scene file (a ".gz" file is decompressed, with TINYPBRT_ENABLE_LOAD_GZIP).
 	 * @param out_scene Pointer to result scene structure.
 	 * @return Result code. If not TPBRT_SUCCESS then out_scene is not initialized.
 	 * @ingroup tinypbrt_c_scene
@@ -103,7 +103,7 @@ extern "C" {
 	  tpbrt_scene_t* out_scene);
 	/**
 	 * @brief Loads scene from given file with load options.
-	 * @param filepath Filepath to scene file.
+	 * @param filepath Filepath to scene file (a ".gz" file is decompressed, with TINYPBRT_ENABLE_LOAD_GZIP).
 	 * @param options Load options initialized with TPBRT_LOAD_OPTIONS_INIT, TPBRT_NULL for the default options.
 	 * @param out_scene Pointer to result scene structure.
 	 * @return Result code (TPBRT_ERROR_INVALID_LOAD_OPTIONS if options are invalid). If not TPBRT_SUCCESS then

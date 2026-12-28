@@ -57,6 +57,7 @@ report of the tests at <https://maipa01.github.io/tinypbrt/coverage/>.
 
 - CMake 3.23 or newer (3.28 for the C++ module)
 - image loading (optional, `TINYPBRT_ENABLE_LOAD_IMAGES`): stb_image (v2.34) and tinyexr (3.4.0), downloaded with CPM
+- `.gz` scene files (optional, `TINYPBRT_ENABLE_LOAD_GZIP`): the zlib of stb_image (v2.34), downloaded with CPM
 
 ### For the C library
 
@@ -109,6 +110,7 @@ only as far as the compiler implements it, the API is the same in every standard
 | `TINYPBRT_BUILD_SHARED` | `BUILD_SHARED_LIBS` | build tinypbrt as a shared library ([details](#static-or-shared-library)), `TPBRT_SHARED_LIBS` is defined for its users |
 | `TINYPBRT_BUILD_CPP_WRAPPER` | `ON` | provide the C++20 wrapper `tinypbrt::tinypbrt_cpp` ([details](#c-wrapper)) |
 | `TINYPBRT_ENABLE_LOAD_IMAGES` | `OFF` | read images with stb_image and tinyexr ([details](#images)) |
+| `TINYPBRT_ENABLE_LOAD_GZIP` | `OFF` | read `.gz` scene files with the zlib of stb_image ([details](#compressed-scene-files)) |
 
 ### External libraries options
 
@@ -181,6 +183,7 @@ CPMAddPackage(
         OPTIONS
         "TINYPBRT_BUILD_SHARED ON"         # optional: build tinypbrt as a .dll/.so (default: static)
         "TINYPBRT_ENABLE_LOAD_IMAGES ON"   # optional: read images with stb_image and tinyexr (default: off)
+        "TINYPBRT_ENABLE_LOAD_GZIP ON"     # optional: read .gz scene files (default: off)
 )
 ```
 
@@ -321,7 +324,8 @@ show the C API and then the wrapper.
       `Material`, `MakeNamedMaterial`/`NamedMaterial`, `Texture`, `LightSource`, `AreaLightSource`,
       `MakeNamedMedium`/`MediumInterface`, `ObjectBegin`/`ObjectEnd`/`ObjectInstance`
     - `Include` and `Import` (paths relative to the directory of the main file); a file of `Import` has its own copy of
-      the graphics state and its own coordinate systems, it can be used only after `WorldBegin`
+      the graphics state and its own coordinate systems, it can be used only after `WorldBegin`; a file of `Include` can
+      also continue the last directive before it (e.g. have only the parameters of a shape), like in pbrt-v4
     - deprecated `TransformBegin`/`TransformEnd` are accepted
 - **Parameters** of every type (`integer`, `float`, `point2/3`, `vector2/3`, `normal`, `bool`,
   `string`, `rgb`, `spectrum`, `blackbody`, `texture`) with pbrt-v4 defaults applied
@@ -331,12 +335,15 @@ show the C API and then the wrapper.
   may come after `Camera`; `uroughness`/`vroughness` default to `roughness`; the explicit parameter wins over
   `Attribute` and the last one over the repeated ones; textures, materials, media and objects can be used before their
   definition (a named material in `mix` only after it); `WorldBegin` resets the transform and defines the coordinate
-  system `"world"`; vertex values of a mesh with a wrong count and excess indices are discarded; string escapes (`\n`, `\t`, `\\`, escaped quotes, ...) are decoded
+  system `"world"`; a normal map wins over a displacement map; vertex values of a mesh with a wrong count and excess
+  indices are discarded; string escapes (`\n`, `\t`, `\\`, escaped quotes, ...) are decoded
 - **Validation**: unknown types, wrong parameter types, parameters not used by their directive, a wrong number of
-  values, negative RGB values, out-of-range mesh indices, mismatched `AttributeBegin`/`ObjectBegin` nesting, unknown
+  values, negative RGB values, out-of-range mesh indices, mismatched `AttributeBegin`/`ObjectBegin` nesting,
+  `AttributeBegin` and `ReverseOrientation` before `WorldBegin`, unknown
   targets of `Attribute`, a degenerate `LookAt`, the end of the file inside a directive or a block or before
   `WorldBegin`, include cycles - every problem is reported as an error code
 - **Compact output**: identical matrices are stored once and referenced by handles
+- **Optional `.gz` scene files** (`TINYPBRT_ENABLE_LOAD_GZIP`): the main file and the files of `Include` and `Import`
 - **Optional image loading** (`TINYPBRT_ENABLE_LOAD_IMAGES`): PNG, JPEG, TGA, BMP, HDR, ... (stb_image), OpenEXR
   (tinyexr) and PFM, raw or converted to linear floats
 - **Texture images**: image maps with their `scale`, `invert`, mapping and wrap applied, and procedural textures
@@ -350,7 +357,7 @@ show the C API and then the wrapper.
 |--------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | Cameras      | `perspective`, `orthographic`, `realistic`, `spherical`                                                                                                                 |
 | Films        | `rgb`, `gbuffer`, `spectral`                                                                                                                                            |
-| Samplers     | `zsobol`, `halton`, `sobol`, `paddedsobol`, `independent`, `stratified`                                                                                                 |
+| Samplers     | `zsobol`, `halton`, `sobol`, `paddedsobol`, `independent`, `stratified`, `pmj02bn`                                                                                      |
 | Integrators  | `volpath`, `path`, `bdpt`, `mlt`, `sppm`, `lightpath`, `randomwalk`, `simplepath`, `simplevolpath`, `ambientocclusion`                                                  |
 | Filters      | `gaussian`, `box`, `mitchell`, `sinc`, `triangle`                                                                                                                       |
 | Accelerators | `bvh`, `kdtree`                                                                                                                                                         |
@@ -827,6 +834,14 @@ tpbrt_scene_t scene;
 tpbrt_result_t res = tpbrt_scene_load_from_memory(source, "assets/scenes", &scene);
 ```
 
+#### Compressed scene files
+
+With `-DTINYPBRT_ENABLE_LOAD_GZIP=ON` (off by default) a scene file whose name ends with `.gz` is decompressed in memory:
+the file given to `tpbrt_scene_load_from_file` and the files of `Include` and `Import` (big scenes for pbrt-v4 are often
+split into `geometry.pbrt.gz`, ...). A damaged file (its checksum is checked) or one larger than 2 GB is
+`TPBRT_ERROR_INVALID_GZIP`. Without the option every `.gz` file is `TPBRT_ERROR_FEATURE_DISABLED`. Other compressed files
+(e.g. `.ply.gz` of `plymesh`) are given to you as file names, like the other external assets.
+
 ### Examples
 
 [`examples/`](examples) contains small C11 programs built on the public API (`-DTINYPBRT_BUILD_EXAMPLES=ON`, on by
@@ -917,7 +932,8 @@ full` runs the checks of CI locally on the same presets (logs in `build/verify/`
   (lines and functions of the library, branches of the C++ wrapper and of the C library, which checks every pointer also
   in its internal functions).
 - **Install test.** `./install_test.sh` (or `install_test.bat`) installs tinypbrt into `dist` and builds the tests and
-  examples against it: `./install_test.sh -DTINYPBRT_BUILD_MODULES=ON -DTINYPBRT_ENABLE_LOAD_IMAGES=ON`.
+  examples against it:
+  `./install_test.sh -DTINYPBRT_BUILD_MODULES=ON -DTINYPBRT_ENABLE_LOAD_IMAGES=ON -DTINYPBRT_ENABLE_LOAD_GZIP=ON`.
 - **Sanitizers.** `linux-gcc-sanitizers`, `linux-clang-sanitizers` (AddressSanitizer, UndefinedBehaviorSanitizer) and
   `linux-clang-thread-sanitizer` (with `TSAN_OPTIONS=halt_on_error=1`).
 - **Fuzzing.** `linux-clang-fuzzers` builds `fuzz_scene` (libFuzzer, the parser with random load options), also a short
@@ -971,8 +987,8 @@ A pushed `vx.y.z` tag publishes a GitHub release ([`.github/workflows/release.ym
 
 The workflow fails when the tag, `CMakeLists.txt`, the versioned files or `CHANGELOG.md` do not match. The release has a
 package for Linux (x64), Windows (x64, MSVC) and macOS (arm64): `cmake --install` of a Release static library with
-image loading (the only compiled part), the C and C++ headers, the interface of the module (`tinypbrt.mpp`), the CMake
-packages and the licenses. Like fmt in the package of mstd, mstd and fmt are not in it: the workflow installs mstd
+image loading and `.gz` files (the only compiled part), the C and C++ headers, the interface of the module
+(`tinypbrt.mpp`), the CMake packages and the licenses. Like fmt in the package of mstd, mstd and fmt are not in it: the workflow installs mstd
 first and builds tinypbrt with `TINYPBRT_MSTD_EXTERNAL=ON`, install mstd next to the package to use it. Every
 package is checked by building [`tests/install`](tests/install) against it (with `import tinypbrt;` on Linux and
 Windows; Apple Clang has no `clang-scan-deps` for modules); point `CMAKE_PREFIX_PATH` at the unpacked directory and at
@@ -991,7 +1007,8 @@ tinypbrt is released under the BSD 3-Clause License with an attribution requirem
 The spectral data in `src/src/tinypbrt/detail/spectrum_data.c` comes from pbrt-v4 and stays under the Apache License
 2.0 ([licenses/pbrt-v4-LICENSE.txt](licenses/pbrt-v4-LICENSE.txt)) - see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 With `TINYPBRT_ENABLE_LOAD_IMAGES` the library also contains stb_image (MIT or public domain), tinyexr (BSD 3-Clause,
-with notices of fpnge and fpng) and Zstandard (BSD 3-Clause); their licenses are in [`licenses/`](licenses). All of them are installed to
+with notices of fpnge and fpng) and Zstandard (BSD 3-Clause), with `TINYPBRT_ENABLE_LOAD_GZIP`
+stb_image; their licenses are in [`licenses/`](licenses). All of them are installed to
 `share/doc/tinypbrt` together with `LICENSE`.
 
 ## Acknowledgments
@@ -1001,5 +1018,6 @@ with notices of fpnge and fpng) and Zstandard (BSD 3-Clause); their licenses are
 - [mstd](https://github.com/MAIPA01/mstd) and [{fmt}](https://github.com/fmtlib/fmt): flags, asserts and vectors of the
   C++ wrapper
 - [stb_image](https://github.com/nothings/stb) and [tinyexr](https://github.com/syoyo/tinyexr): image loading
+  and the decompression of `.gz` files
 - [GoogleTest](https://github.com/google/googletest), [Google Benchmark](https://github.com/google/benchmark) and
   [CPM.cmake](https://github.com/cpm-cmake/CPM.cmake)
