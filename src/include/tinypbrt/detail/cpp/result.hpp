@@ -33,9 +33,9 @@ namespace tpbrt {
 	 * @copybrief tpbrt_result_t
 	 * @ingroup tinypbrt_cpp_error
 	 */
-	// the type of the C enum, so codes of a newer library are not cut
+	// 32 bits like tpbrt_result_t, so codes of a newer library are not cut (no code is negative)
 	// NOLINTNEXTLINE(performance-enum-size)
-	enum class result : std::underlying_type_t<tpbrt_result_t> {
+	enum class result : uint_t {
 		/// @copybrief TPBRT_SUCCESS
 		Success								  = TPBRT_SUCCESS,
 		/// @copybrief TPBRT_ERROR_END_OF_FILE

@@ -28,8 +28,8 @@ the major version was increased.
 - An exception of a standard allocator is thrown again by the load functions, `tpbrt::allocator::allocate()` and
   `reallocate()` (they are not `noexcept` anymore), before it was `tpbrt::result::OutOfMemory`; now this code is only the
   error `TPBRT_ERROR_OUT_OF_MEMORY` of the C library.
-- `tpbrt::result` and `tpbrt::scene_extension_type` have the underlying type of their C enums (were `tpbrt::uchar_t` and
-  `tpbrt::uint_t`), so a code of a newer library is not cut to 8 bits.
+- The underlying type of `tpbrt::result` is `tpbrt::uint_t` (was `tpbrt::uchar_t`), so a code of a newer library is not cut
+  to 8 bits.
 - The macros `TPBRT_CPLUSPLUS`, `TPBRT_HAS_CXX23` and `TPBRT_HAS_IF_CONSTEVAL` of `tinypbrt/detail/cpp/config.hpp` are
   internal: `_TPBRT_CPLUSPLUS`, `_TPBRT_HAS_CXX20`, `_TPBRT_HAS_CXX23` and `_TPBRT_HAS_CXX26` (`TPBRT_HAS_IF_CONSTEVAL` is
   removed).
@@ -90,7 +90,7 @@ the major version was increased.
   `coatedconductor` (`interface_eta`), `gridname` and `temperaturename` of `nanovdb` (`grid_name`, `temperature_name`),
   `faceIndices` of `trianglemesh` and `bilinearmesh` (`face_indices`) and `emissionfilename` of `bilinearmesh`
   (`emission_file_name`).
-- `TPBRT_SCENE_EXTENSION_TYPE_MIN_ENUM`, `tpbrt::scene_extension_type::MinEnum` and `MaxEnum`: a type of a newer library is
+- `TPBRT_SCENE_EXTENSION_TYPE_MIN_ENUM` and `tpbrt::scene_extension_type::MaxEnum`: a type of a newer library is
   a value of the enumeration.
 - Conversions to the types of mstd: `to_vec()` of `tpbrt::vec2`, `vec3` (also points, normals and colors) and `vec4`,
   `to_mat()` of `tpbrt::mat4` (`mstd::mat` is column-major, so the values are transposed).
