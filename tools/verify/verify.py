@@ -150,7 +150,8 @@ def step_fuzz(log, args):
 
 def step_install(log, args):
     command = ['bash', './install_test.sh', f'-DCMAKE_CXX_COMPILER={CLANG}', f'-DCMAKE_C_COMPILER={c_compiler(CLANG)}',
-               '-DCMAKE_CXX_STANDARD=20', '-DTINYPBRT_ENABLE_LOAD_IMAGES=ON']
+               '-DCMAKE_CXX_STANDARD=20', '-DTINYPBRT_ENABLE_LOAD_IMAGES=ON',
+               '-DTINYPBRT_ENABLE_LOAD_GZIP=ON']
     try:
         run(log, command, [*command, '-DTINYPBRT_BUILD_MODULES=ON'])
     finally:

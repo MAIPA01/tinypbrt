@@ -26,7 +26,6 @@ extern "C" {
 
 #if defined(TPBRT_LOAD_IMAGES)
 #include <exr.h>
-#include <stb_image.h>
 #endif
 
 #ifdef __cplusplus

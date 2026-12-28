@@ -1,52 +1,9 @@
-// stb_image decoder (built only with TINYPBRT_ENABLE_LOAD_IMAGES). Every allocation of stb_image goes through the allocator of the scene and
-// STB_IMAGE_STATIC keeps its functions private to this file, so another copy of stb_image in the program never clashes.
+// stb_image decoder (built only with TINYPBRT_ENABLE_LOAD_IMAGES).
 #include <tinypbrt/pch.h>
 
 #include <tinypbrt/detail/image_internal.h>
 
-#include <tinypbrt/detail/memory_internal.h>
-
-#include <limits.h>
-
-/**
- * @brief TPBRT_TRUE when an allocation of stb_image failed during the current decoding on this thread. stb_image does
- * not report every failed allocation as "outofmem" (its zlib returns without a reason), so the allocations are watched.
- * @ingroup image-private
- */
-static TPBRT_THREAD_LOCAL tpbrt_bool_t TPBRT_IMAGE_STB_OUT_OF_MEMORY = TPBRT_FALSE;
-
-/**
- * @brief malloc of stb_image.
- * @param size Size in bytes.
- * @return Block or TPBRT_NULL.
- * @ingroup image-private
- */
-static void* tpbrt_image_stb_malloc(const size_t size) {
-	void* const block = tpbrt_malloc(size);
-		if (block == TPBRT_NULL) { TPBRT_IMAGE_STB_OUT_OF_MEMORY = TPBRT_TRUE; }
-	return block;
-}
-
-/**
- * @brief realloc of stb_image.
- * @param ptr Block or TPBRT_NULL.
- * @param size New size in bytes.
- * @return Block or TPBRT_NULL (ptr stays valid then).
- * @ingroup image-private
- */
-static void* tpbrt_image_stb_realloc(void* const ptr, const size_t size) {
-	void* const block = tpbrt_realloc(ptr, size);
-		if (block == TPBRT_NULL) { TPBRT_IMAGE_STB_OUT_OF_MEMORY = TPBRT_TRUE; }
-	return block;
-}
-
-#define STBI_MALLOC(size)		tpbrt_image_stb_malloc(size)
-#define STBI_REALLOC(ptr, size) tpbrt_image_stb_realloc(ptr, size)
-#define STBI_FREE(ptr)			tpbrt_free(ptr)
-#define STBI_NO_STDIO
-#define STB_IMAGE_STATIC
-#define STB_IMAGE_IMPLEMENTATION
-#include <stb_image.h>
+#include <tinypbrt/detail/stb_image_internal.h>
 
 tpbrt_result_t tpbrt_image_decode_stb(const tpbrt_byte_t* const data, const tpbrt_size_t size, tpbrt_image_t* const out_image) {
 		if (data == TPBRT_NULL || out_image == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
@@ -58,7 +15,7 @@ tpbrt_result_t tpbrt_image_decode_stb(const tpbrt_byte_t* const data, const tpbr
 	int height					  = 0;
 	int channels				  = 0;
 	void* pixels				  = TPBRT_NULL;
-	TPBRT_IMAGE_STB_OUT_OF_MEMORY = TPBRT_FALSE;
+	TPBRT_STB_IMAGE_OUT_OF_MEMORY = TPBRT_FALSE;
 		// the bit depth of the file is kept: floats for HDR, 16 bit for 16 bit PNG and PNM, 8 bit for the rest
 		if (stbi_is_hdr_from_memory(data, length) != 0) {
 			pixels			  = stbi_loadf_from_memory(data, length, &width, &height, &channels, 0);
@@ -76,7 +33,7 @@ tpbrt_result_t tpbrt_image_decode_stb(const tpbrt_byte_t* const data, const tpbr
 			out_image->linear = TPBRT_FALSE;
 		}
 		if (pixels == TPBRT_NULL) {
-			return TPBRT_IMAGE_STB_OUT_OF_MEMORY == TPBRT_TRUE ? TPBRT_ERROR_OUT_OF_MEMORY : TPBRT_ERROR_INVALID_IMAGE;
+			return TPBRT_STB_IMAGE_OUT_OF_MEMORY == TPBRT_TRUE ? TPBRT_ERROR_OUT_OF_MEMORY : TPBRT_ERROR_INVALID_IMAGE;
 		}
 
 		switch (out_image->format) {

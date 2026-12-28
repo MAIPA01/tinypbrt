@@ -9,6 +9,7 @@
 #include <tinypbrt/detail/coord_internal.h>
 #include <tinypbrt/detail/film_internal.h>
 #include <tinypbrt/detail/filter_internal.h>
+#include <tinypbrt/detail/gzip_internal.h>
 #include <tinypbrt/detail/image_internal.h>
 #include <tinypbrt/detail/integrator_internal.h>
 #include <tinypbrt/detail/light_internal.h>
@@ -196,6 +197,35 @@ static tpbrt_result_t tpbrt_scene_keep_buffer(tpbrt_string_array_t* const includ
 }
 
 /**
+ * @brief Reads a scene file, the ones with the extension ".gz" are decompressed.
+ * @param path Path to the file.
+ * @param out_data Output contents (end with '\0', must be freed with tpbrt_string_free()).
+ * @return Result code (possible errors TPBRT_ERROR_FILE_NOT_FOUND, TPBRT_ERROR_OUT_OF_MEMORY, TPBRT_ERROR_INVALID_GZIP,
+ * TPBRT_ERROR_FEATURE_DISABLED for a ".gz" file without TINYPBRT_ENABLE_LOAD_GZIP).
+ * @ingroup scene-private
+ */
+static tpbrt_result_t tpbrt_scene_read_file(const tpbrt_char_t* const path, tpbrt_string_t* const out_data) {
+	tpbrt_string_t file;
+	tpbrt_result_t res = tpbrt_file_read(path, &file);
+		if (res != TPBRT_SUCCESS) { return res; }
+
+	const tpbrt_size_t length		 = strlen(path);
+	const tpbrt_char_t* const ending = path + (length < 3u ? length : length - 3u);
+		if (ending[0] != '.' || (ending[1] != 'g' && ending[1] != 'G') || (ending[2] != 'z' && ending[2] != 'Z')) {
+			*out_data = file;
+			return TPBRT_SUCCESS;
+		}
+
+#if defined(TPBRT_LOAD_GZIP)
+	res = tpbrt_gzip_decompress(file, out_data);
+#else
+	res = TPBRT_ERROR_FEATURE_DISABLED;
+#endif
+	tpbrt_string_free(&file);
+	return res;
+}
+
+/**
  * @brief Source of a scene: a file, or a string with its working directory.
  * @ingroup scene-private
  */
@@ -237,7 +267,7 @@ static tpbrt_result_t tpbrt_scene_load_memory(const tpbrt_char_t* data, const tp
 static tpbrt_result_t tpbrt_scene_load_file(const tpbrt_char_t* const filepath, tpbrt_load_settings_t* const settings,
   tpbrt_scene_t* const out_scene) {
 	tpbrt_string_t file_data;
-	tpbrt_result_t res = tpbrt_file_read(filepath, &file_data);
+	tpbrt_result_t res = tpbrt_scene_read_file(filepath, &file_data);
 		if (res != TPBRT_SUCCESS) { return res; }
 
 	enum { WORKING_DIRECTORY_MAX_LENGTH = 1024 };
@@ -608,7 +638,7 @@ static tpbrt_result_t tpbrt_scene_directive_include(tpbrt_scene_loader_t* const 
 		if (res != TPBRT_SUCCESS) { return res; }
 
 	tpbrt_string_t file_data;
-	res = tpbrt_file_read(path, &file_data);
+	res = tpbrt_scene_read_file(path, &file_data);
 		if (res != TPBRT_SUCCESS) { return res; }
 
 	res = tpbrt_scene_keep_buffer(&loader->buffers, file_data);

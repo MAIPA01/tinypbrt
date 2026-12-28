@@ -16,10 +16,10 @@ env:
   # CMake knows no option of MSVC for C++26 (cmake/msvc_cxx26.cmake). The quotes are for PowerShell: it splits an option
   # with a dot into two arguments (...msvc_cxx26 and .cmake)
   MSVC_CXX26: "-DCMAKE_CXX_STANDARD=23 '-DCMAKE_PROJECT_tinypbrt_INCLUDE=cmake/msvc_cxx26.cmake'"
-  # every job: images too, the C code as strict C11, no writing of the version into README.md
+  # every job: images and .gz files too, the C code as strict C11, no writing of the version into README.md
   COMMON_OPTIONS: >-
     -DCMAKE_C_STANDARD=11 -DCMAKE_C_STANDARD_REQUIRED=ON -DCMAKE_C_EXTENSIONS=OFF -DCMAKE_CXX_STANDARD_REQUIRED=ON
-    -DCMAKE_CXX_EXTENSIONS=OFF -DTINYPBRT_ENABLE_LOAD_IMAGES=ON -DTINYPBRT_SYNC_VERSION=OFF
+    -DCMAKE_CXX_EXTENSIONS=OFF -DTINYPBRT_ENABLE_LOAD_IMAGES=ON -DTINYPBRT_ENABLE_LOAD_GZIP=ON -DTINYPBRT_SYNC_VERSION=OFF
   # minimal coverage of the library code (lines and functions of the library, branches of the C++ wrapper and of the C
   # library in %), the coverage job fails below them
   COVERAGE_MIN_LINES: "95"

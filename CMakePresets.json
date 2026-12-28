@@ -18,7 +18,8 @@
         "CMAKE_C_EXTENSIONS": "OFF",
         "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
         "TINYPBRT_BUILD_TESTS": "ON",
-        "TINYPBRT_ENABLE_LOAD_IMAGES": "ON"
+        "TINYPBRT_ENABLE_LOAD_IMAGES": "ON",
+        "TINYPBRT_ENABLE_LOAD_GZIP": "ON"
       }
     },
     {

@@ -11,6 +11,11 @@
 #include <type_traits>
 #include <vector>
 
+// Another copy of stb_image in the program: the one in tinypbrt is private, so this does not clash with it when linking.
+extern "C" const char* stbi_failure_reason();
+
+extern "C" const char* stbi_failure_reason() { return "other copy"; }
+
 using namespace tpbrt_test;
 
 namespace {
@@ -634,3 +639,5 @@ TEST(images, out_of_memory_while_reading_images_leaks_nothing) {
 }
 
 // NOLINTEND(readability-function-cognitive-complexity, readability-magic-numbers)
+
+TEST(images, another_copy_of_stb_image_in_the_program) { EXPECT_STREQ(stbi_failure_reason(), "other copy"); }

@@ -32,6 +32,7 @@ option(TINYPBRT_STB_IMAGE_EXTERNAL 			"Use stb_image.h from the system or the pa
 option(TINYPBRT_TINYEXR_EXTERNAL 			"Use a tinyexr target from the parent project (tested and compatible tinyexr version: 3.4.0)" OFF)
 
 option(TINYPBRT_ENABLE_LOAD_IMAGES 			"Read images of the scene with stb_image and tinyexr (TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES)" 	OFF)
+option(TINYPBRT_ENABLE_LOAD_GZIP 			"Read .gz scene files with the zlib of stb_image" 											OFF)
 option(TINYPBRT_DISABLE_ASSERT_ON_RELEASE 	"Turns the asserts of the C++ wrapper into (void)0 in release builds (NDEBUG)" 				OFF)
 option(TINYPBRT_SYNC_VERSION 				"Write PROJECT_VERSION into README.md and examples/cpm_project when configuring" 			${PROJECT_IS_TOP_LEVEL})
 # endregion

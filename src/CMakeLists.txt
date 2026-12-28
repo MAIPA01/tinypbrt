@@ -11,6 +11,8 @@ file(GLOB_RECURSE TINYPBRT_PRIVATE_HEADERS CONFIGURE_DEPENDS ${TINYPBRT_PRIVATE_
 file(GLOB_RECURSE TINYPBRT_SOURCES CONFIGURE_DEPENDS ${TINYPBRT_PRIVATE_DIR}/*.c)
 # reading image files is added by tinypbrt_configure_load_images (cmake/load_images.cmake) when it is enabled
 list(FILTER TINYPBRT_SOURCES EXCLUDE REGEX "${TINYPBRT_LOAD_IMAGES_SOURCES_REGEX}")
+# and reading .gz files by tinypbrt_configure_load_gzip (cmake/load_gzip.cmake)
+list(FILTER TINYPBRT_SOURCES EXCLUDE REGEX "${TINYPBRT_LOAD_GZIP_SOURCES_REGEX}")
 # endregion
 
 # region C_LIBRARY
@@ -40,6 +42,7 @@ function(tinypbrt_configure_c_library TARGET)
 		target_link_libraries(${TARGET} PUBLIC m)
 	endif()
 	tinypbrt_configure_load_images(${TARGET})
+	tinypbrt_configure_load_gzip(${TARGET})
 endfunction()
 
 add_library(tinypbrt ${TINYPBRT_LIBRARY_TYPE})
@@ -178,10 +181,10 @@ if(TINYPBRT_INSTALL)
 		)
 	endfunction()
 
-	# licenses: tinypbrt and the third party code and data compiled into the library (pbrt-v4 spectra, Apache-2.0; stb_image,
-	# and tinyexr with TINYPBRT_ENABLE_LOAD_IMAGES)
+	# licenses: tinypbrt and the third party code and data compiled into the library (pbrt-v4 spectra, Apache-2.0; stb_image
+	# with TINYPBRT_ENABLE_LOAD_IMAGES or TINYPBRT_ENABLE_LOAD_GZIP, tinyexr with TINYPBRT_ENABLE_LOAD_IMAGES)
 	install(FILES ${PROJECT_SOURCE_DIR}/LICENSE ${PROJECT_SOURCE_DIR}/THIRD_PARTY_NOTICES.md
-		${PROJECT_SOURCE_DIR}/licenses/pbrt-v4-LICENSE.txt ${TINYPBRT_LOAD_IMAGES_LICENSES}
+		${PROJECT_SOURCE_DIR}/licenses/pbrt-v4-LICENSE.txt ${TINYPBRT_STB_IMAGE_LICENSES} ${TINYPBRT_LOAD_IMAGES_LICENSES}
 		DESTINATION ${CMAKE_INSTALL_DATADIR}/doc/tinypbrt
 	)
 

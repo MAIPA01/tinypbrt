@@ -150,7 +150,7 @@ extern "C" {
 		/// @brief Invalid load options (unknown flag, too few segments or size smaller than the first two fields).
 		TPBRT_ERROR_INVALID_LOAD_OPTIONS					  = 64,
 		/// @brief The feature was left out when the library was built (e.g. TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES without
-		/// TINYPBRT_ENABLE_LOAD_IMAGES).
+		/// TINYPBRT_ENABLE_LOAD_IMAGES or a .gz file without TINYPBRT_ENABLE_LOAD_GZIP).
 		TPBRT_ERROR_FEATURE_DISABLED						  = 65,
 		/// @brief An image file has an unsupported format or is damaged.
 		TPBRT_ERROR_INVALID_IMAGE							  = 66,
@@ -162,10 +162,12 @@ extern "C" {
 		/// @brief Parameter not read by its directive (e.g. a wrong name), see
 		/// TPBRT_LOAD_OPTION_FLAG_IGNORE_UNKNOWN_PARAMETERS.
 		TPBRT_ERROR_UNUSED_PARAMETER						  = 69,
+		/// @brief A .gz file is damaged or larger than 2 GB.
+		TPBRT_ERROR_INVALID_GZIP							  = 70,
 		/// @brief Lowest value.
 		TPBRT_RESULT_MIN_NUM								  = TPBRT_SUCCESS,
 		/// @brief Highest value.
-		TPBRT_RESULT_MAX_NUM								  = TPBRT_ERROR_UNUSED_PARAMETER,
+		TPBRT_RESULT_MAX_NUM								  = TPBRT_ERROR_INVALID_GZIP,
 		/// @brief Keeps the enumeration a signed 32-bit integer: every int value is a value of the enumeration in C++ too
 		/// (a newer library can add codes).
 		TPBRT_RESULT_MIN_ENUM								  = -0x7FFFFFFF - 1,
