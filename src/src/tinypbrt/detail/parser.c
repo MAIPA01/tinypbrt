@@ -31,6 +31,7 @@ void tpbrt_element_free(tpbrt_element_t* const element) {
 tpbrt_result_t tpbrt_parser_init(tpbrt_parser_t* const parser, const tpbrt_string_t str) {
 		if (parser == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
+	parser->directive_offset		  = str.size;
 	parser->ignore_unknown_directives = TPBRT_FALSE;
 	parser->ignore_unknown_parameters = TPBRT_FALSE;
 	return tpbrt_tokenizer_init(&parser->tokenizer, str);
@@ -551,6 +552,7 @@ static tpbrt_result_t tpbrt_parser_next_element(tpbrt_parser_t* const parser, tp
 	tpbrt_token_t token;
 	tpbrt_result_t res = tpbrt_read_token(parser, &token);
 		if (res != TPBRT_SUCCESS) { return res; }
+	parser->directive_offset = (tpbrt_size_t)(token.value.data - parser->tokenizer.str.data);
 
 		if (tpbrt_token_is_directive(&token) == TPBRT_FALSE) {
 				// a capitalized word is a directive this library does not know (other tokens are syntax errors)
@@ -578,8 +580,9 @@ static tpbrt_result_t tpbrt_parser_next_element(tpbrt_parser_t* const parser, tp
 tpbrt_result_t tpbrt_parser_next(tpbrt_parser_t* const parser, tpbrt_element_t* const out_element) {
 		if (parser == TPBRT_NULL || out_element == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	tpbrt_bool_t skipped = TPBRT_TRUE;
-	tpbrt_result_t res	 = TPBRT_SUCCESS;
+	tpbrt_bool_t skipped	 = TPBRT_TRUE;
+	tpbrt_result_t res		 = TPBRT_SUCCESS;
+	parser->directive_offset = parser->tokenizer.str.size;
 		while (skipped == TPBRT_TRUE && res == TPBRT_SUCCESS) { res = tpbrt_parser_next_element(parser, out_element, &skipped); }
 	return res;
 }

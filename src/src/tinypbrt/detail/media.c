@@ -171,6 +171,24 @@ static tpbrt_result_t tpbrt_media_read_homogeneous(tpbrt_media_homogeneous_param
 }
 
 /**
+ * @brief Reads the temperature offset of a grid.
+ * @param params Parameters list.
+ * @param out_offset Output offset.
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
+ * @ingroup media-private
+ */
+static tpbrt_result_t tpbrt_media_read_temperature_offset(const tpbrt_params_list_t* const params,
+  tpbrt_float_t* const out_offset) {
+	static const tpbrt_string_t OFFSET_STR = TPBRT_STRING_INIT("temperatureoffset");
+	static const tpbrt_string_t CUTOFF_STR = TPBRT_STRING_INIT("temperaturecutoff"); // an old name of the offset
+
+	tpbrt_float_t cutoff;
+	const tpbrt_result_t res = tpbrt_params_list_get_float(params, CUTOFF_STR, 0.0f, &cutoff);
+		if (res != TPBRT_SUCCESS) { return res; }
+	return tpbrt_params_list_get_float(params, OFFSET_STR, cutoff, out_offset);
+}
+
+/**
  * @brief Reads nano vdb parameters.
  * @param nano_vdb Nano vdb data.
  * @param params Parameters list.
@@ -182,32 +200,28 @@ static tpbrt_result_t tpbrt_media_read_nano_vdb(tpbrt_media_nano_vdb_params_t* c
 		if (nano_vdb == TPBRT_NULL || params == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	// read by pbrt-v4, without a field in the C API
-	static const tpbrt_string_t TEMPERATURE_CUTOFF_STR = TPBRT_STRING_INIT("temperaturecutoff");
-	static const tpbrt_string_t GRID_NAME_STR		   = TPBRT_STRING_INIT("gridname");
-	static const tpbrt_string_t TEMPERATURE_NAME_STR   = TPBRT_STRING_INIT("temperaturename");
+	static const tpbrt_string_t GRID_NAME_STR		 = TPBRT_STRING_INIT("gridname");
+	static const tpbrt_string_t TEMPERATURE_NAME_STR = TPBRT_STRING_INIT("temperaturename");
 	tpbrt_params_list_mark_used(params, GRID_NAME_STR);
 	tpbrt_params_list_mark_used(params, TEMPERATURE_NAME_STR);
-	tpbrt_params_list_mark_used(params, TEMPERATURE_CUTOFF_STR);
 
-	static const tpbrt_string_t G_STR					  = TPBRT_STRING_INIT("g");
-	static const tpbrt_string_t LE_SCALE_STR			  = TPBRT_STRING_INIT("Lescale");
-	static const tpbrt_string_t SIGMA_A_STR				  = TPBRT_STRING_INIT("sigma_a");
-	static const tpbrt_string_t SIGMA_S_STR				  = TPBRT_STRING_INIT("sigma_s");
-	static const tpbrt_string_t SCALE_STR				  = TPBRT_STRING_INIT("scale");
-	static const tpbrt_string_t FILE_NAME_STR			  = TPBRT_STRING_INIT("filename");
-	static const tpbrt_string_t TEMPERATURE_OFFSET_STR	  = TPBRT_STRING_INIT("temperatureoffset");
-	static const tpbrt_string_t TEMPERATURE_SCALE_STR	  = TPBRT_STRING_INIT("temperaturescale");
+	static const tpbrt_string_t G_STR					 = TPBRT_STRING_INIT("g");
+	static const tpbrt_string_t LE_SCALE_STR			 = TPBRT_STRING_INIT("Lescale");
+	static const tpbrt_string_t SIGMA_A_STR				 = TPBRT_STRING_INIT("sigma_a");
+	static const tpbrt_string_t SIGMA_S_STR				 = TPBRT_STRING_INIT("sigma_s");
+	static const tpbrt_string_t SCALE_STR				 = TPBRT_STRING_INIT("scale");
+	static const tpbrt_string_t FILE_NAME_STR			 = TPBRT_STRING_INIT("filename");
+	static const tpbrt_string_t TEMPERATURE_SCALE_STR	 = TPBRT_STRING_INIT("temperaturescale");
 
-	static const tpbrt_float_t G_DEFAULT				  = 0.0f;
-	static const tpbrt_float_t LE_SCALE_DEFAULT			  = 1.0f;
-	static const tpbrt_spectrum_t SIGMA_A_DEFAULT		  = TPBRT_SPECTRUM_CONSTANT_INIT(1.0f);
-	static const tpbrt_spectrum_t SIGMA_S_DEFAULT		  = TPBRT_SPECTRUM_CONSTANT_INIT(1.0f);
-	static const tpbrt_float_t SCALE_DEFAULT			  = 1.0f;
-	static const tpbrt_string_t FILE_NAME_DEFAULT		  = TPBRT_EMPTY_STRING_INIT;
-	static const tpbrt_float_t TEMPERATURE_OFFSET_DEFAULT = 0.0f;
-	static const tpbrt_float_t TEMPERATURE_SCALE_DEFAULT  = 1.0f;
+	static const tpbrt_float_t G_DEFAULT				 = 0.0f;
+	static const tpbrt_float_t LE_SCALE_DEFAULT			 = 1.0f;
+	static const tpbrt_spectrum_t SIGMA_A_DEFAULT		 = TPBRT_SPECTRUM_CONSTANT_INIT(1.0f);
+	static const tpbrt_spectrum_t SIGMA_S_DEFAULT		 = TPBRT_SPECTRUM_CONSTANT_INIT(1.0f);
+	static const tpbrt_float_t SCALE_DEFAULT			 = 1.0f;
+	static const tpbrt_string_t FILE_NAME_DEFAULT		 = TPBRT_EMPTY_STRING_INIT;
+	static const tpbrt_float_t TEMPERATURE_SCALE_DEFAULT = 1.0f;
 
-	tpbrt_result_t res									  = tpbrt_params_list_get_float(params, G_STR, G_DEFAULT, &nano_vdb->g);
+	tpbrt_result_t res									 = tpbrt_params_list_get_float(params, G_STR, G_DEFAULT, &nano_vdb->g);
 		if (res != TPBRT_SUCCESS) { return res; }
 
 	res = tpbrt_params_list_get_float(params, LE_SCALE_STR, LE_SCALE_DEFAULT, &nano_vdb->le_scale);
@@ -225,7 +239,7 @@ static tpbrt_result_t tpbrt_media_read_nano_vdb(tpbrt_media_nano_vdb_params_t* c
 	res = tpbrt_params_list_get_string(params, FILE_NAME_STR, FILE_NAME_DEFAULT, &nano_vdb->file_name);
 		if (res != TPBRT_SUCCESS) { return res; }
 
-	res = tpbrt_params_list_get_float(params, TEMPERATURE_OFFSET_STR, TEMPERATURE_OFFSET_DEFAULT, &nano_vdb->temperature_offset);
+	res = tpbrt_media_read_temperature_offset(params, &nano_vdb->temperature_offset);
 		if (res != TPBRT_SUCCESS) { return res; }
 
 	return tpbrt_params_list_get_float(params, TEMPERATURE_SCALE_STR, TEMPERATURE_SCALE_DEFAULT, &nano_vdb->temperature_scale);
@@ -316,35 +330,29 @@ static tpbrt_result_t tpbrt_media_read_uniform_grid(tpbrt_media_uniform_grid_par
   const tpbrt_params_list_t* const params) {
 		if (uniform_grid == TPBRT_NULL || params == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	// read by pbrt-v4, without a field in the C API
-	static const tpbrt_string_t TEMPERATURE_CUTOFF_STR = TPBRT_STRING_INIT("temperaturecutoff");
-	tpbrt_params_list_mark_used(params, TEMPERATURE_CUTOFF_STR);
+	static const tpbrt_string_t DENSITY_STR				 = TPBRT_STRING_INIT("density");
+	static const tpbrt_string_t G_STR					 = TPBRT_STRING_INIT("g");
+	static const tpbrt_string_t LE_STR					 = TPBRT_STRING_INIT("Le");
+	static const tpbrt_string_t LE_SCALE_STR			 = TPBRT_STRING_INIT("Lescale");
+	static const tpbrt_string_t P0_STR					 = TPBRT_STRING_INIT("p0");
+	static const tpbrt_string_t P1_STR					 = TPBRT_STRING_INIT("p1");
+	static const tpbrt_string_t NX_STR					 = TPBRT_STRING_INIT("nx");
+	static const tpbrt_string_t NY_STR					 = TPBRT_STRING_INIT("ny");
+	static const tpbrt_string_t NZ_STR					 = TPBRT_STRING_INIT("nz");
+	static const tpbrt_string_t SCALE_STR				 = TPBRT_STRING_INIT("scale");
+	static const tpbrt_string_t TEMPERATURE_STR			 = TPBRT_STRING_INIT("temperature");
+	static const tpbrt_string_t TEMPERATURE_SCALE_STR	 = TPBRT_STRING_INIT("temperaturescale");
 
-	static const tpbrt_string_t DENSITY_STR				  = TPBRT_STRING_INIT("density");
-	static const tpbrt_string_t G_STR					  = TPBRT_STRING_INIT("g");
-	static const tpbrt_string_t LE_STR					  = TPBRT_STRING_INIT("Le");
-	static const tpbrt_string_t LE_SCALE_STR			  = TPBRT_STRING_INIT("Lescale");
-	static const tpbrt_string_t P0_STR					  = TPBRT_STRING_INIT("p0");
-	static const tpbrt_string_t P1_STR					  = TPBRT_STRING_INIT("p1");
-	static const tpbrt_string_t NX_STR					  = TPBRT_STRING_INIT("nx");
-	static const tpbrt_string_t NY_STR					  = TPBRT_STRING_INIT("ny");
-	static const tpbrt_string_t NZ_STR					  = TPBRT_STRING_INIT("nz");
-	static const tpbrt_string_t SCALE_STR				  = TPBRT_STRING_INIT("scale");
-	static const tpbrt_string_t TEMPERATURE_STR			  = TPBRT_STRING_INIT("temperature");
-	static const tpbrt_string_t TEMPERATURE_OFFSET_STR	  = TPBRT_STRING_INIT("temperatureoffset");
-	static const tpbrt_string_t TEMPERATURE_SCALE_STR	  = TPBRT_STRING_INIT("temperaturescale");
-
-	static const tpbrt_float_t G_DEFAULT				  = 0.0f;
-	static const tpbrt_spectrum_t LE_DEFAULT			  = TPBRT_SPECTRUM_CONSTANT_INIT(0.0f);
-	static const tpbrt_float_t LE_SCALE_DEFAULT			  = 1.0f;
-	static const tpbrt_vec3_t P0_DEFAULT				  = TPBRT_VEC3_INIT(0.0f, 0.0f, 0.0f);
-	static const tpbrt_vec3_t P1_DEFAULT				  = TPBRT_VEC3_INIT(1.0f, 1.0f, 1.0f);
-	static const tpbrt_uint_t NX_DEFAULT				  = 1u;
-	static const tpbrt_uint_t NY_DEFAULT				  = 1u;
-	static const tpbrt_uint_t NZ_DEFAULT				  = 1u;
-	static const tpbrt_float_t SCALE_DEFAULT			  = 1.0f;
-	static const tpbrt_float_t TEMPERATURE_OFFSET_DEFAULT = 0.0f;
-	static const tpbrt_float_t TEMPERATURE_SCALE_DEFAULT  = 1.0f;
+	static const tpbrt_float_t G_DEFAULT				 = 0.0f;
+	static const tpbrt_spectrum_t LE_DEFAULT			 = TPBRT_SPECTRUM_CONSTANT_INIT(0.0f);
+	static const tpbrt_float_t LE_SCALE_DEFAULT			 = 1.0f;
+	static const tpbrt_vec3_t P0_DEFAULT				 = TPBRT_VEC3_INIT(0.0f, 0.0f, 0.0f);
+	static const tpbrt_vec3_t P1_DEFAULT				 = TPBRT_VEC3_INIT(1.0f, 1.0f, 1.0f);
+	static const tpbrt_uint_t NX_DEFAULT				 = 1u;
+	static const tpbrt_uint_t NY_DEFAULT				 = 1u;
+	static const tpbrt_uint_t NZ_DEFAULT				 = 1u;
+	static const tpbrt_float_t SCALE_DEFAULT			 = 1.0f;
+	static const tpbrt_float_t TEMPERATURE_SCALE_DEFAULT = 1.0f;
 
 	tpbrt_result_t res = tpbrt_params_list_get_floats(params, DENSITY_STR, &uniform_grid->density);
 		if (res != TPBRT_SUCCESS && res != TPBRT_ERROR_NOT_FOUND) { return res; }
@@ -382,8 +390,7 @@ static tpbrt_result_t tpbrt_media_read_uniform_grid(tpbrt_media_uniform_grid_par
 	res = tpbrt_params_list_get_floats(params, TEMPERATURE_STR, &uniform_grid->temperature);
 		if (res != TPBRT_SUCCESS && res != TPBRT_ERROR_NOT_FOUND) { return res; }
 
-	res =
-	  tpbrt_params_list_get_float(params, TEMPERATURE_OFFSET_STR, TEMPERATURE_OFFSET_DEFAULT, &uniform_grid->temperature_offset);
+	res = tpbrt_media_read_temperature_offset(params, &uniform_grid->temperature_offset);
 		if (res != TPBRT_SUCCESS) { return res; }
 
 	res = tpbrt_params_list_get_float(params, TEMPERATURE_SCALE_STR, TEMPERATURE_SCALE_DEFAULT, &uniform_grid->temperature_scale);

@@ -450,10 +450,12 @@ TEST(pbrt_v4, remap_roughness_of_the_coated_conductor) {
 }
 
 TEST(pbrt_v4, old_names_of_parameters) {
-	const test_scene s("WorldBegin\nMaterial \"hair\" \"rgb color\" [.1 .2 .3]\n"
-					   "MakeNamedMedium \"a\" \"string type\" \"uniformgrid\" \"float density\" 1 \"float temperaturecutoff\" 5\n"
-					   "MakeNamedMedium \"b\" \"string type\" \"nanovdb\" \"string filename\" \"b.nvdb\""
-					   " \"float temperaturecutoff\" 5 \"float temperatureoffset\" 6\n");
+	const test_scene s(
+	  "WorldBegin\nMaterial \"hair\" \"rgb color\" [.1 .2 .3]\n"
+	  "MakeNamedMedium \"a\" \"string type\" \"uniformgrid\" \"float density\" [1] \"float temperaturecutoff\" 5\n"
+	  "MakeNamedMedium \"b\" \"string type\" \"nanovdb\" \"string filename\" \"b.nvdb\""
+	  " \"float temperaturecutoff\" 5 \"float temperatureoffset\" 6\n"
+	);
 	ASSERT_TRUE(s.ok()) << s.error();
 	const tpbrt_texture_handle_t& reflectance = s->materials.materials[0].as.hair.reflectance;
 	ASSERT_EQ(reflectance.value_type, TPBRT_TEXTURE_HANDLE_VALUE_TYPE_SPECTRUM);

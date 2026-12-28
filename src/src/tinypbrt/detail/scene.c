@@ -360,28 +360,6 @@ static tpbrt_result_t tpbrt_scene_ctm_set(tpbrt_state_t* const current_state, co
 }
 
 /**
- * @brief Set animated current transform matrix.
- * @param current_state Current state.
- * @param transform Animated transform to set.
- * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
- * @ingroup scene-private
- */
-static tpbrt_result_t tpbrt_scene_ctm_set_animated(tpbrt_state_t* const current_state,
-  const tpbrt_mat4_animated_t* const transform) {
-		if (current_state == TPBRT_NULL || transform == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
-
-		if (current_state->active_ctm == TPBRT_ACTIVE_CTM_ALL || current_state->active_ctm == TPBRT_ACTIVE_CTM_START_TIME) {
-			current_state->ctm.start = transform->start;
-		}
-
-		if (current_state->active_ctm == TPBRT_ACTIVE_CTM_ALL || current_state->active_ctm == TPBRT_ACTIVE_CTM_END_TIME) {
-			current_state->ctm.end = transform->end;
-		}
-
-	return TPBRT_SUCCESS;
-}
-
-/**
  * @brief Multiply current transform matrix.
  * @param current_state Current state.
  * @param transform Transform to multiply.
@@ -521,12 +499,9 @@ static tpbrt_result_t tpbrt_scene_directive_coord_sys_transform(tpbrt_state_t* c
 			return TPBRT_ERROR_INVALID_POINTER;
 		}
 
-	tpbrt_mat4_animated_t mat;
-		if (tpbrt_coord_system_map_get(named_coord_systems, element->as.named_entity.name, &mat) != TPBRT_SUCCESS) {
-			return TPBRT_SUCCESS;
-		}
-
-	return tpbrt_scene_ctm_set_animated(current_state, &mat);
+	// both transforms, also after ActiveTransform (like in pbrt-v4), an unknown name changes nothing
+	(void)tpbrt_coord_system_map_get(named_coord_systems, element->as.named_entity.name, &current_state->ctm);
+	return TPBRT_SUCCESS;
 }
 
 /**
@@ -914,13 +889,16 @@ static tpbrt_result_t tpbrt_scene_directive_world_begin(tpbrt_scene_loader_t* co
 /**
  * @brief Process attribute begin directive.
  * @param current_state Current state.
+ * @param is_world_block TPBRT_TRUE if world begin directive was already processed else TPBRT_FALSE.
  * @param states States stack.
  * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
  * @ingroup scene-private
  */
 static tpbrt_result_t tpbrt_scene_directive_attribute_begin(const tpbrt_state_t* const current_state,
-  tpbrt_states_stack_t* const states) {
+  const tpbrt_bool_t is_world_block, tpbrt_states_stack_t* const states) {
 		if (current_state == TPBRT_NULL || states == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
+
+		if (is_world_block == TPBRT_FALSE) { return TPBRT_ERROR_UNEXPECTED_TOKEN; }
 
 	return tpbrt_scene_push_state(current_state, TPBRT_STATE_TYPE_ATTRIBUTE, states);
 }
@@ -928,13 +906,14 @@ static tpbrt_result_t tpbrt_scene_directive_attribute_begin(const tpbrt_state_t*
 /**
  * @brief Process transform begin directive.
  * @param current_state Current state.
+ * @param is_world_block TPBRT_TRUE if world begin directive was already processed else TPBRT_FALSE.
  * @param states States stack.
  * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
  * @ingroup scene-private
  */
 static tpbrt_result_t tpbrt_scene_directive_transform_begin(const tpbrt_state_t* const current_state,
-  tpbrt_states_stack_t* const states) {
-	return tpbrt_scene_directive_attribute_begin(current_state, states);
+  const tpbrt_bool_t is_world_block, tpbrt_states_stack_t* const states) {
+	return tpbrt_scene_directive_attribute_begin(current_state, is_world_block, states);
 }
 
 /**
@@ -1011,11 +990,15 @@ static tpbrt_result_t tpbrt_scene_directive_attribute(tpbrt_state_t* const curre
 /**
  * @brief Process reverse orientation directive.
  * @param current_state Current state.
+ * @param is_world_block TPBRT_TRUE if world begin directive was already processed else TPBRT_FALSE.
  * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
  * @ingroup scene-private
  */
-static tpbrt_result_t tpbrt_scene_directive_reverse_orientation(tpbrt_state_t* const current_state) {
+static tpbrt_result_t tpbrt_scene_directive_reverse_orientation(tpbrt_state_t* const current_state,
+  const tpbrt_bool_t is_world_block) {
 		if (current_state == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
+
+		if (is_world_block == TPBRT_FALSE) { return TPBRT_ERROR_UNEXPECTED_TOKEN; }
 
 	current_state->reverse_orientation = current_state->reverse_orientation == TPBRT_TRUE ? TPBRT_FALSE : TPBRT_TRUE;
 	return TPBRT_SUCCESS;
@@ -1352,7 +1335,10 @@ static tpbrt_result_t tpbrt_scene_add_material(tpbrt_scene_loader_t* const loade
 static tpbrt_result_t tpbrt_scene_directive_material(tpbrt_scene_loader_t* const loader, tpbrt_element_t* const element) {
 		if (loader->is_world_block == TPBRT_FALSE) { return TPBRT_ERROR_UNEXPECTED_TOKEN; }
 
-	return tpbrt_scene_add_material(loader, TPBRT_EMPTY_STRING, element->as.generic_with_params.type_name,
+	// Material "" is an old name of the interface material
+	static const tpbrt_string_t INTERFACE_STR = TPBRT_STRING_INIT("interface");
+	const tpbrt_string_t type				  = element->as.generic_with_params.type_name;
+	return tpbrt_scene_add_material(loader, TPBRT_EMPTY_STRING, tpbrt_string_empty(type) == TPBRT_TRUE ? INTERFACE_STR : type,
 	  &element->as.generic_with_params.params, &loader->state.material_handle);
 }
 
@@ -1889,10 +1875,10 @@ static tpbrt_result_t tpbrt_scene_run_directive(tpbrt_scene_loader_t* const load
 				return tpbrt_scene_directive_world_begin(loader);
 			}
 			case TPBRT_DIRECTIVE_TRANSFORM_BEGIN: {
-				return tpbrt_scene_directive_transform_begin(current_state, states);
+				return tpbrt_scene_directive_transform_begin(current_state, is_world_block, states);
 			}
 			case TPBRT_DIRECTIVE_ATTRIBUTE_BEGIN: {
-				return tpbrt_scene_directive_attribute_begin(current_state, states);
+				return tpbrt_scene_directive_attribute_begin(current_state, is_world_block, states);
 			}
 			case TPBRT_DIRECTIVE_TRANSFORM_END: {
 				return tpbrt_scene_directive_transform_end(current_state, states);
@@ -1905,7 +1891,7 @@ static tpbrt_result_t tpbrt_scene_run_directive(tpbrt_scene_loader_t* const load
 			}
 
 			case TPBRT_DIRECTIVE_REVERSE_ORIENTATION: {
-				return tpbrt_scene_directive_reverse_orientation(current_state);
+				return tpbrt_scene_directive_reverse_orientation(current_state, is_world_block);
 			}
 
 			case TPBRT_DIRECTIVE_SHAPE: {
@@ -2258,6 +2244,75 @@ static void tpbrt_scene_loader_free(tpbrt_scene_loader_t* const loader) {
 }
 
 /**
+ * @brief Checks if the last directive of an included file has more parameters in the file which includes it: pbrt-v4 reads
+ * both files as one text.
+ * @param loader Loader data.
+ * @param res Result of tpbrt_parser_next() for the included file.
+ * @param element Read directive (when res is TPBRT_SUCCESS).
+ * @return TPBRT_TRUE if the directive has to be read again with the rest of the including file else TPBRT_FALSE.
+ * @ingroup scene-private
+ */
+static tpbrt_bool_t tpbrt_scene_is_directive_open(tpbrt_scene_loader_t* const loader, const tpbrt_result_t res,
+  const tpbrt_element_t* const element) {
+	tpbrt_scene_file_t* const file = &loader->files[loader->files_count - 1u];
+		if (loader->files_count == 1u || file->is_import == TPBRT_TRUE ||
+			file->parser.directive_offset == file->parser.tokenizer.str.size) {
+			return TPBRT_FALSE;
+		}
+		if (res == TPBRT_ERROR_UNEXPECTED_END_OF_FILE) { return TPBRT_TRUE; }
+		// the last directive of the opened file is continued, this one is not closed before it (a file can include itself)
+		if (res == TPBRT_SUCCESS && (element->type == TPBRT_DIRECTIVE_INCLUDE || element->type == TPBRT_DIRECTIVE_IMPORT)) {
+			return TPBRT_FALSE;
+		}
+
+	tpbrt_token_t token;
+		if ((res != TPBRT_SUCCESS && res != TPBRT_ERROR_END_OF_FILE) ||
+			tpbrt_tokenizer_peek(&file->parser.tokenizer, &token) == TPBRT_TRUE) {
+			return TPBRT_FALSE;
+		}
+
+	tpbrt_scene_file_t* const parent = file - 1;
+		// nothing more in the including file: the one which includes it can have the parameters
+		if (tpbrt_tokenizer_peek(&parent->parser.tokenizer, &token) == TPBRT_FALSE) {
+			return loader->files_count > 2u && parent->is_import == TPBRT_FALSE ? TPBRT_TRUE : TPBRT_FALSE;
+		}
+	// END_OF_FILE: a skipped unknown directive, its arguments can be of any kind
+	return res == TPBRT_ERROR_END_OF_FILE ? TPBRT_TRUE : tpbrt_token_is_quoted_string(&token);
+}
+
+/**
+ * @brief Closes an included file and moves its last directive to the start of the rest of the including file.
+ * @param loader Loader data.
+ * @return Result code (possible errors TPBRT_ERROR_OUT_OF_MEMORY).
+ * @ingroup scene-private
+ */
+static tpbrt_result_t tpbrt_scene_continue_directive(tpbrt_scene_loader_t* const loader) {
+	const tpbrt_parser_t* const included = &loader->files[loader->files_count - 1u].parser;
+	tpbrt_parser_t* const parent		 = &loader->files[loader->files_count - 2u].parser;
+	const tpbrt_string_t directive		 = { .data = included->tokenizer.str.data + included->directive_offset,
+		.size								 = included->tokenizer.str.size - included->directive_offset };
+	const tpbrt_string_t rest			 = { .data = parent->tokenizer.str.data + parent->tokenizer.offset,
+		.size							= parent->tokenizer.str.size - parent->tokenizer.offset };
+
+	const tpbrt_size_t size				 = directive.size + 1u + rest.size;
+	tpbrt_char_t* const text			 = tpbrt_malloc((size + 1u) * sizeof(tpbrt_char_t));
+		if (text == TPBRT_NULL) { return TPBRT_ERROR_OUT_OF_MEMORY; }
+	tpbrt_memory_copy(text, directive.data, directive.size);
+	text[directive.size] = '\n'; // the file can end with a comment
+	tpbrt_memory_copy(text + directive.size + 1u, rest.data, rest.size);
+	text[size]					= '\0';
+
+	const tpbrt_string_t joined = { .data = text, .size = size };
+	const tpbrt_result_t res	= tpbrt_scene_keep_buffer(&loader->buffers, joined);
+		if (res != TPBRT_SUCCESS) {
+			tpbrt_free(text);
+			return res;
+		}
+	--loader->files_count;
+	return tpbrt_parser_init(parent, joined);
+}
+
+/**
  * @brief Processes the directives of the main file and of the files it includes and imports.
  * @param loader Loader data.
  * @return Result code.
@@ -2274,7 +2329,11 @@ static tpbrt_result_t tpbrt_scene_load_files(tpbrt_scene_loader_t* const loader)
 			  tpbrt_load_settings_has(loader->settings, TPBRT_LOAD_OPTION_FLAG_IGNORE_UNKNOWN_PARAMETERS);
 
 			tpbrt_result_t res = tpbrt_parser_next(parser, &element);
-				if (res == TPBRT_ERROR_END_OF_FILE) { res = tpbrt_scene_end_file(loader); }
+				if (tpbrt_scene_is_directive_open(loader, res, &element) == TPBRT_TRUE) {
+						if (res == TPBRT_SUCCESS) { tpbrt_element_free(&element); }
+					res = tpbrt_scene_continue_directive(loader);
+				}
+				else if (res == TPBRT_ERROR_END_OF_FILE) { res = tpbrt_scene_end_file(loader); }
 				else if (res == TPBRT_SUCCESS) {
 					res = tpbrt_scene_process_directive(loader, &element);
 					tpbrt_element_free(&element);

@@ -153,6 +153,8 @@ extern "C" {
 	typedef struct tpbrt_parser_t {
 		/// @brief Tokenizer data.
 		tpbrt_tokenizer_t tokenizer;
+		/// @brief Offset of the last directive read by tpbrt_parser_next() (the size of the string when it did not read any).
+		tpbrt_size_t directive_offset;
 		/// @brief TPBRT_TRUE to skip unknown directives (a capitalized word) with their arguments instead of an error.
 		tpbrt_bool_t ignore_unknown_directives;
 		/// @brief TPBRT_TRUE to skip parameters of unknown type instead of an error.
