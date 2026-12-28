@@ -179,21 +179,34 @@ namespace {
 		EXPECT_EQ(tpbrt::to_string(static_cast<tpbrt::shape_curve_degree>(0)), "UNKNOWN");
 	}
 
-	// the names of the enums which are not in scene files have the format of the ones which are ("trianglemesh")
-	TEST(cpp_enums, names_of_enums_without_names_in_scene_files_are_camel_case) {
-		const auto expect_format = []<class Enum>(const Enum value) {
-			const std::string_view name = tpbrt::to_string(value);
-			ASSERT_FALSE(name.empty());
-			EXPECT_TRUE(name.front() >= 'A' && name.front() <= 'Z') << name;
-			EXPECT_EQ(name.find_first_of("_- "), std::string_view::npos) << name;
+	/// @brief Expects a CamelCase name: a big letter, no separators.
+	template<class Enum>
+	void expect_camel_case(const Enum value) {
+		const std::string_view name = tpbrt::to_string(value);
+		ASSERT_FALSE(name.empty());
+		EXPECT_TRUE(name.front() >= 'A' && name.front() <= 'Z') << name;
+		EXPECT_EQ(name.find_first_of("_- "), std::string_view::npos) << name;
+	}
+
+	/// @brief Expects a CamelCase name of every value of the enums.
+	template<class... Enums>
+	void expect_camel_case_enums() {
+		const auto expect_enum = []<class Enum>(const std::type_identity<Enum> /*enum_type*/) {
+			for (const auto value : mstd::enum_range<Enum>) { expect_camel_case(value); }
 		};
-			for (const auto value : mstd::enum_range<tpbrt::result>) { expect_format(value); }
-			for (const auto value : mstd::enum_range<tpbrt::scene_extension_type>) { expect_format(value); }
-			for (const auto value : mstd::enum_range<tpbrt::image_format>) { expect_format(value); }
-			for (const auto value : mstd::enum_range<tpbrt::image_channels>) { expect_format(value); }
+		(expect_enum(std::type_identity<Enums> {}), ...);
+	}
+
+	// the enums which are not read from a name in a scene file (the others are in ROUND_TRIP below)
+	TEST(cpp_enums, names_of_enums_without_names_in_scene_files_are_camel_case) {
+		expect_camel_case_enums<tpbrt::result, tpbrt::scene_extension_type, tpbrt::image_format, tpbrt::image_channels>();
+		// the used field of a value
+		expect_camel_case_enums<tpbrt::spectrum_type, tpbrt::texture_handle_value_type, tpbrt::camera_realistic_aperture_type,
+		  tpbrt::material_bump_map_type, tpbrt::material_conductor_value_type, tpbrt::material_subsurface_scattering_value,
+		  tpbrt::media_scattering_value>();
 			for (tpbrt::uint_t bit = 0u; bit < std::numeric_limits<tpbrt::uint_t>::digits; ++bit) {
 				const auto flag = static_cast<tpbrt::load_option_flag>(1u << bit);
-					if (tpbrt::to_string(flag) != "UNKNOWN") { expect_format(flag); }
+					if (tpbrt::to_string(flag) != "UNKNOWN") { expect_camel_case(flag); }
 			}
 	}
 

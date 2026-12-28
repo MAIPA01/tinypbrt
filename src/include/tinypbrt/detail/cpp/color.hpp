@@ -97,12 +97,12 @@ namespace tpbrt {
 	[[nodiscard]] constexpr std::string_view to_string(const spectrum_type type) noexcept {
 		using enum spectrum_type;
 			switch (type) {
-			case Wavelengths: return "wavelengths";
-			case Rgb:		  return "rgb";
-			case Blackbody:	  return "blackbody";
-			case File:		  return "file";
-			case Builtin:	  return "builtin";
-			case Constant:	  return "constant";
+			case Wavelengths: return "Wavelengths";
+			case Rgb:		  return "Rgb";
+			case Blackbody:	  return "Blackbody";
+			case File:		  return "File";
+			case Builtin:	  return "Builtin";
+			case Constant:	  return "Constant";
 			}
 		return "UNKNOWN";
 	}

@@ -110,9 +110,9 @@ namespace tpbrt {
 	[[nodiscard]] constexpr std::string_view to_string(const material_bump_map_type type) noexcept {
 		using enum material_bump_map_type;
 			switch (type) {
-			case None:		   return "none";
-			case Displacement: return "displacement";
-			case NormalMap:	   return "normalmap";
+			case None:		   return "None";
+			case Displacement: return "Displacement";
+			case NormalMap:	   return "NormalMap";
 			}
 		return "UNKNOWN";
 	}
@@ -257,8 +257,8 @@ namespace tpbrt {
 	[[nodiscard]] constexpr std::string_view to_string(const material_conductor_value_type type) noexcept {
 		using enum material_conductor_value_type;
 			switch (type) {
-			case EtaK:		  return "etak";
-			case Reflectance: return "reflectance";
+			case EtaK:		  return "EtaK";
+			case Reflectance: return "Reflectance";
 			}
 		return "UNKNOWN";
 	}
@@ -615,8 +615,8 @@ namespace tpbrt {
 	[[nodiscard]] constexpr std::string_view to_string(const material_subsurface_scattering_value scattering_value) noexcept {
 		using enum material_subsurface_scattering_value;
 			switch (scattering_value) {
-			case Sigma:	  return "sigma";
-			case Builtin: return "builtin";
+			case Sigma:	  return "Sigma";
+			case Builtin: return "Builtin";
 			}
 		return "UNKNOWN";
 	}

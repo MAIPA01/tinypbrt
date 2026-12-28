@@ -79,7 +79,7 @@ The tests of the C library are written in C++ (GoogleTest), so building them nee
 ### For the C++ wrapper
 
 - optional (`TINYPBRT_BUILD_CPP_WRAPPER`): C++20, C++23 or C++26 and
-  [mstd](https://github.com/MAIPA01/mstd) 3.0.0 with [{fmt}](https://github.com/fmtlib/fmt) 12.1.0 (header-only for the
+  [mstd](https://github.com/MAIPA01/mstd) 3.1.0 with [{fmt}](https://github.com/fmtlib/fmt) 12.1.0 (header-only for the
   wrapper, downloaded with CPM and installed together with tinypbrt, or an installed mstd with
   `TINYPBRT_MSTD_EXTERNAL`; an installed `tinypbrt_cpp` looks them up with `find_dependency(mstd)`)
 - the C++ module (optional, `import tinypbrt;`): CMake 3.28+ with Ninja or Visual Studio and Clang 17+ (with
@@ -114,7 +114,7 @@ only as far as the compiler implements it, the API is the same in every standard
 
 | Option | Default | Description |
 |:--|:--:|:--|
-| `TINYPBRT_MSTD_EXTERNAL` | `OFF` | use an installed mstd (`find_package`, tested and compatible mstd version: 3.0.0) instead of CPM, it is not installed then |
+| `TINYPBRT_MSTD_EXTERNAL` | `OFF` | use an installed mstd (`find_package`, tested and compatible mstd version: 3.1.0) instead of CPM, it is not installed then |
 | `TINYPBRT_STB_IMAGE_EXTERNAL` | `OFF` | use `stb_image.h` of your project (`TINYPBRT_STB_IMAGE_INCLUDE_DIR`, tested and compatible version: 2.34) |
 | `TINYPBRT_TINYEXR_EXTERNAL` | `OFF` | link a tinyexr 3.x target of your project (`TINYPBRT_TINYEXR_TARGET`, optionally from `find_package(${TINYPBRT_TINYEXR_PACKAGE})`, tested and compatible tinyexr version: 3.4.0) |
 
@@ -246,7 +246,7 @@ with mstd. With `TINYPBRT_MSTD_EXTERNAL=ON` tinypbrt uses an installed mstd (`fi
 mstd (it installs fmt) next to them:
 
 ```sh
-git clone --branch v3.0.0 https://github.com/MAIPA01/mstd.git
+git clone --branch v3.1.0 https://github.com/MAIPA01/mstd.git
 cmake -S mstd -B mstd/build -DCMAKE_BUILD_TYPE=Release -DMSTD_BUILD_TESTS=OFF -DMSTD_INSTALL=ON
 cmake --build mstd/build && cmake --install mstd/build --prefix /opt/mstd
 ```
@@ -702,12 +702,14 @@ Things worth knowing:
   `operator[]` is checked only by an assert and `*expected` is unchecked like in the standard library, `at()` and
   `get_value()` check (`get_value()` on an error throws `std::bad_variant_access`). The wrapper also works with
   `-fno-exceptions`.
-- **Comparison and hashes.** Views compare by value (`==` and `<=>` compare the contents, not the addresses). Handles and
-  `tpbrt::string` have `std::hash` (e.g. `std::unordered_map<tpbrt::material_handle, my_material>`), the hash of strings
-  is transparent; vectors and matrices have the hash of mstd after `to_vec()` and `to_mat()`.
-- **Names.** `tpbrt::to_string` gives the names used in scene files for the enums of pbrt (`"trianglemesh"`); load option
-  flags, extensions, results and the formats and channels of images have the names of their C++ values (`"ConvertToRhs"`,
-  `"TextureImages"`, `"OutOfMemory"`, `"GrayAlpha"`).
+- **Comparison and hashes.** Views compare by value (`==` and `<=>` compare the contents, not the addresses). Handles,
+  `tpbrt::load_option_flags` and `tpbrt::string` have `std::hash` (e.g.
+  `std::unordered_map<tpbrt::material_handle, my_material>`), the hash of strings is transparent; vectors and matrices
+  have the hash of mstd after `to_vec()` and `to_mat()`.
+- **Names.** `tpbrt::to_string` gives the names used in scene files for the enums which are read from a name in a scene
+  file (`"trianglemesh"`). The other enums have the names of their C++ values: load option flags, extensions, results, the
+  formats and channels of images (`"ConvertToRhs"`, `"TextureImages"`, `"OutOfMemory"`, `"GrayAlpha"`) and the enums which
+  tell which field of a value is used, e.g. `tpbrt::spectrum_type` and `tpbrt::texture_handle_value_type` (`"TextureIdx"`).
 - **Load options.** `tpbrt::load_options` starts with the defaults (no `TPBRT_LOAD_OPTIONS_INIT`), converts from flags
   and is a structural type, so it can be a template argument checked at compile time or a function argument checked at
   run time; both forms keep the name of the function and the options are optional in both:

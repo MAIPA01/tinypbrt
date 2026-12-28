@@ -195,8 +195,8 @@ namespace tpbrt {
 	[[nodiscard]] constexpr std::string_view to_string(const camera_realistic_aperture_type type) noexcept {
 		using enum camera_realistic_aperture_type;
 			switch (type) {
-			case FileName: return "filename";
-			case Builtin:  return "builtin";
+			case FileName: return "FileName";
+			case Builtin:  return "Builtin";
 			}
 		return "UNKNOWN";
 	}

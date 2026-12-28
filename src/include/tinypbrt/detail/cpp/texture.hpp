@@ -49,8 +49,8 @@ namespace tpbrt {
 	[[nodiscard]] constexpr std::string_view to_string(const texture_handle_value_type type) noexcept {
 		using enum texture_handle_value_type;
 			switch (type) {
-			case TextureIdx: return "textureidx";
-			case Spectrum:	 return "spectrum";
+			case TextureIdx: return "TextureIdx";
+			case Spectrum:	 return "Spectrum";
 			}
 		return "UNKNOWN";
 	}

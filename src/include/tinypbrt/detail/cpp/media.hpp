@@ -129,8 +129,8 @@ namespace tpbrt {
 	[[nodiscard]] constexpr std::string_view to_string(const media_scattering_value scattering_value) noexcept {
 		using enum media_scattering_value;
 			switch (scattering_value) {
-			case Sigma:	 return "sigma";
-			case Preset: return "preset";
+			case Sigma:	 return "Sigma";
+			case Preset: return "Preset";
 			}
 		return "UNKNOWN";
 	}

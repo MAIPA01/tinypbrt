@@ -5,7 +5,7 @@ its description (`.github/workflows/release.yml`).
 
 ## 3.0.0
 
-The enums, the CMake options and the C++ wrapper follow the standard of the libraries of MAIPA01 (like mstd 3.0.0), so
+The enums, the CMake options and the C++ wrapper follow the standard of the libraries of MAIPA01 (like mstd 3.1.0), so
 the major version was increased.
 
 ### Breaking changes
@@ -19,9 +19,12 @@ the major version was increased.
   `mstd::enum_size<E>()` for loops.
 - `tpbrt::to_string(tpbrt::result)` gives the name of the value (`constexpr std::string_view`, e.g. `"NotFound"`) like for
   every other enum; the message is `tpbrt::get_result_message(tpbrt::result)`.
-- `tpbrt::to_string` of `load_option_flag`, `scene_extension_type`, `image_format` and `image_channels` gives the name of
-  the C++ value (e.g. `"ConvertToRhs"`, `"TextureImages"`, `"U8"`, `"GrayAlpha"`), before it was `"convert_to_rhs"`. The
-  enums of pbrt-v4 keep the names used in scene files (e.g. `"trianglemesh"`).
+- `tpbrt::to_string` of the enums which are not read from a name in a scene file gives the name of the C++ value:
+  `load_option_flag`, `scene_extension_type`, `image_format`, `image_channels` (e.g. `"ConvertToRhs"`, before it was
+  `"convert_to_rhs"`) and the enums which tell which field is used: `spectrum_type`, `texture_handle_value_type`,
+  `camera_realistic_aperture_type`, `material_bump_map_type`, `material_conductor_value_type`,
+  `material_subsurface_scattering_value`, `media_scattering_value` (e.g. `"TextureIdx"`, before it was `"textureidx"`). The
+  other enums keep the names used in scene files (e.g. `"trianglemesh"`).
 - An exception of a standard allocator is thrown again by the load functions, `tpbrt::allocator::allocate()` and
   `reallocate()` (they are not `noexcept` anymore), before it was `tpbrt::result::OutOfMemory`; now this code is only the
   error `TPBRT_ERROR_OUT_OF_MEMORY` of the C library.
@@ -91,7 +94,7 @@ the major version was increased.
 
 ### Changed
 
-- The C++ wrapper requires [mstd](https://github.com/MAIPA01/mstd) 3.0.0 (with {fmt} 12.1.0).
+- The C++ wrapper requires [mstd](https://github.com/MAIPA01/mstd) 3.1.0 (with {fmt} 12.1.0).
 - The C++ wrapper follows the configuration of clang-tidy of mstd (`modernize-*`, `bugprone-*`, `performance-*`), its
   headers have a license header and include `config.hpp` first; every public entity of the C and C++ headers is
   documented (Doxygen with `EXTRACT_ALL = NO` and no warnings, groups `tinypbrt`, `tinypbrt_c_<file>` and
