@@ -139,7 +139,7 @@ TEST(memory, out_of_memory_at_any_point_leaks_nothing) {
 
 TEST(memory, out_of_memory_in_continued_directives_and_owned_fields_leaks_nothing) {
 	const temp_dir dir;
-	std::ignore = dir.write("material.pbrt", "Material \"coatedconductor\" \"spectrum conductor.eta\" [ 400 1 700 2 ]");
+	std::ignore = dir.write("material.pbrt", R"(Material "coatedconductor" "spectrum conductor.eta" [ 400 1 700 2 ])");
 	const std::string source =
 	  "Sampler \"pmj02bn\"\n"
 	  "MakeNamedMedium \"m\" \"string type\" \"nanovdb\" \"string filename\" \"a.nvdb\" \"string gridname\" \"g\"\n"

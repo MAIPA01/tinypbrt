@@ -75,7 +75,7 @@ TEST(cpp_mstd, hash_of_load_option_flags) {
 	using enum tpbrt::load_option_flag;
 	const std::unordered_map<tpbrt::load_option_flags, std::string_view> names {
 		{ SkipLights | SkipShapes, "cameras and materials" },
-		{ SkipMaterials,		   "geometry"				   },
+		{ SkipMaterials,		   "geometry"			   },
 	};
 	EXPECT_EQ(names.at(SkipShapes | SkipLights), "cameras and materials");
 	EXPECT_EQ(names.at(SkipMaterials), "geometry");

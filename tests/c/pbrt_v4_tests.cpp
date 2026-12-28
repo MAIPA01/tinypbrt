@@ -354,13 +354,13 @@ TEST(pbrt_v4, directive_continued_after_an_included_file) {
 		options.flags				 = flags;
 		return test_scene(source, &options, dir.path().c_str());
 	};
-	std::ignore = dir.write("shape.pbrt", "Shape \"sphere\" \"float radius\" 2 # comment");
+	std::ignore = dir.write("shape.pbrt", R"(Shape "sphere" "float radius" 2 # comment)");
 	std::ignore = dir.write("nested.pbrt", "Shape \"disk\"\nInclude \"shape.pbrt\"");
 	std::ignore = dir.write("translate.pbrt", "Translate 1");
-	std::ignore = dir.write("array.pbrt", "Shape \"trianglemesh\" \"point3 P\" [0 0 0 1");
-	std::ignore = dir.write("unknown.pbrt", "Unknown \"a\"");
+	std::ignore = dir.write("array.pbrt", R"(Shape "trianglemesh" "point3 P" [0 0 0 1)");
+	std::ignore = dir.write("unknown.pbrt", R"(Unknown "a")");
 	std::ignore = dir.write("empty.pbrt", "\n");
-	std::ignore = dir.write("string.pbrt", "Shape \"sph");
+	std::ignore = dir.write("string.pbrt", R"(Shape "sph)");
 
 		for (const tpbrt_char_t* const file : { "shape.pbrt", "nested.pbrt" }) {
 			const test_scene s =
