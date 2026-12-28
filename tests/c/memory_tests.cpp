@@ -137,6 +137,26 @@ TEST(memory, out_of_memory_at_any_point_leaks_nothing) {
 	expect_no_leaks_when_memory_runs_out(named_lists_source().c_str(), TPBRT_LOAD_OPTION_FLAG_CONVERT_TO_RHS);
 }
 
+TEST(memory, out_of_memory_in_continued_directives_and_owned_fields_leaks_nothing) {
+	const temp_dir dir;
+	std::ignore = dir.write("material.pbrt", "Material \"coatedconductor\" \"spectrum conductor.eta\" [ 400 1 700 2 ]");
+	const std::string source =
+	  "Sampler \"pmj02bn\"\n"
+	  "MakeNamedMedium \"m\" \"string type\" \"nanovdb\" \"string filename\" \"a.nvdb\" \"string gridname\" \"g\"\n"
+	  "WorldBegin\nInclude \"material.pbrt\"\n\"spectrum interface.eta\" [ 400 1 700 2 ]\n"
+	  "Material \"coatedconductor\" \"spectrum reflectance\" [ 400 .1 700 .2 ] \"string normalmap\" \"n.png\"\n"
+	  "Material \"hair\" \"spectrum color\" [ 400 .1 700 .2 ]\n"
+	  "ObjectBegin \"o\"\nShape \"bilinearmesh\" \"point3 P\" [0 0 0 1 0 0 0 1 0 1 1 0]"
+	  " \"integer faceIndices\" [5] \"string emissionfilename\" \"light.png\"\nObjectEnd\n"
+	  "ObjectInstance \"o\"\nObjectInstance \"o\"\n";
+	const tpbrt_uint_t flag_sets[] = { 0u,
+		TPBRT_LOAD_OPTION_FLAG_FLATTEN_INSTANCES | TPBRT_LOAD_OPTION_FLAG_CONVERT_SPECTRA_TO_RGB,
+		TPBRT_LOAD_OPTION_FLAG_CONVERT_BILINEAR_MESH_TO_TRIANGLE_MESH | TPBRT_LOAD_OPTION_FLAG_CONVERT_TO_RHS };
+		for (const tpbrt_uint_t flags : flag_sets) {
+			expect_no_leaks_when_memory_runs_out(source.c_str(), flags, dir.path().c_str());
+		}
+}
+
 TEST(memory, threads_use_their_own_allocators) {
 	constexpr tpbrt_int_t Threads = 4;
 	std::vector<counting_allocator> counters(Threads);

@@ -283,6 +283,7 @@ TEST(from_string, sampler_type) {
 		{ .text = "sobol",		 .value = TPBRT_SAMPLER_TYPE_SOBOL		  },
 		{ .text = "stratified",	 .value = TPBRT_SAMPLER_TYPE_STRATIFIED	  },
 		{ .text = "zsobol",		 .value = TPBRT_SAMPLER_TYPE_Z_SOBOL	  },
+		{ .text = "pmj02bn",	 .value = TPBRT_SAMPLER_TYPE_PMJ02BN	  },
 	};
 	check_from_string<tpbrt_sampler_type_t>(tpbrt_sampler_type_from_string, CASES, TPBRT_ERROR_INVALID_SAMPLER_TYPE,
 	  TPBRT_SAMPLER_TYPE_MAX_NUM);

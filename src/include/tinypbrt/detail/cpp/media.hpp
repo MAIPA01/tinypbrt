@@ -253,6 +253,12 @@ namespace tpbrt {
 		/// @brief Returns file_name value.
 		[[nodiscard]] constexpr string file_name() const noexcept { return _native->file_name; }
 
+		/// @brief Returns grid_name value.
+		[[nodiscard]] constexpr string grid_name() const noexcept { return _native->grid_name; }
+
+		/// @brief Returns temperature_name value.
+		[[nodiscard]] constexpr string temperature_name() const noexcept { return _native->temperature_name; }
+
 		/// @brief Returns temperature_offset value.
 		[[nodiscard]] constexpr float_t temperature_offset() const noexcept { return _native->temperature_offset; }
 
@@ -264,8 +270,8 @@ namespace tpbrt {
 
 		/// @brief Conversion to tuple.
 		[[nodiscard]] constexpr auto reflect() const noexcept {
-			return std::make_tuple(g(), le_scale(), sigma_a(), sigma_s(), file_name(), temperature_offset(), temperature_scale(),
-			  scale());
+			return std::make_tuple(g(), le_scale(), sigma_a(), sigma_s(), file_name(), grid_name(), temperature_name(),
+			  temperature_offset(), temperature_scale(), scale());
 		}
 	};
 

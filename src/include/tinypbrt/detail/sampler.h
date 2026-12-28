@@ -31,10 +31,12 @@ extern "C" {
 		TPBRT_SAMPLER_TYPE_STRATIFIED	= 4,
 		/// @brief Z-Sobol sampler.
 		TPBRT_SAMPLER_TYPE_Z_SOBOL		= 5,
+		/// @brief Progressive multi-jittered (0,2) sampler with blue noise.
+		TPBRT_SAMPLER_TYPE_PMJ02BN		= 6,
 		/// @brief Lowest value.
 		TPBRT_SAMPLER_TYPE_MIN_NUM		= TPBRT_SAMPLER_TYPE_HALTON,
 		/// @brief Highest value.
-		TPBRT_SAMPLER_TYPE_MAX_NUM		= TPBRT_SAMPLER_TYPE_Z_SOBOL,
+		TPBRT_SAMPLER_TYPE_MAX_NUM		= TPBRT_SAMPLER_TYPE_PMJ02BN,
 	} tpbrt_sampler_type_t;
 
 	/**
@@ -123,6 +125,15 @@ extern "C" {
 	} tpbrt_sampler_z_sobol_params_t;
 
 	/**
+	 * @brief Progressive multi-jittered (0,2) sampler parameters.
+	 * @ingroup tinypbrt_c_sampler
+	 */
+	typedef struct tpbrt_sampler_pmj02bn_params_t {
+		/// @brief The number of samples to take in each pixel, the results are best with a power of 4.
+		tpbrt_uint_t pixel_samples;
+	} tpbrt_sampler_pmj02bn_params_t;
+
+	/**
 	 * @brief PBRT sampler representation.
 	 * @ingroup tinypbrt_c_sampler
 	 */
@@ -144,6 +155,8 @@ extern "C" {
 			tpbrt_sampler_stratified_params_t stratified;
 			/// @brief Z-Sobol sampler parameters.
 			tpbrt_sampler_z_sobol_params_t z_sobol;
+			/// @brief Progressive multi-jittered (0,2) sampler parameters.
+			tpbrt_sampler_pmj02bn_params_t pmj02bn;
 		} as;
 
 		/// @brief Sampler value type.

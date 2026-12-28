@@ -61,6 +61,7 @@ static void print_sampler(const tpbrt_sampler_t* const sampler) {
 		case TPBRT_SAMPLER_TYPE_PADDED_SOBOL: printf(" pixelsamples=%u", sampler->as.padded_sobol.pixel_samples); break;
 		case TPBRT_SAMPLER_TYPE_SOBOL:		  printf(" pixelsamples=%u", sampler->as.sobol.pixel_samples); break;
 		case TPBRT_SAMPLER_TYPE_Z_SOBOL:	  printf(" pixelsamples=%u", sampler->as.z_sobol.pixel_samples); break;
+		case TPBRT_SAMPLER_TYPE_PMJ02BN:	  printf(" pixelsamples=%u", sampler->as.pmj02bn.pixel_samples); break;
 		case TPBRT_SAMPLER_TYPE_STRATIFIED:
 			printf(" %ux%u jitter=%s", sampler->as.stratified.x_samples, sampler->as.stratified.y_samples,
 			  sampler->as.stratified.jitter ? "true" : "false");

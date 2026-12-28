@@ -476,17 +476,14 @@ tpbrt_result_t tpbrt_material_apply_spectrum_settings(tpbrt_material_t* const ma
 			}
 			case TPBRT_MATERIAL_TYPE_COATED_CONDUCTOR: {
 				tpbrt_material_coated_conductor_params_t* const m = &material->as.coated_conductor;
-				tpbrt_result_t res								  = tpbrt_handle_apply(&m->albedo, settings, color_space);
+				tpbrt_texture_handle_t* const handles[]			  = { &m->albedo, &m->interface_eta };
+				const tpbrt_result_t res = tpbrt_handles_apply(handles, TPBRT_COUNT_OF(handles), settings, color_space);
 					if (res != TPBRT_SUCCESS) { return res; }
 					if (m->value_type == TPBRT_MATERIAL_CONDUCTOR_VALUE_TYPE_REFLECTANCE) {
-						return tpbrt_spectrum_apply_load_settings(&m->as.reflectance, settings, color_space,
-						  TPBRT_SPECTRUM_USAGE_REFLECTANCE);
+						return tpbrt_handle_apply(&m->as.reflectance, settings, color_space);
 					}
-				res = tpbrt_spectrum_apply_load_settings(&m->as.conductor.eta, settings, color_space,
-				  TPBRT_SPECTRUM_USAGE_REFLECTANCE);
-					if (res != TPBRT_SUCCESS) { return res; }
-				return tpbrt_spectrum_apply_load_settings(&m->as.conductor.k, settings, color_space,
-				  TPBRT_SPECTRUM_USAGE_REFLECTANCE);
+				tpbrt_texture_handle_t* const eta_k[] = { &m->as.conductor.eta, &m->as.conductor.k };
+				return tpbrt_handles_apply(eta_k, TPBRT_COUNT_OF(eta_k), settings, color_space);
 			}
 			case TPBRT_MATERIAL_TYPE_CONDUCTOR: {
 				tpbrt_material_conductor_params_t* const m = &material->as.conductor;

@@ -134,6 +134,10 @@ extern "C" {
 		tpbrt_spectrum_t sigma_s;
 		/// @brief Filename of the NanoVDB volume.
 		tpbrt_string_t file_name;
+		/// @brief Name of the density grid in the file ("density" by default).
+		tpbrt_string_t grid_name;
+		/// @brief Name of the temperature grid in the file ("temperature" by default), the file can be without it.
+		tpbrt_string_t temperature_name;
 		/// @brief Offset value that is added to the emission temperature, if present.
 		tpbrt_float_t temperature_offset;
 		/// @brief Scale factor applied to the offset emission temperature to get a temperature in kelvin before the blackbody emission is determined.

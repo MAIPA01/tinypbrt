@@ -135,7 +135,7 @@ extern "C" {
 		/// @brief Roughness parameters.
 		tpbrt_material_roughness_params_t roughness_params;
 		/// @brief Thickness of the medium between the two layers.
-		tpbrt_float_t thickness;
+		tpbrt_texture_handle_t thickness;
 	} tpbrt_material_coated_diffuse_params_t;
 
 	/**
@@ -174,21 +174,23 @@ extern "C" {
 			/// @brief Holds conductor 'eta' and 'k' values.
 			struct {
 				/// @brief The conductor's index of refraction.
-				tpbrt_spectrum_t eta;
+				tpbrt_texture_handle_t eta;
 				/// @brief The conductor's exctinction coefficient.
-				tpbrt_spectrum_t k;
+				tpbrt_texture_handle_t k;
 			} conductor;
 
 			/// @brief As an alternative to specifying the conductor's index of refraction and extinction coefficient, its average spectral reflectance can be specified instead; in this case plausible values for the index of refraction and extinction coefficient are found for rendering.
-			tpbrt_spectrum_t reflectance;
+			tpbrt_texture_handle_t reflectance;
 		} as;
 
+		/// @brief Index of refraction of the interface (the coating).
+		tpbrt_texture_handle_t interface_eta;
 		/// @brief Conductor roughness parameters.
 		tpbrt_material_roughness_params_t conductor_roughness_params;
 		/// @brief Interface roughness parameters.
 		tpbrt_material_roughness_params_t interface_roughness_params;
 		/// @brief Thickness of the medium between the two layers.
-		tpbrt_float_t thickness;
+		tpbrt_texture_handle_t thickness;
 		/// @brief Conductor's value type.
 		tpbrt_material_conductor_value_type_t value_type : 3;
 	} tpbrt_material_coated_conductor_params_t;

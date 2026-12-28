@@ -35,6 +35,7 @@ const tpbrt_char_t* const EXAMPLE_SAMPLER_NAMES[TPBRT_SAMPLER_TYPE_MAX_NUM + 1] 
 	"sobol",
 	"stratified",
 	"zsobol",
+	"pmj02bn",
 };
 const tpbrt_char_t* const EXAMPLE_INTEGRATOR_NAMES[TPBRT_INTEGRATOR_TYPE_MAX_NUM + 1] = {
 	"ambientocclusion",

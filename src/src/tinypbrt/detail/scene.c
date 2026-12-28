@@ -1626,7 +1626,8 @@ static tpbrt_params_list_t* tpbrt_scene_element_params(tpbrt_element_t* const el
  */
 static tpbrt_bool_t tpbrt_scene_is_file_param(const tpbrt_directive_t directive, const tpbrt_param_t* const param) {
 	static const tpbrt_string_t FILE_PARAMS[] = { TPBRT_STRING_INIT("filename"), TPBRT_STRING_INIT("lensfile"),
-		TPBRT_STRING_INIT("normalmap"), TPBRT_STRING_INIT("aperture"), TPBRT_STRING_INIT("msereferenceimage") };
+		TPBRT_STRING_INIT("normalmap"), TPBRT_STRING_INIT("aperture"), TPBRT_STRING_INIT("msereferenceimage"),
+		TPBRT_STRING_INIT("emissionfilename") };
 	static const tpbrt_string_t FILE_NAME	  = TPBRT_STRING_INIT("filename");
 
 		// a list of numbers are wavelengths

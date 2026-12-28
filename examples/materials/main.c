@@ -36,7 +36,9 @@ static void print_material(const tpbrt_scene_t* const scene, const tpbrt_materia
 		case TPBRT_MATERIAL_TYPE_COATED_DIFFUSE:
 			printf("      reflectance: ");
 			example_print_texture_handle(stdout, textures, &material->as.coated_diffuse.reflectance);
-			printf("\n      thickness: %g\n", material->as.coated_diffuse.thickness);
+			printf("\n      thickness: ");
+			example_print_texture_handle(stdout, textures, &material->as.coated_diffuse.thickness);
+			printf("\n");
 			print_roughness(textures, &material->as.coated_diffuse.roughness_params);
 			break;
 			case TPBRT_MATERIAL_TYPE_CONDUCTOR: {

@@ -15,6 +15,7 @@ tpbrt_result_t tpbrt_sampler_type_from_string(const tpbrt_string_t type_str, tpb
 		TPBRT_STRING_INIT("sobol"),
 		TPBRT_STRING_INIT("stratified"),
 		TPBRT_STRING_INIT("zsobol"),
+		TPBRT_STRING_INIT("pmj02bn"),
 	};
 
 		if (type == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
@@ -299,6 +300,10 @@ tpbrt_result_t tpbrt_sampler_init(const tpbrt_string_t type_str, const tpbrt_par
 			}
 			case TPBRT_SAMPLER_TYPE_Z_SOBOL: {
 				res = tpbrt_sampler_read_z_sobol(&sampler->as.z_sobol, params);
+				break;
+			}
+			case TPBRT_SAMPLER_TYPE_PMJ02BN: {
+				res = tpbrt_sampler_read_pixel_samples(&sampler->as.pmj02bn.pixel_samples, params);
 				break;
 			}
 		}

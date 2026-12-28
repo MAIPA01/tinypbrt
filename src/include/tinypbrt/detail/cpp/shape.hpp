@@ -189,8 +189,16 @@ namespace tpbrt {
 		/// @brief Returns uv value.
 		[[nodiscard]] constexpr point2_array uv() const noexcept { return _native->uv; }
 
+		/// @brief Returns face_indices value.
+		[[nodiscard]] constexpr uint_array face_indices() const noexcept { return _native->face_indices; }
+
+		/// @brief Returns emission_file_name value.
+		[[nodiscard]] constexpr string emission_file_name() const noexcept { return _native->emission_file_name; }
+
 		/// @brief Conversion to tuple.
-		[[nodiscard]] constexpr auto reflect() const noexcept { return std::make_tuple(indices(), p(), n(), uv()); }
+		[[nodiscard]] constexpr auto reflect() const noexcept {
+			return std::make_tuple(indices(), p(), n(), uv(), face_indices(), emission_file_name());
+		}
 	};
 
 	/**
@@ -354,8 +362,13 @@ namespace tpbrt {
 		/// @brief Returns uv value.
 		[[nodiscard]] constexpr point2_array uv() const noexcept { return _native->uv; }
 
+		/// @brief Returns face_indices value.
+		[[nodiscard]] constexpr uint_array face_indices() const noexcept { return _native->face_indices; }
+
 		/// @brief Conversion to tuple.
-		[[nodiscard]] constexpr auto reflect() const noexcept { return std::make_tuple(indices(), p(), n(), s(), uv()); }
+		[[nodiscard]] constexpr auto reflect() const noexcept {
+			return std::make_tuple(indices(), p(), n(), s(), uv(), face_indices());
+		}
 	};
 
 	/**

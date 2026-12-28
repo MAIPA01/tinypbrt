@@ -28,7 +28,8 @@ extern "C" {
 	typedef enum tpbrt_load_option_flag_t {
 		/// @brief Default behavior.
 		TPBRT_LOAD_OPTION_FLAG_NONE									  = 0,
-		/// @brief Replace every bilinear mesh with an equivalent triangle mesh (two triangles per patch).
+		/// @brief Replace every bilinear mesh with an equivalent triangle mesh (two triangles per patch,
+		/// face indices are repeated). "emissionfilename" is lost, a triangle mesh does not have it.
 		TPBRT_LOAD_OPTION_FLAG_CONVERT_BILINEAR_MESH_TO_TRIANGLE_MESH = 1u << 0,
 		/// @brief Replace every curve with a triangle mesh (see tpbrt_load_options_t::curve_segments). A "ribbon" becomes a
 		/// strip oriented by its normals; "flat" and "cylinder" curves, which always face the ray in pbrt-v4, become tubes

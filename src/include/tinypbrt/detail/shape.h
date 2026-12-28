@@ -109,6 +109,10 @@ extern "C" {
 		tpbrt_normal_array_t n;
 		/// @brief Per-vertex texture coordinates.
 		tpbrt_point2_array_t uv;
+		/// @brief One index per face, for textures which store data per face (Ptex). Empty when not specified.
+		tpbrt_uint_array_t face_indices;
+		/// @brief Image which scales the emission of a patch with an area light. pbrt-v4 ignores it when "uv" is specified.
+		tpbrt_string_t emission_file_name;
 	} tpbrt_shape_bilinear_mesh_params_t;
 
 	/**
@@ -199,6 +203,8 @@ extern "C" {
 		tpbrt_vec3_array_t s;
 		/// @brief Per-vertex texture coordinates.
 		tpbrt_point2_array_t uv;
+		/// @brief One index per face, for textures which store data per face (Ptex). Empty when not specified.
+		tpbrt_uint_array_t face_indices;
 	} tpbrt_shape_triangle_mesh_params_t;
 
 	/**

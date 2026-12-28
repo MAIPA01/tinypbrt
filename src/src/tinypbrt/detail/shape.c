@@ -115,6 +115,24 @@ static void tpbrt_shape_check_vertex_vec2s(tpbrt_vec2_array_t* const values, con
 }
 
 /**
+ * @brief Reads the indices of the faces of a mesh, they are discarded when there is not one for every face, like in pbrt-v4.
+ * @param params Parameters list.
+ * @param faces_count Number of faces.
+ * @param face_indices Output indices.
+ * @return Result code (possible errors TPBRT_ERROR_PARSE_UINT, TPBRT_ERROR_OUT_OF_MEMORY).
+ * @ingroup shape-private
+ */
+static tpbrt_result_t tpbrt_shape_read_face_indices(const tpbrt_params_list_t* const params, const tpbrt_size_t faces_count,
+  tpbrt_uint_array_t* const face_indices) {
+	static const tpbrt_string_t FACE_INDICES_STR = TPBRT_STRING_INIT("faceIndices");
+	const tpbrt_result_t res					 = tpbrt_params_list_get_uints(params, FACE_INDICES_STR, face_indices);
+		if (res != TPBRT_SUCCESS && res != TPBRT_ERROR_NOT_FOUND) { return res; }
+
+		if (face_indices->count != faces_count) { tpbrt_uint_array_free(face_indices); }
+	return TPBRT_SUCCESS;
+}
+
+/**
  * @brief Reads bilinear mesh parameters.
  * @param bilinear_mesh Bilinear mesh data.
  * @param params Parameters list.
@@ -125,12 +143,13 @@ static tpbrt_result_t tpbrt_shape_read_bilinear_mesh(tpbrt_shape_bilinear_mesh_p
   const tpbrt_params_list_t* const params) {
 		if (bilinear_mesh == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	static const tpbrt_string_t INDICES_STR = TPBRT_STRING_INIT("indices");
-	static const tpbrt_string_t P_STR		= TPBRT_STRING_INIT("P");
-	static const tpbrt_string_t N_STR		= TPBRT_STRING_INIT("N");
-	static const tpbrt_string_t UV_STR		= TPBRT_STRING_INIT("uv");
+	static const tpbrt_string_t INDICES_STR			   = TPBRT_STRING_INIT("indices");
+	static const tpbrt_string_t P_STR				   = TPBRT_STRING_INIT("P");
+	static const tpbrt_string_t N_STR				   = TPBRT_STRING_INIT("N");
+	static const tpbrt_string_t UV_STR				   = TPBRT_STRING_INIT("uv");
+	static const tpbrt_string_t EMISSION_FILE_NAME_STR = TPBRT_STRING_INIT("emissionfilename");
 
-	tpbrt_result_t res						= tpbrt_params_list_get_point3s(params, P_STR, &bilinear_mesh->p);
+	tpbrt_result_t res								   = tpbrt_params_list_get_point3s(params, P_STR, &bilinear_mesh->p);
 		if (res != TPBRT_SUCCESS) { return res; }
 
 	res = tpbrt_params_list_get_uints(params, INDICES_STR, &bilinear_mesh->indices);
@@ -148,12 +167,6 @@ static tpbrt_result_t tpbrt_shape_read_bilinear_mesh(tpbrt_shape_bilinear_mesh_p
 		}
 		else if (res != TPBRT_SUCCESS) { return res; }
 
-	// read by pbrt-v4, without fields in the C API
-	static const tpbrt_string_t FACE_INDICES_STR	  = TPBRT_STRING_INIT("faceIndices");
-	static const tpbrt_string_t EMISSION_FILENAME_STR = TPBRT_STRING_INIT("emissionfilename");
-	tpbrt_params_list_mark_used(params, FACE_INDICES_STR);
-	tpbrt_params_list_mark_used(params, EMISSION_FILENAME_STR);
-
 	res = tpbrt_shape_check_indices(&bilinear_mesh->indices, 4u, bilinear_mesh->p.count);
 		if (res != TPBRT_SUCCESS) { return res; }
 
@@ -165,7 +178,10 @@ static tpbrt_result_t tpbrt_shape_read_bilinear_mesh(tpbrt_shape_bilinear_mesh_p
 		if (res != TPBRT_SUCCESS && res != TPBRT_ERROR_NOT_FOUND) { return res; }
 	tpbrt_shape_check_vertex_vec2s(&bilinear_mesh->uv, bilinear_mesh->p.count);
 
-	return TPBRT_SUCCESS;
+	res = tpbrt_shape_read_face_indices(params, bilinear_mesh->indices.count / 4u, &bilinear_mesh->face_indices);
+		if (res != TPBRT_SUCCESS) { return res; }
+
+	return tpbrt_params_list_get_string(params, EMISSION_FILE_NAME_STR, TPBRT_EMPTY_STRING, &bilinear_mesh->emission_file_name);
 }
 
 /**
@@ -385,10 +401,6 @@ static tpbrt_result_t tpbrt_shape_read_triangle_mesh(tpbrt_shape_triangle_mesh_p
 		}
 		else if (res != TPBRT_SUCCESS) { return res; }
 
-	// read by pbrt-v4, without a field in the C API
-	static const tpbrt_string_t FACE_INDICES_STR = TPBRT_STRING_INIT("faceIndices");
-	tpbrt_params_list_mark_used(params, FACE_INDICES_STR);
-
 	res = tpbrt_shape_check_indices(&triangle_mesh->indices, 3u, triangle_mesh->p.count);
 		if (res != TPBRT_SUCCESS) { return res; }
 
@@ -404,7 +416,7 @@ static tpbrt_result_t tpbrt_shape_read_triangle_mesh(tpbrt_shape_triangle_mesh_p
 		if (res != TPBRT_SUCCESS && res != TPBRT_ERROR_NOT_FOUND) { return res; }
 	tpbrt_shape_check_vertex_vec2s(&triangle_mesh->uv, triangle_mesh->p.count);
 
-	return TPBRT_SUCCESS;
+	return tpbrt_shape_read_face_indices(params, triangle_mesh->indices.count / 3u, &triangle_mesh->face_indices);
 }
 
 /**
@@ -600,12 +612,15 @@ static tpbrt_result_t tpbrt_shape_copy_bilinear_mesh(tpbrt_shape_bilinear_mesh_p
 		if (res == TPBRT_SUCCESS) { res = TPBRT_SHAPE_COPY_ARRAY(d->p, s->p); }
 		if (res == TPBRT_SUCCESS) { res = TPBRT_SHAPE_COPY_ARRAY(d->n, s->n); }
 		if (res == TPBRT_SUCCESS) { res = TPBRT_SHAPE_COPY_ARRAY(d->uv, s->uv); }
+		if (res == TPBRT_SUCCESS) { res = TPBRT_SHAPE_COPY_ARRAY(d->face_indices, s->face_indices); }
+		if (res == TPBRT_SUCCESS) { res = tpbrt_string_copy(&d->emission_file_name, s->emission_file_name); }
 		if (res != TPBRT_SUCCESS) { return res; }
 
-	d->indices.count = s->indices.count;
-	d->p.count		 = s->p.count;
-	d->n.count		 = s->n.count;
-	d->uv.count		 = s->uv.count;
+	d->indices.count	  = s->indices.count;
+	d->p.count			  = s->p.count;
+	d->n.count			  = s->n.count;
+	d->uv.count			  = s->uv.count;
+	d->face_indices.count = s->face_indices.count;
 	return TPBRT_SUCCESS;
 }
 
@@ -621,13 +636,15 @@ static tpbrt_result_t tpbrt_shape_copy_triangle_mesh(tpbrt_shape_triangle_mesh_p
 		if (res == TPBRT_SUCCESS) { res = TPBRT_SHAPE_COPY_ARRAY(d->n, s->n); }
 		if (res == TPBRT_SUCCESS) { res = TPBRT_SHAPE_COPY_ARRAY(d->s, s->s); }
 		if (res == TPBRT_SUCCESS) { res = TPBRT_SHAPE_COPY_ARRAY(d->uv, s->uv); }
+		if (res == TPBRT_SUCCESS) { res = TPBRT_SHAPE_COPY_ARRAY(d->face_indices, s->face_indices); }
 		if (res != TPBRT_SUCCESS) { return res; }
 
-	d->indices.count = s->indices.count;
-	d->p.count		 = s->p.count;
-	d->n.count		 = s->n.count;
-	d->s.count		 = s->s.count;
-	d->uv.count		 = s->uv.count;
+	d->indices.count	  = s->indices.count;
+	d->p.count			  = s->p.count;
+	d->n.count			  = s->n.count;
+	d->s.count			  = s->s.count;
+	d->uv.count			  = s->uv.count;
+	d->face_indices.count = s->face_indices.count;
 	return TPBRT_SUCCESS;
 }
 
@@ -734,6 +751,8 @@ void tpbrt_shape_free_params(tpbrt_shape_t* const shape) {
 				tpbrt_vec3_array_free(&params->p);
 				tpbrt_vec3_array_free(&params->n);
 				tpbrt_vec2_array_free(&params->uv);
+				tpbrt_uint_array_free(&params->face_indices);
+				tpbrt_string_free(&params->emission_file_name);
 				break;
 			}
 			case TPBRT_SHAPE_TYPE_TRIANGLE_MESH: {
@@ -744,6 +763,7 @@ void tpbrt_shape_free_params(tpbrt_shape_t* const shape) {
 				tpbrt_vec3_array_free(&params->n);
 				tpbrt_vec3_array_free(&params->s);
 				tpbrt_vec2_array_free(&params->uv);
+				tpbrt_uint_array_free(&params->face_indices);
 				break;
 			}
 			case TPBRT_SHAPE_TYPE_CURVE: {

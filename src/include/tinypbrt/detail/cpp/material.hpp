@@ -224,7 +224,7 @@ namespace tpbrt {
 		[[nodiscard]] constexpr material_roughness_params roughness_params() const noexcept { return _native->roughness_params; }
 
 		/// @brief Returns thickness value.
-		[[nodiscard]] constexpr float_t thickness() const noexcept { return _native->thickness; }
+		[[nodiscard]] constexpr texture_handle thickness() const noexcept { return _native->thickness; }
 
 		/// @brief Conversion to tuple.
 		[[nodiscard]] constexpr auto reflect() const noexcept {
@@ -274,10 +274,10 @@ namespace tpbrt {
 		using wrapper::wrapper;
 
 		/// @brief Returns the conductor's index of refraction.
-		[[nodiscard]] constexpr spectrum eta() const noexcept { return _native->eta; }
+		[[nodiscard]] constexpr texture_handle eta() const noexcept { return _native->eta; }
 
 		/// @brief Returns the conductor's extinction coefficient.
-		[[nodiscard]] constexpr spectrum k() const noexcept { return _native->k; }
+		[[nodiscard]] constexpr texture_handle k() const noexcept { return _native->k; }
 
 		/// @brief Conversion to tuple.
 		[[nodiscard]] constexpr auto reflect() const noexcept { return std::make_tuple(eta(), k()); }
@@ -289,7 +289,7 @@ namespace tpbrt {
 	 */
 	struct material_coated_conductor_params
 		: detail::wrapper<material_coated_conductor_params, tpbrt_material_coated_conductor_params_t>,
-		  detail::with_variant<material_coated_conductor_params, material_coated_conductor_eta_k, spectrum> {
+		  detail::with_variant<material_coated_conductor_params, material_coated_conductor_eta_k, texture_handle> {
 		/// @brief Default wrapper constructor.
 		using wrapper::wrapper;
 
@@ -308,6 +308,9 @@ namespace tpbrt {
 		/// @brief Returns n_samples value.
 		[[nodiscard]] constexpr uint_t n_samples() const noexcept { return _native->n_samples; }
 
+		/// @brief Returns interface_eta value.
+		[[nodiscard]] constexpr texture_handle interface_eta() const noexcept { return _native->interface_eta; }
+
 		/// @brief Returns conductor_roughness_params value.
 		[[nodiscard]] constexpr material_roughness_params conductor_roughness_params() const noexcept {
 			return _native->conductor_roughness_params;
@@ -319,7 +322,7 @@ namespace tpbrt {
 		}
 
 		/// @brief Returns thickness value.
-		[[nodiscard]] constexpr float_t thickness() const noexcept { return _native->thickness; }
+		[[nodiscard]] constexpr texture_handle thickness() const noexcept { return _native->thickness; }
 
 		/// @brief Returns value_type value.
 		[[nodiscard]] constexpr material_conductor_value_type value_type() const noexcept {
@@ -341,7 +344,7 @@ namespace tpbrt {
 		}
 
 		/// @brief Returns reflectance parameters (std::nullopt if the type is different).
-		[[nodiscard]] constexpr std::optional<spectrum> as_reflectance() const noexcept {
+		[[nodiscard]] constexpr std::optional<texture_handle> as_reflectance() const noexcept {
 				if (!is_reflectance()) { return std::nullopt; }
 			return _native->as.reflectance;
 		}
@@ -359,7 +362,7 @@ namespace tpbrt {
 
 		/// @brief Conversion to tuple.
 		[[nodiscard]] constexpr auto reflect() const noexcept {
-			return std::make_tuple(bump_map(), albedo(), g(), max_depth(), n_samples(), to_variant(),
+			return std::make_tuple(bump_map(), albedo(), g(), max_depth(), n_samples(), to_variant(), interface_eta(),
 			  conductor_roughness_params(), interface_roughness_params(), thickness(), value_type());
 		}
 	};

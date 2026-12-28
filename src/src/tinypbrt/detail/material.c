@@ -180,7 +180,7 @@ static tpbrt_result_t tpbrt_material_read_coated_diffuse(tpbrt_material_coated_d
 	static const tpbrt_texture_handle_t ETA_DEFAULT			= TPBRT_TEXTURE_HANDLE_SPECTRUM_CONSTANT_INIT(1.5f);
 	static const tpbrt_uint_t MAX_DEPTH_DEFAULT				= 10u;
 	static const tpbrt_uint_t N_SAMPLES_DEFAULT				= 1u;
-	static const tpbrt_float_t THICKNESS_DEFAULT			= 0.01f;
+	static const tpbrt_texture_handle_t THICKNESS_DEFAULT	= TPBRT_TEXTURE_HANDLE_SPECTRUM_CONSTANT_INIT(0.01f);
 	static const tpbrt_texture_handle_t REFLECTANCE_DEFAULT = TPBRT_TEXTURE_HANDLE_SPECTRUM_CONSTANT_INIT(0.5f);
 
 	tpbrt_result_t res = tpbrt_material_read_bump_map(&coated_diffuse->bump_map, params, textures);
@@ -203,7 +203,8 @@ static tpbrt_result_t tpbrt_material_read_coated_diffuse(tpbrt_material_coated_d
 	res = tpbrt_params_list_get_uint(params, N_SAMPLES_STR, N_SAMPLES_DEFAULT, &coated_diffuse->n_samples);
 		if (res != TPBRT_SUCCESS) { return res; }
 
-	res = tpbrt_params_list_get_float(params, THICKNESS_STR, THICKNESS_DEFAULT, &coated_diffuse->thickness);
+	res = tpbrt_params_list_get_texture_of_type(params, THICKNESS_STR, textures, TPBRT_TEXTURE_TYPE_FLOAT, &THICKNESS_DEFAULT,
+	  &coated_diffuse->thickness);
 		if (res != TPBRT_SUCCESS) { return res; }
 
 	res = tpbrt_params_list_get_texture(params, REFLECTANCE_STR, textures, &REFLECTANCE_DEFAULT, &coated_diffuse->reflectance);
@@ -243,20 +244,21 @@ static tpbrt_result_t tpbrt_material_read_coated_conductor(tpbrt_material_coated
 	static const tpbrt_string_t INTERFACE_V_ROUGHNESS_STR	  = TPBRT_STRING_INIT("interface.vroughness");
 	static const tpbrt_string_t INTERFACE_REMAP_ROUGHNESS_STR = TPBRT_STRING_INIT("interface.remaproughness");
 
+	static const tpbrt_string_t INTERFACE_ETA_STR			  = TPBRT_STRING_INIT("interface.eta");
 	static const tpbrt_string_t REMAP_ROUGHNESS_STR			  = TPBRT_STRING_INIT("remaproughness");
 
-	// read by pbrt-v4, without a field in the C API
-	static const tpbrt_string_t INTERFACE_ETA_STR			  = TPBRT_STRING_INIT("interface.eta");
-	tpbrt_params_list_mark_used(params, INTERFACE_ETA_STR);
+	static const tpbrt_texture_handle_t ALBEDO_DEFAULT		  = TPBRT_TEXTURE_HANDLE_SPECTRUM_CONSTANT_INIT(0.0f);
+	static const tpbrt_texture_handle_t G_DEFAULT			  = TPBRT_TEXTURE_HANDLE_SPECTRUM_CONSTANT_INIT(0.0f);
+	static const tpbrt_uint_t MAX_DEPTH_DEFAULT				  = 10u;
+	static const tpbrt_uint_t N_SAMPLES_DEFAULT				  = 1u;
+	static const tpbrt_texture_handle_t THICKNESS_DEFAULT	  = TPBRT_TEXTURE_HANDLE_SPECTRUM_CONSTANT_INIT(0.01f);
 
-	static const tpbrt_texture_handle_t ALBEDO_DEFAULT	= TPBRT_TEXTURE_HANDLE_SPECTRUM_CONSTANT_INIT(0.0f);
-	static const tpbrt_texture_handle_t G_DEFAULT		= TPBRT_TEXTURE_HANDLE_SPECTRUM_CONSTANT_INIT(0.0f);
-	static const tpbrt_uint_t MAX_DEPTH_DEFAULT			= 10u;
-	static const tpbrt_uint_t N_SAMPLES_DEFAULT			= 1u;
-	static const tpbrt_float_t THICKNESS_DEFAULT		= 0.01f;
-
-	static const tpbrt_spectrum_t CONDUCTOR_ETA_DEFAULT = TPBRT_SPECTRUM_BUILTIN_INIT(TPBRT_SPECTRUM_BUILTIN_METAL_CU_ETA);
-	static const tpbrt_spectrum_t CONDUCTOR_K_DEFAULT	= TPBRT_SPECTRUM_BUILTIN_INIT(TPBRT_SPECTRUM_BUILTIN_METAL_CU_K);
+	static const tpbrt_texture_handle_t INTERFACE_ETA_DEFAULT = TPBRT_TEXTURE_HANDLE_SPECTRUM_CONSTANT_INIT(1.5f);
+	static const tpbrt_texture_handle_t REFLECTANCE_DEFAULT	  = TPBRT_TEXTURE_HANDLE_INVALID_INIT;
+	static const tpbrt_texture_handle_t CONDUCTOR_ETA_DEFAULT =
+	  TPBRT_TEXTURE_HANDLE_SPECTRUM_BUILTIN_INIT(TPBRT_SPECTRUM_BUILTIN_METAL_CU_ETA);
+	static const tpbrt_texture_handle_t CONDUCTOR_K_DEFAULT =
+	  TPBRT_TEXTURE_HANDLE_SPECTRUM_BUILTIN_INIT(TPBRT_SPECTRUM_BUILTIN_METAL_CU_K);
 
 	tpbrt_result_t res = tpbrt_material_read_bump_map(&coated_conductor->bump_map, params, textures);
 		if (res != TPBRT_SUCCESS) { return res; }
@@ -275,21 +277,28 @@ static tpbrt_result_t tpbrt_material_read_coated_conductor(tpbrt_material_coated
 	res = tpbrt_params_list_get_uint(params, N_SAMPLES_STR, N_SAMPLES_DEFAULT, &coated_conductor->n_samples);
 		if (res != TPBRT_SUCCESS) { return res; }
 
-	res = tpbrt_params_list_get_float(params, THICKNESS_STR, THICKNESS_DEFAULT, &coated_conductor->thickness);
+	res = tpbrt_params_list_get_texture_of_type(params, THICKNESS_STR, textures, TPBRT_TEXTURE_TYPE_FLOAT, &THICKNESS_DEFAULT,
+	  &coated_conductor->thickness);
 		if (res != TPBRT_SUCCESS) { return res; }
 
-	res = tpbrt_params_list_get_spectrum_required(params, REFLECTANCE_STR, &coated_conductor->as.reflectance);
-		if (res != TPBRT_SUCCESS && res != TPBRT_ERROR_NOT_FOUND) { return res; }
+	res = tpbrt_params_list_get_texture(params, INTERFACE_ETA_STR, textures, &INTERFACE_ETA_DEFAULT,
+	  &coated_conductor->interface_eta);
+		if (res != TPBRT_SUCCESS) { return res; }
 
-		if (res == TPBRT_ERROR_NOT_FOUND) {
+	res = tpbrt_params_list_get_texture_of_type(params, REFLECTANCE_STR, textures, TPBRT_TEXTURE_TYPE_SPECTRUM,
+	  &REFLECTANCE_DEFAULT, &coated_conductor->as.reflectance);
+		if (res != TPBRT_SUCCESS) { return res; }
+
+		if (coated_conductor->as.reflectance.value_type == TPBRT_TEXTURE_HANDLE_VALUE_TYPE_TEXTURE_IDX &&
+			coated_conductor->as.reflectance.as.texture_idx == TPBRT_TEXTURE_IDX_INVALID) {
 			coated_conductor->value_type = TPBRT_MATERIAL_CONDUCTOR_VALUE_TYPE_ETA_K;
 
-			res							 = tpbrt_params_list_get_spectrum(params, CONDUCTOR_ETA_STR, &CONDUCTOR_ETA_DEFAULT,
-			  &coated_conductor->as.conductor.eta);
+			res = tpbrt_params_list_get_texture_of_type(params, CONDUCTOR_ETA_STR, textures, TPBRT_TEXTURE_TYPE_SPECTRUM,
+			  &CONDUCTOR_ETA_DEFAULT, &coated_conductor->as.conductor.eta);
 				if (res != TPBRT_SUCCESS) { return res; }
 
-			res =
-			  tpbrt_params_list_get_spectrum(params, CONDUCTOR_K_STR, &CONDUCTOR_K_DEFAULT, &coated_conductor->as.conductor.k);
+			res = tpbrt_params_list_get_texture_of_type(params, CONDUCTOR_K_STR, textures, TPBRT_TEXTURE_TYPE_SPECTRUM,
+			  &CONDUCTOR_K_DEFAULT, &coated_conductor->as.conductor.k);
 				if (res != TPBRT_SUCCESS) { return res; }
 		}
 		else { coated_conductor->value_type = TPBRT_MATERIAL_CONDUCTOR_VALUE_TYPE_REFLECTANCE; }
@@ -817,20 +826,12 @@ void tpbrt_material_free(tpbrt_material_t* const material) {
 				tpbrt_material_coated_conductor_params_t* const params = &material->as.coated_conductor;
 				tpbrt_material_free_bump_map(&params->bump_map);
 				tpbrt_texture_handle_free(&params->albedo);
-
-					switch (params->value_type) {
-						default: {
-							break;
-						}
-						case TPBRT_MATERIAL_CONDUCTOR_VALUE_TYPE_REFLECTANCE: {
-							tpbrt_spectrum_free(&params->as.reflectance);
-							break;
-						}
-						case TPBRT_MATERIAL_CONDUCTOR_VALUE_TYPE_ETA_K: {
-							tpbrt_spectrum_free(&params->as.conductor.eta);
-							tpbrt_spectrum_free(&params->as.conductor.k);
-						}
+				tpbrt_texture_handle_free(&params->interface_eta);
+					if (params->value_type == TPBRT_MATERIAL_CONDUCTOR_VALUE_TYPE_ETA_K) {
+						tpbrt_texture_handle_free(&params->as.conductor.eta);
+						tpbrt_texture_handle_free(&params->as.conductor.k);
 					}
+					else { tpbrt_texture_handle_free(&params->as.reflectance); }
 				break;
 			}
 			case TPBRT_MATERIAL_TYPE_CONDUCTOR: {

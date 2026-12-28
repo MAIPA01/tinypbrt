@@ -56,6 +56,7 @@ static void tpbrt_triangle_mesh_release(tpbrt_shape_triangle_mesh_params_t* cons
 	tpbrt_vec3_array_free(&mesh->n);
 	tpbrt_vec3_array_free(&mesh->s);
 	tpbrt_vec2_array_free(&mesh->uv);
+	tpbrt_uint_array_free(&mesh->face_indices);
 }
 
 void tpbrt_shape_replace_with_triangle_mesh(tpbrt_shape_t* const shape, const tpbrt_shape_triangle_mesh_params_t* const mesh) {
@@ -275,6 +276,11 @@ static tpbrt_result_t tpbrt_shape_convert_quadric(tpbrt_shape_t* const shape, co
  * @ingroup shape-private
  */
 #define TPBRT_BILINEAR_PATCH_CORNERS 4u
+/**
+ * @brief Number of triangles made from a bilinear patch.
+ * @ingroup shape-private
+ */
+#define TPBRT_BILINEAR_PATCH_TRIANGLES 2u
 
 /**
  * @brief Copies or unshares the vertices of a bilinear mesh. Shared vertices (the mesh has "uv") are copied as they are,
@@ -327,7 +333,7 @@ static void tpbrt_bilinear_write_indices(const tpbrt_shape_bilinear_mesh_params_
 
 /**
  * @brief Converts bilinear mesh to a triangle mesh. Patch (p00, p10, p01, p11) becomes triangles (p00, p10, p11) and
- * (p00, p11, p01), which keep the geometric normal of the patch. Without "uv" every patch gets its own 4 vertices with
+ * (p00, p11, p01), which keep the geometric normal of the patch and its face index. Without "uv" every patch gets its own 4 vertices with
  * uv (0,0), (1,0), (0,1), (1,1), which is the default parameterization of a bilinear patch in pbrt-v4.
  * @ingroup shape-private
  */
@@ -345,11 +351,23 @@ static tpbrt_result_t tpbrt_shape_convert_bilinear_mesh(tpbrt_shape_t* const sha
 
 	tpbrt_shape_triangle_mesh_params_t mesh;
 	const tpbrt_size_t vertices = shared == TPBRT_TRUE ? src->p.count : patches * TPBRT_BILINEAR_PATCH_CORNERS;
-	const tpbrt_result_t res	= tpbrt_triangle_mesh_alloc(&mesh, vertices, patches * 2u, with_normals, TPBRT_TRUE);
+	const tpbrt_result_t res =
+	  tpbrt_triangle_mesh_alloc(&mesh, vertices, patches * TPBRT_BILINEAR_PATCH_TRIANGLES, with_normals, TPBRT_TRUE);
 		if (res != TPBRT_SUCCESS) { return res; }
 
 	tpbrt_bilinear_write_vertices(src, &mesh, shared);
 	tpbrt_bilinear_write_indices(src, &mesh, shared);
+		if (src->face_indices.count == patches) {
+			mesh.face_indices.data = tpbrt_malloc(patches * TPBRT_BILINEAR_PATCH_TRIANGLES * sizeof(tpbrt_uint_t));
+				if (mesh.face_indices.data == TPBRT_NULL) {
+					tpbrt_triangle_mesh_release(&mesh);
+					return TPBRT_ERROR_OUT_OF_MEMORY;
+				}
+			mesh.face_indices.count = patches * TPBRT_BILINEAR_PATCH_TRIANGLES;
+				for (tpbrt_size_t i = 0u; i < mesh.face_indices.count; ++i) {
+					mesh.face_indices.data[i] = src->face_indices.data[i / TPBRT_BILINEAR_PATCH_TRIANGLES];
+				}
+		}
 	tpbrt_shape_replace_with_triangle_mesh(shape, &mesh);
 	return TPBRT_SUCCESS;
 }

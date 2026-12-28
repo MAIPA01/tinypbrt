@@ -40,6 +40,8 @@ namespace tpbrt {
 		Stratified	= TPBRT_SAMPLER_TYPE_STRATIFIED,
 		/// @copybrief TPBRT_SAMPLER_TYPE_Z_SOBOL
 		ZSobol		= TPBRT_SAMPLER_TYPE_Z_SOBOL,
+		/// @copybrief TPBRT_SAMPLER_TYPE_PMJ02BN
+		Pmj02bn		= TPBRT_SAMPLER_TYPE_PMJ02BN,
 		/// @copybrief TPBRT_SAMPLER_TYPE_MIN_NUM
 		MinNum		= TPBRT_SAMPLER_TYPE_MIN_NUM,
 		/// @copybrief TPBRT_SAMPLER_TYPE_MAX_NUM
@@ -61,6 +63,7 @@ namespace tpbrt {
 			case Sobol:		  return "sobol";
 			case Stratified:  return "stratified";
 			case ZSobol:	  return "zsobol";
+			case Pmj02bn:	  return "pmj02bn";
 			}
 		return "UNKNOWN";
 	}
@@ -218,12 +221,27 @@ namespace tpbrt {
 	};
 
 	/**
+	 * @brief C++ wrapper for tpbrt_sampler_pmj02bn_params_t.
+	 * @ingroup tinypbrt_cpp_sampler
+	 */
+	struct sampler_pmj02bn_params : detail::wrapper<sampler_pmj02bn_params, tpbrt_sampler_pmj02bn_params_t> {
+		/// @brief Default wrapper constructor.
+		using wrapper::wrapper;
+
+		/// @brief Returns pixel_samples value.
+		[[nodiscard]] constexpr uint_t pixel_samples() const noexcept { return _native->pixel_samples; }
+
+		/// @brief Conversion to tuple.
+		[[nodiscard]] constexpr auto reflect() const noexcept { return std::make_tuple(pixel_samples()); }
+	};
+
+	/**
 	 * @brief C++ wrapper for tpbrt_sampler_t.
 	 * @ingroup tinypbrt_cpp_sampler
 	 */
 	struct sampler : detail::wrapper<sampler, tpbrt_sampler_t>,
 					 detail::with_variant<sampler, sampler_halton_params, sampler_independent_params, sampler_padded_sobol_params,
-					   sampler_sobol_params, sampler_stratified_params, sampler_z_sobol_params> {
+					   sampler_sobol_params, sampler_stratified_params, sampler_z_sobol_params, sampler_pmj02bn_params> {
 		/// @brief Default wrapper constructor.
 		using wrapper::wrapper;
 
@@ -250,6 +268,9 @@ namespace tpbrt {
 
 		/// @brief Returns true if type is z_sobol.
 		[[nodiscard]] constexpr bool_t is_z_sobol() const noexcept { return type() == sampler_type::ZSobol; }
+
+		/// @brief Returns true if type is pmj02bn.
+		[[nodiscard]] constexpr bool_t is_pmj02bn() const noexcept { return type() == sampler_type::Pmj02bn; }
 
 		/// @brief Returns sampler parameters as halton.
 		[[nodiscard]] constexpr std::optional<sampler_halton_params> as_halton() const noexcept {
@@ -287,6 +308,12 @@ namespace tpbrt {
 			return _native->as.z_sobol;
 		}
 
+		/// @brief Returns sampler parameters as pmj02bn.
+		[[nodiscard]] constexpr std::optional<sampler_pmj02bn_params> as_pmj02bn() const noexcept {
+				if (!is_pmj02bn()) { return std::nullopt; }
+			return _native->as.pmj02bn;
+		}
+
 		/// @brief Conversion to variant.
 		[[nodiscard]] constexpr variant_type to_variant() const noexcept {
 			using enum sampler_type;
@@ -297,6 +324,7 @@ namespace tpbrt {
 				case Sobol:		  return _native->as.sobol;
 				case Stratified:  return _native->as.stratified;
 				case ZSobol:	  return _native->as.z_sobol;
+				case Pmj02bn:	  return _native->as.pmj02bn;
 				default:		  break;
 				}
 			return std::nullopt;

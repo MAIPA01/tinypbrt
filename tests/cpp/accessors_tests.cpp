@@ -202,6 +202,7 @@ namespace {
 		touch(value.as_sobol());
 		touch(value.as_stratified());
 		touch(value.as_z_sobol());
+		touch(value.as_pmj02bn());
 	}
 
 	void touch_as(const tpbrt::shape& value) {
@@ -375,6 +376,7 @@ TEST(cpp_accessors, rich_scene_and_lookups) {
 		"MakeNamedMaterial \"normal\" \"string type\" \"diffuse\" \"string normalmap\" \"normal.png\"\n"
 		"MakeNamedMaterial \"copper\" \"string type\" \"conductor\" \"rgb reflectance\" [ .9 .5 .3 ]\n"
 		"MakeNamedMaterial \"coated\" \"string type\" \"coatedconductor\" \"rgb reflectance\" [ .9 .5 .3 ]\n"
+		"MakeNamedMaterial \"coated_textures\" \"string type\" \"coatedconductor\" \"texture conductor.eta\" \"cube\"\n"
 		"MakeNamedMaterial \"skin\" \"string type\" \"subsurface\" \"string name\" \"Skin1\"\n"
 		"MakeNamedMaterial \"file\" \"string type\" \"diffuse\" \"spectrum reflectance\" \"reflectance.spd\"\n"
 		"MakeNamedMaterial \"hot\" \"string type\" \"diffuse\" \"blackbody reflectance\" 3000\n"

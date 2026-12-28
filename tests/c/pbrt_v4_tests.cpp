@@ -1,6 +1,7 @@
 // Behavior taken from the source of pbrt-v4 (src/pbrt/parser.cpp, scene.cpp, paramdict.cpp, shapes.cpp).
 #include <pch.hpp>
 
+#include <tinypbrt/detail/shape_internal.h>
 #include <test_helpers.hpp>
 
 #include <string>
@@ -449,6 +450,95 @@ TEST(pbrt_v4, remap_roughness_of_the_coated_conductor) {
 	EXPECT_NE(materials[2].as.coated_conductor.interface_roughness_params.remap_roughness, TPBRT_FALSE);
 }
 
+TEST(pbrt_v4, textures_of_coated_materials) {
+	const test_scene s("WorldBegin\nTexture \"f\" \"float\" \"constant\"\nTexture \"s\" \"spectrum\" \"constant\"\n"
+					   "Material \"coateddiffuse\" \"texture thickness\" \"f\"\n"
+					   "Material \"coatedconductor\" \"texture thickness\" \"f\" \"texture reflectance\" \"s\"\n"
+					   "Material \"coatedconductor\" \"texture conductor.eta\" \"s\" \"texture conductor.k\" \"s\""
+					   " \"float interface.eta\" 1.25\n"
+					   "Material \"coatedconductor\" \"spectrum interface.eta\" \"glass-BK7\"\n");
+	ASSERT_TRUE(s.ok()) << s.error();
+	const auto expect_texture = [](const tpbrt_texture_handle_t& handle, const tpbrt_idx_t idx) {
+		ASSERT_EQ(handle.value_type, TPBRT_TEXTURE_HANDLE_VALUE_TYPE_TEXTURE_IDX);
+		EXPECT_EQ(handle.as.texture_idx, idx);
+	};
+	const auto builtin = [](const tpbrt_texture_handle_t& handle) {
+		EXPECT_EQ(handle.value_type, TPBRT_TEXTURE_HANDLE_VALUE_TYPE_SPECTRUM);
+		EXPECT_EQ(handle.as.spectrum.type, TPBRT_SPECTRUM_TYPE_BUILTIN);
+		return handle.as.spectrum.as.builtin;
+	};
+	expect_texture(s->materials.materials[0].as.coated_diffuse.thickness, 0u);
+
+	const tpbrt_material_coated_conductor_params_t& reflective = s->materials.materials[1].as.coated_conductor;
+	expect_texture(reflective.thickness, 0u);
+	ASSERT_EQ(reflective.value_type, TPBRT_MATERIAL_CONDUCTOR_VALUE_TYPE_REFLECTANCE);
+	expect_texture(reflective.as.reflectance, 1u);
+	EXPECT_FLOAT_EQ(reflective.interface_eta.as.spectrum.as.constant, 1.5f);
+
+	const tpbrt_material_coated_conductor_params_t& textured = s->materials.materials[2].as.coated_conductor;
+	ASSERT_EQ(textured.value_type, TPBRT_MATERIAL_CONDUCTOR_VALUE_TYPE_ETA_K);
+	expect_texture(textured.as.conductor.eta, 1u);
+	expect_texture(textured.as.conductor.k, 1u);
+	EXPECT_FLOAT_EQ(textured.interface_eta.as.spectrum.as.constant, 1.25f);
+	EXPECT_FLOAT_EQ(textured.thickness.as.spectrum.as.constant, 0.01f);
+
+	const tpbrt_material_coated_conductor_params_t& defaults = s->materials.materials[3].as.coated_conductor;
+	EXPECT_EQ(builtin(defaults.interface_eta), TPBRT_SPECTRUM_BUILTIN_GLASS_BK7);
+	EXPECT_EQ(builtin(defaults.as.conductor.eta), TPBRT_SPECTRUM_BUILTIN_METAL_CU_ETA);
+	EXPECT_EQ(builtin(defaults.as.conductor.k), TPBRT_SPECTRUM_BUILTIN_METAL_CU_K);
+}
+
+TEST(pbrt_v4, pmj02bn_sampler) {
+	const test_scene s("Sampler \"pmj02bn\" \"integer pixelsamples\" 65 \"integer seed\" 3\nWorldBegin\n");
+	ASSERT_TRUE(s.ok()) << s.error();
+	ASSERT_EQ(s->sampler.type, TPBRT_SAMPLER_TYPE_PMJ02BN);
+	EXPECT_EQ(s->sampler.as.pmj02bn.pixel_samples, 65u);
+	EXPECT_EQ(s->sampler.seed, 3);
+}
+
+TEST(pbrt_v4, names_of_nanovdb_grids) {
+	const test_scene s("MakeNamedMedium \"a\" \"string type\" \"nanovdb\" \"string filename\" \"a.nvdb\"\n"
+					   "MakeNamedMedium \"b\" \"string type\" \"nanovdb\" \"string filename\" \"b.nvdb\""
+					   " \"string gridname\" \"smoke\" \"string temperaturename\" \"heat\"\nWorldBegin\n");
+	ASSERT_TRUE(s.ok()) << s.error();
+	EXPECT_EQ(to_std(s->medias.medias[0].as.nano_vdb.grid_name), "density");
+	EXPECT_EQ(to_std(s->medias.medias[0].as.nano_vdb.temperature_name), "temperature");
+	EXPECT_EQ(to_std(s->medias.medias[1].as.nano_vdb.grid_name), "smoke");
+	EXPECT_EQ(to_std(s->medias.medias[1].as.nano_vdb.temperature_name), "heat");
+}
+
+TEST(pbrt_v4, face_indices_and_emission_of_meshes) {
+	const std::string patches =
+	  "Shape \"bilinearmesh\" \"point3 P\" [0 0 0 1 0 0 0 1 0 1 1 0] \"integer indices\" [0 1 2 3 0 1 2 3]"
+	  " \"string emissionfilename\" \"light.png\"";
+	const std::string source = "WorldBegin\nShape \"trianglemesh\" \"point3 P\" [0 0 0 1 0 0 0 1 0] \"integer faceIndices\" [7]\n"
+							   "Shape \"trianglemesh\" \"point3 P\" [0 0 0 1 0 0 0 1 0] \"integer faceIndices\" [7 8]\n" +
+							   patches + " \"integer faceIndices\" [5 6]\n" + patches + "\n";
+	const auto faces		 = [](const tpbrt_uint_array_t& array) {
+		return std::vector<tpbrt_uint_t>(array.data, array.data + array.count);
+	};
+	const test_scene s(source);
+	ASSERT_TRUE(s.ok()) << s.error();
+	EXPECT_EQ(faces(s->shapes.shapes[0].as.triangle_mesh.face_indices), std::vector<tpbrt_uint_t>({ 7u }));
+	EXPECT_EQ(s->shapes.shapes[1].as.triangle_mesh.face_indices.count, 0u) << "a wrong count";
+	EXPECT_EQ(faces(s->shapes.shapes[2].as.bilinear_mesh.face_indices), std::vector<tpbrt_uint_t>({ 5u, 6u }));
+	EXPECT_EQ(to_std(s->shapes.shapes[2].as.bilinear_mesh.emission_file_name), "light.png");
+	EXPECT_EQ(s->shapes.shapes[3].as.bilinear_mesh.face_indices.count, 0u);
+
+	tpbrt_shape_t copy;
+	ASSERT_EQ(tpbrt_shape_copy(&copy, &s->shapes.shapes[2]), TPBRT_SUCCESS);
+	EXPECT_EQ(faces(copy.as.bilinear_mesh.face_indices), std::vector<tpbrt_uint_t>({ 5u, 6u }));
+	EXPECT_EQ(to_std(copy.as.bilinear_mesh.emission_file_name), "light.png");
+	tpbrt_shape_free(&copy);
+
+	tpbrt_load_options_t options = TPBRT_LOAD_OPTIONS_INIT;
+	options.flags				 = TPBRT_LOAD_OPTION_FLAG_CONVERT_BILINEAR_MESH_TO_TRIANGLE_MESH;
+	const test_scene converted(source, &options);
+	ASSERT_TRUE(converted.ok()) << converted.error();
+	EXPECT_EQ(faces(converted->shapes.shapes[2].as.triangle_mesh.face_indices), std::vector<tpbrt_uint_t>({ 5u, 5u, 6u, 6u }));
+	EXPECT_EQ(converted->shapes.shapes[3].as.triangle_mesh.face_indices.count, 0u);
+}
+
 TEST(pbrt_v4, old_names_of_parameters) {
 	const test_scene s(
 	  "WorldBegin\nMaterial \"hair\" \"rgb color\" [.1 .2 .3]\n"
@@ -492,8 +582,9 @@ TEST(pbrt_v4, parameters_of_pbrt_are_known) {
 	static const std::vector<std::string> Box { "\"point3 p0\" [0 0 0]", "\"point3 p1\" [1 1 1]" };
 	static const std::vector<std::string> Temperature { "\"float temperatureoffset\" 1", "\"float temperaturecutoff\" 1",
 		"\"float temperaturescale\" 1", "\"float Lescale\" 1", "\"float scale\" 1" };
-	static const std::vector<std::string> Layers { "\"float thickness\" 0.1", "\"integer maxdepth\" 1", "\"integer nsamples\" 1",
-		"\"float g\" 0.1", "\"rgb albedo\" [1 1 1]", "\"rgb reflectance\" [1 1 1]" };
+	static const std::vector<std::string> Layers { "\"float thickness\" 0.1", R"("texture thickness" "f")",
+		"\"integer maxdepth\" 1", "\"integer nsamples\" 1", "\"float g\" 0.1", "\"rgb albedo\" [1 1 1]",
+		"\"rgb reflectance\" [1 1 1]" };
 	static const std::vector<std::string> Seed { "\"integer pixelsamples\" 4", "\"integer seed\" 1" };
 	static const std::vector<std::string> Randomization { R"("string randomization" "none")" };
 	const auto join = [](const std::vector<std::vector<std::string>>& lists) {
@@ -521,6 +612,7 @@ TEST(pbrt_v4, parameters_of_pbrt_are_known) {
 		{ "Sampler \"zsobol\"", join({ Seed, Randomization }), false },
 		{ "Sampler \"sobol\"", join({ Seed, Randomization }), false },
 		{ "Sampler \"independent\"", Seed, false },
+		{ "Sampler \"pmj02bn\"", Seed, false },
 		{ "Sampler \"stratified\"",
 		 { "\"bool jitter\" true", "\"integer xsamples\" 2", "\"integer ysamples\" 2", "\"integer seed\" 1" }, false },
 		{ "PixelFilter \"box\"", { "\"float xradius\" 1", "\"float yradius\" 1" }, false },

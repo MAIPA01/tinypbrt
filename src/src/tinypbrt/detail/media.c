@@ -199,18 +199,14 @@ static tpbrt_result_t tpbrt_media_read_nano_vdb(tpbrt_media_nano_vdb_params_t* c
   const tpbrt_params_list_t* const params) {
 		if (nano_vdb == TPBRT_NULL || params == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	// read by pbrt-v4, without a field in the C API
-	static const tpbrt_string_t GRID_NAME_STR		 = TPBRT_STRING_INIT("gridname");
-	static const tpbrt_string_t TEMPERATURE_NAME_STR = TPBRT_STRING_INIT("temperaturename");
-	tpbrt_params_list_mark_used(params, GRID_NAME_STR);
-	tpbrt_params_list_mark_used(params, TEMPERATURE_NAME_STR);
-
 	static const tpbrt_string_t G_STR					 = TPBRT_STRING_INIT("g");
 	static const tpbrt_string_t LE_SCALE_STR			 = TPBRT_STRING_INIT("Lescale");
 	static const tpbrt_string_t SIGMA_A_STR				 = TPBRT_STRING_INIT("sigma_a");
 	static const tpbrt_string_t SIGMA_S_STR				 = TPBRT_STRING_INIT("sigma_s");
 	static const tpbrt_string_t SCALE_STR				 = TPBRT_STRING_INIT("scale");
 	static const tpbrt_string_t FILE_NAME_STR			 = TPBRT_STRING_INIT("filename");
+	static const tpbrt_string_t GRID_NAME_STR			 = TPBRT_STRING_INIT("gridname");
+	static const tpbrt_string_t TEMPERATURE_NAME_STR	 = TPBRT_STRING_INIT("temperaturename");
 	static const tpbrt_string_t TEMPERATURE_SCALE_STR	 = TPBRT_STRING_INIT("temperaturescale");
 
 	static const tpbrt_float_t G_DEFAULT				 = 0.0f;
@@ -219,6 +215,8 @@ static tpbrt_result_t tpbrt_media_read_nano_vdb(tpbrt_media_nano_vdb_params_t* c
 	static const tpbrt_spectrum_t SIGMA_S_DEFAULT		 = TPBRT_SPECTRUM_CONSTANT_INIT(1.0f);
 	static const tpbrt_float_t SCALE_DEFAULT			 = 1.0f;
 	static const tpbrt_string_t FILE_NAME_DEFAULT		 = TPBRT_EMPTY_STRING_INIT;
+	static const tpbrt_string_t GRID_NAME_DEFAULT		 = TPBRT_STRING_INIT("density");
+	static const tpbrt_string_t TEMPERATURE_NAME_DEFAULT = TPBRT_STRING_INIT("temperature");
 	static const tpbrt_float_t TEMPERATURE_SCALE_DEFAULT = 1.0f;
 
 	tpbrt_result_t res									 = tpbrt_params_list_get_float(params, G_STR, G_DEFAULT, &nano_vdb->g);
@@ -237,6 +235,12 @@ static tpbrt_result_t tpbrt_media_read_nano_vdb(tpbrt_media_nano_vdb_params_t* c
 		if (res != TPBRT_SUCCESS) { return res; }
 
 	res = tpbrt_params_list_get_string(params, FILE_NAME_STR, FILE_NAME_DEFAULT, &nano_vdb->file_name);
+		if (res != TPBRT_SUCCESS) { return res; }
+
+	res = tpbrt_params_list_get_string(params, GRID_NAME_STR, GRID_NAME_DEFAULT, &nano_vdb->grid_name);
+		if (res != TPBRT_SUCCESS) { return res; }
+
+	res = tpbrt_params_list_get_string(params, TEMPERATURE_NAME_STR, TEMPERATURE_NAME_DEFAULT, &nano_vdb->temperature_name);
 		if (res != TPBRT_SUCCESS) { return res; }
 
 	res = tpbrt_media_read_temperature_offset(params, &nano_vdb->temperature_offset);
@@ -503,6 +507,8 @@ void tpbrt_media_free(tpbrt_media_t* const media) {
 				tpbrt_spectrum_free(&params->sigma_s);
 
 				tpbrt_string_free(&params->file_name);
+				tpbrt_string_free(&params->grid_name);
+				tpbrt_string_free(&params->temperature_name);
 				break;
 			}
 			case TPBRT_MEDIA_TYPE_RGB_GRID: {
