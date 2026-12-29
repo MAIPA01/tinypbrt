@@ -214,6 +214,21 @@ static tpbrt_result_t tpbrt_material_read_coated_diffuse(tpbrt_material_coated_d
 }
 
 /**
+ * @brief Tells how a conductor is described: by its reflectance, if there is one, or by eta and k.
+ * @param params Parameters list.
+ * @return Used field of the conductor.
+ * @ingroup material-private
+ */
+static tpbrt_material_conductor_value_type_t tpbrt_material_conductor_value_type(const tpbrt_params_list_t* const params) {
+	static const tpbrt_string_t REFLECTANCE_STR = TPBRT_STRING_INIT("reflectance");
+
+	const tpbrt_param_t* param;
+	return tpbrt_params_list_get_const(params, REFLECTANCE_STR, &param) == TPBRT_SUCCESS ?
+			 TPBRT_MATERIAL_CONDUCTOR_VALUE_TYPE_REFLECTANCE :
+			 TPBRT_MATERIAL_CONDUCTOR_VALUE_TYPE_ETA_K;
+}
+
+/**
  * @brief Reads coated conductor parameters.
  * @param coated_conductor Coated conductor data.
  * @param params Parameters list.
@@ -285,14 +300,13 @@ static tpbrt_result_t tpbrt_material_read_coated_conductor(tpbrt_material_coated
 	  &coated_conductor->interface_eta);
 		if (res != TPBRT_SUCCESS) { return res; }
 
-	res = tpbrt_params_list_get_texture_of_type(params, REFLECTANCE_STR, textures, TPBRT_TEXTURE_TYPE_SPECTRUM,
-	  &REFLECTANCE_DEFAULT, &coated_conductor->as.reflectance);
-		if (res != TPBRT_SUCCESS) { return res; }
-
-		if (coated_conductor->as.reflectance.value_type == TPBRT_TEXTURE_HANDLE_VALUE_TYPE_TEXTURE_IDX &&
-			coated_conductor->as.reflectance.as.texture_idx == TPBRT_TEXTURE_IDX_INVALID) {
-			coated_conductor->value_type = TPBRT_MATERIAL_CONDUCTOR_VALUE_TYPE_ETA_K;
-
+	coated_conductor->value_type = tpbrt_material_conductor_value_type(params);
+		if (coated_conductor->value_type == TPBRT_MATERIAL_CONDUCTOR_VALUE_TYPE_REFLECTANCE) {
+			res = tpbrt_params_list_get_texture_of_type(params, REFLECTANCE_STR, textures, TPBRT_TEXTURE_TYPE_SPECTRUM,
+			  &REFLECTANCE_DEFAULT, &coated_conductor->as.reflectance);
+				if (res != TPBRT_SUCCESS) { return res; }
+		}
+		else {
 			res = tpbrt_params_list_get_texture_of_type(params, CONDUCTOR_ETA_STR, textures, TPBRT_TEXTURE_TYPE_SPECTRUM,
 			  &CONDUCTOR_ETA_DEFAULT, &coated_conductor->as.conductor.eta);
 				if (res != TPBRT_SUCCESS) { return res; }
@@ -301,7 +315,6 @@ static tpbrt_result_t tpbrt_material_read_coated_conductor(tpbrt_material_coated
 			  &CONDUCTOR_K_DEFAULT, &coated_conductor->as.conductor.k);
 				if (res != TPBRT_SUCCESS) { return res; }
 		}
-		else { coated_conductor->value_type = TPBRT_MATERIAL_CONDUCTOR_VALUE_TYPE_REFLECTANCE; }
 
 	// pbrt-v4 reads one value for both layers, its documentation has the names with the prefixes of the layers
 	tpbrt_bool_t remap_roughness;
@@ -342,14 +355,13 @@ static tpbrt_result_t tpbrt_material_read_conductor(tpbrt_material_conductor_par
 	tpbrt_result_t res							  = tpbrt_material_read_bump_map(&conductor->bump_map, params, textures);
 		if (res != TPBRT_SUCCESS) { return res; }
 
-	res = tpbrt_params_list_get_texture_of_type(params, REFLECTANCE_STR, textures, TPBRT_TEXTURE_TYPE_SPECTRUM,
-	  &REFLECTANCE_DEFAULT, &conductor->as.reflectance);
-		if (res != TPBRT_SUCCESS) { return res; }
-
-		if (conductor->as.reflectance.value_type == TPBRT_TEXTURE_HANDLE_VALUE_TYPE_TEXTURE_IDX &&
-			conductor->as.reflectance.as.texture_idx == TPBRT_TEXTURE_IDX_INVALID) {
-			conductor->value_type = TPBRT_MATERIAL_CONDUCTOR_VALUE_TYPE_ETA_K;
-
+	conductor->value_type = tpbrt_material_conductor_value_type(params);
+		if (conductor->value_type == TPBRT_MATERIAL_CONDUCTOR_VALUE_TYPE_REFLECTANCE) {
+			res = tpbrt_params_list_get_texture_of_type(params, REFLECTANCE_STR, textures, TPBRT_TEXTURE_TYPE_SPECTRUM,
+			  &REFLECTANCE_DEFAULT, &conductor->as.reflectance);
+				if (res != TPBRT_SUCCESS) { return res; }
+		}
+		else {
 			res = tpbrt_params_list_get_texture_of_type(params, ETA_STR, textures, TPBRT_TEXTURE_TYPE_SPECTRUM, &ETA_DEFAULT,
 			  &conductor->as.conductor.eta);
 				if (res != TPBRT_SUCCESS) { return res; }
@@ -358,7 +370,6 @@ static tpbrt_result_t tpbrt_material_read_conductor(tpbrt_material_conductor_par
 			  &conductor->as.conductor.k);
 				if (res != TPBRT_SUCCESS) { return res; }
 		}
-		else { conductor->value_type = TPBRT_MATERIAL_CONDUCTOR_VALUE_TYPE_REFLECTANCE; }
 
 	return tpbrt_material_read_roughness(&conductor->roughness_params, params, textures);
 }

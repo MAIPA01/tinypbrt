@@ -1,5 +1,5 @@
 // Conversions of parameter values (tpbrt_param_as_*) and their lookups in a parameters list (tpbrt_params_list_get_*):
-// every family is checked the same way - invalid pointers, wrong value kinds, empty values, values that do not parse,
+// every family is checked the same way - invalid pointers, wrong value kinds, values without brackets, empty values, values that do not parse,
 // incomplete tuples and the number of values.
 #include <pch.hpp>
 
@@ -38,8 +38,8 @@ namespace {
 		/// @brief Value with an incomplete element (nullptr when every count of values is complete).
 		const tpbrt_char_t* incomplete;
 		tpbrt_result_t parse_error;
-		/// @brief Result for a value that is not an array.
-		tpbrt_result_t not_array;
+		/// @brief Kind of a value which cannot be an element (a quoted string of numbers, a number of strings).
+		tpbrt_param_value_type_t wrong_kind;
 	};
 
 	template<class Array>
@@ -51,9 +51,9 @@ namespace {
 		EXPECT_EQ(family.many(&two, nullptr), TPBRT_ERROR_INVALID_POINTER);
 		EXPECT_EQ(family.of_size(nullptr, 1u, &values), TPBRT_ERROR_INVALID_POINTER);
 
-		const tpbrt_param_t single = param_of(family.two, TPBRT_PARAM_VALUE_TYPE_SINGLE);
-		EXPECT_EQ(family.many(&single, &values), family.not_array);
-		EXPECT_EQ(family.of_size(&single, 2u, &values), family.not_array);
+		const tpbrt_param_t wrong = param_of(family.two, family.wrong_kind);
+		EXPECT_EQ(family.many(&wrong, &values), TPBRT_ERROR_INVALID_OBJECT_TYPE);
+		EXPECT_EQ(family.of_size(&wrong, 2u, &values), TPBRT_ERROR_INVALID_OBJECT_TYPE);
 
 		const tpbrt_param_t empty = param_of("", TPBRT_PARAM_VALUE_TYPE_ARRAY);
 		ASSERT_EQ(family.many(&empty, &values), TPBRT_SUCCESS);
@@ -86,7 +86,7 @@ namespace {
 		/// @brief Value with one and with two elements.
 		const tpbrt_char_t* one_value;
 		const tpbrt_char_t* two;
-		/// @brief Value without brackets (nullptr when such a value is not accepted).
+		/// @brief Value without brackets (nullptr when one number is not enough).
 		const tpbrt_char_t* without_brackets;
 		const tpbrt_char_t* bad;
 		tpbrt_result_t parse_error;
@@ -108,8 +108,8 @@ namespace {
 		EXPECT_EQ(family.one(&text, &value), TPBRT_ERROR_INVALID_OBJECT_TYPE);
 
 			if (family.without_brackets == nullptr) {
-				const tpbrt_param_t single = param_of(family.one_value, TPBRT_PARAM_VALUE_TYPE_SINGLE);
-				EXPECT_EQ(family.one(&single, &value), TPBRT_ERROR_INVALID_OBJECT_TYPE);
+				const tpbrt_param_t single = param_of("1", TPBRT_PARAM_VALUE_TYPE_SINGLE);
+				EXPECT_EQ(family.one(&single, &value), TPBRT_ERROR_MISSING_REQUIRED_PARAMETER);
 				return;
 			}
 
@@ -121,48 +121,66 @@ namespace {
 		EXPECT_EQ(family.one(&bad, &value), family.parse_error);
 	}
 
-	constexpr tpbrt_result_t ObjectType = TPBRT_ERROR_INVALID_OBJECT_TYPE;
+	constexpr tpbrt_param_value_type_t Text = TPBRT_PARAM_VALUE_TYPE_STRING;
 } // namespace
 
 TEST(param_conversions, arrays) {
 	check(array_family<tpbrt_string_array_t> { "strings", tpbrt_param_as_strings, tpbrt_param_as_strings_of_size,
 		tpbrt_string_array_free, R"("a" "b")", { R"("a" b)" }, nullptr, TPBRT_ERROR_PARSE_STRING,
-		TPBRT_ERROR_INVALID_PARAM_TYPE });
+		TPBRT_PARAM_VALUE_TYPE_SINGLE });
 	check(array_family<tpbrt_bool_array_t> { "bools", tpbrt_param_as_bools, tpbrt_param_as_bools_of_size, tpbrt_bool_array_free,
-		"true false", { "true maybe" }, nullptr, TPBRT_ERROR_PARSE_BOOL, ObjectType });
+		"true false", { "true maybe" }, nullptr, TPBRT_ERROR_PARSE_BOOL, Text });
 	check(array_family<tpbrt_float_array_t> { "floats", tpbrt_param_as_floats, tpbrt_param_as_floats_of_size,
-		tpbrt_float_array_free, "1 2", { "1 x" }, nullptr, TPBRT_ERROR_PARSE_FLOAT, ObjectType });
+		tpbrt_float_array_free, "1 2", { "1 x" }, nullptr, TPBRT_ERROR_PARSE_FLOAT, Text });
 	check(array_family<tpbrt_int_array_t> { "ints", tpbrt_param_as_ints, tpbrt_param_as_ints_of_size, tpbrt_int_array_free,
-		"1 -2", { "1 x" }, nullptr, TPBRT_ERROR_PARSE_INT, ObjectType });
+		"1 -2", { "1 x" }, nullptr, TPBRT_ERROR_PARSE_INT, Text });
 	check(array_family<tpbrt_uint_array_t> { "uints", tpbrt_param_as_uints, tpbrt_param_as_uints_of_size, tpbrt_uint_array_free,
-		"1 2", { "1 -2" }, nullptr, TPBRT_ERROR_PARSE_UINT, ObjectType });
+		"1 2", { "1 -2" }, nullptr, TPBRT_ERROR_PARSE_UINT, Text });
 	const std::vector<const tpbrt_char_t*> bad_wavelengths = { "x 1", "400 x" };
 	check(array_family<tpbrt_wavelength_array_t> { "wavelengths", tpbrt_param_as_wavelengths, tpbrt_param_as_wavelengths_of_size,
-		tpbrt_wavelength_array_free, "400 1 500 2", bad_wavelengths, "400 1 500", TPBRT_ERROR_PARSE_FLOAT, ObjectType });
+		tpbrt_wavelength_array_free, "400 1 500 2", bad_wavelengths, "400 1 500", TPBRT_ERROR_PARSE_FLOAT, Text });
 
 	const std::vector<const tpbrt_char_t*> bad_vec2 = { "x 2", "1 x" };
 	check(array_family<tpbrt_vec2_array_t> { "vec2s", tpbrt_param_as_vec2s, tpbrt_param_as_vec2s_of_size, tpbrt_vec2_array_free,
-		"1 2 3 4", bad_vec2, "1 2 3", TPBRT_ERROR_PARSE_FLOAT, ObjectType });
+		"1 2 3 4", bad_vec2, "1 2 3", TPBRT_ERROR_PARSE_FLOAT, Text });
 	check(array_family<tpbrt_point2_array_t> { "point2s", tpbrt_param_as_point2s, tpbrt_param_as_point2s_of_size,
-		tpbrt_vec2_array_free, "1 2 3 4", bad_vec2, "1 2 3", TPBRT_ERROR_PARSE_FLOAT, ObjectType });
+		tpbrt_vec2_array_free, "1 2 3 4", bad_vec2, "1 2 3", TPBRT_ERROR_PARSE_FLOAT, Text });
 
 	const std::vector<const tpbrt_char_t*> bad_vec3 = { "x 2 3", "1 x 3", "1 2 x" };
 	const tpbrt_char_t* const two_vec3				= "1 2 3 4 5 6";
 	const tpbrt_char_t* const incomplete_vec3		= "1 2 3 4";
 	check(array_family<tpbrt_vec3_array_t> { "vec3s", tpbrt_param_as_vec3s, tpbrt_param_as_vec3s_of_size, tpbrt_vec3_array_free,
-		two_vec3, bad_vec3, incomplete_vec3, TPBRT_ERROR_PARSE_FLOAT, ObjectType });
+		two_vec3, bad_vec3, incomplete_vec3, TPBRT_ERROR_PARSE_FLOAT, Text });
 	check(array_family<tpbrt_rgb_array_t> { "rgbs", tpbrt_param_as_rgbs, tpbrt_param_as_rgbs_of_size, tpbrt_rgb_array_free,
-		two_vec3, bad_vec3, incomplete_vec3, TPBRT_ERROR_PARSE_FLOAT, ObjectType });
+		two_vec3, bad_vec3, incomplete_vec3, TPBRT_ERROR_PARSE_FLOAT, Text });
 	check(array_family<tpbrt_vec_array_t> { "vecs", tpbrt_param_as_vecs, tpbrt_param_as_vecs_of_size, tpbrt_vec3_array_free,
-		two_vec3, bad_vec3, incomplete_vec3, TPBRT_ERROR_PARSE_FLOAT, ObjectType });
+		two_vec3, bad_vec3, incomplete_vec3, TPBRT_ERROR_PARSE_FLOAT, Text });
 	check(array_family<tpbrt_point3_array_t> { "point3s", tpbrt_param_as_point3s, tpbrt_param_as_point3s_of_size,
-		tpbrt_vec3_array_free, two_vec3, bad_vec3, incomplete_vec3, TPBRT_ERROR_PARSE_FLOAT, ObjectType });
+		tpbrt_vec3_array_free, two_vec3, bad_vec3, incomplete_vec3, TPBRT_ERROR_PARSE_FLOAT, Text });
 	check(array_family<tpbrt_point_array_t> { "points", tpbrt_param_as_points, tpbrt_param_as_points_of_size,
-		tpbrt_vec3_array_free, two_vec3, bad_vec3, incomplete_vec3, TPBRT_ERROR_PARSE_FLOAT, ObjectType });
+		tpbrt_vec3_array_free, two_vec3, bad_vec3, incomplete_vec3, TPBRT_ERROR_PARSE_FLOAT, Text });
 	check(array_family<tpbrt_normal3_array_t> { "normal3s", tpbrt_param_as_normal3s, tpbrt_param_as_normal3s_of_size,
-		tpbrt_vec3_array_free, two_vec3, bad_vec3, incomplete_vec3, TPBRT_ERROR_PARSE_FLOAT, ObjectType });
+		tpbrt_vec3_array_free, two_vec3, bad_vec3, incomplete_vec3, TPBRT_ERROR_PARSE_FLOAT, Text });
 	check(array_family<tpbrt_normal_array_t> { "normals", tpbrt_param_as_normals, tpbrt_param_as_normals_of_size,
-		tpbrt_vec3_array_free, two_vec3, bad_vec3, incomplete_vec3, TPBRT_ERROR_PARSE_FLOAT, ObjectType });
+		tpbrt_vec3_array_free, two_vec3, bad_vec3, incomplete_vec3, TPBRT_ERROR_PARSE_FLOAT, Text });
+}
+
+TEST(param_conversions, arrays_of_one_value_without_brackets) {
+	const tpbrt_param_t text = param_of(R"(a \"b\")", TPBRT_PARAM_VALUE_TYPE_STRING);
+	tpbrt_string_array_t strings {};
+	ASSERT_EQ(tpbrt_param_as_strings(&text, &strings), TPBRT_SUCCESS);
+	ASSERT_EQ(strings.count, 1u);
+	EXPECT_EQ(to_std(strings.data[0]), R"(a "b")");
+	tpbrt_string_array_free(&strings);
+
+	const tpbrt_param_t number = param_of("2", TPBRT_PARAM_VALUE_TYPE_SINGLE);
+	tpbrt_float_array_t floats {};
+	ASSERT_EQ(tpbrt_param_as_floats_of_size(&number, 1u, &floats), TPBRT_SUCCESS);
+	EXPECT_FLOAT_EQ(floats.data[0], 2.0f);
+	tpbrt_float_array_free(&floats);
+
+	tpbrt_point2_array_t points {};
+	EXPECT_EQ(tpbrt_param_as_point2s(&number, &points), TPBRT_ERROR_INVALID_PARAM_VALUE);
 }
 
 TEST(param_conversions, single_values) {
@@ -208,8 +226,8 @@ TEST(param_conversions, spectrum_value) {
 	const tpbrt_param_t integer = param_of("1", TPBRT_PARAM_VALUE_TYPE_ARRAY, TPBRT_PARAM_TYPE_INTEGER);
 	EXPECT_EQ(tpbrt_param_as_spectrum(&integer, &spectrum), TPBRT_ERROR_INVALID_PARAM_TYPE);
 
-	const tpbrt_param_t single = param_of("400 1", TPBRT_PARAM_VALUE_TYPE_SINGLE, TPBRT_PARAM_TYPE_SPECTRUM);
-	EXPECT_EQ(tpbrt_param_as_spectrum(&single, &spectrum), TPBRT_ERROR_INVALID_OBJECT_TYPE);
+	const tpbrt_param_t single = param_of("400", TPBRT_PARAM_VALUE_TYPE_SINGLE, TPBRT_PARAM_TYPE_SPECTRUM);
+	EXPECT_EQ(tpbrt_param_as_spectrum(&single, &spectrum), TPBRT_ERROR_INVALID_PARAM_VALUE);
 
 	const tpbrt_param_t bad = param_of("400 x", TPBRT_PARAM_VALUE_TYPE_ARRAY, TPBRT_PARAM_TYPE_SPECTRUM);
 	EXPECT_EQ(tpbrt_param_as_spectrum(&bad, &spectrum), TPBRT_ERROR_PARSE_FLOAT);

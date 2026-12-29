@@ -93,14 +93,16 @@ tpbrt_bool_t tpbrt_param_is_string(const tpbrt_param_t* const param) {
 tpbrt_result_t tpbrt_param_as_strings(const tpbrt_param_t* const param, tpbrt_string_array_t* const out_vals) {
 		if (param == TPBRT_NULL || out_vals == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-		if (param->value_type != TPBRT_PARAM_VALUE_TYPE_ARRAY) {
+		if (param->value_type == TPBRT_PARAM_VALUE_TYPE_SINGLE) {
 			*out_vals = TPBRT_EMPTY_STRING_ARRAY;
-			return TPBRT_ERROR_INVALID_PARAM_TYPE;
+			return TPBRT_ERROR_INVALID_OBJECT_TYPE;
 		}
 
-	const tpbrt_size_t count = tpbrt_count_values(param->value);
-	tpbrt_string_t token	 = param->value;
-	const tpbrt_char_t* end	 = param->value.data + param->value.size;
+	// one string without brackets, its value is already without the quotes
+	const tpbrt_bool_t is_one = param->value_type == TPBRT_PARAM_VALUE_TYPE_STRING ? TPBRT_TRUE : TPBRT_FALSE;
+	const tpbrt_size_t count  = is_one == TPBRT_TRUE ? 1u : tpbrt_count_values(param->value);
+	tpbrt_string_t token	  = param->value;
+	const tpbrt_char_t* end	  = param->value.data + param->value.size;
 
 		if (count == 0) {
 			*out_vals = TPBRT_EMPTY_STRING_ARRAY;
@@ -109,7 +111,13 @@ tpbrt_result_t tpbrt_param_as_strings(const tpbrt_param_t* const param, tpbrt_st
 
 	out_vals->data = tpbrt_calloc(count, sizeof(tpbrt_string_t));
 		if (out_vals->data == TPBRT_NULL) { return TPBRT_ERROR_OUT_OF_MEMORY; }
-	out_vals->count	 = count;
+	out_vals->count = count;
+
+		if (is_one == TPBRT_TRUE) {
+			const tpbrt_result_t res = tpbrt_string_copy_unescaped(&out_vals->data[0], param->value);
+				if (res != TPBRT_SUCCESS) { tpbrt_string_array_free(out_vals); }
+			return res;
+		}
 
 	token.data		 = param->value.data;
 	tpbrt_size_t idx = 0;
@@ -184,7 +192,7 @@ tpbrt_result_t tpbrt_param_as_string(const tpbrt_param_t* const param, tpbrt_str
 tpbrt_result_t tpbrt_param_as_bools(const tpbrt_param_t* const param, tpbrt_bool_array_t* const out_vals) {
 		if (param == TPBRT_NULL || out_vals == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-		if (param->value_type != TPBRT_PARAM_VALUE_TYPE_ARRAY) {
+		if (param->value_type == TPBRT_PARAM_VALUE_TYPE_STRING) {
 			*out_vals = TPBRT_EMPTY_BOOL_ARRAY;
 			return TPBRT_ERROR_INVALID_OBJECT_TYPE;
 		}
@@ -269,7 +277,7 @@ tpbrt_result_t tpbrt_param_as_bool(const tpbrt_param_t* const param, tpbrt_bool_
 tpbrt_result_t tpbrt_param_as_floats(const tpbrt_param_t* const param, tpbrt_float_array_t* const out_vals) {
 		if (param == TPBRT_NULL || out_vals == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-		if (param->value_type != TPBRT_PARAM_VALUE_TYPE_ARRAY) {
+		if (param->value_type == TPBRT_PARAM_VALUE_TYPE_STRING) {
 			*out_vals = TPBRT_EMPTY_FLOAT_ARRAY;
 			return TPBRT_ERROR_INVALID_OBJECT_TYPE;
 		}
@@ -354,7 +362,7 @@ tpbrt_result_t tpbrt_param_as_float(const tpbrt_param_t* const param, tpbrt_floa
 tpbrt_result_t tpbrt_param_as_ints(const tpbrt_param_t* const param, tpbrt_int_array_t* const out_vals) {
 		if (param == TPBRT_NULL || out_vals == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-		if (param->value_type != TPBRT_PARAM_VALUE_TYPE_ARRAY) {
+		if (param->value_type == TPBRT_PARAM_VALUE_TYPE_STRING) {
 			*out_vals = TPBRT_EMPTY_INT_ARRAY;
 			return TPBRT_ERROR_INVALID_OBJECT_TYPE;
 		}
@@ -439,7 +447,7 @@ tpbrt_result_t tpbrt_param_as_int(const tpbrt_param_t* const param, tpbrt_int_t*
 tpbrt_result_t tpbrt_param_as_uints(const tpbrt_param_t* const param, tpbrt_uint_array_t* const out_vals) {
 		if (param == TPBRT_NULL || out_vals == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-		if (param->value_type != TPBRT_PARAM_VALUE_TYPE_ARRAY) {
+		if (param->value_type == TPBRT_PARAM_VALUE_TYPE_STRING) {
 			*out_vals = TPBRT_EMPTY_UINT_ARRAY;
 			return TPBRT_ERROR_INVALID_OBJECT_TYPE;
 		}
@@ -541,7 +549,7 @@ tpbrt_result_t tpbrt_param_as_rgb(const tpbrt_param_t* const param, tpbrt_rgb_t*
 tpbrt_result_t tpbrt_param_as_wavelengths(const tpbrt_param_t* const param, tpbrt_wavelength_array_t* const out_vals) {
 		if (param == TPBRT_NULL || out_vals == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-		if (param->value_type != TPBRT_PARAM_VALUE_TYPE_ARRAY) {
+		if (param->value_type == TPBRT_PARAM_VALUE_TYPE_STRING) {
 			*out_vals = TPBRT_EMPTY_WAVELENGTHS_ARRAY;
 			return TPBRT_ERROR_INVALID_OBJECT_TYPE;
 		}
@@ -669,7 +677,7 @@ tpbrt_result_t tpbrt_param_as_spectrum(const tpbrt_param_t* const param, tpbrt_s
 tpbrt_result_t tpbrt_param_as_vec2s(const tpbrt_param_t* const param, tpbrt_vec2_array_t* const out_vals) {
 		if (param == TPBRT_NULL || out_vals == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-		if (param->value_type != TPBRT_PARAM_VALUE_TYPE_ARRAY) {
+		if (param->value_type == TPBRT_PARAM_VALUE_TYPE_STRING) {
 			*out_vals = TPBRT_EMPTY_VEC2_ARRAY;
 			return TPBRT_ERROR_INVALID_OBJECT_TYPE;
 		}
@@ -740,8 +748,6 @@ tpbrt_result_t tpbrt_param_as_vec2s_of_size(const tpbrt_param_t* const param, co
 tpbrt_result_t tpbrt_param_as_vec2(const tpbrt_param_t* const param, tpbrt_vec2_t* const out_val) {
 		if (param == TPBRT_NULL || out_val == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-		if (param->value_type != TPBRT_PARAM_VALUE_TYPE_ARRAY) { return TPBRT_ERROR_INVALID_OBJECT_TYPE; }
-
 	tpbrt_float_array_t floats;
 	const tpbrt_result_t res = tpbrt_param_as_floats_of_size(param, 2u, &floats);
 		if (res != TPBRT_SUCCESS) { return res; }
@@ -771,7 +777,7 @@ tpbrt_result_t tpbrt_param_as_point2(const tpbrt_param_t* const param, tpbrt_poi
 tpbrt_result_t tpbrt_param_as_vec3s(const tpbrt_param_t* const param, tpbrt_vec3_array_t* const out_vals) {
 		if (param == TPBRT_NULL || out_vals == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-		if (param->value_type != TPBRT_PARAM_VALUE_TYPE_ARRAY) {
+		if (param->value_type == TPBRT_PARAM_VALUE_TYPE_STRING) {
 			*out_vals = TPBRT_EMPTY_VEC3_ARRAY;
 			return TPBRT_ERROR_INVALID_OBJECT_TYPE;
 		}
@@ -848,8 +854,6 @@ tpbrt_result_t tpbrt_param_as_vec3s_of_size(const tpbrt_param_t* const param, co
 
 tpbrt_result_t tpbrt_param_as_vec3(const tpbrt_param_t* const param, tpbrt_vec3_t* const out_val) {
 		if (param == TPBRT_NULL || out_val == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
-
-		if (param->value_type != TPBRT_PARAM_VALUE_TYPE_ARRAY) { return TPBRT_ERROR_INVALID_OBJECT_TYPE; }
 
 	tpbrt_float_array_t floats;
 	const tpbrt_result_t res = tpbrt_param_as_floats_of_size(param, 3u, &floats);

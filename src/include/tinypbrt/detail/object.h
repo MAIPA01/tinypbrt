@@ -25,7 +25,8 @@ extern "C" {
 	typedef struct tpbrt_object_t {
 		/// @brief Object name.
 		tpbrt_string_t name;
-		/// @brief Objects shapes (without area lights: pbrt-v4 has none in objects).
+		/// @brief All shapes between ObjectBegin and ObjectEnd. Their area_light handles are always invalid: pbrt-v4 has no area
+		/// lights in objects, so a shape after AreaLightSource is here too, but it is not a light.
 		tpbrt_shapes_list_t children;
 		/// @brief Object index.
 		tpbrt_object_idx_t idx;

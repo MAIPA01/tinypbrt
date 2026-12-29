@@ -2091,6 +2091,21 @@ static tpbrt_result_t tpbrt_scene_resolve_pending_names(const tpbrt_scene_loader
 }
 
 /**
+ * @brief Removes the area lights of the shapes with the interface material: pbrt-v4 ignores them.
+ * @param scene Scene with all of its materials.
+ * @ingroup scene-private
+ */
+static void tpbrt_scene_remove_interface_lights(tpbrt_scene_t* const scene) {
+		for (tpbrt_size_t i = 0u; i < scene->shapes.count; ++i) {
+			tpbrt_shape_t* const shape	   = &scene->shapes.shapes[i];
+			const tpbrt_material_idx_t idx = shape->material.material_idx;
+				if (idx < scene->materials.count && scene->materials.materials[idx].type == TPBRT_MATERIAL_TYPE_INTERFACE) {
+					shape->area_light = TPBRT_AREA_LIGHT_HANDLE_INVALID;
+				}
+		}
+}
+
+/**
  * @brief Shrinks scene data to minimum.
  * @param scene Output scene data.
  * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
@@ -2129,7 +2144,10 @@ static tpbrt_result_t tpbrt_scene_finish(tpbrt_scene_loader_t* const loader) {
 
 	tpbrt_result_t res = tpbrt_scene_create_materials(loader);
 		if (res == TPBRT_SUCCESS) { res = tpbrt_scene_resolve_pending_names(loader); }
-		if (res == TPBRT_SUCCESS) { res = tpbrt_load_settings_apply_to_scene(settings, &loader->transforms, scene); }
+		if (res == TPBRT_SUCCESS) {
+			tpbrt_scene_remove_interface_lights(scene);
+			res = tpbrt_load_settings_apply_to_scene(settings, &loader->transforms, scene);
+		}
 		if (res == TPBRT_SUCCESS) { res = tpbrt_scene_shrink_to_fit(scene); }
 #if defined(TPBRT_LOAD_IMAGES)
 		if (res == TPBRT_SUCCESS && tpbrt_load_settings_has(settings, TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES) == TPBRT_TRUE) {
