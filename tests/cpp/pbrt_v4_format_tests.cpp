@@ -95,6 +95,12 @@ namespace {
 		return sections;
 	}
 
+	/// @brief A parameter with its default value, added to the example: the options have a directive for each.
+	std::string with_default(const section& section, const default_value& parameter) {
+		const std::string directive = section.title == "## Option" ? "Option " : "";
+		return section.example + directive + "\"" + parameter.type + " " + parameter.name + "\" " + parameter.value + "\n";
+	}
+
 	/// @brief Scene of an example, the options are before WorldBegin.
 	std::string scene_of(const std::string& example) {
 			if (example.find("WorldBegin") != std::string::npos) { return example; }
@@ -113,9 +119,8 @@ TEST(cpp_pbrt_v4_format, examples_and_default_values) {
 			SCOPED_TRACE(section.title);
 			const tpbrt::scene expected = tpbrt_cpp_test::load(scene_of(section.example));
 				for (const default_value& parameter : section.defaults) {
-					const std::string text			  = "\"" + parameter.type + " " + parameter.name + "\" " + parameter.value;
-					const tpbrt::scene explicit_value = tpbrt_cpp_test::load(scene_of(section.example + text + "\n"));
-					EXPECT_TRUE(explicit_value == expected) << text;
+					const tpbrt::scene explicit_value = tpbrt_cpp_test::load(scene_of(with_default(section, parameter)));
+					EXPECT_TRUE(explicit_value == expected) << parameter.name << " " << parameter.value;
 					++defaults;
 				}
 		}

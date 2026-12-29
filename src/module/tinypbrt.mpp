@@ -74,7 +74,7 @@ export namespace tpbrt {
 	  tpbrt::to_string, tpbrt::transform_animated, tpbrt::transform_handle, tpbrt::transform_idx_t, tpbrt::transforms_list,
 	  tpbrt::uchar_t, tpbrt::uint_array, tpbrt::uint_t, tpbrt::ulong_t, tpbrt::ulonglong_t, tpbrt::unexpected, tpbrt::ushort_t,
 	  tpbrt::vec, tpbrt::vec2, tpbrt::vec2_array, tpbrt::vec3, tpbrt::vec3_array, tpbrt::vec4, tpbrt::vec_array, tpbrt::vec_base,
-	  tpbrt::wavelength, tpbrt::wavelength_array;
+	  tpbrt::warning, tpbrt::warning_callback, tpbrt::wavelength, tpbrt::wavelength_array;
 } // namespace tpbrt
 
 // the types of mstd used in the API (sizes, flags)

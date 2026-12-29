@@ -80,7 +80,7 @@ The tests of the C library are written in C++ (GoogleTest), so building them nee
 ### For the C++ wrapper
 
 - optional (`TINYPBRT_BUILD_CPP_WRAPPER`): C++20, C++23 or C++26 and
-  [mstd](https://github.com/MAIPA01/mstd) 3.2.0 with [{fmt}](https://github.com/fmtlib/fmt) 12.1.0 (header-only for the
+  [mstd](https://github.com/MAIPA01/mstd) 3.3.0 with [{fmt}](https://github.com/fmtlib/fmt) 12.1.0 (header-only for the
   wrapper, downloaded with CPM and installed together with tinypbrt, or an installed mstd with
   `TINYPBRT_MSTD_EXTERNAL`; an installed `tinypbrt_cpp` looks them up with `find_dependency(mstd)`)
 - the C++ module (optional, `import tinypbrt;`): CMake 3.28+ with Ninja or Visual Studio and Clang 17+ (with
@@ -116,7 +116,7 @@ only as far as the compiler implements it, the API is the same in every standard
 
 | Option | Default | Description |
 |:--|:--:|:--|
-| `TINYPBRT_MSTD_EXTERNAL` | `OFF` | use an installed mstd (`find_package`, tested and compatible mstd version: 3.2.0) instead of CPM, it is not installed then |
+| `TINYPBRT_MSTD_EXTERNAL` | `OFF` | use an installed mstd (`find_package`, tested and compatible mstd version: 3.3.0) instead of CPM, it is not installed then |
 | `TINYPBRT_STB_IMAGE_EXTERNAL` | `OFF` | use `stb_image.h` of your project (`TINYPBRT_STB_IMAGE_INCLUDE_DIR`, tested and compatible version: 2.34) |
 | `TINYPBRT_TINYEXR_EXTERNAL` | `OFF` | link a tinyexr 3.x target of your project (`TINYPBRT_TINYEXR_TARGET`, optionally from `find_package(${TINYPBRT_TINYEXR_PACKAGE})`, tested and compatible tinyexr version: 3.4.0) |
 
@@ -249,7 +249,7 @@ with mstd. With `TINYPBRT_MSTD_EXTERNAL=ON` tinypbrt uses an installed mstd (`fi
 mstd (it installs fmt) next to them:
 
 ```sh
-git clone --branch v3.2.0 https://github.com/MAIPA01/mstd.git
+git clone --branch v3.3.0 https://github.com/MAIPA01/mstd.git
 cmake -S mstd -B mstd/build -DCMAKE_BUILD_TYPE=Release -DMSTD_BUILD_TESTS=OFF -DMSTD_INSTALL=ON
 cmake --build mstd/build && cmake --install mstd/build --prefix /opt/mstd
 ```
@@ -319,7 +319,7 @@ show the C API and then the wrapper.
       `CoordinateSystem`, `CoordSysTransform` (including the built-in `"camera"` system),
       `TransformTimes`, `ActiveTransform` (motion blur: every transform has a start and an end matrix)
     - scene options: `Camera`, `Film`, `Sampler`, `Integrator`, `Accelerator`, `PixelFilter`,
-      `ColorSpace`, `Option`
+      `ColorSpace`, `Option` (with a type or without it, also after `WorldBegin`)
     - world: `AttributeBegin`/`AttributeEnd`, `Attribute` defaults, `ReverseOrientation`, `Shape`,
       `Material`, `MakeNamedMaterial`/`NamedMaterial`, `Texture`, `LightSource`, `AreaLightSource`,
       `MakeNamedMedium`/`MediumInterface`, `ObjectBegin`/`ObjectEnd`/`ObjectInstance`
@@ -335,8 +335,7 @@ show the C API and then the wrapper.
   may come after `Camera`; `uroughness`/`vroughness` default to `roughness`; the explicit parameter wins over
   `Attribute` and the last one over the repeated ones; textures, materials, media and objects can be used before their
   definition (a named material in `mix` only after it); `WorldBegin` resets the transform and defines the coordinate
-  system `"world"`; a normal map wins over a displacement map; shapes in
-  objects and shapes with the material `interface` are not lights; vertex values of a mesh with a wrong count and excess
+  system `"world"`; a normal map wins over a displacement map; vertex values of a mesh with a wrong count and excess
   indices are discarded; string escapes (`\n`, `\t`, `\\`, escaped quotes, ...) are decoded
 - **Validation**: unknown types, wrong parameter types, parameters not used by their directive, a wrong number of
   values, negative RGB values, out-of-range mesh indices, mismatched `AttributeBegin`/`ObjectBegin` nesting,
@@ -553,6 +552,19 @@ options.texture_image_resolution = resolution;
 Resolutions are limited to `TPBRT_TEXTURE_IMAGE_MAX_SIZE` (16384) per side: larger option values are
 `TPBRT_ERROR_INVALID_LOAD_OPTIONS`, larger callback results are clamped.
 
+#### Warnings
+
+Some scenes load, but pbrt-v4 warns about them. An optional callback gets the codes of these warnings while the scene is
+loaded, without it they are skipped:
+
+```c
+static void on_warning(void* user, tpbrt_warning_t warning) {
+	if (warning == TPBRT_WARNING_GONIOMETRIC_LIGHT_WITHOUT_FILE) { fputs("a goniometric light has no file\n", stderr); }
+}
+
+options.warning_callback = on_warning;   // options.warning_user_data is passed as user
+```
+
 #### Custom allocator
 
 `options.allocator` points to a `tpbrt_allocator_t` (`<tinypbrt/detail/allocator.h>`) used for every allocation of the scene and of the loading itself
@@ -686,6 +698,7 @@ int main(int argc, char** argv) {
 | `tpbrt_scene_t` + `tpbrt_scene_free`              | `tpbrt::scene` (RAII, move-only) or `tpbrt::scene_view` over a scene you own                                                                |
 | `tpbrt_load_options_t`, `TPBRT_LOAD_OPTIONS_INIT` | `tpbrt::load_options` (defaults in the constructor, setters checked by asserts)                                                             |
 | `tpbrt_allocator_t`, `tpbrt_texture_image_resolution_t` | `tpbrt::allocator` (from a C or any standard allocator; `options.allocator()` → `std::optional`), any callable returning `std::optional<mstd::uvec2>` |
+| `tpbrt_warning_t`, `tpbrt_warning_callback_t`     | `tpbrt::warning`, any callable taking it (`options.set_warning_callback(...)`)                                                               |
 | `tpbrt_scene_find_extension`                      | `find_extension(type)`, `find_extension<type>()`, `find_extension<tpbrt::scene_images>()`, `images()`, `texture_images()` → `std::optional` |
 | `tpbrt_material_handle_t`, ...                    | `tpbrt::material_handle` = `tpbrt::handle<...>`: `idx()`, `is_valid()`                                                                      |
 | `tpbrt_result_t` + output parameter               | `tpbrt::expected<T>` = `mstd::expected<T, tpbrt::result>` (`if (r)`, `*r`, `r->`, `error()`, `value_or()`, `transform()`, `and_then()`)      |
@@ -718,6 +731,7 @@ Things worth knowing:
   ```cpp
   const auto type = scene.materials().at("gold").transform([](const tpbrt::material& m) { return m.type(); });
   tpbrt::expected<int> f() { return tpbrt::unexpected(tpbrt::result::NotFound); }
+  if (f() == tpbrt::result::NotFound) { ... }   // false also when there is a value
   ```
 
   The wrapper also works with `-fno-exceptions`.
@@ -768,6 +782,9 @@ Things worth knowing:
                                                             const mstd::uvec2& size) -> std::optional<mstd::uvec2> {
                                if (texture.name().to_string_view() == "sky") { return std::nullopt; }
                                return size;
+                           })
+                           .set_warning_callback([](const tpbrt::warning warning) {
+                               std::cerr << tpbrt::to_string(warning) << '\n';
                            })
                            .set_allocator(allocator);
   auto d = tpbrt::load_scene_from_file("scene.pbrt", options);

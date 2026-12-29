@@ -143,13 +143,18 @@ Names (of materials, textures, media, objects, coordinate systems) are not a par
 - A name can be used before its definition, except: the materials of `"mix"` and the textures of a texture (only
   `"imagemap"` and `"ptex"` can be defined later).
 - There are no objects and instances in an object.
-- `AreaLightSource` does nothing for shapes in objects and for shapes with the material `"interface"`.
+- `AreaLightSource` does nothing for shapes in objects and for shapes with the material `"interface"`. tinypbrt keeps the
+  handle of the area light in these shapes too, a program can use it or ignore it like pbrt-v4.
 
 ## Option
 
-pbrt-v4 reads `Option "disablepixeljitter" true`: only the name, without a type. Its documentation has a type too
-(`Option "bool disablepixeljitter" true`), which pbrt-v4 does not know and tinypbrt needs. `_` and `-` in the name and the
-size of its letters do not matter to pbrt-v4.
+```text
+Option "wavefront" false
+Option "string rendercoordsys" "cameraworld"
+```
+
+pbrt-v4 reads only the first form, without a type. The second one, with a type, is in its documentation; tinypbrt reads
+both. `_`, `-` and the case of the letters of the name do not matter (`"disablePixelJitter"`).
 
 | Name                      | Type      | Default         | Meaning                                                                    |
 |---------------------------|-----------|-----------------|----------------------------------------------------------------------------|
@@ -190,7 +195,7 @@ Camera "perspective"
 |--------------------|---------|-----------------------------|--------------------------------------------------------------|
 | `fov`              | `float` | `90`                        | field of view in degrees along the shorter side of the image |
 | `lensradius`       | `float` | `0`                         | radius of the lens, 0 is a pinhole (everything is sharp)     |
-| `focaldistance`    | `float` | 1000000                     | distance of the sharp plane                                  |
+| `focaldistance`    | `float` | `1e6`                       | distance of the sharp plane                                  |
 | `frameaspectratio` | `float` | the one of the image        | width / height                                               |
 | `screenwindow`     | `float` | -1 to 1 on the shorter side | 4 numbers: x0, x1, y0, y1 of the visible part of the screen  |
 
@@ -385,7 +390,7 @@ Sampler "independent"
 
 | Parameter      | Type      | Default | Meaning           |
 |----------------|-----------|---------|-------------------|
-| `pixelsamples` | `integer` | 4       | samples per pixel |
+| `pixelsamples` | `integer` | `4`     | samples per pixel |
 
 ### "stratified"
 
@@ -609,11 +614,11 @@ LightSource "projection" "string filename" "slide.png"
 LightSource "goniometric" "string filename" "lamp.exr"
 ```
 
-| Parameter  | Type     | Default    | Meaning                                                          |
-|------------|----------|------------|------------------------------------------------------------------|
-| `filename` | `string` | none       | square image in the equal-area mapping, multiplies the intensity |
-| `I`        | spectrum | illuminant | intensity                                                        |
-| `power`    | `float`  | not used   | power in lumens                                                  |
+| Parameter  | Type     | Default    | Meaning                                                                                |
+|------------|----------|------------|----------------------------------------------------------------------------------------|
+| `filename` | `string` | none       | square image in the equal-area mapping, multiplies the intensity; a warning without it |
+| `I`        | spectrum | illuminant | intensity                                                                              |
+| `power`    | `float`  | not used   | power in lumens                                                                        |
 
 ## AreaLightSource
 
@@ -1224,24 +1229,17 @@ tinypbrt reads the scene and does not open the files it refers to, so errors in 
 
 These scenes are right for pbrt-v4 (sometimes with a warning), but tinypbrt returns an error or a different value:
 
-| pbrt-v4                                                                                                                             | tinypbrt                                                                   |
-|-------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------|
-| `Option "disablepixeljitter" true`                                                                                                  | needs the type: `Option "bool disablepixeljitter" true`, exactly this name |
-| `Option` after `WorldBegin`                                                                                                         | error                                                                      |
-| names of color spaces in letters of any size (`"sRGB"`)                                                                             | only small letters (`"srgb"`)                                              |
-| `"string lightsampler" "exhaustive"`, `"string wrap" "octahedralsphere"`, `"string filter" "EWA"`                                   | error (`"ewa"` is right)                                                   |
-| `Integrator "function"`                                                                                                             | error                                                                      |
-| `pixelsamples` 100 is 100 for `"sobol"` and `"paddedsobol"` and 64 for `"zsobol"`                                                   | 128, rounded up to a power of 2                                            |
-| default `focaldistance` of `"perspective"` and `"orthographic"`: 1000000                                                            | 1e30                                                                       |
-| default `pixelsamples` of `"independent"`: 4                                                                                        | 16                                                                         |
-| `Lescale` of `"uniformgrid"` with a value for every cell                                                                            | only one value                                                             |
-| `LightSource "goniometric"` without `filename`                                                                                      | error                                                                      |
-| a texture of a texture which is an `"imagemap"` or `"ptex"` defined later                                                           | error                                                                      |
-| `"hair"` with only `pheomelanin` has no `eumelanin`                                                                                 | `eumelanin` 1.3                                                            |
-| unknown `splitmethod`, `lightsampler`, `mapping`, `filter`, `type` of a curve, `preset` and `ColorSpace`: a warning and the default | error                                                                      |
-| `AttributeEnd` without `AttributeBegin`: ignored                                                                                    | error                                                                      |
-| hexadecimal numbers of a `float` (`0x10`)                                                                                           | error                                                                      |
-| names are compared after the normalization of UTF-8                                                                                 | byte by byte                                                               |
+| pbrt-v4                                                                                                                             | tinypbrt                                              |
+|-------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------|
+| default `seed` of the samplers and of `"sppm"`: the option `seed`                                                                   | 0                                                     |
+| default `screenwindow` of `"perspective"` and `"orthographic"`: from `frameaspectratio`                                             | from the resolution of the image                      |
+| default `mfp` of `"subsurface"` with `reflectance`: 1                                                                               | no value, `sigma_a` and `sigma_s` have their defaults |
+| `Integrator "function"`                                                                                                             | error                                                 |
+| a texture of a texture which is an `"imagemap"` or `"ptex"` defined later                                                           | error                                                 |
+| unknown `splitmethod`, `lightsampler`, `mapping`, `filter`, `type` of a curve, `preset` and `ColorSpace`: a warning and the default | error                                                 |
+| `AttributeEnd` without `AttributeBegin`: ignored                                                                                    | error                                                 |
+| hexadecimal numbers of a `float` (`0x10`)                                                                                           | error                                                 |
+| names are compared after the normalization of UTF-8                                                                                 | byte by byte                                          |
 
 These scenes are errors in pbrt-v4, but tinypbrt reads them:
 
@@ -1253,6 +1251,7 @@ These scenes are errors in pbrt-v4, but tinypbrt reads them:
 - missing `lensfile`, `density`, `filename` of `"nanovdb"`, `sigma_a` and `sigma_s` of `"rgbgrid"`, only one of `sigma_a` and
   `sigma_s` of `"subsurface"`;
 - `preset` of `"uniformgrid"`, `displacement` of `"hair"`, `"fastowen"` of `"halton"`, `"interface"` in `"mix"`, classes of textures
-  which have only the other type (a `"spectrum"` `"fbm"`), 4 `dimension`s of `"checkerboard"`;
+  which have only the other type (a `"spectrum"` `"fbm"`), 4 `dimension`s of `"checkerboard"`,
+  one value of `Lescale` for all cells of `"uniformgrid"`;
 - a shutter which closes before it opens, a `"gbuffer"` in a `.png`, `"bdpt"` with another camera, moving area lights;
 - `MakeNamedMedium "name" "homogeneous"` without `"string type"`.

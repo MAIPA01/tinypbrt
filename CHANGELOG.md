@@ -5,7 +5,7 @@ its description (`.github/workflows/release.yml`).
 
 ## 3.0.0
 
-The enums, the CMake options and the C++ wrapper follow the standard of the libraries of MAIPA01 (like mstd 3.2.0), so
+The enums, the CMake options and the C++ wrapper follow the standard of the libraries of MAIPA01 (like mstd 3.3.0), so
 the major version was increased.
 
 ### Breaking changes
@@ -32,7 +32,6 @@ the major version was increased.
   | `r.get_error()`                               | `r.error()`, `r.error_or(tpbrt::result::Success)` without a check |
   | `r.get_value()` (`std::bad_variant_access`)   | `r.value()` (a failed assert, nothing is thrown)                 |
   | `return tpbrt::result::NotFound;`             | `return tpbrt::unexpected(tpbrt::result::NotFound);`             |
-  | `r == tpbrt::result::NotFound`                | `r == tpbrt::unexpected(tpbrt::result::NotFound)`                |
   | `r.visit(...)`, `r.to_variant()`              | `if (r)`, `r.transform(...)`, `r.and_then(...)`, `r.or_else(...)` |
 
 - `tpbrt::load_options::validate()` returns `tpbrt::expected<void>` (was `tpbrt::result`): `options.validate().has_value()`.
@@ -75,7 +74,20 @@ the major version was increased.
   `as.reflectance` of `tpbrt_material_coated_conductor_params_t` (were `tpbrt_spectrum_t`) are `tpbrt_texture_handle_t`, in
   the wrapper `tpbrt::texture_handle`.
 - A material with a normal map and a displacement map has the normal map, before it had the displacement map.
-- Shapes of objects and shapes with the material `interface` have no area light (pbrt-v4 ignores it).
+- `le_scale` of `tpbrt_media_uniform_grid_params_t` is a `tpbrt_float_array_t` (was `tpbrt_float_t`), in the wrapper
+  `tpbrt::float_array`: one value for every cell, one value for the whole grid or no values (a scale of 1).
+- Default values and numbers of samples are the ones of pbrt-v4:
+
+  | Value                                               | Before | Now                               |
+  |-----------------------------------------------------|--------|-----------------------------------|
+  | `focaldistance` of `perspective` and `orthographic` | 1e30   | 1e6                               |
+  | `pixelsamples` of `independent`                     | 16     | 4                                 |
+  | `pixelsamples` 100 of `sobol` and `paddedsobol`     | 128    | 100                               |
+  | `pixelsamples` 100 of `zsobol`                      | 128    | 64 (rounded down to a power of 2) |
+  | `eumelanin` of `hair` with another color parameter  | 1.3    | no value (an invalid handle)      |
+
+- `TPBRT_INTEGRATOR_LIGHT_SAMPLER_MAX_NUM` and `TPBRT_TEXTURE_WRAP_MAX_NUM` are the new values `EXHAUSTIVE` and
+  `OCTAHEDRAL_SPHERE`: a `switch` over these enums needs them.
 - The last value of a repeated parameter is used.
 - Removed the result codes which are not returned anymore: `TPBRT_ERROR_DUPLICATE_PARAM_NAME` and
   `TPBRT_ERROR_INVALID_COORD_SYSTEM_NAME` (`tpbrt::result::DuplicateParamName` and `InvalidCoordSystemName`). The codes after
@@ -111,6 +123,11 @@ the major version was increased.
 - `std::hash` of `tpbrt::handle`, of `tpbrt::load_option_flags` (from mstd) and of `tpbrt::string` (transparent, the same as
   of `std::string_view`).
 - The component `no_assert_on_release` of the package `tinypbrt_cpp`.
+- Warnings: `warning_callback` and `warning_user_data` of `tpbrt_load_options_t`, `tpbrt_warning_t`,
+  `tpbrt::load_options::set_warning_callback()` and `tpbrt::warning`. A `goniometric` light without `filename` is the
+  first one (before it was an error).
+- `exhaustive` of `lightsampler` (`TPBRT_INTEGRATOR_LIGHT_SAMPLER_EXHAUSTIVE`), `octahedralsphere` of `wrap`
+  (`TPBRT_TEXTURE_WRAP_OCTAHEDRAL_SPHERE`, also in texture images) and `EWA`, the second name of the filter `ewa`.
 - `docs/pages/pbrt_v4_format.md`: the whole format of the scene files of pbrt-v4 (syntax, directives, every parameter with
   its type and default value) and the differences of tinypbrt; a test loads its examples and checks the default values.
 - CMake options `TINYPBRT_BUILD_FUZZERS`, `TINYPBRT_ENABLE_THREAD_SANITIZER` and `TINYPBRT_ENABLE_CLANG_FORMAT`
@@ -124,7 +141,7 @@ the major version was increased.
 
 ### Changed
 
-- The C++ wrapper requires [mstd](https://github.com/MAIPA01/mstd) 3.2.0 (with {fmt} 12.1.0).
+- The C++ wrapper requires [mstd](https://github.com/MAIPA01/mstd) 3.3.0 (with {fmt} 12.1.0).
 - The C++ wrapper follows the configuration of clang-tidy of mstd (`modernize-*`, `bugprone-*`, `performance-*`), its
   headers have a license header and include `config.hpp` first; every public entity of the C and C++ headers is
   documented (Doxygen with `EXTRACT_ALL = NO` and no warnings, groups `tinypbrt`, `tinypbrt_c_<file>` and
@@ -157,7 +174,10 @@ the major version was increased.
   - `mfp` of `subsurface` is a spectrum texture (`float` values are still read), `color` of `hair` is read as
     `reflectance` and `temperaturecutoff` of `nanovdb` as `temperatureoffset`;
   - `remaproughness` of `coatedconductor` is used for both layers, before it was ignored;
-  - one value of an array does not need brackets (`"float density" 1`), before it was an error.
+  - one value of an array does not need brackets (`"float density" 1`), before it was an error;
+  - `Option` can be without a type (`Option "disablepixeljitter" true`) and after `WorldBegin`, the case, `_` and `-` of its
+    name are ignored;
+  - the case of the names of color spaces is ignored (`ColorSpace "sRGB"`).
 - With `TPBRT_LOAD_OPTION_FLAG_SKIP_TEXTURES` a `conductor` or `coatedconductor` with a named `reflectance` texture stays a
   conductor with a reflectance (an invalid handle), before it had the default `eta` and `k`.
 - An exception of the callback of `load_options::set_texture_image_resolution()` ended the program (`std::terminate`),
