@@ -33,6 +33,7 @@ namespace {
 
 	// codes and extensions of a newer library have the same value in C and in C++
 	static_assert(std::is_same_v<std::underlying_type_t<tpbrt::result>, std::underlying_type_t<tpbrt_result_t>>);
+	static_assert(std::is_same_v<std::underlying_type_t<tpbrt::warning>, std::underlying_type_t<tpbrt_warning_t>>);
 	static_assert(
 	  std::is_same_v<std::underlying_type_t<tpbrt::scene_extension_type>, std::underlying_type_t<tpbrt_scene_extension_type_t>>
 	);
@@ -103,7 +104,8 @@ namespace {
 	  TPBRT_TEST_ENUM(texture_wrap, tpbrt_texture_wrap_t, TPBRT_TEXTURE_WRAP),
 	  TPBRT_TEST_ENUM(texture_filter, tpbrt_texture_filter_t, TPBRT_TEXTURE_FILTER),
 	  TPBRT_TEST_ENUM(texture_encoding, tpbrt_texture_encoding_t, TPBRT_TEXTURE_ENCODING),
-	  TPBRT_TEST_ENUM(texture_mapping, tpbrt_texture_mapping_t, TPBRT_TEXTURE_MAPPING)>;
+	  TPBRT_TEST_ENUM(texture_mapping, tpbrt_texture_mapping_t, TPBRT_TEXTURE_MAPPING),
+	  TPBRT_TEST_ENUM(warning, tpbrt_warning_t, TPBRT_WARNING)>;
 
 #undef TPBRT_TEST_ENUM
 

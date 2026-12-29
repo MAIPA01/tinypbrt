@@ -721,23 +721,6 @@ static tpbrt_result_t tpbrt_scene_end_file(tpbrt_scene_loader_t* const loader) {
 }
 
 /**
- * @brief Process option directive.
- * @param options Options data.
- * @param is_world_block TPBRT_TRUE if world begin directive was already processed else TPBRT_FALSE.
- * @param element Parsed element data.
- * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
- * @ingroup scene-private
- */
-static tpbrt_result_t tpbrt_scene_directive_option(tpbrt_options_t* const options, const tpbrt_bool_t is_world_block,
-  const tpbrt_element_t* const element) {
-		if (options == TPBRT_NULL || element == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
-
-		if (is_world_block == TPBRT_TRUE) { return TPBRT_ERROR_UNEXPECTED_TOKEN; }
-
-	return tpbrt_options_apply(options, &element->as.option.param);
-}
-
-/**
  * @brief Process camera directive.
  * @param current_state Current state.
  * @param transforms_list_builder Transforms list builder.
@@ -1108,13 +1091,10 @@ static tpbrt_result_t tpbrt_scene_directive_shape(tpbrt_scene_loader_t* const lo
 	res = tpbrt_transforms_list_builder_append_animated(&loader->transforms, &current_state->ctm, &transform);
 		if (res != TPBRT_SUCCESS) { return res; }
 
-	// pbrt-v4 has no area lights in objects
-	const tpbrt_area_light_handle_t area_light =
-	  current_state->active_object != TPBRT_NULL ? TPBRT_AREA_LIGHT_HANDLE_INVALID : current_state->current_area_light;
 	tpbrt_shape_t shape;
-	res =
-	  tpbrt_shape_init(element->as.generic_with_params.type_name, params, transform, current_state->material_handle, area_light,
-		current_state->current_inside_medium, current_state->current_outside_medium, current_state->reverse_orientation, &shape);
+	res = tpbrt_shape_init(element->as.generic_with_params.type_name, params, transform, current_state->material_handle,
+	  current_state->current_area_light, current_state->current_inside_medium, current_state->current_outside_medium,
+	  current_state->reverse_orientation, &shape);
 		if (res != TPBRT_SUCCESS) { return res; }
 
 	res = tpbrt_scene_find_shape_textures(loader, params, &shape);
@@ -1258,6 +1238,11 @@ static tpbrt_result_t tpbrt_scene_directive_light_source(const tpbrt_state_t* co
 	  current_state->current_color_space, transform, current_state->current_inside_medium, current_state->current_outside_medium,
 	  &light);
 		if (res != TPBRT_SUCCESS) { return res; }
+
+		if (light.type == TPBRT_LIGHT_SOURCE_TYPE_GONIOMETRIC &&
+			tpbrt_string_empty(light.as.goniometric.file_name) == TPBRT_TRUE) {
+			tpbrt_load_settings_warn(settings, TPBRT_WARNING_GONIOMETRIC_LIGHT_WITHOUT_FILE);
+		}
 
 		if (tpbrt_load_settings_has_spectrum_flags(settings) == TPBRT_TRUE) {
 			res = tpbrt_light_source_apply_spectrum_settings(&light, settings, current_state->current_color_space);
@@ -1655,15 +1640,16 @@ static tpbrt_params_list_t* tpbrt_scene_element_params(tpbrt_element_t* const el
  * @ingroup scene-private
  */
 static tpbrt_bool_t tpbrt_scene_is_file_param(const tpbrt_directive_t directive, const tpbrt_param_t* const param) {
-	static const tpbrt_string_t FILE_PARAMS[] = { TPBRT_STRING_INIT("filename"), TPBRT_STRING_INIT("lensfile"),
-		TPBRT_STRING_INIT("normalmap"), TPBRT_STRING_INIT("aperture"), TPBRT_STRING_INIT("msereferenceimage"),
-		TPBRT_STRING_INIT("emissionfilename") };
-	static const tpbrt_string_t FILE_NAME	  = TPBRT_STRING_INIT("filename");
+	static const tpbrt_string_t FILE_PARAMS[]		= { TPBRT_STRING_INIT("filename"), TPBRT_STRING_INIT("lensfile"),
+		TPBRT_STRING_INIT("normalmap"), TPBRT_STRING_INIT("aperture"), TPBRT_STRING_INIT("emissionfilename") };
+	static const tpbrt_string_t FILE_NAME			= TPBRT_STRING_INIT("filename");
+	static const tpbrt_string_t MSE_REFERENCE_IMAGE = TPBRT_STRING_INIT("msereferenceimage");
 
 		// a list of numbers are wavelengths
 		if (param->type == TPBRT_PARAM_TYPE_SPECTRUM) { return tpbrt_param_is_string(param); }
 
 		if (param->type != TPBRT_PARAM_TYPE_STRING) { return TPBRT_FALSE; }
+		if (directive == TPBRT_DIRECTIVE_OPTION) { return tpbrt_option_name_equals(param->name, MSE_REFERENCE_IMAGE); }
 		// Film "filename" is the output image
 		if (directive == TPBRT_DIRECTIVE_FILM && tpbrt_string_equals(param->name, FILE_NAME) == TPBRT_TRUE) {
 			return TPBRT_FALSE;
@@ -1876,7 +1862,7 @@ static tpbrt_result_t tpbrt_scene_run_directive(tpbrt_scene_loader_t* const load
 			}
 
 			case TPBRT_DIRECTIVE_OPTION: {
-				return tpbrt_scene_directive_option(&out_scene->options, is_world_block, element);
+				return tpbrt_options_apply(&out_scene->options, &element->as.option.param);
 			}
 
 			case TPBRT_DIRECTIVE_CAMERA: {
@@ -2091,21 +2077,6 @@ static tpbrt_result_t tpbrt_scene_resolve_pending_names(const tpbrt_scene_loader
 }
 
 /**
- * @brief Removes the area lights of the shapes with the interface material: pbrt-v4 ignores them.
- * @param scene Scene with all of its materials.
- * @ingroup scene-private
- */
-static void tpbrt_scene_remove_interface_lights(tpbrt_scene_t* const scene) {
-		for (tpbrt_size_t i = 0u; i < scene->shapes.count; ++i) {
-			tpbrt_shape_t* const shape	   = &scene->shapes.shapes[i];
-			const tpbrt_material_idx_t idx = shape->material.material_idx;
-				if (idx < scene->materials.count && scene->materials.materials[idx].type == TPBRT_MATERIAL_TYPE_INTERFACE) {
-					shape->area_light = TPBRT_AREA_LIGHT_HANDLE_INVALID;
-				}
-		}
-}
-
-/**
  * @brief Shrinks scene data to minimum.
  * @param scene Output scene data.
  * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
@@ -2144,10 +2115,7 @@ static tpbrt_result_t tpbrt_scene_finish(tpbrt_scene_loader_t* const loader) {
 
 	tpbrt_result_t res = tpbrt_scene_create_materials(loader);
 		if (res == TPBRT_SUCCESS) { res = tpbrt_scene_resolve_pending_names(loader); }
-		if (res == TPBRT_SUCCESS) {
-			tpbrt_scene_remove_interface_lights(scene);
-			res = tpbrt_load_settings_apply_to_scene(settings, &loader->transforms, scene);
-		}
+		if (res == TPBRT_SUCCESS) { res = tpbrt_load_settings_apply_to_scene(settings, &loader->transforms, scene); }
 		if (res == TPBRT_SUCCESS) { res = tpbrt_scene_shrink_to_fit(scene); }
 #if defined(TPBRT_LOAD_IMAGES)
 		if (res == TPBRT_SUCCESS && tpbrt_load_settings_has(settings, TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES) == TPBRT_TRUE) {

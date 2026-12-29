@@ -375,15 +375,17 @@ namespace tpbrt {
 	 */
 	enum class texture_wrap : uchar_t {
 		/// @copybrief TPBRT_TEXTURE_WRAP_REPEAT
-		Repeat = TPBRT_TEXTURE_WRAP_REPEAT,
+		Repeat			 = TPBRT_TEXTURE_WRAP_REPEAT,
 		/// @copybrief TPBRT_TEXTURE_WRAP_BLACK
-		Black  = TPBRT_TEXTURE_WRAP_BLACK,
+		Black			 = TPBRT_TEXTURE_WRAP_BLACK,
 		/// @copybrief TPBRT_TEXTURE_WRAP_CLAMP
-		Clamp  = TPBRT_TEXTURE_WRAP_CLAMP,
+		Clamp			 = TPBRT_TEXTURE_WRAP_CLAMP,
+		/// @copybrief TPBRT_TEXTURE_WRAP_OCTAHEDRAL_SPHERE
+		OctahedralSphere = TPBRT_TEXTURE_WRAP_OCTAHEDRAL_SPHERE,
 		/// @copybrief TPBRT_TEXTURE_WRAP_MIN_NUM
-		MinNum = TPBRT_TEXTURE_WRAP_MIN_NUM,
+		MinNum			 = TPBRT_TEXTURE_WRAP_MIN_NUM,
 		/// @copybrief TPBRT_TEXTURE_WRAP_MAX_NUM
-		MaxNum = TPBRT_TEXTURE_WRAP_MAX_NUM,
+		MaxNum			 = TPBRT_TEXTURE_WRAP_MAX_NUM,
 	};
 
 	/**
@@ -395,9 +397,10 @@ namespace tpbrt {
 	[[nodiscard]] constexpr std::string_view to_string(const texture_wrap wrap) noexcept {
 		using enum texture_wrap;
 			switch (wrap) {
-			case Repeat: return "repeat";
-			case Black:	 return "black";
-			case Clamp:	 return "clamp";
+			case Repeat:		   return "repeat";
+			case Black:			   return "black";
+			case Clamp:			   return "clamp";
+			case OctahedralSphere: return "octahedralsphere";
 			}
 		return "UNKNOWN";
 	}

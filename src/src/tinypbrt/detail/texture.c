@@ -74,6 +74,7 @@ tpbrt_result_t tpbrt_texture_wrap_from_string(const tpbrt_string_t wrap_str, tpb
 		TPBRT_STRING_INIT("repeat"),
 		TPBRT_STRING_INIT("black"),
 		TPBRT_STRING_INIT("clamp"),
+		TPBRT_STRING_INIT("octahedralsphere"),
 	};
 
 		if (wrap_out == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
@@ -97,10 +98,16 @@ tpbrt_result_t tpbrt_texture_filter_from_string(const tpbrt_string_t filter_str,
 		TPBRT_STRING_INIT("trilinear"),
 		TPBRT_STRING_INIT("point"),
 	};
+	static const tpbrt_string_t EWA_STR = TPBRT_STRING_INIT("EWA");
 
 		if (filter_out == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 		if (tpbrt_string_empty(filter_str) == TPBRT_TRUE) { return TPBRT_ERROR_INVALID_TEXTURE_FILTER; }
+
+		if (tpbrt_string_equals(filter_str, EWA_STR) == TPBRT_TRUE) {
+			*filter_out = TPBRT_TEXTURE_FILTER_EWA;
+			return TPBRT_SUCCESS;
+		}
 
 		for (tpbrt_texture_filter_t f = 0; f <= TPBRT_TEXTURE_FILTER_MAX_NUM; ++f) {
 				if (tpbrt_string_equals(filter_str, FILTERS_STRS[f]) == TPBRT_TRUE) {

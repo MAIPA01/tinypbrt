@@ -112,6 +112,10 @@ static tpbrt_result_t tpbrt_load_settings_init_texture_images(const tpbrt_load_o
 	return TPBRT_SUCCESS;
 }
 
+void tpbrt_load_settings_warn(const tpbrt_load_settings_t* const settings, const tpbrt_warning_t warning) {
+		if (settings->warning_callback != TPBRT_NULL) { settings->warning_callback(settings->warning_user_data, warning); }
+}
+
 tpbrt_load_option_flags_t tpbrt_supported_load_option_flags(void) {
 #if defined(TPBRT_LOAD_IMAGES)
 	return TPBRT_LOAD_OPTION_FLAG_ALL;
@@ -166,11 +170,14 @@ tpbrt_result_t tpbrt_load_settings_init(const tpbrt_load_options_t* const option
 		}
 
 	// flags implying other flags contain their bits (e.g. TPBRT_LOAD_OPTION_FLAG_CONVERT_SPECTRA_TO_RGB)
-	settings->flags			 = src->flags;
+	settings->flags				= src->flags;
 	// set by the loader, it knows the working directory
-	settings->base_directory = (tpbrt_string_t) { .data = TPBRT_NULL, .size = 0u };
+	settings->base_directory	= (tpbrt_string_t) { .data = TPBRT_NULL, .size = 0u };
 
-	const tpbrt_result_t res = tpbrt_load_settings_init_texture_images(src, settings);
+	settings->warning_callback	= TPBRT_LOAD_OPTIONS_HAS(src, warning_callback) ? src->warning_callback : TPBRT_NULL;
+	settings->warning_user_data = TPBRT_LOAD_OPTIONS_HAS(src, warning_user_data) ? src->warning_user_data : TPBRT_NULL;
+
+	const tpbrt_result_t res	= tpbrt_load_settings_init_texture_images(src, settings);
 		if (res != TPBRT_SUCCESS) { return res; }
 	return tpbrt_load_settings_init_segments(src, settings);
 }

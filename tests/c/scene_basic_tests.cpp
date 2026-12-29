@@ -125,7 +125,6 @@ TEST(scene_basic, options_inside_world) {
 	EXPECT_EQ(test_scene("WorldBegin\nSampler \"halton\"\n").error(), TPBRT_ERROR_UNEXPECTED_TOKEN);
 	EXPECT_EQ(test_scene("WorldBegin\nIntegrator \"path\"\n").error(), TPBRT_ERROR_UNEXPECTED_TOKEN);
 	EXPECT_EQ(test_scene("WorldBegin\nAccelerator \"bvh\"\n").error(), TPBRT_ERROR_UNEXPECTED_TOKEN);
-	EXPECT_EQ(test_scene("WorldBegin\nOption \"bool disablepixeljitter\" true\n").error(), TPBRT_ERROR_UNEXPECTED_TOKEN);
 	EXPECT_EQ(test_scene("WorldBegin\nTransformTimes 0 1\n").error(), TPBRT_ERROR_UNEXPECTED_TOKEN);
 }
 

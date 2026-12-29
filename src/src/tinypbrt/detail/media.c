@@ -349,7 +349,6 @@ static tpbrt_result_t tpbrt_media_read_uniform_grid(tpbrt_media_uniform_grid_par
 
 	static const tpbrt_float_t G_DEFAULT				 = 0.0f;
 	static const tpbrt_spectrum_t LE_DEFAULT			 = TPBRT_SPECTRUM_CONSTANT_INIT(0.0f);
-	static const tpbrt_float_t LE_SCALE_DEFAULT			 = 1.0f;
 	static const tpbrt_vec3_t P0_DEFAULT				 = TPBRT_VEC3_INIT(0.0f, 0.0f, 0.0f);
 	static const tpbrt_vec3_t P1_DEFAULT				 = TPBRT_VEC3_INIT(1.0f, 1.0f, 1.0f);
 	static const tpbrt_uint_t NX_DEFAULT				 = 1u;
@@ -367,8 +366,8 @@ static tpbrt_result_t tpbrt_media_read_uniform_grid(tpbrt_media_uniform_grid_par
 	res = tpbrt_params_list_get_spectrum(params, LE_STR, &LE_DEFAULT, &uniform_grid->le);
 		if (res != TPBRT_SUCCESS) { return res; }
 
-	res = tpbrt_params_list_get_float(params, LE_SCALE_STR, LE_SCALE_DEFAULT, &uniform_grid->le_scale);
-		if (res != TPBRT_SUCCESS) { return res; }
+	res = tpbrt_params_list_get_floats(params, LE_SCALE_STR, &uniform_grid->le_scale);
+		if (res != TPBRT_SUCCESS && res != TPBRT_ERROR_NOT_FOUND) { return res; }
 
 	res = tpbrt_params_list_get_point3(params, P0_STR, P0_DEFAULT, &uniform_grid->p0);
 		if (res != TPBRT_SUCCESS) { return res; }
@@ -402,7 +401,8 @@ static tpbrt_result_t tpbrt_media_read_uniform_grid(tpbrt_media_uniform_grid_par
 
 	const tpbrt_size_t voxels = (tpbrt_size_t)uniform_grid->nx * uniform_grid->ny * uniform_grid->nz;
 		if ((uniform_grid->density.count != 0u && uniform_grid->density.count != voxels) ||
-			(uniform_grid->temperature.count != 0u && uniform_grid->temperature.count != voxels)) {
+			(uniform_grid->temperature.count != 0u && uniform_grid->temperature.count != voxels) ||
+			(uniform_grid->le_scale.count > 1u && uniform_grid->le_scale.count != voxels)) {
 			return TPBRT_ERROR_INDEX_OUT_OF_RANGE;
 		}
 
@@ -532,6 +532,7 @@ void tpbrt_media_free(tpbrt_media_t* const media) {
 					}
 
 				tpbrt_float_array_free(&params->temperature);
+				tpbrt_float_array_free(&params->le_scale);
 				break;
 			}
 		default: break;

@@ -136,7 +136,11 @@ static tpbrt_result_t tpbrt_sampler_read_independent(tpbrt_sampler_independent_p
   const tpbrt_params_list_t* const params) {
 		if (independent == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	return tpbrt_sampler_read_pixel_samples(&independent->pixel_samples, params);
+	static const tpbrt_string_t PIXEL_SAMPLES_STR	= TPBRT_STRING_INIT("pixelsamples");
+
+	static const tpbrt_uint_t PIXEL_SAMPLES_DEFAULT = 4u;
+
+	return tpbrt_params_list_get_uint(params, PIXEL_SAMPLES_STR, PIXEL_SAMPLES_DEFAULT, &independent->pixel_samples);
 }
 
 /**
@@ -154,7 +158,6 @@ static tpbrt_result_t tpbrt_sampler_read_padded_sobol(tpbrt_sampler_padded_sobol
 
 	tpbrt_result_t res = tpbrt_sampler_read_pixel_samples(&padded_sobol->pixel_samples, params);
 		if (res != TPBRT_SUCCESS) { return res; }
-	padded_sobol->pixel_samples			 = tpbrt_next_power_of_two(padded_sobol->pixel_samples);
 
 	tpbrt_sampler_random_t randomization = TPBRT_SAMPLER_RANDOM_MAX_NUM + 1;
 	res									 = tpbrt_sampler_read_randomization(&randomization, params, RANDOMIZATION_DEFAULT);
@@ -178,7 +181,6 @@ static tpbrt_result_t tpbrt_sampler_read_sobol(tpbrt_sampler_sobol_params_t* con
 
 	tpbrt_result_t res										  = tpbrt_sampler_read_pixel_samples(&sobol->pixel_samples, params);
 		if (res != TPBRT_SUCCESS) { return res; }
-	sobol->pixel_samples				 = tpbrt_next_power_of_two(sobol->pixel_samples);
 
 	tpbrt_sampler_random_t randomization = TPBRT_SAMPLER_RANDOM_MAX_NUM + 1;
 	res									 = tpbrt_sampler_read_randomization(&randomization, params, RANDOMIZATION_DEFAULT);
@@ -232,7 +234,8 @@ static tpbrt_result_t tpbrt_sampler_read_z_sobol(tpbrt_sampler_z_sobol_params_t*
 
 	tpbrt_result_t res										  = tpbrt_sampler_read_pixel_samples(&z_sobol->pixel_samples, params);
 		if (res != TPBRT_SUCCESS) { return res; }
-	z_sobol->pixel_samples				 = tpbrt_next_power_of_two(z_sobol->pixel_samples);
+	// pbrt-v4 keeps only the logarithm
+	z_sobol->pixel_samples				 = tpbrt_previous_power_of_two(z_sobol->pixel_samples);
 
 	tpbrt_sampler_random_t randomization = TPBRT_SAMPLER_RANDOM_MAX_NUM + 1;
 	res									 = tpbrt_sampler_read_randomization(&randomization, params, RANDOMIZATION_DEFAULT);

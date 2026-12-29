@@ -57,9 +57,10 @@ namespace tpbrt_test {
 		return s;
 	}
 
+	/// @brief Checks a function on the names of all values, other_names are accepted too.
 	template<typename E, tpbrt_size_t N>
 	void check_from_string(const from_string_fn_t<E> fn, const from_string_case<E> (&cases)[N],
-	  const tpbrt_result_t invalid_error, const E max_num) {
+	  const tpbrt_result_t invalid_error, const E max_num, const std::set<std::string>& other_names = {}) {
 		// values from 0 to the highest one (*_MAX_NUM)
 		ASSERT_EQ(N, static_cast<tpbrt_size_t>(max_num) + 1u) << "test nie obejmuje wszystkich wartosci enuma";
 		std::set<tpbrt_int_t> values;
@@ -99,7 +100,7 @@ namespace tpbrt_test {
 					}
 
 					for (const std::string& bad : { text + "x", text + " ", " " + text, toggle_case(text) }) {
-							if (texts.contains(bad)) { continue; }
+							if (texts.contains(bad) || other_names.contains(bad)) { continue; }
 						out = sentinel;
 						EXPECT_EQ(call_from_string(fn, bad, &out), invalid_error) << "\"" << bad << "\"";
 						EXPECT_EQ(static_cast<tpbrt_int_t>(out), static_cast<tpbrt_int_t>(sentinel))

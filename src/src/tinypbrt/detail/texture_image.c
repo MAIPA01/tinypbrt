@@ -530,6 +530,25 @@ static tpbrt_bool_t tpbrt_texgen_wrap(const tpbrt_texture_wrap_t wrap, tpbrt_lon
 }
 
 /**
+ * @brief Mirrors the coordinates of a texel outside of an octahedral map (pbrt-v4 RemapPixelCoords), the result is still
+ * wrapped when the texel is more than one image away.
+ * @ingroup texture-image-private
+ */
+static void tpbrt_texgen_mirror_octahedral(tpbrt_longlong_t* const x, tpbrt_longlong_t* const y, const tpbrt_uint_t width,
+  const tpbrt_uint_t height) {
+	const tpbrt_longlong_t w = (tpbrt_longlong_t)width;
+	const tpbrt_longlong_t h = (tpbrt_longlong_t)height;
+		if (*x < 0 || *x >= w) {
+			*x = *x < 0 ? -*x : 2 * w - 1 - *x;
+			*y = h - 1 - *y;
+		}
+		if (*y < 0 || *y >= h) {
+			*x = w - 1 - *x;
+			*y = *y < 0 ? -*y : 2 * h - 1 - *y;
+		}
+}
+
+/**
  * @brief Texel of an image map source as the texture reads it: gray for 1 or 2 channels, rgb for 3 or 4; a float
  * texture averages rgb, or takes the alpha (tpbrt_texgen_source_t::use_alpha).
  * @ingroup texture-image-private
@@ -542,6 +561,7 @@ static tpbrt_texgen_value_t tpbrt_texgen_texel(const tpbrt_texgen_node_t* const 
 	tpbrt_texgen_value_t value				  = {
 		{ 0.0f, 0.0f, 0.0f }
 	};
+		if (wrap == TPBRT_TEXTURE_WRAP_OCTAHEDRAL_SPHERE) { tpbrt_texgen_mirror_octahedral(&x, &y, image->width, image->height); }
 		if (tpbrt_texgen_wrap(wrap, &x, image->width) == TPBRT_FALSE ||
 			tpbrt_texgen_wrap(wrap, &y, image->height) == TPBRT_FALSE) {
 			return value;

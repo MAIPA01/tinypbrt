@@ -170,11 +170,13 @@ static tpbrt_result_t tpbrt_skip_brace_token(tpbrt_parser_t* const parser, const
 /**
  * @brief Reads parameter token.
  * @param parser Parser data.
+ * @param is_option TPBRT_TRUE for the parameter of an Option: its type can be missing.
  * @param out_param Output parameter.
  * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_END_OF_FILE, TPBRT_ERROR_UNEXPECTED_TOKEN).
  * @ingroup parser-private
  */
-static tpbrt_result_t tpbrt_read_param_token(tpbrt_parser_t* const parser, tpbrt_param_t* const out_param) {
+static tpbrt_result_t tpbrt_read_param_token(tpbrt_parser_t* const parser, const tpbrt_bool_t is_option,
+  tpbrt_param_t* const out_param) {
 		if (parser == TPBRT_NULL || out_param == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	tpbrt_string_t type_and_name;
@@ -218,6 +220,17 @@ static tpbrt_result_t tpbrt_read_param_token(tpbrt_parser_t* const parser, tpbrt
 			value_str  = (tpbrt_string_t) { .data = value_str.data + 1u, .size = value_str.size - 2u };
 		}
 
+		if (is_option == TPBRT_TRUE && tpbrt_count_values(type_and_name) == 1u) {
+			// the option knows its type, here only strings are important (they can be paths)
+			*out_param = (tpbrt_param_t) {
+				.name		= tpbrt_next_value(type_and_name.data, type_and_name.data + type_and_name.size),
+				.type		= value_type == TPBRT_PARAM_VALUE_TYPE_STRING ? TPBRT_PARAM_TYPE_STRING : TPBRT_PARAM_TYPE_FLOAT,
+				.value_type = value_type,
+				.value		= value_str,
+			};
+			return TPBRT_SUCCESS;
+		}
+
 	return tpbrt_param_init(type_and_name, value_type, value_str, out_param);
 }
 
@@ -241,7 +254,7 @@ static tpbrt_result_t tpbrt_read_param_list_token(tpbrt_parser_t* const parser, 
 				if (tpbrt_token_is_quoted_string(&next_tok) == TPBRT_FALSE) { break; }
 
 			tpbrt_param_t param;
-			res = tpbrt_read_param_token(parser, &param);
+			res = tpbrt_read_param_token(parser, TPBRT_FALSE, &param);
 				// the value was already read, so an unknown type only drops this parameter
 				if (res == TPBRT_ERROR_INVALID_PARAM_TYPE && parser->ignore_unknown_parameters == TPBRT_TRUE) { continue; }
 				if (res != TPBRT_SUCCESS) {
@@ -281,7 +294,7 @@ static tpbrt_result_t tpbrt_parser_read_include_import(tpbrt_parser_t* const par
 static tpbrt_result_t tpbrt_parser_read_option(tpbrt_parser_t* const parser, tpbrt_element_t* const out_element) {
 		if (parser == TPBRT_NULL || out_element == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	return tpbrt_read_param_token(parser, &out_element->as.option.param);
+	return tpbrt_read_param_token(parser, TPBRT_TRUE, &out_element->as.option.param);
 }
 
 /**

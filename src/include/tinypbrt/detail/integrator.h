@@ -51,15 +51,17 @@ extern "C" {
 	 */
 	typedef enum tpbrt_integrator_light_sampler_t {
 		/// @brief BVH over the lights.
-		TPBRT_INTEGRATOR_LIGHT_SAMPLER_BVH	   = 0,
+		TPBRT_INTEGRATOR_LIGHT_SAMPLER_BVH		  = 0,
 		/// @brief Uniform light sampling.
-		TPBRT_INTEGRATOR_LIGHT_SAMPLER_UNIFORM = 1,
+		TPBRT_INTEGRATOR_LIGHT_SAMPLER_UNIFORM	  = 1,
 		/// @brief Sampling lights according to their power.
-		TPBRT_INTEGRATOR_LIGHT_SAMPLER_POWER   = 2,
+		TPBRT_INTEGRATOR_LIGHT_SAMPLER_POWER	  = 2,
+		/// @brief Sampling lights according to their exact contribution (every light is evaluated).
+		TPBRT_INTEGRATOR_LIGHT_SAMPLER_EXHAUSTIVE = 3,
 		/// @brief Lowest value.
-		TPBRT_INTEGRATOR_LIGHT_SAMPLER_MIN_NUM = TPBRT_INTEGRATOR_LIGHT_SAMPLER_BVH,
+		TPBRT_INTEGRATOR_LIGHT_SAMPLER_MIN_NUM	  = TPBRT_INTEGRATOR_LIGHT_SAMPLER_BVH,
 		/// @brief Highest value.
-		TPBRT_INTEGRATOR_LIGHT_SAMPLER_MAX_NUM = TPBRT_INTEGRATOR_LIGHT_SAMPLER_POWER,
+		TPBRT_INTEGRATOR_LIGHT_SAMPLER_MAX_NUM	  = TPBRT_INTEGRATOR_LIGHT_SAMPLER_EXHAUSTIVE,
 	} tpbrt_integrator_light_sampler_t;
 
 	/**

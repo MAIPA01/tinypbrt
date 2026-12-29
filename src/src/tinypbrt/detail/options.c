@@ -194,6 +194,16 @@ static tpbrt_result_t tpbrt_options_apply_wavefront(tpbrt_options_t* const optio
 	return res;
 }
 
+tpbrt_bool_t tpbrt_option_name_equals(const tpbrt_string_t name, const tpbrt_string_t option) {
+	tpbrt_size_t matched = 0u;
+		for (tpbrt_size_t i = 0u; i < name.size; ++i) {
+				if (name.data[i] == '_' || name.data[i] == '-') { continue; }
+				if (matched == option.size || tpbrt_char_to_lower(name.data[i]) != option.data[matched]) { return TPBRT_FALSE; }
+			++matched;
+		}
+	return matched == option.size ? TPBRT_TRUE : TPBRT_FALSE;
+}
+
 tpbrt_result_t tpbrt_options_apply(tpbrt_options_t* const options, const tpbrt_param_t* param) {
 		if (options == TPBRT_NULL || param == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
@@ -209,44 +219,48 @@ tpbrt_result_t tpbrt_options_apply(tpbrt_options_t* const options, const tpbrt_p
 	static const tpbrt_string_t PIXEL_STATS				   = TPBRT_STRING_INIT("pixelstats");
 	static const tpbrt_string_t WAVEFRONT				   = TPBRT_STRING_INIT("wavefront");
 
-		if (tpbrt_string_equals(param->name, DISABLE_PIXEL_JITTER)) {
+		if (tpbrt_option_name_equals(param->name, DISABLE_PIXEL_JITTER)) {
 			return tpbrt_options_apply_disable_pixel_jitter(options, param);
 		}
 
-		if (tpbrt_string_equals(param->name, DISABLE_TEXTURE_FILTERING)) {
+		if (tpbrt_option_name_equals(param->name, DISABLE_TEXTURE_FILTERING)) {
 			return tpbrt_options_apply_disable_texture_filtering(options, param);
 		}
 
-		if (tpbrt_string_equals(param->name, DISABLE_WAVE_LENGTH_JITTER)) {
+		if (tpbrt_option_name_equals(param->name, DISABLE_WAVE_LENGTH_JITTER)) {
 			return tpbrt_options_apply_disable_wave_length_jitter(options, param);
 		}
 
-		if (tpbrt_string_equals(param->name, DISPLACEMENT_EDGE_SCALE)) {
+		if (tpbrt_option_name_equals(param->name, DISPLACEMENT_EDGE_SCALE)) {
 			return tpbrt_options_apply_displacement_edge_scale(options, param);
 		}
 
 
-		if (tpbrt_string_equals(param->name, MSE_REFERENCE_IMAGE)) {
+		if (tpbrt_option_name_equals(param->name, MSE_REFERENCE_IMAGE)) {
 			return tpbrt_options_apply_mse_reference_image(options, param);
 		}
 
 
-		if (tpbrt_string_equals(param->name, MSE_REFERENCE_OUT)) { return tpbrt_options_apply_mse_reference_out(options, param); }
+		if (tpbrt_option_name_equals(param->name, MSE_REFERENCE_OUT)) {
+			return tpbrt_options_apply_mse_reference_out(options, param);
+		}
 
 
-		if (tpbrt_string_equals(param->name, RENDER_COORD_SYS)) { return tpbrt_options_apply_render_coord_sys(options, param); }
+		if (tpbrt_option_name_equals(param->name, RENDER_COORD_SYS)) {
+			return tpbrt_options_apply_render_coord_sys(options, param);
+		}
 
 
-		if (tpbrt_string_equals(param->name, SEED)) { return tpbrt_options_apply_seed(options, param); }
+		if (tpbrt_option_name_equals(param->name, SEED)) { return tpbrt_options_apply_seed(options, param); }
 
 
-		if (tpbrt_string_equals(param->name, FORCE_DIFFUSE)) { return tpbrt_options_apply_force_diffuse(options, param); }
+		if (tpbrt_option_name_equals(param->name, FORCE_DIFFUSE)) { return tpbrt_options_apply_force_diffuse(options, param); }
 
 
-		if (tpbrt_string_equals(param->name, PIXEL_STATS)) { return tpbrt_options_apply_pixel_stats(options, param); }
+		if (tpbrt_option_name_equals(param->name, PIXEL_STATS)) { return tpbrt_options_apply_pixel_stats(options, param); }
 
 
-		if (tpbrt_string_equals(param->name, WAVEFRONT)) { return tpbrt_options_apply_wavefront(options, param); }
+		if (tpbrt_option_name_equals(param->name, WAVEFRONT)) { return tpbrt_options_apply_wavefront(options, param); }
 
 	return TPBRT_ERROR_INVALID_OPTION;
 }

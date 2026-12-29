@@ -76,12 +76,13 @@ static tpbrt_result_t tpbrt_light_source_read_goniometric(tpbrt_light_source_gon
   const tpbrt_params_list_t* const params, const tpbrt_spectrum_builtin_t current_color_space_illuminant) {
 		if (goniometric == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	static const tpbrt_string_t FILE_NAME_STR = TPBRT_STRING_INIT("filename");
-	static const tpbrt_string_t I_STR		  = TPBRT_STRING_INIT("I");
+	static const tpbrt_string_t FILE_NAME_STR	  = TPBRT_STRING_INIT("filename");
+	static const tpbrt_string_t I_STR			  = TPBRT_STRING_INIT("I");
 
-	const tpbrt_spectrum_t i_default		  = TPBRT_SPECTRUM_BUILTIN_INIT(current_color_space_illuminant);
+	static const tpbrt_string_t FILE_NAME_DEFAULT = TPBRT_EMPTY_STRING_INIT;
+	const tpbrt_spectrum_t i_default			  = TPBRT_SPECTRUM_BUILTIN_INIT(current_color_space_illuminant);
 
-	const tpbrt_result_t res = tpbrt_params_list_get_string_required(params, FILE_NAME_STR, &goniometric->file_name);
+	const tpbrt_result_t res = tpbrt_params_list_get_string(params, FILE_NAME_STR, FILE_NAME_DEFAULT, &goniometric->file_name);
 		if (res != TPBRT_SUCCESS) { return res; }
 
 	return tpbrt_params_list_get_spectrum(params, I_STR, &i_default, &goniometric->i);

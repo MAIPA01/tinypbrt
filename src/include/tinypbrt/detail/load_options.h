@@ -157,6 +157,32 @@ extern "C" {
 	  tpbrt_size_t texture_idx, tpbrt_uint_t* width, tpbrt_uint_t* height);
 
 	/**
+	 * @brief Things in a scene which pbrt-v4 only warns about: the scene is loaded.
+	 * @ingroup tinypbrt_c_load_options
+	 */
+	typedef enum tpbrt_warning_t {
+		/// @brief A "goniometric" light without "filename" (tpbrt_light_source_goniometric_params_t::file_name is empty).
+		TPBRT_WARNING_GONIOMETRIC_LIGHT_WITHOUT_FILE = 0,
+		/// @brief Lowest value.
+		TPBRT_WARNING_MIN_NUM						 = TPBRT_WARNING_GONIOMETRIC_LIGHT_WITHOUT_FILE,
+		/// @brief Highest value.
+		TPBRT_WARNING_MAX_NUM						 = TPBRT_WARNING_GONIOMETRIC_LIGHT_WITHOUT_FILE,
+		/// @brief Keeps the enumeration a signed 32-bit integer: every int value is a value of the enumeration in C++ too
+		/// (a newer library can add warnings).
+		TPBRT_WARNING_MIN_ENUM						 = -0x7FFFFFFF - 1,
+		/// @brief Keeps the enumeration 32 bits wide.
+		TPBRT_WARNING_MAX_ENUM						 = 0x7FFFFFFF,
+	} tpbrt_warning_t;
+
+	/**
+	 * @brief Callback getting the warnings of a scene, during the loading.
+	 * @param user_data tpbrt_load_options_t::warning_user_data.
+	 * @param warning Warning.
+	 * @ingroup tinypbrt_c_load_options
+	 */
+	typedef void (*tpbrt_warning_callback_t)(void* user_data, tpbrt_warning_t warning);
+
+	/**
 	 * @brief Options for loading a scene.
 	 * @details Initialize with TPBRT_LOAD_OPTIONS_INIT. Every field equal to 0 means the default value. New fields are only
 	 * appended at the end, size tells the library which fields the caller knows (the others get their default values).
@@ -201,6 +227,10 @@ extern "C" {
 		tpbrt_texture_image_resolution_t texture_image_resolution;
 		/// @brief Passed to texture_image_resolution.
 		void* texture_image_user_data;
+		/// @brief Optional callback getting the warnings (TPBRT_NULL skips them).
+		tpbrt_warning_callback_t warning_callback;
+		/// @brief Passed to warning_callback.
+		void* warning_user_data;
 	} tpbrt_load_options_t;
 
 /**
@@ -211,10 +241,6 @@ extern "C" {
 #define TPBRT_TEXTURE_IMAGE_MAX_SIZE 16384u
 
 	/**
-	 * @brief Initializer of tpbrt_load_options_t with default values.
-	 * @ingroup tinypbrt_c_load_options
-	 */
-	/**
 	 * @brief Returns the load option flags this build of the library supports: TPBRT_LOAD_OPTION_FLAG_ALL without
 	 * TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES and TPBRT_LOAD_OPTION_FLAG_APPLY_IMAGE_TEXTURE_PARAMS when it was built without
 	 * TINYPBRT_ENABLE_LOAD_IMAGES. Other flags fail with TPBRT_ERROR_FEATURE_DISABLED.
@@ -223,6 +249,10 @@ extern "C" {
 	 */
 	TPBRT_API tpbrt_load_option_flags_t tpbrt_supported_load_option_flags(void);
 
+/**
+ * @brief Initializer of tpbrt_load_options_t with default values.
+ * @ingroup tinypbrt_c_load_options
+ */
 #define TPBRT_LOAD_OPTIONS_INIT       \
 	{                                 \
 		sizeof(tpbrt_load_options_t), \
@@ -238,6 +268,8 @@ extern "C" {
 		TPBRT_NULL,                   \
 		0u,                           \
 		0u,                           \
+		TPBRT_NULL,                   \
+		TPBRT_NULL,                   \
 		TPBRT_NULL,                   \
 		TPBRT_NULL,                   \
 	}

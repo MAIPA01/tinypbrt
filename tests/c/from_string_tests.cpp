@@ -69,7 +69,7 @@ TEST(from_string, color_space) {
 		{ .text = "srgb",		.value = TPBRT_COLOR_SPACE_SRGB		   },
 	};
 	check_from_string<tpbrt_color_space_t>(tpbrt_color_space_from_string, CASES, TPBRT_ERROR_INVALID_COLOR_SPACE,
-	  TPBRT_COLOR_SPACE_MAX_NUM);
+	  TPBRT_COLOR_SPACE_MAX_NUM, { "ACES2065-1", "REC2020", "DCI-P3", "SRGB" });
 }
 
 TEST(from_string, spectrum_builtin) {
@@ -192,9 +192,10 @@ TEST(from_string, integrator_type) {
 
 TEST(from_string, integrator_light_sampler) {
 	static constexpr from_string_case<tpbrt_integrator_light_sampler_t> CASES[] = {
-		{ .text = "bvh",	 .value = TPBRT_INTEGRATOR_LIGHT_SAMPLER_BVH	 },
-		{ .text = "uniform", .value = TPBRT_INTEGRATOR_LIGHT_SAMPLER_UNIFORM },
-		{ .text = "power",	 .value = TPBRT_INTEGRATOR_LIGHT_SAMPLER_POWER	 },
+		{ .text = "bvh",		.value = TPBRT_INTEGRATOR_LIGHT_SAMPLER_BVH		   },
+		{ .text = "uniform",	.value = TPBRT_INTEGRATOR_LIGHT_SAMPLER_UNIFORM	   },
+		{ .text = "power",		.value = TPBRT_INTEGRATOR_LIGHT_SAMPLER_POWER	   },
+		{ .text = "exhaustive", .value = TPBRT_INTEGRATOR_LIGHT_SAMPLER_EXHAUSTIVE },
 	};
 	check_from_string<tpbrt_integrator_light_sampler_t>(tpbrt_integrator_light_sampler_from_string, CASES,
 	  TPBRT_ERROR_INVALID_INTEGRATOR_LIGHT_SAMPLER, TPBRT_INTEGRATOR_LIGHT_SAMPLER_MAX_NUM);
@@ -365,9 +366,10 @@ TEST(from_string, texture_class) {
 
 TEST(from_string, texture_wrap) {
 	static constexpr from_string_case<tpbrt_texture_wrap_t> CASES[] = {
-		{ .text = "repeat", .value = TPBRT_TEXTURE_WRAP_REPEAT },
-		{ .text = "black",	.value = TPBRT_TEXTURE_WRAP_BLACK  },
-		{ .text = "clamp",	.value = TPBRT_TEXTURE_WRAP_CLAMP  },
+		{ .text = "repeat",			  .value = TPBRT_TEXTURE_WRAP_REPEAT			},
+		{ .text = "black",			  .value = TPBRT_TEXTURE_WRAP_BLACK				},
+		{ .text = "clamp",			  .value = TPBRT_TEXTURE_WRAP_CLAMP				},
+		{ .text = "octahedralsphere", .value = TPBRT_TEXTURE_WRAP_OCTAHEDRAL_SPHERE },
 	};
 	check_from_string<tpbrt_texture_wrap_t>(tpbrt_texture_wrap_from_string, CASES, TPBRT_ERROR_INVALID_TEXTURE_WRAP,
 	  TPBRT_TEXTURE_WRAP_MAX_NUM);
@@ -381,7 +383,7 @@ TEST(from_string, texture_filter) {
 		{ .text = "point",	   .value = TPBRT_TEXTURE_FILTER_POINT	   },
 	};
 	check_from_string<tpbrt_texture_filter_t>(tpbrt_texture_filter_from_string, CASES, TPBRT_ERROR_INVALID_TEXTURE_FILTER,
-	  TPBRT_TEXTURE_FILTER_MAX_NUM);
+	  TPBRT_TEXTURE_FILTER_MAX_NUM, { "EWA" });
 }
 
 TEST(from_string, texture_mapping) {

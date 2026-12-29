@@ -487,7 +487,7 @@ static tpbrt_result_t tpbrt_material_read_hair(tpbrt_material_hair_params_t* con
 	static const tpbrt_texture_handle_t SIGMA_A_DEFAULT		= TPBRT_TEXTURE_HANDLE_INVALID_INIT;
 	static const tpbrt_texture_handle_t REFLECTANCE_DEFAULT = TPBRT_TEXTURE_HANDLE_INVALID_INIT;
 	static const tpbrt_texture_handle_t EUMELANIN_DEFAULT	= TPBRT_TEXTURE_HANDLE_SPECTRUM_CONSTANT_INIT(1.3f);
-	static const tpbrt_texture_handle_t PHEOMELANIN_DEFAULT = TPBRT_TEXTURE_HANDLE_INVALID_INIT;
+	static const tpbrt_texture_handle_t NO_PIGMENT			= TPBRT_TEXTURE_HANDLE_INVALID_INIT;
 	static const tpbrt_texture_handle_t ETA_DEFAULT			= TPBRT_TEXTURE_HANDLE_SPECTRUM_CONSTANT_INIT(1.55f);
 	static const tpbrt_texture_handle_t BETA_M_DEFAULT		= TPBRT_TEXTURE_HANDLE_SPECTRUM_CONSTANT_INIT(0.3f);
 	static const tpbrt_texture_handle_t BETA_N_DEFAULT		= TPBRT_TEXTURE_HANDLE_SPECTRUM_CONSTANT_INIT(0.3f);
@@ -507,11 +507,17 @@ static tpbrt_result_t tpbrt_material_read_hair(tpbrt_material_hair_params_t* con
 	  TPBRT_TEXTURE_TYPE_SPECTRUM, &REFLECTANCE_DEFAULT, &hair->reflectance);
 		if (res != TPBRT_SUCCESS) { return res; }
 
-	res = tpbrt_params_list_get_texture_of_type(params, EUMELANIN_STR, textures, TPBRT_TEXTURE_TYPE_FLOAT, &EUMELANIN_DEFAULT,
-	  &hair->eumelanin);
+	// the hair is brown only when the scene gives no color
+	const tpbrt_string_t color_params[] = { SIGMA_A_STR, REFLECTANCE_STR, COLOR_STR, EUMELANIN_STR, PHEOMELANIN_STR };
+	tpbrt_bool_t has_color				= TPBRT_FALSE;
+		for (tpbrt_size_t i = 0u; i < sizeof(color_params) / sizeof(color_params[0]); ++i) {
+				if (tpbrt_params_list_get_const(params, color_params[i], &param) == TPBRT_SUCCESS) { has_color = TPBRT_TRUE; }
+		}
+	res = tpbrt_params_list_get_texture_of_type(params, EUMELANIN_STR, textures, TPBRT_TEXTURE_TYPE_FLOAT,
+	  has_color == TPBRT_TRUE ? &NO_PIGMENT : &EUMELANIN_DEFAULT, &hair->eumelanin);
 		if (res != TPBRT_SUCCESS) { return res; }
 
-	res = tpbrt_params_list_get_texture_of_type(params, PHEOMELANIN_STR, textures, TPBRT_TEXTURE_TYPE_FLOAT, &PHEOMELANIN_DEFAULT,
+	res = tpbrt_params_list_get_texture_of_type(params, PHEOMELANIN_STR, textures, TPBRT_TEXTURE_TYPE_FLOAT, &NO_PIGMENT,
 	  &hair->pheomelanin);
 		if (res != TPBRT_SUCCESS) { return res; }
 

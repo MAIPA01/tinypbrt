@@ -41,6 +41,7 @@ tpbrt_result_t tpbrt_integrator_light_sampler_from_string(const tpbrt_string_t s
 		TPBRT_STRING_INIT("bvh"),
 		TPBRT_STRING_INIT("uniform"),
 		TPBRT_STRING_INIT("power"),
+		TPBRT_STRING_INIT("exhaustive"),
 	};
 
 		if (sampler == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }

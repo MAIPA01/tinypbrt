@@ -183,6 +183,23 @@ extern "C" {
 	tpbrt_bool_t tpbrt_string_equals(tpbrt_string_t a, tpbrt_string_t b);
 
 	/**
+	 * @brief Converts an ASCII upper case letter to lower case.
+	 * @param c Character.
+	 * @return Lower case letter, other characters are not changed.
+	 * @ingroup common-private
+	 */
+	tpbrt_char_t tpbrt_char_to_lower(tpbrt_char_t c);
+
+	/**
+	 * @brief Checks if two strings are equal, ignoring the case of ASCII letters.
+	 * @param a First string to check.
+	 * @param b Second string to check.
+	 * @return TPBRT_TRUE if is equal else TPBRT_FALSE.
+	 * @ingroup common-private
+	 */
+	tpbrt_bool_t tpbrt_string_equals_ignore_case(tpbrt_string_t a, tpbrt_string_t b);
+
+	/**
 	 * @brief Frees string data.
 	 * @param str String to free.
 	 * @ingroup common-private

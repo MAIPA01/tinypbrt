@@ -80,6 +80,20 @@ TEST(cpp_exceptions, exception_of_a_callback_is_thrown_by_the_load_function) {
 	EXPECT_TRUE(tpbrt::load_scene_from_memory(TexturesScene));
 }
 
+TEST(cpp_exceptions, exception_of_a_warning_callback_is_thrown_by_the_load_function) {
+	int calls	  = 0;
+	auto throwing = [&calls](const tpbrt::warning warning) {
+		++calls;
+		throw std::runtime_error(std::string(tpbrt::to_string(warning)));
+	};
+	const std::string message = message_of([&] {
+		return tpbrt::load_scene_from_memory("WorldBegin\nLightSource \"goniometric\"\nLightSource \"goniometric\"\n", ".",
+		  tpbrt::load_options().set_warning_callback(throwing));
+	});
+	EXPECT_EQ(message, "GoniometricLightWithoutFile");
+	EXPECT_EQ(calls, 1) << "not called again after the exception";
+}
+
 TEST(cpp_exceptions, exception_of_an_allocator_is_thrown_by_the_load_function) {
 	int loaded_after = 0;
 		// every allocation of the loading fails once

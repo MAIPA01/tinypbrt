@@ -127,12 +127,12 @@ extern "C" {
 #define TPBRT_OPT_FLOAT_NONE (tpbrt_opt_float_t) TPBRT_OPT_FLOAT_NONE_INIT
 
 	/**
-	 * @brief Calculates nearest power of two greater or equal to n.
+	 * @brief Calculates largest power of two less or equal to n.
 	 * @param n Any number.
-	 * @return Next power of two.
+	 * @return Previous power of two (1 for 0).
 	 * @ingroup math-private
 	 */
-	tpbrt_uint_t tpbrt_next_power_of_two(tpbrt_uint_t n);
+	tpbrt_uint_t tpbrt_previous_power_of_two(tpbrt_uint_t n);
 
 	/**
 	 * @brief Dot product of two 3 component vectors.

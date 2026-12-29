@@ -244,8 +244,8 @@ extern "C" {
 		tpbrt_transform_animated_t transform;
 		/// @brief Material handle.
 		tpbrt_material_handle_t material;
-		/// @brief Area light handle, invalid for a shape which is not a light. Shapes in objects and shapes with the interface
-		/// material are never lights: pbrt-v4 ignores their AreaLightSource.
+		/// @brief Area light handle, invalid for a shape which is not a light. pbrt-v4 ignores the area lights of shapes in
+		/// objects and of shapes with the interface material, here they are kept.
 		tpbrt_area_light_handle_t area_light;
 		/// @brief Interior media handle.
 		tpbrt_media_handle_t interior_media_handle;

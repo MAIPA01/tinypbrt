@@ -218,6 +218,20 @@ TEST(cpp_load_options, texture_image_resolution_callbacks) {
 	EXPECT_EQ(WideImages.texture_image_size(), ImageSize);
 }
 
+TEST(cpp_load_options, warning_callbacks) {
+	constexpr const tpbrt_char_t* Scene = "WorldBegin\nLightSource \"goniometric\"\n";
+	std::vector<tpbrt::warning> warnings;
+	auto collect = [&warnings](const tpbrt::warning warning) { warnings.push_back(warning); };
+	EXPECT_TRUE(tpbrt::load_scene_from_memory(Scene, ".", tpbrt::load_options().set_warning_callback(collect)));
+	EXPECT_EQ(warnings, std::vector<tpbrt::warning>(1u, tpbrt::warning::GoniometricLightWithoutFile));
+
+	// without state: also in options checked at compile time
+	static int warnings_count = 0;
+	constexpr auto Count	  = tpbrt::load_options().set_warning_callback([](tpbrt::warning) { ++warnings_count; });
+	EXPECT_TRUE(tpbrt::load_scene_from_memory<Count>(Scene));
+	EXPECT_EQ(warnings_count, 1);
+}
+
 TEST(cpp_load_options, allocators) {
 	// with state: lives until the scene is freed
 	counters counted;

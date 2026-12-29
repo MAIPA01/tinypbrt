@@ -216,15 +216,17 @@ extern "C" {
 	 */
 	typedef enum tpbrt_texture_wrap_t {
 		/// @brief Simply tiles the texture.
-		TPBRT_TEXTURE_WRAP_REPEAT  = 0,
+		TPBRT_TEXTURE_WRAP_REPEAT			 = 0,
 		/// @brief Returns black when outside the legal range.
-		TPBRT_TEXTURE_WRAP_BLACK   = 1,
+		TPBRT_TEXTURE_WRAP_BLACK			 = 1,
 		/// @brief Always returns the nearest border texel.
-		TPBRT_TEXTURE_WRAP_CLAMP   = 2,
+		TPBRT_TEXTURE_WRAP_CLAMP			 = 2,
+		/// @brief Mirrors the coordinates like the edges of an equal-area octahedral map of a sphere.
+		TPBRT_TEXTURE_WRAP_OCTAHEDRAL_SPHERE = 3,
 		/// @brief Lowest value.
-		TPBRT_TEXTURE_WRAP_MIN_NUM = TPBRT_TEXTURE_WRAP_REPEAT,
+		TPBRT_TEXTURE_WRAP_MIN_NUM			 = TPBRT_TEXTURE_WRAP_REPEAT,
 		/// @brief Highest value.
-		TPBRT_TEXTURE_WRAP_MAX_NUM = TPBRT_TEXTURE_WRAP_CLAMP,
+		TPBRT_TEXTURE_WRAP_MAX_NUM			 = TPBRT_TEXTURE_WRAP_OCTAHEDRAL_SPHERE,
 	} tpbrt_texture_wrap_t;
 
 	/**

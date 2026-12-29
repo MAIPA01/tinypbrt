@@ -56,7 +56,19 @@ extern "C" {
 		tpbrt_texture_image_resolution_t texture_image_resolution;
 		/// @brief Passed to texture_image_resolution.
 		void* texture_image_user_data;
+		/// @brief Optional callback getting the warnings.
+		tpbrt_warning_callback_t warning_callback;
+		/// @brief Passed to warning_callback.
+		void* warning_user_data;
 	} tpbrt_load_settings_t;
+
+	/**
+	 * @brief Gives a warning to the callback of the options.
+	 * @param settings Load settings.
+	 * @param warning Warning.
+	 * @ingroup load-options-private
+	 */
+	void tpbrt_load_settings_warn(const tpbrt_load_settings_t* settings, tpbrt_warning_t warning);
 
 	/**
 	 * @brief Resolves public load options to load settings.

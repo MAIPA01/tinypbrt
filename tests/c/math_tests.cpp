@@ -110,11 +110,11 @@ TEST(math, equals_and_hash) {
 	EXPECT_EQ(tpbrt_mat4_hash(nullptr), 0u);
 }
 
-TEST(math, next_power_of_two) {
-	EXPECT_EQ(tpbrt_next_power_of_two(0u), 1u);
-	EXPECT_EQ(tpbrt_next_power_of_two(1u), 1u);
-	EXPECT_EQ(tpbrt_next_power_of_two(3u), 4u);
-	EXPECT_EQ(tpbrt_next_power_of_two(100u), 128u);
-	EXPECT_EQ(tpbrt_next_power_of_two(128u), 128u);
-	EXPECT_EQ(tpbrt_next_power_of_two(129u), 256u);
+TEST(math, previous_power_of_two) {
+	EXPECT_EQ(tpbrt_previous_power_of_two(0u), 1u);
+	EXPECT_EQ(tpbrt_previous_power_of_two(1u), 1u);
+	EXPECT_EQ(tpbrt_previous_power_of_two(3u), 2u);
+	EXPECT_EQ(tpbrt_previous_power_of_two(100u), 64u);
+	EXPECT_EQ(tpbrt_previous_power_of_two(128u), 128u);
+	EXPECT_EQ(tpbrt_previous_power_of_two(0xFFFF'FFFFu), 0x8000'0000u);
 }

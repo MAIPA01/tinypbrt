@@ -102,7 +102,7 @@ static tpbrt_result_t tpbrt_camera_read_image(tpbrt_float_t* const frame_aspect_
 	static const tpbrt_string_t FOCAL_DISTANCE_STR	   = TPBRT_STRING_INIT("focaldistance");
 
 	const tpbrt_float_t default_aspect_ratio		   = (tpbrt_float_t)film->x_resolution / (tpbrt_float_t)film->y_resolution;
-	static const tpbrt_float_t FOCAL_DISTANCE_DEFAULT  = 1e+30f;
+	static const tpbrt_float_t FOCAL_DISTANCE_DEFAULT  = 1e+6f;
 
 	tpbrt_result_t res = tpbrt_params_list_get_float(params, FRAME_ASPECT_RATIO_STR, default_aspect_ratio, frame_aspect_ratio);
 		if (res != TPBRT_SUCCESS) { return res; }

@@ -4,18 +4,13 @@
 
 #include <tinypbrt/detail/memory_internal.h>
 
-tpbrt_uint_t tpbrt_next_power_of_two(tpbrt_uint_t n) {
-		if (n == 0) { return 1; }
-
-	--n;
-	n |= n >> (1 << 0);
-	n |= n >> (1 << 1);
-	n |= n >> (1 << 2);
-	n |= n >> (1 << 3);
-	n |= n >> (1 << 4);
-	++n;
-
-	return n;
+tpbrt_uint_t tpbrt_previous_power_of_two(tpbrt_uint_t n) {
+	tpbrt_uint_t power = 1u;
+		while (n > 1u) {
+			n >>= 1u;
+			power <<= 1u;
+		}
+	return power;
 }
 
 tpbrt_float_t tpbrt_vec3_dot(const tpbrt_vec3_t a, const tpbrt_vec3_t b) { return (a.x * b.x) + (a.y * b.y) + (a.z * b.z); }

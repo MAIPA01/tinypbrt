@@ -340,7 +340,7 @@ namespace tpbrt {
 		[[nodiscard]] constexpr point3 p0() const noexcept { return _native->p0; }
 
 		/// @brief Returns le_scale value.
-		[[nodiscard]] constexpr float_t le_scale() const noexcept { return _native->le_scale; }
+		[[nodiscard]] constexpr float_array le_scale() const noexcept { return _native->le_scale; }
 
 		/// @brief Returns p1 value.
 		[[nodiscard]] constexpr point3 p1() const noexcept { return _native->p1; }

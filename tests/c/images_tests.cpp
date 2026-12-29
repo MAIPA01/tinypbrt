@@ -489,13 +489,20 @@ TEST(images, image_maps_get_texture_images_with_their_parameters) {
 	  // 8: float images ignore the encoding
 	  "Texture \"hdr\" \"spectrum\" \"imagemap\" \"string filename\" \"one.hdr\" \"float scale\" 2\n"
 	  // 9: other mappings need the point on the surface
-	  "Texture \"sphere\" \"spectrum\" \"imagemap\" \"string filename\" \"rgb8.png\" \"string mapping\" \"spherical\"\n",
+	  "Texture \"sphere\" \"spectrum\" \"imagemap\" \"string filename\" \"rgb8.png\" \"string mapping\" \"spherical\"\n"
+	  // 10, 11, 12: right of, above and left of an octahedral map
+	  "Texture \"right\" \"spectrum\" \"imagemap\" \"string filename\" \"rgb8.png\" \"string encoding\" \"linear\""
+	  " \"string wrap\" \"octahedralsphere\" \"float udelta\" 1\n"
+	  "Texture \"above\" \"spectrum\" \"imagemap\" \"string filename\" \"rgb8.png\" \"string encoding\" \"linear\""
+	  " \"string wrap\" \"octahedralsphere\" \"float vdelta\" 1\n"
+	  "Texture \"left\" \"spectrum\" \"imagemap\" \"string filename\" \"rgb8.png\" \"string encoding\" \"linear\""
+	  " \"string wrap\" \"octahedralsphere\" \"float udelta\" -1\n",
 	  ApplyParams);
 	ASSERT_TRUE(scene.ok()) << scene.error();
 	const tpbrt_scene_texture_images_t* const images = texture_images_of(*scene);
 	ASSERT_NE(images, nullptr);
 	ASSERT_NE(images_of(*scene), nullptr) << "APPLY_IMAGE_TEXTURE_PARAMS implies LOAD_IMAGES";
-	ASSERT_EQ(images->images_count, 9u);
+	ASSERT_EQ(images->images_count, 12u);
 
 	const tpbrt_float_t half = 128.0f / 255.0f;
 	const auto expect_values = [&](const tpbrt_size_t texture, const std::vector<tpbrt_float_t>& expected) {
@@ -519,6 +526,11 @@ TEST(images, image_maps_get_texture_images_with_their_parameters) {
 	expect_values(7, { t0, t1 });
 	expect_values(8, { 128.5f / 64.0f, 64.5f / 64.0f, 32.5f / 64.0f });
 	EXPECT_EQ(images->textures[9].image_idx, TPBRT_IMAGE_IDX_INVALID);
+
+	// mirrored over the edge, the file has one row
+	expect_values(10, { 0.0f, half, 1.0f, 1.0f, 0.0f, 0.0f });
+	expect_values(11, { 0.0f, half, 1.0f, 1.0f, 0.0f, 0.0f });
+	expect_values(12, { 1.0f, 0.0f, 0.0f, 0.0f, half, 1.0f });
 
 	const tpbrt_image_t& tiled = images->images[images->textures[4].image_idx];
 	EXPECT_EQ(tiled.width, 4u) << "the resolution of the file times uscale";

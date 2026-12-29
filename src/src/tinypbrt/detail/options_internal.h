@@ -25,6 +25,14 @@ extern "C" {
 	 */
 	tpbrt_result_t tpbrt_options_init(tpbrt_options_t* options);
 	/**
+	 * @brief Checks the name of an option like pbrt-v4: the case, '_' and '-' are ignored.
+	 * @param name Name from the scene.
+	 * @param option Name of the option in lower case, without '_' and '-'.
+	 * @return TPBRT_TRUE if it is this option else TPBRT_FALSE.
+	 * @ingroup options-private
+	 */
+	tpbrt_bool_t tpbrt_option_name_equals(tpbrt_string_t name, tpbrt_string_t option);
+	/**
 	 * @brief Applies option value.
 	 * @param options Options data.
 	 * @param param Option value.

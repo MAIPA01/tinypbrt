@@ -19,7 +19,7 @@ tpbrt_result_t tpbrt_color_space_from_string(const tpbrt_string_t color_space_st
 		if (tpbrt_string_empty(color_space_str) == TPBRT_TRUE) { return TPBRT_ERROR_INVALID_COLOR_SPACE; }
 
 		for (tpbrt_color_space_t cs = 0; cs <= TPBRT_COLOR_SPACE_MAX_NUM; ++cs) {
-				if (tpbrt_string_equals(color_space_str, COLOR_SPACES_STRS[cs]) == TPBRT_TRUE) {
+				if (tpbrt_string_equals_ignore_case(color_space_str, COLOR_SPACES_STRS[cs]) == TPBRT_TRUE) {
 					*color_space_out = cs;
 					return TPBRT_SUCCESS;
 				}

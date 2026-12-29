@@ -180,6 +180,48 @@ namespace tpbrt {
 	  std::is_invocable_r_v<std::optional<mstd::uvec2>, Callback&, texture, textures_list, mstd::uvec2>;
 
 	/**
+	 * @copybrief tpbrt_warning_t
+	 * @ingroup tinypbrt_cpp_load_options
+	 */
+	// 32 bits like tpbrt_warning_t: a newer library can have more warnings
+	// NOLINTNEXTLINE(performance-enum-size)
+	enum class warning : std::underlying_type_t<tpbrt_warning_t> {
+		/// @copybrief TPBRT_WARNING_GONIOMETRIC_LIGHT_WITHOUT_FILE
+		GoniometricLightWithoutFile = TPBRT_WARNING_GONIOMETRIC_LIGHT_WITHOUT_FILE,
+		/// @copybrief TPBRT_WARNING_MIN_NUM
+		MinNum						= TPBRT_WARNING_MIN_NUM,
+		/// @copybrief TPBRT_WARNING_MAX_NUM
+		MaxNum						= TPBRT_WARNING_MAX_NUM,
+		/// @copybrief TPBRT_WARNING_MIN_ENUM
+		MinEnum						= TPBRT_WARNING_MIN_ENUM,
+		/// @copybrief TPBRT_WARNING_MAX_ENUM
+		MaxEnum						= TPBRT_WARNING_MAX_ENUM,
+	};
+
+	/**
+	 * @brief Converts warning enum value to string.
+	 * @param value Warning.
+	 * @return String value of warning.
+	 * @ingroup tinypbrt_cpp_load_options
+	 */
+	[[nodiscard]] constexpr std::string_view to_string(const warning value) noexcept {
+		using enum warning;
+			switch (value) {
+			case GoniometricLightWithoutFile: return "GoniometricLightWithoutFile";
+			case MinEnum:
+			case MaxEnum:					  break;
+			}
+		return "UNKNOWN";
+	}
+
+	/**
+	 * @brief Callback getting the warnings of a scene (see tpbrt_warning_callback_t): void(warning warning). An exception
+	 * of the callback is thrown again by the load functions of the wrapper.
+	 * @ingroup tinypbrt_cpp_load_options
+	 */
+	template<class Callback> concept warning_callback = std::is_object_v<Callback> && std::is_invocable_v<Callback&, warning>;
+
+	/**
 	 * @brief C++ wrapper for tpbrt_load_options_t: a value (not a view) initialized like TPBRT_LOAD_OPTIONS_INIT.
 	 * @details It is a structural type, so it can also be a template argument of the load functions, which then check
 	 * it at compile time (validate()). The setters assert valid values; every value 0 means the default value of C.
@@ -214,6 +256,20 @@ namespace tpbrt {
 			*width	= chosen->width();
 			*height = chosen->height();
 			return TPBRT_TRUE;
+		}
+
+		/// @brief tpbrt_warning_callback_t calling the C++ callback.
+		template<class Callback>
+		static void _warning_callback(void* const user_data, const tpbrt_warning_t value) noexcept {
+				if (detail::pending_exception::captured()) { return; } // the loading fails anyway
+			_TPBRT_TRY {
+					if constexpr (detail::stateless<Callback>) {
+						Callback callback {};
+						std::invoke(callback, static_cast<warning>(value));
+					}
+					else { std::invoke(*static_cast<Callback*>(user_data), static_cast<warning>(value)); }
+			}
+			_TPBRT_CATCH_ALL { detail::pending_exception::capture(); }
 		}
 
 		/// @brief Asserts valid options after a setter.
@@ -371,6 +427,34 @@ namespace tpbrt {
 		template<class Callback>
 		requires (!std::is_lvalue_reference_v<Callback> && !detail::stateless<std::remove_cvref_t<Callback>>)
 		load_options& set_texture_image_resolution(Callback&&) = _TPBRT_DELETE(
+		  "a temporary callback with state would not live until the loading ends"
+		);
+
+		/**
+		 * @brief Sets the callback getting the warnings, without state (e.g. a lambda without captures), so it also works
+		 * in options given as a template argument.
+		 */
+		template<warning_callback Callback>
+		requires detail::stateless<Callback>
+		constexpr load_options& set_warning_callback(Callback /*callback*/) noexcept {
+			native.warning_callback	 = &_warning_callback<Callback>;
+			native.warning_user_data = nullptr;
+			return *this;
+		}
+
+		/// @brief Sets the callback getting the warnings, it has to live until the loading ends.
+		template<warning_callback Callback>
+		requires (!detail::stateless<std::remove_const_t<Callback>>)
+		constexpr load_options& set_warning_callback(Callback& callback) noexcept {
+			native.warning_callback	 = &_warning_callback<Callback>;
+			native.warning_user_data = const_cast<void*>(static_cast<const void*>(std::addressof(callback))); // NOLINT
+			return *this;
+		}
+
+		/// @brief A temporary callback with state would not live until the loading ends.
+		template<class Callback>
+		requires (!std::is_lvalue_reference_v<Callback> && !detail::stateless<std::remove_cvref_t<Callback>>)
+		load_options& set_warning_callback(Callback&&) = _TPBRT_DELETE(
 		  "a temporary callback with state would not live until the loading ends"
 		);
 

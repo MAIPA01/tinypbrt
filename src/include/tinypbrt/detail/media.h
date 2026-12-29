@@ -186,8 +186,9 @@ extern "C" {
 		tpbrt_spectrum_t le;
 		/// @brief Extent of the density grid in the medium's space: the coordinates of the lookup point are found with respect to these bounds before the density interpolant weights are computed.
 		tpbrt_point3_t p0;
-		/// @brief Scale factor applied to the medium's emitted radiance.
-		tpbrt_float_t le_scale;
+		/// @brief Scale factors applied to the medium's emitted radiance: nx*ny*nz values in row-major order, one value for
+		/// the whole grid or no values (a scale of 1).
+		tpbrt_float_array_t le_scale;
 		/// @brief Extent of the density grid in the medium's space: the coordinates of the lookup point are found with respect to these bounds before the density interpolant weights are computed.
 		tpbrt_point3_t p1;
 		/// @brief Grid size in x-coordinates.

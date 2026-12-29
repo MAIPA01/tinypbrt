@@ -4,7 +4,9 @@
 #include <tinypbrt/detail/shape_internal.h>
 #include <test_helpers.hpp>
 
+#include <cstddef>
 #include <string>
+#include <utility>
 #include <vector>
 
 using namespace tpbrt_test;
@@ -834,7 +836,7 @@ TEST(pbrt_v4, options_without_a_type) {
 	EXPECT_NE(load_error("Option \"\" true\nWorldBegin\n"), TPBRT_SUCCESS);
 	EXPECT_EQ(load_error("Option \"disablepixeljitter\" \"true\"\nWorldBegin\n"), TPBRT_ERROR_INVALID_OBJECT_TYPE);
 	EXPECT_EQ(load_error("Option \"text seed\" 7\nWorldBegin\n"), TPBRT_ERROR_INVALID_PARAM_TYPE);
-	EXPECT_EQ(load_error("Film \"rgb\" \"iso\" 200\nWorldBegin\n"), TPBRT_ERROR_INVALID_PARAM_NAME)
+	EXPECT_EQ(load_error("Film \"rgb\" \"iso\" 200\nWorldBegin\n"), TPBRT_ERROR_INVALID_PARAM_TYPE)
 	  << "only options have no type";
 }
 
@@ -953,17 +955,44 @@ TEST(pbrt_v4, names_missing_in_the_documentation) {
 }
 
 TEST(pbrt_v4, uniform_grid_le_scale_per_cell) {
-	const std::string grid = "WorldBegin\nMakeNamedMedium \"m\" \"string type\" \"uniformgrid\" \"integer nx\" 2 "
-							 "\"float density\" [1 1] ";
-	EXPECT_EQ(load_error(grid + "\"float Lescale\" [1 2]\n"), TPBRT_SUCCESS);
-	EXPECT_EQ(load_error(grid + "\"float Lescale\" 3\n"), TPBRT_SUCCESS) << "one value for all cells";
-	EXPECT_EQ(load_error(grid + "\"float Lescale\" [1 2 3]\n"), TPBRT_ERROR_INDEX_OUT_OF_RANGE);
+	const auto grid = [](const std::string& le_scale) {
+		return test_scene("WorldBegin\nMakeNamedMedium \"m\" \"string type\" \"uniformgrid\" \"integer nx\" 2 "
+						  "\"float density\" [1 1] " +
+						  le_scale + "\n");
+	};
+	const auto values = [](const test_scene& s) {
+		EXPECT_TRUE(s.ok()) << s.error();
+		const tpbrt_float_array_t& le_scale = s->medias.medias[0].as.uniform_grid.le_scale;
+		return std::vector<tpbrt_float_t>(le_scale.data, le_scale.data + le_scale.count);
+	};
+	EXPECT_EQ(values(grid("\"float Lescale\" [1 2]")), std::vector<tpbrt_float_t>({ 1.0f, 2.0f }));
+	EXPECT_EQ(values(grid("\"float Lescale\" 3")), std::vector<tpbrt_float_t>({ 3.0f })) << "one value for all cells";
+	EXPECT_TRUE(values(grid("")).empty()) << "a scale of 1";
+	EXPECT_EQ(grid("\"float Lescale\" [1 2 3]").error(), TPBRT_ERROR_INDEX_OUT_OF_RANGE);
 }
 
-TEST(pbrt_v4, goniometric_light_without_a_file) {
-	const test_scene s("WorldBegin\nLightSource \"goniometric\" \"float scale\" 2\n");
+TEST(pbrt_v4, goniometric_light_without_a_file_is_a_warning) {
+	const std::string source = "WorldBegin\nLightSource \"goniometric\" \"float scale\" 2\n"
+							   "LightSource \"goniometric\" \"string filename\" \"\"\n"
+							   "LightSource \"goniometric\" \"string filename\" \"a.exr\"\n";
+	const test_scene s(source);
 	ASSERT_TRUE(s.ok()) << s.error();
 	EXPECT_EQ(s->lights.lights_sources.lights[0].as.goniometric.file_name.size, 0u);
+
+	std::vector<tpbrt_warning_t> warnings;
+	tpbrt_load_options_t options = TPBRT_LOAD_OPTIONS_INIT;
+	options.warning_user_data	 = &warnings;
+	options.warning_callback	 = [](void* const user_data, const tpbrt_warning_t warning) {
+		static_cast<std::vector<tpbrt_warning_t>*>(user_data)->push_back(warning);
+	};
+	ASSERT_TRUE(test_scene(source, &options).ok());
+	EXPECT_EQ(warnings, std::vector<tpbrt_warning_t>(2u, TPBRT_WARNING_GONIOMETRIC_LIGHT_WITHOUT_FILE));
+
+	// not a field of an older structure
+	warnings.clear();
+	options.size = static_cast<tpbrt_uint_t>(offsetof(tpbrt_load_options_t, warning_callback));
+	ASSERT_TRUE(test_scene(source, &options).ok());
+	EXPECT_TRUE(warnings.empty());
 }
 
 #pragma endregion

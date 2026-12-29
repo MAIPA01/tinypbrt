@@ -7,12 +7,6 @@
 
 using namespace tpbrt_test;
 
-TEST(scene_options, sampler_pixelsamples_rounded_for_sobol) {
-	const test_scene s("Sampler \"zsobol\" \"integer pixelsamples\" 100\nWorldBegin\n");
-	ASSERT_TRUE(s.ok()) << s.error();
-	EXPECT_EQ(s->sampler.as.z_sobol.pixel_samples, 128u);
-}
-
 TEST(scene_options, sampler_types) {
 	EXPECT_EQ(test_scene("Sampler \"independent\"\nWorldBegin\n")->sampler.type, TPBRT_SAMPLER_TYPE_INDEPENDENT);
 	EXPECT_EQ(test_scene("Sampler \"stratified\"\nWorldBegin\n")->sampler.type, TPBRT_SAMPLER_TYPE_STRATIFIED);

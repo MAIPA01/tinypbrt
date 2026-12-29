@@ -83,15 +83,17 @@ namespace tpbrt {
 	 */
 	enum class integrator_light_sampler : uchar_t {
 		/// @copybrief TPBRT_INTEGRATOR_LIGHT_SAMPLER_BVH
-		Bvh		= TPBRT_INTEGRATOR_LIGHT_SAMPLER_BVH,
+		Bvh		   = TPBRT_INTEGRATOR_LIGHT_SAMPLER_BVH,
 		/// @copybrief TPBRT_INTEGRATOR_LIGHT_SAMPLER_UNIFORM
-		Uniform = TPBRT_INTEGRATOR_LIGHT_SAMPLER_UNIFORM,
+		Uniform	   = TPBRT_INTEGRATOR_LIGHT_SAMPLER_UNIFORM,
 		/// @copybrief TPBRT_INTEGRATOR_LIGHT_SAMPLER_POWER
-		Power	= TPBRT_INTEGRATOR_LIGHT_SAMPLER_POWER,
+		Power	   = TPBRT_INTEGRATOR_LIGHT_SAMPLER_POWER,
+		/// @copybrief TPBRT_INTEGRATOR_LIGHT_SAMPLER_EXHAUSTIVE
+		Exhaustive = TPBRT_INTEGRATOR_LIGHT_SAMPLER_EXHAUSTIVE,
 		/// @copybrief TPBRT_INTEGRATOR_LIGHT_SAMPLER_MIN_NUM
-		MinNum	= TPBRT_INTEGRATOR_LIGHT_SAMPLER_MIN_NUM,
+		MinNum	   = TPBRT_INTEGRATOR_LIGHT_SAMPLER_MIN_NUM,
 		/// @copybrief TPBRT_INTEGRATOR_LIGHT_SAMPLER_MAX_NUM
-		MaxNum	= TPBRT_INTEGRATOR_LIGHT_SAMPLER_MAX_NUM,
+		MaxNum	   = TPBRT_INTEGRATOR_LIGHT_SAMPLER_MAX_NUM,
 	};
 
 	/**
@@ -103,9 +105,10 @@ namespace tpbrt {
 	[[nodiscard]] constexpr std::string_view to_string(const integrator_light_sampler sampler) noexcept {
 		using enum integrator_light_sampler;
 			switch (sampler) {
-			case Bvh:	  return "bvh";
-			case Uniform: return "uniform";
-			case Power:	  return "power";
+			case Bvh:		 return "bvh";
+			case Uniform:	 return "uniform";
+			case Power:		 return "power";
+			case Exhaustive: return "exhaustive";
 			}
 		return "UNKNOWN";
 	}

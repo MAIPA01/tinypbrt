@@ -392,6 +392,16 @@ tpbrt_bool_t tpbrt_string_equals(const tpbrt_string_t a, const tpbrt_string_t b)
 	return a.data != TPBRT_NULL && b.data != TPBRT_NULL && memcmp(a.data, b.data, a.size) == 0 ? TPBRT_TRUE : TPBRT_FALSE;
 }
 
+tpbrt_char_t tpbrt_char_to_lower(const tpbrt_char_t c) { return c >= 'A' && c <= 'Z' ? (tpbrt_char_t)(c - 'A' + 'a') : c; }
+
+tpbrt_bool_t tpbrt_string_equals_ignore_case(const tpbrt_string_t a, const tpbrt_string_t b) {
+		if (a.size != b.size) { return TPBRT_FALSE; }
+		for (tpbrt_size_t i = 0u; i < a.size; ++i) {
+				if (tpbrt_char_to_lower(a.data[i]) != tpbrt_char_to_lower(b.data[i])) { return TPBRT_FALSE; }
+		}
+	return TPBRT_TRUE;
+}
+
 tpbrt_bool_t tpbrt_string_equals_cstr(const tpbrt_string_t a, const tpbrt_char_t* const cstr) {
 	tpbrt_string_t str;
 		if (tpbrt_string_from_cstr(cstr, &str) != TPBRT_SUCCESS) { return TPBRT_FALSE; }
