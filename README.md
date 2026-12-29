@@ -335,7 +335,8 @@ show the C API and then the wrapper.
   may come after `Camera`; `uroughness`/`vroughness` default to `roughness`; the explicit parameter wins over
   `Attribute` and the last one over the repeated ones; textures, materials, media and objects can be used before their
   definition (a named material in `mix` only after it); `WorldBegin` resets the transform and defines the coordinate
-  system `"world"`; a normal map wins over a displacement map; vertex values of a mesh with a wrong count and excess
+  system `"world"`; a normal map wins over a displacement map; shapes in
+  objects and shapes with the material `interface` are not lights; vertex values of a mesh with a wrong count and excess
   indices are discarded; string escapes (`\n`, `\t`, `\\`, escaped quotes, ...) are decoded
 - **Validation**: unknown types, wrong parameter types, parameters not used by their directive, a wrong number of
   values, negative RGB values, out-of-range mesh indices, mismatched `AttributeBegin`/`ObjectBegin` nesting,
@@ -352,6 +353,9 @@ show the C API and then the wrapper.
 - **C++20 wrapper** (`tinypbrt::tinypbrt_cpp`, header-only): RAII scene, zero-copy views, `std::variant` for every
   tagged union, ranges-compatible lists and `tpbrt::expected<T>` instead of output parameters - with the same performance
   as the C API; C++20, C++23 and C++26, also as a C++20 module (`import tinypbrt;`, `TINYPBRT_BUILD_MODULES`)
+
+The whole format of the scene files - syntax, directives, every parameter with its type and default value - and the
+differences between pbrt-v4 and tinypbrt are described in [The scene format of pbrt-v4](docs/pages/pbrt_v4_format.md).
 
 | Category     | Supported types                                                                                                                                                         |
 |--------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------|

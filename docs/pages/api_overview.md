@@ -1,5 +1,7 @@
 # API overview {#api_overview}
 
+The format of the scene files is described in @ref pbrt_v4_format.
+
 | Header                           | Contents                                                                                          |
 |----------------------------------|---------------------------------------------------------------------------------------------------|
 | `tinypbrt/tinypbrt.h`            | everything (include this one)                                                                     |

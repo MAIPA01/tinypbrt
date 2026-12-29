@@ -59,6 +59,7 @@ if(DEFINED TINYPBRT_CPP_TESTED)
 	)
 	target_compile_definitions(tinypbrt-cpp-tests PRIVATE
 		TINYPBRT_EXAMPLE_SCENES_DIR="${PROJECT_SOURCE_DIR}/examples/scenes" TINYPBRT_PROJECT_VERSION="${PROJECT_VERSION}"
+		TINYPBRT_FORMAT_PAGE="${PROJECT_SOURCE_DIR}/docs/pages/pbrt_v4_format.md"
 	)
 	tinypbrt_configure_program(tinypbrt-cpp-tests COVERAGE)
 	# NO_PRETTY_TYPES: the typed tests of enums have long type names

@@ -111,6 +111,8 @@ the major version was increased.
 - `std::hash` of `tpbrt::handle`, of `tpbrt::load_option_flags` (from mstd) and of `tpbrt::string` (transparent, the same as
   of `std::string_view`).
 - The component `no_assert_on_release` of the package `tinypbrt_cpp`.
+- `docs/pages/pbrt_v4_format.md`: the whole format of the scene files of pbrt-v4 (syntax, directives, every parameter with
+  its type and default value) and the differences of tinypbrt; a test loads its examples and checks the default values.
 - CMake options `TINYPBRT_BUILD_FUZZERS`, `TINYPBRT_ENABLE_THREAD_SANITIZER` and `TINYPBRT_ENABLE_CLANG_FORMAT`
   (targets `tinypbrt_format` and `tinypbrt_format_check`).
 - Tests: every enum (C and C++), failed asserts, null arguments of every function, errors of scenes, running out of memory
