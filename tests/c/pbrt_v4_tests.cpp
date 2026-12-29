@@ -293,6 +293,21 @@ TEST(pbrt_v4, shapes_of_objects_are_not_lights) {
 	EXPECT_EQ(s->shapes.shapes[0].area_light.area_light_idx, 0u);
 }
 
+TEST(pbrt_v4, shapes_with_the_interface_material_are_not_lights) {
+	const std::string light = "WorldBegin\nAreaLightSource \"diffuse\"\n";
+		for (const tpbrt_char_t* const material : { "Material \"interface\"", "Material \"none\"", "Material \"\"",
+				 "NamedMaterial \"n\"\nMakeNamedMaterial \"n\" \"string type\" \"interface\"" }) {
+			const test_scene s(light + material + "\nShape \"sphere\"\nMaterial \"diffuse\"\nShape \"disk\"\n");
+			ASSERT_TRUE(s.ok()) << material << ": " << s.error();
+			EXPECT_EQ(s->shapes.shapes[0].area_light.area_light_idx, TPBRT_AREA_LIGHT_IDX_INVALID) << material;
+			EXPECT_EQ(s->shapes.shapes[1].area_light.area_light_idx, 0u) << material;
+		}
+
+	const test_scene no_material(light + "Shape \"sphere\"\n");
+	ASSERT_TRUE(no_material.ok()) << no_material.error();
+	EXPECT_EQ(no_material->shapes.shapes[0].area_light.area_light_idx, 0u);
+}
+
 #pragma endregion
 
 #pragma region END_OF_SCENE
@@ -394,6 +409,25 @@ TEST(pbrt_v4, directive_continued_after_an_included_file) {
 	// a file of Import is parsed alone
 	EXPECT_NE(load("WorldBegin\nImport \"shape.pbrt\"\n\"float zmin\" -1\n").error(), TPBRT_SUCCESS);
 	EXPECT_EQ(load("WorldBegin\nImport \"translate.pbrt\"\n2 3\n").error(), TPBRT_ERROR_UNEXPECTED_END_OF_FILE);
+}
+
+TEST(pbrt_v4, brackets_are_not_needed_around_one_value) {
+	const test_scene s("Film \"rgb\" \"string filename\" [ \"a.exr\" ] \"integer xresolution\" [ 4 ]\nWorldBegin\n"
+					   "MakeNamedMedium \"m\" \"string type\" \"uniformgrid\" \"float density\" 0.5\n"
+					   "Shape \"curve\" \"point3 P\" [ 0 0 0  1 0 0  2 0 0  3 0 0 ] \"float width\" 2\n"
+					   "Shape \"trianglemesh\" \"point3 P\" [ 0 0 0  1 0 0  0 1 0 ] \"integer indices\" [ 0 1 2 ] "
+					   "\"integer faceIndices\" 7\n");
+	ASSERT_TRUE(s.ok()) << s.error();
+	const tpbrt_float_array_t& density = s->medias.medias[0].as.uniform_grid.density;
+	ASSERT_EQ(density.count, 1u);
+	EXPECT_FLOAT_EQ(density.data[0], 0.5f);
+	const tpbrt_uint_array_t& face_indices = s->shapes.shapes[1].as.triangle_mesh.face_indices;
+	ASSERT_EQ(face_indices.count, 1u);
+	EXPECT_EQ(face_indices.data[0], 7u);
+
+	EXPECT_EQ(load_error("WorldBegin\nMakeNamedMedium \"m\" \"string type\" \"uniformgrid\" \"float density\" \"a\"\n"),
+	  TPBRT_ERROR_INVALID_OBJECT_TYPE);
+	EXPECT_EQ(load_error("WorldBegin\nMaterial \"diffuse\" \"rgb reflectance\" 1\n"), TPBRT_ERROR_MISSING_REQUIRED_PARAMETER);
 }
 
 TEST(pbrt_v4, spaces_in_a_parameter_declaration) {

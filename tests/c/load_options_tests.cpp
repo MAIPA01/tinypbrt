@@ -613,6 +613,23 @@ TEST(load_options, skip_textures) {
 	EXPECT_EQ(s->shapes.shapes[0].material.material_idx, 0u) << "materials are kept";
 }
 
+TEST(load_options, skipped_reflectance_of_a_conductor_is_not_eta_and_k) {
+	const tpbrt_load_options_t options = options_with(TPBRT_LOAD_OPTION_FLAG_SKIP_TEXTURES);
+	const test_scene s("WorldBegin\nTexture \"t\" \"spectrum\" \"constant\"\n"
+					   "Material \"conductor\" \"texture reflectance\" \"t\"\n"
+					   "Material \"coatedconductor\" \"texture reflectance\" \"t\"\n"
+					   "Material \"conductor\" \"texture eta\" \"t\"\n",
+	  &options);
+	ASSERT_TRUE(s.ok()) << s.error();
+	const tpbrt_material_t* const materials = s->materials.materials;
+	EXPECT_EQ(materials[0].as.conductor.value_type, TPBRT_MATERIAL_CONDUCTOR_VALUE_TYPE_REFLECTANCE);
+	EXPECT_TRUE(is_invalid(materials[0].as.conductor.as.reflectance));
+	EXPECT_EQ(materials[1].as.coated_conductor.value_type, TPBRT_MATERIAL_CONDUCTOR_VALUE_TYPE_REFLECTANCE);
+	EXPECT_TRUE(is_invalid(materials[1].as.coated_conductor.as.reflectance));
+	EXPECT_EQ(materials[2].as.conductor.value_type, TPBRT_MATERIAL_CONDUCTOR_VALUE_TYPE_ETA_K);
+	EXPECT_TRUE(is_invalid(materials[2].as.conductor.as.conductor.eta));
+}
+
 TEST(load_options, skip_lights) {
 	const tpbrt_load_options_t options = options_with(TPBRT_LOAD_OPTION_FLAG_SKIP_LIGHTS);
 	const test_scene s(SkipScene, &options);
