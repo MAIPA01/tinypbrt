@@ -31,11 +31,11 @@ namespace {
 	static_assert(tpbrt::to_string(tpbrt::result::NotFound) == "NotFound");
 	static_assert(tpbrt::to_string(tpbrt::load_option_flag::None) == "None");
 
-	// codes and extensions of a newer library are not cut
-	static_assert(std::is_same_v<std::underlying_type_t<tpbrt::result>, tpbrt::uint_t>);
-	static_assert(std::is_same_v<std::underlying_type_t<tpbrt::scene_extension_type>, tpbrt::uint_t>);
-	static_assert(sizeof(tpbrt::result) == sizeof(tpbrt_result_t));
-	static_assert(sizeof(tpbrt::scene_extension_type) == sizeof(tpbrt_scene_extension_type_t));
+	// codes and extensions of a newer library have the same value in C and in C++
+	static_assert(std::is_same_v<std::underlying_type_t<tpbrt::result>, std::underlying_type_t<tpbrt_result_t>>);
+	static_assert(
+	  std::is_same_v<std::underlying_type_t<tpbrt::scene_extension_type>, std::underlying_type_t<tpbrt_scene_extension_type_t>>
+	);
 
 	/// @brief True when the value has a name.
 	template<class Enum>
@@ -212,7 +212,9 @@ namespace {
 
 	TEST(cpp_enums, extension_types_of_a_newer_library) {
 		using enum tpbrt::scene_extension_type;
+		EXPECT_EQ(static_cast<std::int64_t>(MinEnum), std::numeric_limits<std::int32_t>::min());
 		EXPECT_EQ(static_cast<std::int64_t>(MaxEnum), std::numeric_limits<std::int32_t>::max());
+		EXPECT_EQ(tpbrt::to_string(MinEnum), "UNKNOWN");
 		EXPECT_EQ(tpbrt::to_string(MaxEnum), "UNKNOWN");
 			for (const auto type : { -1, 3, 1 << 20 }) {
 				tpbrt_scene_extension_t header {};
