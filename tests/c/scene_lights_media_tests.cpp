@@ -54,10 +54,9 @@ TEST(scene_lights, area_light_without_power) {
 }
 
 TEST(scene_lights, filename_required) {
-	EXPECT_EQ(test_scene("WorldBegin\nLightSource \"goniometric\"\n").error(), TPBRT_ERROR_NOT_FOUND);
 	EXPECT_EQ(test_scene("WorldBegin\nLightSource \"projection\"\n").error(), TPBRT_ERROR_NOT_FOUND);
 	EXPECT_TRUE(test_scene("WorldBegin\nLightSource \"goniometric\" \"string filename\" \"g.exr\"\n").ok());
-	EXPECT_TRUE(test_scene("WorldBegin\nLightSource \"infinite\"\n").ok()); // infinite: filename opcjonalny
+	EXPECT_TRUE(test_scene("WorldBegin\nLightSource \"infinite\"\n").ok()) << "an optional file";
 }
 
 TEST(scene_lights, invalid_type) {

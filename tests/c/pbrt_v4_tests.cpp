@@ -17,6 +17,12 @@ namespace {
 		return test_scene(source, &options).error();
 	}
 
+	/// @brief Checks if the parameter is not set in the scene.
+	bool is_missing(const tpbrt_texture_handle_t& handle) {
+		return handle.value_type == TPBRT_TEXTURE_HANDLE_VALUE_TYPE_TEXTURE_IDX &&
+			   handle.as.texture_idx == TPBRT_TEXTURE_IDX_INVALID;
+	}
+
 	/// @brief x of the translation of a transform.
 	tpbrt_float_t translation_x(const tpbrt_scene_t& scene, const tpbrt_transform_handle_t handle) {
 		return origin(scene, handle)[0];
@@ -284,28 +290,32 @@ TEST(pbrt_v4, objects_cannot_be_nested) {
 	  TPBRT_ERROR_UNEXPECTED_TOKEN);
 }
 
-TEST(pbrt_v4, shapes_of_objects_are_not_lights) {
-	const test_scene s(
+// pbrt-v4 has no such lights, the scene keeps what the file says
+TEST(pbrt_v4, shapes_of_objects_keep_their_area_light) {
+	const std::string source =
 	  "WorldBegin\nAreaLightSource \"diffuse\"\nObjectBegin \"o\"\nShape \"sphere\"\nObjectEnd\nShape \"disk\"\n"
-	);
+	  "ObjectInstance \"o\"\n";
+	const test_scene s(source);
 	ASSERT_TRUE(s.ok()) << s.error();
-	EXPECT_EQ(s->objects.objects[0].children.shapes[0].area_light.area_light_idx, TPBRT_AREA_LIGHT_IDX_INVALID);
+	EXPECT_EQ(s->objects.objects[0].children.shapes[0].area_light.area_light_idx, 0u);
 	EXPECT_EQ(s->shapes.shapes[0].area_light.area_light_idx, 0u);
+
+	tpbrt_load_options_t options = TPBRT_LOAD_OPTIONS_INIT;
+	options.flags				 = TPBRT_LOAD_OPTION_FLAG_FLATTEN_INSTANCES;
+	const test_scene flat(source, &options);
+	ASSERT_TRUE(flat.ok()) << flat.error();
+	ASSERT_EQ(flat->shapes.count, 2u);
+	EXPECT_EQ(flat->shapes.shapes[1].area_light.area_light_idx, 0u);
 }
 
-TEST(pbrt_v4, shapes_with_the_interface_material_are_not_lights) {
+TEST(pbrt_v4, shapes_with_the_interface_material_keep_their_area_light) {
 	const std::string light = "WorldBegin\nAreaLightSource \"diffuse\"\n";
 		for (const tpbrt_char_t* const material : { "Material \"interface\"", "Material \"none\"", "Material \"\"",
 				 "NamedMaterial \"n\"\nMakeNamedMaterial \"n\" \"string type\" \"interface\"" }) {
-			const test_scene s(light + material + "\nShape \"sphere\"\nMaterial \"diffuse\"\nShape \"disk\"\n");
+			const test_scene s(light + material + "\nShape \"sphere\"\n");
 			ASSERT_TRUE(s.ok()) << material << ": " << s.error();
-			EXPECT_EQ(s->shapes.shapes[0].area_light.area_light_idx, TPBRT_AREA_LIGHT_IDX_INVALID) << material;
-			EXPECT_EQ(s->shapes.shapes[1].area_light.area_light_idx, 0u) << material;
+			EXPECT_EQ(s->shapes.shapes[0].area_light.area_light_idx, 0u) << material;
 		}
-
-	const test_scene no_material(light + "Shape \"sphere\"\n");
-	ASSERT_TRUE(no_material.ok()) << no_material.error();
-	EXPECT_EQ(no_material->shapes.shapes[0].area_light.area_light_idx, 0u);
 }
 
 #pragma endregion
@@ -800,6 +810,160 @@ TEST(pbrt_v4, values_of_spectra) {
 	EXPECT_EQ(conductor.as.conductor.eta.as.spectrum.as.builtin, TPBRT_SPECTRUM_BUILTIN_METAL_AG_ETA);
 	EXPECT_EQ(conductor.as.conductor.k.as.spectrum.type, TPBRT_SPECTRUM_TYPE_FILE);
 	EXPECT_EQ(to_std(conductor.as.conductor.k.as.spectrum.as.file_name), "a.spd");
+}
+
+#pragma endregion
+
+#pragma region OPTIONS
+
+TEST(pbrt_v4, options_without_a_type) {
+	const test_scene s("Option \"disablepixeljitter\" true\n"
+					   "Option \"displacementedgescale\" 2\n"
+					   "Option \"msereferenceimage\" \"mse.exr\"\n"
+					   "Option \"rendercoordsys\" \"world\"\n"
+					   "Option \"seed\" 7\n"
+					   "WorldBegin\n");
+	ASSERT_TRUE(s.ok()) << s.error();
+	EXPECT_TRUE(s->options.disable_pixel_jitter);
+	EXPECT_FLOAT_EQ(s->options.displacement_edge_scale, 2.0f);
+	EXPECT_EQ(to_std(s->options.mse_reference_image), "mse.exr");
+	EXPECT_EQ(s->options.render_coord_sys, TPBRT_COORD_SYSTEM_TYPE_WORLD);
+	EXPECT_EQ(s->options.seed, 7);
+
+	EXPECT_EQ(load_error("Option \"nosuchoption\" true\nWorldBegin\n"), TPBRT_ERROR_INVALID_OPTION);
+	EXPECT_NE(load_error("Option \"\" true\nWorldBegin\n"), TPBRT_SUCCESS);
+	EXPECT_EQ(load_error("Option \"disablepixeljitter\" \"true\"\nWorldBegin\n"), TPBRT_ERROR_INVALID_OBJECT_TYPE);
+	EXPECT_EQ(load_error("Option \"text seed\" 7\nWorldBegin\n"), TPBRT_ERROR_INVALID_PARAM_TYPE);
+	EXPECT_EQ(load_error("Film \"rgb\" \"iso\" 200\nWorldBegin\n"), TPBRT_ERROR_INVALID_PARAM_NAME)
+	  << "only options have no type";
+}
+
+TEST(pbrt_v4, options_after_world_begin) {
+	const test_scene s("Option \"seed\" 1\nWorldBegin\nOption \"seed\" 2\nAttributeBegin\nOption \"integer seed\" 3\n"
+					   "AttributeEnd\n");
+	ASSERT_TRUE(s.ok()) << s.error();
+	EXPECT_EQ(s->options.seed, 3);
+}
+
+TEST(pbrt_v4, names_of_options_ignore_case_and_separators) {
+	const test_scene s("Option \"disablePixelJitter\" true\n"
+					   "Option \"bool force-diffuse\" true\n"
+					   "Option \"Render_Coord_Sys\" \"camera\"\n"
+					   "WorldBegin\n");
+	ASSERT_TRUE(s.ok()) << s.error();
+	EXPECT_TRUE(s->options.disable_pixel_jitter);
+	EXPECT_TRUE(s->options.force_diffuse);
+	EXPECT_EQ(s->options.render_coord_sys, TPBRT_COORD_SYSTEM_TYPE_CAMERA);
+	EXPECT_EQ(load_error("Option \"seeds\" 1\nWorldBegin\n"), TPBRT_ERROR_INVALID_OPTION);
+	EXPECT_EQ(load_error("Option \"see\" 1\nWorldBegin\n"), TPBRT_ERROR_INVALID_OPTION);
+}
+
+TEST(pbrt_v4, resolved_path_of_an_option_without_a_type) {
+	tpbrt_load_options_t options = TPBRT_LOAD_OPTIONS_INIT;
+	options.flags				 = TPBRT_LOAD_OPTION_FLAG_RESOLVE_FILE_PATHS;
+	const test_scene s("Option \"mseReferenceImage\" \"mse.exr\"\nWorldBegin\n", &options);
+	ASSERT_TRUE(s.ok()) << s.error();
+	const std::string path = to_std(s->options.mse_reference_image);
+	EXPECT_GT(path.size(), std::string("mse.exr").size()) << path;
+}
+
+TEST(pbrt_v4, names_of_color_spaces_ignore_case) {
+	const std::pair<const tpbrt_char_t*, tpbrt_color_space_t> names[] = {
+		{ "sRGB",		TPBRT_COLOR_SPACE_SRGB		  },
+		{ "Rec2020",	TPBRT_COLOR_SPACE_REC_2020	  },
+		{ "DCI-P3",		TPBRT_COLOR_SPACE_DCI_P3	  },
+		{ "ACES2065-1", TPBRT_COLOR_SPACE_ACES_2065_1 },
+	};
+		for (const auto& [name, color_space] : names) {
+			tpbrt_color_space_t value = TPBRT_COLOR_SPACE_MAX_NUM;
+			tpbrt_string_t text;
+			ASSERT_EQ(tpbrt_string_from_cstr(name, &text), TPBRT_SUCCESS);
+			EXPECT_EQ(tpbrt_color_space_from_string(text, &value), TPBRT_SUCCESS) << name;
+			EXPECT_EQ(value, color_space) << name;
+			EXPECT_EQ(load_error("ColorSpace \"" + std::string(name) + "\"\nWorldBegin\n"), TPBRT_SUCCESS) << name;
+		}
+	EXPECT_EQ(load_error("ColorSpace \"s-RGB\"\nWorldBegin\n"), TPBRT_ERROR_INVALID_COLOR_SPACE);
+}
+
+#pragma endregion
+
+#pragma region DEFAULTS
+
+TEST(pbrt_v4, default_focal_distance) {
+	static constexpr tpbrt_float_t FocalDistance = 1e6f;
+	const test_scene perspective("Camera \"perspective\"\nWorldBegin\n");
+	ASSERT_TRUE(perspective.ok()) << perspective.error();
+	EXPECT_FLOAT_EQ(perspective->camera.as.perspective.focal_distance, FocalDistance);
+	const test_scene orthographic("Camera \"orthographic\"\nWorldBegin\n");
+	ASSERT_TRUE(orthographic.ok()) << orthographic.error();
+	EXPECT_FLOAT_EQ(orthographic->camera.as.orthographic.focal_distance, FocalDistance);
+}
+
+TEST(pbrt_v4, pixel_samples) {
+	const auto samples = [](const std::string& sampler) {
+		const test_scene s("Sampler " + sampler + "\nWorldBegin\n");
+		EXPECT_TRUE(s.ok()) << sampler;
+			switch (s->sampler.type) {
+			case TPBRT_SAMPLER_TYPE_INDEPENDENT:  return s->sampler.as.independent.pixel_samples;
+			case TPBRT_SAMPLER_TYPE_PADDED_SOBOL: return s->sampler.as.padded_sobol.pixel_samples;
+			case TPBRT_SAMPLER_TYPE_SOBOL:		  return s->sampler.as.sobol.pixel_samples;
+			case TPBRT_SAMPLER_TYPE_Z_SOBOL:	  return s->sampler.as.z_sobol.pixel_samples;
+			default:							  return 0u;
+			}
+	};
+	EXPECT_EQ(samples("\"independent\""), 4u);
+	EXPECT_EQ(samples("\"sobol\""), 16u);
+	EXPECT_EQ(samples("\"independent\" \"integer pixelsamples\" 100"), 100u);
+	EXPECT_EQ(samples("\"sobol\" \"integer pixelsamples\" 100"), 100u);
+	EXPECT_EQ(samples("\"paddedsobol\" \"integer pixelsamples\" 100"), 100u);
+	EXPECT_EQ(samples("\"zsobol\" \"integer pixelsamples\" 100"), 64u) << "a power of 2, rounded down";
+	EXPECT_EQ(samples("\"zsobol\" \"integer pixelsamples\" 128"), 128u);
+}
+
+TEST(pbrt_v4, default_color_of_hair) {
+	static constexpr tpbrt_float_t DefaultEumelanin = 1.3f;
+	const test_scene s("WorldBegin\nMaterial \"hair\"\n"
+					   "Material \"hair\" \"float pheomelanin\" 0.5\n"
+					   "Material \"hair\" \"float eumelanin\" 2\n"
+					   "Material \"hair\" \"rgb sigma_a\" [1 1 1]\n"
+					   "Material \"hair\" \"rgb color\" [.5 .5 .5]\n");
+	ASSERT_TRUE(s.ok()) << s.error();
+	const tpbrt_material_t* const materials = s->materials.materials;
+	EXPECT_FLOAT_EQ(materials[0].as.hair.eumelanin.as.spectrum.as.constant, DefaultEumelanin);
+	EXPECT_TRUE(is_missing(materials[1].as.hair.eumelanin));
+	EXPECT_FLOAT_EQ(materials[1].as.hair.pheomelanin.as.spectrum.as.constant, 0.5f);
+	EXPECT_FLOAT_EQ(materials[2].as.hair.eumelanin.as.spectrum.as.constant, 2.0f);
+	EXPECT_TRUE(is_missing(materials[3].as.hair.eumelanin));
+	EXPECT_TRUE(is_missing(materials[4].as.hair.eumelanin));
+}
+
+#pragma endregion
+
+#pragma region NAMES
+
+TEST(pbrt_v4, names_missing_in_the_documentation) {
+	EXPECT_EQ(load_error("Integrator \"volpath\" \"string lightsampler\" \"exhaustive\"\nWorldBegin\n"), TPBRT_SUCCESS);
+		for (const tpbrt_char_t* const param : { R"("string wrap" "octahedralsphere")", R"("string filter" "EWA")" }) {
+			EXPECT_EQ(
+			  load_error("WorldBegin\nTexture \"t\" \"float\" \"imagemap\" \"string filename\" \"a.png\" " + std::string(param) +
+						 "\n"),
+			  TPBRT_SUCCESS
+			) << param;
+		}
+}
+
+TEST(pbrt_v4, uniform_grid_le_scale_per_cell) {
+	const std::string grid = "WorldBegin\nMakeNamedMedium \"m\" \"string type\" \"uniformgrid\" \"integer nx\" 2 "
+							 "\"float density\" [1 1] ";
+	EXPECT_EQ(load_error(grid + "\"float Lescale\" [1 2]\n"), TPBRT_SUCCESS);
+	EXPECT_EQ(load_error(grid + "\"float Lescale\" 3\n"), TPBRT_SUCCESS) << "one value for all cells";
+	EXPECT_EQ(load_error(grid + "\"float Lescale\" [1 2 3]\n"), TPBRT_ERROR_INDEX_OUT_OF_RANGE);
+}
+
+TEST(pbrt_v4, goniometric_light_without_a_file) {
+	const test_scene s("WorldBegin\nLightSource \"goniometric\" \"float scale\" 2\n");
+	ASSERT_TRUE(s.ok()) << s.error();
+	EXPECT_EQ(s->lights.lights_sources.lights[0].as.goniometric.file_name.size, 0u);
 }
 
 #pragma endregion
