@@ -112,22 +112,14 @@ static tpbrt_result_t tpbrt_camera_read_image(tpbrt_float_t* const frame_aspect_
 		if (res != TPBRT_SUCCESS && res != TPBRT_ERROR_NOT_FOUND) { return res; }
 
 		if (res == TPBRT_ERROR_NOT_FOUND) {
-				if (film->x_resolution < film->y_resolution) {
-					const tpbrt_float_t aspect = 1.0f / default_aspect_ratio;
+			const tpbrt_float_t aspect = *frame_aspect_ratio;
+			const tpbrt_float_t width  = aspect > 1.0f ? aspect : 1.0f;
+			const tpbrt_float_t height = aspect > 1.0f ? 1.0f : 1.0f / aspect;
 
-					screen_window[0]		   = -1.0f;
-					screen_window[1]		   = 1.0f;
-					screen_window[2]		   = -aspect;
-					screen_window[3]		   = aspect;
-				}
-				else {
-					const tpbrt_float_t aspect = default_aspect_ratio;
-
-					screen_window[0]		   = -aspect;
-					screen_window[1]		   = aspect;
-					screen_window[2]		   = -1.0f;
-					screen_window[3]		   = 1.0f;
-				}
+			screen_window[0]		   = -width;
+			screen_window[1]		   = width;
+			screen_window[2]		   = -height;
+			screen_window[3]		   = height;
 		}
 		else {
 			tpbrt_memory_copy(screen_window, temp_array.data, sizeof(tpbrt_float_t) * 4u);

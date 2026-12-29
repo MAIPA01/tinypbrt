@@ -151,6 +151,10 @@ typedef struct tpbrt_scene_loader_t {
 	tpbrt_scene_pending_material_t* materials;
 	/// @brief TPBRT_TRUE after WorldBegin.
 	tpbrt_bool_t is_world_block;
+	/// @brief TPBRT_TRUE when the last Sampler has its own seed.
+	tpbrt_bool_t sampler_has_seed;
+	/// @brief TPBRT_TRUE when the last Integrator has its own seed.
+	tpbrt_bool_t integrator_has_seed;
 } tpbrt_scene_loader_t;
 
 /**
@@ -759,20 +763,31 @@ static tpbrt_result_t tpbrt_scene_directive_camera(const tpbrt_state_t* const cu
 }
 
 /**
- * @brief Process sampler directive.
- * @param is_world_block TPBRT_TRUE if world begin directive was already processed else TPBRT_FALSE.
- * @param element Parsed element data.
- * @param sampler Output sampler data.
- * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
+ * @brief Checks if a sampler or an integrator has its own seed.
+ * @param params Parameters list.
+ * @return TPBRT_TRUE if there is a seed else TPBRT_FALSE.
  * @ingroup scene-private
  */
-static tpbrt_result_t tpbrt_scene_directive_sampler(const tpbrt_bool_t is_world_block, const tpbrt_element_t* const element,
-  tpbrt_sampler_t* const sampler) {
-		if (element == TPBRT_NULL || sampler == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
+static tpbrt_bool_t tpbrt_scene_has_seed(const tpbrt_params_list_t* const params) {
+	static const tpbrt_string_t SEED_STR = TPBRT_STRING_INIT("seed");
 
-		if (is_world_block == TPBRT_TRUE) { return TPBRT_ERROR_UNEXPECTED_TOKEN; }
+	const tpbrt_param_t* param;
+	return tpbrt_params_list_get_const(params, SEED_STR, &param) == TPBRT_SUCCESS ? TPBRT_TRUE : TPBRT_FALSE;
+}
 
-	return tpbrt_sampler_init(element->as.generic_with_params.type_name, &element->as.generic_with_params.params, sampler);
+/**
+ * @brief Process sampler directive.
+ * @param loader Loader data.
+ * @param element Parsed element data.
+ * @return Result code (possible errors TPBRT_ERROR_UNEXPECTED_TOKEN).
+ * @ingroup scene-private
+ */
+static tpbrt_result_t tpbrt_scene_directive_sampler(tpbrt_scene_loader_t* const loader, const tpbrt_element_t* const element) {
+		if (loader->is_world_block == TPBRT_TRUE) { return TPBRT_ERROR_UNEXPECTED_TOKEN; }
+
+	const tpbrt_params_list_t* const params = &element->as.generic_with_params.params;
+	loader->sampler_has_seed				= tpbrt_scene_has_seed(params);
+	return tpbrt_sampler_init(element->as.generic_with_params.type_name, params, &loader->scene->sampler);
 }
 
 /**
@@ -830,19 +845,17 @@ static tpbrt_result_t tpbrt_scene_directive_pixel_filter(const tpbrt_bool_t is_w
 
 /**
  * @brief Process integrator directive.
- * @param is_world_block TPBRT_TRUE if world begin directive was already processed else TPBRT_FALSE.
+ * @param loader Loader data.
  * @param element Parsed element data.
- * @param integrator Output integrator data.
- * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
+ * @return Result code (possible errors TPBRT_ERROR_UNEXPECTED_TOKEN).
  * @ingroup scene-private
  */
-static tpbrt_result_t tpbrt_scene_directive_integrator(const tpbrt_bool_t is_world_block, const tpbrt_element_t* const element,
-  tpbrt_integrator_t* const integrator) {
-		if (element == TPBRT_NULL || integrator == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
+static tpbrt_result_t tpbrt_scene_directive_integrator(tpbrt_scene_loader_t* const loader, const tpbrt_element_t* const element) {
+		if (loader->is_world_block == TPBRT_TRUE) { return TPBRT_ERROR_UNEXPECTED_TOKEN; }
 
-		if (is_world_block == TPBRT_TRUE) { return TPBRT_ERROR_UNEXPECTED_TOKEN; }
-
-	return tpbrt_integrator_init(element->as.generic_with_params.type_name, &element->as.generic_with_params.params, integrator);
+	const tpbrt_params_list_t* const params = &element->as.generic_with_params.params;
+	loader->integrator_has_seed				= tpbrt_scene_has_seed(params);
+	return tpbrt_integrator_init(element->as.generic_with_params.type_name, params, &loader->scene->integrator);
 }
 
 /**
@@ -1870,7 +1883,7 @@ static tpbrt_result_t tpbrt_scene_run_directive(tpbrt_scene_loader_t* const load
 				  element, named_coord_systems);
 			}
 			case TPBRT_DIRECTIVE_SAMPLER: {
-				return tpbrt_scene_directive_sampler(is_world_block, element, &out_scene->sampler);
+				return tpbrt_scene_directive_sampler(loader, element);
 			}
 			case TPBRT_DIRECTIVE_COLOR_SPACE: {
 				return tpbrt_scene_directive_color_space(current_state, element);
@@ -1882,7 +1895,7 @@ static tpbrt_result_t tpbrt_scene_run_directive(tpbrt_scene_loader_t* const load
 				return tpbrt_scene_directive_pixel_filter(is_world_block, element, &out_scene->filter);
 			}
 			case TPBRT_DIRECTIVE_INTEGRATOR: {
-				return tpbrt_scene_directive_integrator(is_world_block, element, &out_scene->integrator);
+				return tpbrt_scene_directive_integrator(loader, element);
 			}
 			case TPBRT_DIRECTIVE_ACCELERATOR: {
 				return tpbrt_scene_directive_accelerator(is_world_block, element, &out_scene->accelerator);
@@ -2100,6 +2113,19 @@ static tpbrt_result_t tpbrt_scene_shrink_to_fit(tpbrt_scene_t* const scene) {
 }
 
 /**
+ * @brief Gives the seed of the options to the sampler and the integrator without their own seeds.
+ * @param loader Loader data.
+ * @ingroup scene-private
+ */
+static void tpbrt_scene_apply_default_seed(const tpbrt_scene_loader_t* const loader) {
+	tpbrt_scene_t* const scene = loader->scene;
+		if (loader->sampler_has_seed == TPBRT_FALSE) { scene->sampler.seed = scene->options.seed; }
+		if (loader->integrator_has_seed == TPBRT_FALSE && scene->integrator.type == TPBRT_INTEGRATOR_TYPE_SPPM) {
+			scene->integrator.as.sppm.seed = scene->options.seed;
+		}
+}
+
+/**
  * @brief Finishes a parsed scene: the materials, the pending names, the options working on the whole scene
  * (instances, final transforms), compact lists and at last the images, so their index arrays follow the final lists.
  * @param loader Loader data.
@@ -2112,6 +2138,9 @@ static tpbrt_result_t tpbrt_scene_finish(tpbrt_scene_loader_t* const loader) {
 
 		// every scene has WorldBegin and ends every block
 		if (loader->is_world_block == TPBRT_FALSE || loader->states.count > 0u) { return TPBRT_ERROR_UNEXPECTED_END_OF_FILE; }
+
+	// the last value of the option, also from the world
+	tpbrt_scene_apply_default_seed(loader);
 
 	tpbrt_result_t res = tpbrt_scene_create_materials(loader);
 		if (res == TPBRT_SUCCESS) { res = tpbrt_scene_resolve_pending_names(loader); }

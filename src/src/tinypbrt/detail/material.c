@@ -214,6 +214,18 @@ static tpbrt_result_t tpbrt_material_read_coated_diffuse(tpbrt_material_coated_d
 }
 
 /**
+ * @brief Checks if the scene gives the parameter (its value can be a skipped texture).
+ * @param params Parameters list.
+ * @param name Name of the parameter.
+ * @return TPBRT_TRUE if there is such a parameter else TPBRT_FALSE.
+ * @ingroup material-private
+ */
+static tpbrt_bool_t tpbrt_material_has_param(const tpbrt_params_list_t* const params, const tpbrt_string_t name) {
+	const tpbrt_param_t* param;
+	return tpbrt_params_list_get_const(params, name, &param) == TPBRT_SUCCESS ? TPBRT_TRUE : TPBRT_FALSE;
+}
+
+/**
  * @brief Tells how a conductor is described: by its reflectance, if there is one, or by eta and k.
  * @param params Parameters list.
  * @return Used field of the conductor.
@@ -222,10 +234,8 @@ static tpbrt_result_t tpbrt_material_read_coated_diffuse(tpbrt_material_coated_d
 static tpbrt_material_conductor_value_type_t tpbrt_material_conductor_value_type(const tpbrt_params_list_t* const params) {
 	static const tpbrt_string_t REFLECTANCE_STR = TPBRT_STRING_INIT("reflectance");
 
-	const tpbrt_param_t* param;
-	return tpbrt_params_list_get_const(params, REFLECTANCE_STR, &param) == TPBRT_SUCCESS ?
-			 TPBRT_MATERIAL_CONDUCTOR_VALUE_TYPE_REFLECTANCE :
-			 TPBRT_MATERIAL_CONDUCTOR_VALUE_TYPE_ETA_K;
+	return tpbrt_material_has_param(params, REFLECTANCE_STR) == TPBRT_TRUE ? TPBRT_MATERIAL_CONDUCTOR_VALUE_TYPE_REFLECTANCE :
+																			 TPBRT_MATERIAL_CONDUCTOR_VALUE_TYPE_ETA_K;
 }
 
 /**
@@ -501,17 +511,17 @@ static tpbrt_result_t tpbrt_material_read_hair(tpbrt_material_hair_params_t* con
 		if (res != TPBRT_SUCCESS) { return res; }
 
 	// color is an old name of reflectance, read when there is no reflectance
-	const tpbrt_param_t* param;
-	const tpbrt_bool_t has_reflectance = tpbrt_params_list_get_const(params, REFLECTANCE_STR, &param) == TPBRT_SUCCESS;
-	res = tpbrt_params_list_get_texture_of_type(params, has_reflectance == TPBRT_TRUE ? REFLECTANCE_STR : COLOR_STR, textures,
-	  TPBRT_TEXTURE_TYPE_SPECTRUM, &REFLECTANCE_DEFAULT, &hair->reflectance);
+	const tpbrt_string_t reflectance_str =
+	  tpbrt_material_has_param(params, REFLECTANCE_STR) == TPBRT_TRUE ? REFLECTANCE_STR : COLOR_STR;
+	res = tpbrt_params_list_get_texture_of_type(params, reflectance_str, textures, TPBRT_TEXTURE_TYPE_SPECTRUM,
+	  &REFLECTANCE_DEFAULT, &hair->reflectance);
 		if (res != TPBRT_SUCCESS) { return res; }
 
 	// the hair is brown only when the scene gives no color
 	const tpbrt_string_t color_params[] = { SIGMA_A_STR, REFLECTANCE_STR, COLOR_STR, EUMELANIN_STR, PHEOMELANIN_STR };
 	tpbrt_bool_t has_color				= TPBRT_FALSE;
 		for (tpbrt_size_t i = 0u; i < sizeof(color_params) / sizeof(color_params[0]); ++i) {
-				if (tpbrt_params_list_get_const(params, color_params[i], &param) == TPBRT_SUCCESS) { has_color = TPBRT_TRUE; }
+				if (tpbrt_material_has_param(params, color_params[i]) == TPBRT_TRUE) { has_color = TPBRT_TRUE; }
 		}
 	res = tpbrt_params_list_get_texture_of_type(params, EUMELANIN_STR, textures, TPBRT_TEXTURE_TYPE_FLOAT,
 	  has_color == TPBRT_TRUE ? &NO_PIGMENT : &EUMELANIN_DEFAULT, &hair->eumelanin);
@@ -592,24 +602,31 @@ static tpbrt_result_t tpbrt_material_read_mix(tpbrt_material_mix_params_t* const
 }
 
 /**
- * @brief Reads scattering parameters.
- * @param scattering Scattering data.
+ * @brief Reads subsurface scattering parameters: a name, sigma_a and sigma_s, reflectance with mfp or the default sigma_a
+ * and sigma_s, the first one which is given.
+ * @param subsurface Subsurface data.
  * @param params Parameters list.
  * @param textures Textures list.
- * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_INVALID_SCATTERING_BUILTIN, TPBRT_ERROR_PARAM_TYPE_MISMATCH).
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
  * @ingroup material-private
  */
-static tpbrt_result_t tpbrt_material_read_subsurface_scattering(tpbrt_material_subsurface_scattering_t* const scattering,
+static tpbrt_result_t tpbrt_material_read_subsurface_scattering(tpbrt_material_subsurface_params_t* const subsurface,
   const tpbrt_params_list_t* const params, const tpbrt_textures_list_t* const textures) {
-		if (scattering == TPBRT_NULL || params == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
+		if (subsurface == TPBRT_NULL || params == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	static const tpbrt_string_t NAME_STR				= TPBRT_STRING_INIT("name");
-	static const tpbrt_string_t SIGMA_A_STR				= TPBRT_STRING_INIT("sigma_a");
-	static const tpbrt_string_t SIGMA_S_STR				= TPBRT_STRING_INIT("sigma_s");
+	static const tpbrt_string_t NAME_STR					 = TPBRT_STRING_INIT("name");
+	static const tpbrt_string_t SIGMA_A_STR					 = TPBRT_STRING_INIT("sigma_a");
+	static const tpbrt_string_t SIGMA_S_STR					 = TPBRT_STRING_INIT("sigma_s");
+	static const tpbrt_string_t REFLECTANCE_STR				 = TPBRT_STRING_INIT("reflectance");
+	static const tpbrt_string_t MFP_STR						 = TPBRT_STRING_INIT("mfp");
 
-	static const tpbrt_string_t NAME_DEFAULT			= TPBRT_EMPTY_STRING_INIT;
-	static const tpbrt_texture_handle_t SIGMA_A_DEFAULT = TPBRT_TEXTURE_HANDLE_SPECTRUM_RGB_INIT(0.0011f, 0.0024f, 0.014f);
-	static const tpbrt_texture_handle_t SIGMA_S_DEFAULT = TPBRT_TEXTURE_HANDLE_SPECTRUM_RGB_INIT(2.55f, 3.21f, 3.77f);
+	static const tpbrt_string_t NAME_DEFAULT				 = TPBRT_EMPTY_STRING_INIT;
+	static const tpbrt_texture_handle_t SIGMA_A_DEFAULT		 = TPBRT_TEXTURE_HANDLE_SPECTRUM_RGB_INIT(0.0011f, 0.0024f, 0.014f);
+	static const tpbrt_texture_handle_t SIGMA_S_DEFAULT		 = TPBRT_TEXTURE_HANDLE_SPECTRUM_RGB_INIT(2.55f, 3.21f, 3.77f);
+	static const tpbrt_texture_handle_t MFP_DEFAULT			 = TPBRT_TEXTURE_HANDLE_SPECTRUM_CONSTANT_INIT(1.0f);
+	static const tpbrt_texture_handle_t NO_VALUE			 = TPBRT_TEXTURE_HANDLE_INVALID_INIT;
+
+	tpbrt_material_subsurface_scattering_t* const scattering = &subsurface->scattering;
 
 	// get_string returns the default ("") with TPBRT_SUCCESS when "name" is missing - like pbrt-v4,
 	// an empty name means "no builtin", so sigma_a / sigma_s are read instead
@@ -622,18 +639,31 @@ static tpbrt_result_t tpbrt_material_read_subsurface_scattering(tpbrt_material_s
 
 			res				 = tpbrt_scattering_builtin_from_string(name_str, &scattering->as.builtin);
 			tpbrt_string_free(&name_str);
-			return res;
+				if (res != TPBRT_SUCCESS) { return res; }
+
+			return tpbrt_params_list_get_texture_of_type(params, MFP_STR, textures, TPBRT_TEXTURE_TYPE_SPECTRUM, &NO_VALUE,
+			  &subsurface->mfp);
 		}
 	tpbrt_string_free(&name_str);
 
-	scattering->type = TPBRT_MATERIAL_SUBSURFACE_SCATTERING_VALUE_SIGMA;
+	scattering->type					= TPBRT_MATERIAL_SUBSURFACE_SCATTERING_VALUE_SIGMA;
 
-	res = tpbrt_params_list_get_texture_of_type(params, SIGMA_A_STR, textures, TPBRT_TEXTURE_TYPE_SPECTRUM, &SIGMA_A_DEFAULT,
-	  &scattering->as.sigma.a);
+	const tpbrt_bool_t from_reflectance = tpbrt_material_has_param(params, REFLECTANCE_STR) == TPBRT_TRUE &&
+											  tpbrt_material_has_param(params, SIGMA_A_STR) == TPBRT_FALSE &&
+											  tpbrt_material_has_param(params, SIGMA_S_STR) == TPBRT_FALSE ?
+											TPBRT_TRUE :
+											TPBRT_FALSE;
+
+	res = tpbrt_params_list_get_texture_of_type(params, MFP_STR, textures, TPBRT_TEXTURE_TYPE_SPECTRUM,
+	  from_reflectance == TPBRT_TRUE ? &MFP_DEFAULT : &NO_VALUE, &subsurface->mfp);
 		if (res != TPBRT_SUCCESS) { return res; }
 
-	return tpbrt_params_list_get_texture_of_type(params, SIGMA_S_STR, textures, TPBRT_TEXTURE_TYPE_SPECTRUM, &SIGMA_S_DEFAULT,
-	  &scattering->as.sigma.s);
+	res = tpbrt_params_list_get_texture_of_type(params, SIGMA_A_STR, textures, TPBRT_TEXTURE_TYPE_SPECTRUM,
+	  from_reflectance == TPBRT_TRUE ? &NO_VALUE : &SIGMA_A_DEFAULT, &scattering->as.sigma.a);
+		if (res != TPBRT_SUCCESS) { return res; }
+
+	return tpbrt_params_list_get_texture_of_type(params, SIGMA_S_STR, textures, TPBRT_TEXTURE_TYPE_SPECTRUM,
+	  from_reflectance == TPBRT_TRUE ? &NO_VALUE : &SIGMA_S_DEFAULT, &scattering->as.sigma.s);
 }
 
 /**
@@ -650,13 +680,11 @@ static tpbrt_result_t tpbrt_material_read_subsurface(tpbrt_material_subsurface_p
 
 	static const tpbrt_string_t ETA_STR						= TPBRT_STRING_INIT("eta");
 	static const tpbrt_string_t G_STR						= TPBRT_STRING_INIT("g");
-	static const tpbrt_string_t MFP_STR						= TPBRT_STRING_INIT("mfp");
 	static const tpbrt_string_t REFLECTANCE_STR				= TPBRT_STRING_INIT("reflectance");
 	static const tpbrt_string_t SCALE_STR					= TPBRT_STRING_INIT("scale");
 
 	static const tpbrt_texture_handle_t ETA_DEFAULT			= TPBRT_TEXTURE_HANDLE_SPECTRUM_CONSTANT_INIT(1.33f);
 	static const tpbrt_texture_handle_t G_DEFAULT			= TPBRT_TEXTURE_HANDLE_SPECTRUM_CONSTANT_INIT(0.0f);
-	static const tpbrt_texture_handle_t MFP_DEFAULT			= TPBRT_TEXTURE_HANDLE_INVALID_INIT;
 	static const tpbrt_texture_handle_t REFLECTANCE_DEFAULT = TPBRT_TEXTURE_HANDLE_INVALID_INIT;
 	static const tpbrt_float_t SCALE_DEFAULT				= 1.0f;
 
@@ -670,15 +698,11 @@ static tpbrt_result_t tpbrt_material_read_subsurface(tpbrt_material_subsurface_p
 	res = tpbrt_params_list_get_texture_of_type(params, G_STR, textures, TPBRT_TEXTURE_TYPE_FLOAT, &G_DEFAULT, &subsurface->g);
 		if (res != TPBRT_SUCCESS) { return res; }
 
-	res = tpbrt_params_list_get_texture_of_type(params, MFP_STR, textures, TPBRT_TEXTURE_TYPE_SPECTRUM, &MFP_DEFAULT,
-	  &subsurface->mfp);
-		if (res != TPBRT_SUCCESS) { return res; }
-
 	res = tpbrt_params_list_get_texture_of_type(params, REFLECTANCE_STR, textures, TPBRT_TEXTURE_TYPE_SPECTRUM,
 	  &REFLECTANCE_DEFAULT, &subsurface->reflectance);
 		if (res != TPBRT_SUCCESS) { return res; }
 
-	res = tpbrt_material_read_subsurface_scattering(&subsurface->scattering, params, textures);
+	res = tpbrt_material_read_subsurface_scattering(subsurface, params, textures);
 		if (res != TPBRT_SUCCESS) { return res; }
 
 	res = tpbrt_params_list_get_float(params, SCALE_STR, SCALE_DEFAULT, &subsurface->scale);

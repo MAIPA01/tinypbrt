@@ -87,6 +87,23 @@ static tpbrt_result_t tpbrt_options_apply_displacement_edge_scale(tpbrt_options_
 }
 
 /**
+ * @brief Replaces a string of the options with the value of the parameter (an option can be repeated).
+ * @param param Parameter.
+ * @param value String of the options.
+ * @return Result code (possible errors TPBRT_ERROR_INVALID_OBJECT_TYPE, TPBRT_ERROR_OUT_OF_MEMORY).
+ * @ingroup options-private
+ */
+static tpbrt_result_t tpbrt_options_replace_string(const tpbrt_param_t* const param, tpbrt_string_t* const value) {
+	tpbrt_string_t new_value;
+	const tpbrt_result_t res = tpbrt_param_as_string(param, &new_value);
+		if (res != TPBRT_SUCCESS) { return res; }
+
+	tpbrt_string_free(value);
+	*value = new_value;
+	return TPBRT_SUCCESS;
+}
+
+/**
  * @brief Applies mse reference image option.
  * @param options Options data.
  * @param param Parameters list.
@@ -96,7 +113,7 @@ static tpbrt_result_t tpbrt_options_apply_displacement_edge_scale(tpbrt_options_
 static tpbrt_result_t tpbrt_options_apply_mse_reference_image(tpbrt_options_t* const options, const tpbrt_param_t* param) {
 		if (options == TPBRT_NULL || param == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	return tpbrt_param_as_string(param, &options->mse_reference_image);
+	return tpbrt_options_replace_string(param, &options->mse_reference_image);
 }
 
 /**
@@ -109,7 +126,7 @@ static tpbrt_result_t tpbrt_options_apply_mse_reference_image(tpbrt_options_t* c
 static tpbrt_result_t tpbrt_options_apply_mse_reference_out(tpbrt_options_t* const options, const tpbrt_param_t* param) {
 		if (options == TPBRT_NULL || param == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	return tpbrt_param_as_string(param, &options->mse_reference_out);
+	return tpbrt_options_replace_string(param, &options->mse_reference_out);
 }
 
 /**
