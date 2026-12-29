@@ -60,8 +60,6 @@ namespace tpbrt {
 		InvalidParamName					  = TPBRT_ERROR_INVALID_PARAM_NAME,
 		/// @copybrief TPBRT_ERROR_INVALID_PARAM_TYPE
 		InvalidParamType					  = TPBRT_ERROR_INVALID_PARAM_TYPE,
-		/// @copybrief TPBRT_ERROR_DUPLICATE_PARAM_NAME
-		DuplicateParamName					  = TPBRT_ERROR_DUPLICATE_PARAM_NAME,
 		/// @copybrief TPBRT_ERROR_WORLD_ALREADY_STARTED
 		WorldAlreadyStarted					  = TPBRT_ERROR_WORLD_ALREADY_STARTED,
 		/// @copybrief TPBRT_ERROR_TOO_MANY_END_ATTRIBUTES
@@ -150,8 +148,6 @@ namespace tpbrt {
 		InvalidFilterType					  = TPBRT_ERROR_INVALID_FILTER_TYPE,
 		/// @copybrief TPBRT_ERROR_WRONG_TEXTURE_TYPE
 		WrongTextureType					  = TPBRT_ERROR_WRONG_TEXTURE_TYPE,
-		/// @copybrief TPBRT_ERROR_INVALID_COORD_SYSTEM_NAME
-		InvalidCoordSystemName				  = TPBRT_ERROR_INVALID_COORD_SYSTEM_NAME,
 		/// @copybrief TPBRT_ERROR_INDEX_OUT_OF_RANGE
 		IndexOutOfRange						  = TPBRT_ERROR_INDEX_OUT_OF_RANGE,
 		/// @copybrief TPBRT_ERROR_INCLUDES_STACK_OVERFLOW
@@ -327,7 +323,6 @@ namespace tpbrt {
 			case InvalidCoordSystemType:				return "InvalidCoordSystemType";
 			case InvalidParamName:						return "InvalidParamName";
 			case InvalidParamType:						return "InvalidParamType";
-			case DuplicateParamName:					return "DuplicateParamName";
 			case WorldAlreadyStarted:					return "WorldAlreadyStarted";
 			case TooManyEndAttributes:					return "TooManyEndAttributes";
 			case InvalidObjectType:						return "InvalidObjectType";
@@ -372,7 +367,6 @@ namespace tpbrt {
 			case DuplicateObjectName:					return "DuplicateObjectName";
 			case InvalidFilterType:						return "InvalidFilterType";
 			case WrongTextureType:						return "WrongTextureType";
-			case InvalidCoordSystemName:				return "InvalidCoordSystemName";
 			case IndexOutOfRange:						return "IndexOutOfRange";
 			case IncludesStackOverflow:					return "IncludesStackOverflow";
 			case ParamTypeMismatch:						return "ParamTypeMismatch";

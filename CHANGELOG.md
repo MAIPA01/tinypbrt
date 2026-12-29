@@ -64,8 +64,11 @@ the major version was increased.
   `as.reflectance` of `tpbrt_material_coated_conductor_params_t` (were `tpbrt_spectrum_t`) are `tpbrt_texture_handle_t`, in
   the wrapper `tpbrt::texture_handle`.
 - A material with a normal map and a displacement map has the normal map, before it had the displacement map.
-- Shapes of objects have no area light (pbrt-v4 does not support them).
-- The last value of a repeated parameter is used, `TPBRT_ERROR_DUPLICATE_PARAM_NAME` is not returned anymore.
+- Shapes of objects and shapes with the material `interface` have no area light (pbrt-v4 ignores it).
+- The last value of a repeated parameter is used.
+- Removed the result codes which are not returned anymore: `TPBRT_ERROR_DUPLICATE_PARAM_NAME` and
+  `TPBRT_ERROR_INVALID_COORD_SYSTEM_NAME` (`tpbrt::result::DuplicateParamName` and `InvalidCoordSystemName`). The codes after
+  them have lower numbers: use the names, not the numbers.
 - The files of the repository: the module is `src/module/tinypbrt.mpp`, the benchmarks are in `benchmarks/`, the Doxygen
   configuration is the `Doxyfile` of the repository (was `docs/Doxyfile.in`), the presets are named
   `<platform>-<compiler>-<debug|release>-cpp<20|23|26>` and the checks (`linux-clang-coverage`, `linux-clang-tidy`, ...).
@@ -94,7 +97,8 @@ the major version was increased.
   a value of the enumeration.
 - Conversions to the types of mstd: `to_vec()` of `tpbrt::vec2`, `vec3` (also points, normals and colors) and `vec4`,
   `to_mat()` of `tpbrt::mat4` (`mstd::mat` is column-major, so the values are transposed).
-- `std::hash` of `tpbrt::handle`, of `tpbrt::load_option_flags` (from mstd) and of `tpbrt::string` (transparent, the same as of `std::string_view`).
+- `std::hash` of `tpbrt::handle`, of `tpbrt::load_option_flags` (from mstd) and of `tpbrt::string` (transparent, the same as
+  of `std::string_view`).
 - The component `no_assert_on_release` of the package `tinypbrt_cpp`.
 - CMake options `TINYPBRT_BUILD_FUZZERS`, `TINYPBRT_ENABLE_THREAD_SANITIZER` and `TINYPBRT_ENABLE_CLANG_FORMAT`
   (targets `tinypbrt_format` and `tinypbrt_format_check`).
@@ -140,7 +144,10 @@ the major version was increased.
   - `Material ""` and `Material "none"` are `interface`;
   - `mfp` of `subsurface` is a spectrum texture (`float` values are still read), `color` of `hair` is read as
     `reflectance` and `temperaturecutoff` of `nanovdb` as `temperatureoffset`;
-  - `remaproughness` of `coatedconductor` is used for both layers, before it was ignored.
+  - `remaproughness` of `coatedconductor` is used for both layers, before it was ignored;
+  - one value of an array does not need brackets (`"float density" 1`), before it was an error.
+- With `TPBRT_LOAD_OPTION_FLAG_SKIP_TEXTURES` a `conductor` or `coatedconductor` with a named `reflectance` texture stays a
+  conductor with a reflectance (an invalid handle), before it had the default `eta` and `k`.
 - An exception of the callback of `load_options::set_texture_image_resolution()` ended the program (`std::terminate`),
   now the load function throws it again.
 - `tpbrt::allocator` of a standard allocator refuses sizes too large for its blocks, before a size close to the largest

@@ -18,7 +18,6 @@ tpbrt_size_t tpbrt_get_result_message(const tpbrt_result_t result, tpbrt_char_t*
 		TPBRT_STRING_INIT("Unsupported coordinate system"),	  // TPBRT_ERROR_INVALID_COORD_SYSTEM_TYPE
 		TPBRT_STRING_INIT("Invalid parameter name"),		  // TPBRT_ERROR_INVALID_PARAM_NAME
 		TPBRT_STRING_INIT("Parameter type is invalid"),		  // TPBRT_ERROR_INVALID_PARAM_TYPE
-		TPBRT_STRING_INIT("Found duplicated parameter"),	  // TPBRT_ERROR_DUPLICATE_PARAM_NAME
 		TPBRT_STRING_INIT("Duplicated WorldBegin statement"), // TPBRT_ERROR_WORLD_ALREADY_STARTED
 		TPBRT_STRING_INIT("Too many AttributeEnd"),			  // TPBRT_ERROR_TOO_MANY_END_ATTRIBUTES
 		TPBRT_STRING_INIT(
@@ -67,7 +66,6 @@ tpbrt_size_t tpbrt_get_result_message(const tpbrt_result_t result, tpbrt_char_t*
 		TPBRT_STRING_INIT("Object (ObjectBegin) redefined"),		   // TPBRT_ERROR_DUPLICATE_OBJECT_NAME
 		TPBRT_STRING_INIT("Unsupported filter type"),				   // TPBRT_ERROR_INVALID_FILTER_TYPE
 		TPBRT_STRING_INIT("Provided texture is of wrong type"),		   // TPBRT_ERROR_WRONG_TEXTURE_TYPE
-		TPBRT_STRING_INIT("Provided coord system name is invalid"),	   // TPBRT_ERROR_INVALID_COORD_SYSTEM_NAME
 		TPBRT_STRING_INIT("Index was out of range"),				   // TPBRT_INDEX_OUT_OF_RANGE
 		TPBRT_STRING_INIT("Includes depth was greater than maximum depth"), // TPBRT_ERROR_INCLUDES_STACK_OVERFLOW
 		TPBRT_STRING_INIT(
