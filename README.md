@@ -80,7 +80,7 @@ The tests of the C library are written in C++ (GoogleTest), so building them nee
 ### For the C++ wrapper
 
 - optional (`TINYPBRT_BUILD_CPP_WRAPPER`): C++20, C++23 or C++26 and
-  [mstd](https://github.com/MAIPA01/mstd) 3.1.0 with [{fmt}](https://github.com/fmtlib/fmt) 12.1.0 (header-only for the
+  [mstd](https://github.com/MAIPA01/mstd) 3.2.0 with [{fmt}](https://github.com/fmtlib/fmt) 12.1.0 (header-only for the
   wrapper, downloaded with CPM and installed together with tinypbrt, or an installed mstd with
   `TINYPBRT_MSTD_EXTERNAL`; an installed `tinypbrt_cpp` looks them up with `find_dependency(mstd)`)
 - the C++ module (optional, `import tinypbrt;`): CMake 3.28+ with Ninja or Visual Studio and Clang 17+ (with
@@ -116,7 +116,7 @@ only as far as the compiler implements it, the API is the same in every standard
 
 | Option | Default | Description |
 |:--|:--:|:--|
-| `TINYPBRT_MSTD_EXTERNAL` | `OFF` | use an installed mstd (`find_package`, tested and compatible mstd version: 3.1.0) instead of CPM, it is not installed then |
+| `TINYPBRT_MSTD_EXTERNAL` | `OFF` | use an installed mstd (`find_package`, tested and compatible mstd version: 3.2.0) instead of CPM, it is not installed then |
 | `TINYPBRT_STB_IMAGE_EXTERNAL` | `OFF` | use `stb_image.h` of your project (`TINYPBRT_STB_IMAGE_INCLUDE_DIR`, tested and compatible version: 2.34) |
 | `TINYPBRT_TINYEXR_EXTERNAL` | `OFF` | link a tinyexr 3.x target of your project (`TINYPBRT_TINYEXR_TARGET`, optionally from `find_package(${TINYPBRT_TINYEXR_PACKAGE})`, tested and compatible tinyexr version: 3.4.0) |
 
@@ -249,7 +249,7 @@ with mstd. With `TINYPBRT_MSTD_EXTERNAL=ON` tinypbrt uses an installed mstd (`fi
 mstd (it installs fmt) next to them:
 
 ```sh
-git clone --branch v3.1.0 https://github.com/MAIPA01/mstd.git
+git clone --branch v3.2.0 https://github.com/MAIPA01/mstd.git
 cmake -S mstd -B mstd/build -DCMAKE_BUILD_TYPE=Release -DMSTD_BUILD_TESTS=OFF -DMSTD_INSTALL=ON
 cmake --build mstd/build && cmake --install mstd/build --prefix /opt/mstd
 ```
@@ -657,7 +657,7 @@ int main(int argc, char** argv) {
 	if (argc < 2) { return 1; }
 	auto loaded = tpbrt::load_scene_from_file(argv[1]);   // tpbrt::expected<tpbrt::scene>
 	if (!loaded) {
-		std::fprintf(stderr, "%s\n", tpbrt::get_result_message(loaded.get_error()).c_str());
+		std::fprintf(stderr, "%s\n", tpbrt::get_result_message(loaded.error()).c_str());
 		return 1;
 	}
 	const tpbrt::scene scene = std::move(*loaded);          // owns the C scene, frees it in the destructor
@@ -684,7 +684,7 @@ int main(int argc, char** argv) {
 | `tpbrt_allocator_t`, `tpbrt_texture_image_resolution_t` | `tpbrt::allocator` (from a C or any standard allocator; `options.allocator()` → `std::optional`), any callable returning `std::optional<mstd::uvec2>` |
 | `tpbrt_scene_find_extension`                      | `find_extension(type)`, `find_extension<type>()`, `find_extension<tpbrt::scene_images>()`, `images()`, `texture_images()` → `std::optional` |
 | `tpbrt_material_handle_t`, ...                    | `tpbrt::material_handle` = `tpbrt::handle<...>`: `idx()`, `is_valid()`                                                                      |
-| `tpbrt_result_t` + output parameter               | `tpbrt::expected<T>` (`if (r)`, `*r`, `r->`, `get_error()`, `value_or()`, `visit()`)                                                        |
+| `tpbrt_result_t` + output parameter               | `tpbrt::expected<T>` = `mstd::expected<T, tpbrt::result>` (`if (r)`, `*r`, `r->`, `error()`, `value_or()`, `transform()`, `and_then()`)      |
 | `tpbrt_vec3_t`, `tpbrt_mat4_t`, ...               | `tpbrt::vec3`, `tpbrt::mat4`: `to_vec()` → `mstd::vec`, `to_mat()` → `mstd::mat` (column-major, transposed) |
 | `tpbrt_string_t`                                  | `tpbrt::string` (`std::string_view`-like, comparable with strings)                                                                          |
 | `{ data, count }` arrays and lists                | `tpbrt::array<...>`: `size()`, `[]`, `at()`, iterators, `std::ranges`                                             |
@@ -706,9 +706,17 @@ Things worth knowing:
 - **Errors.** Errors of the C library are values (`tpbrt::expected<T>` holds a value or a `tpbrt::result` error code,
   e.g. `OutOfMemory` when an allocation of the C library failed). Exceptions of the C++ standard library, of a standard
   allocator and of callbacks stay exceptions: they do not go through the C code, the load function throws them again.
-  `operator[]` is checked only by an assert and `*expected` is unchecked like in the standard library, `at()` and
-  `get_value()` check (`get_value()` on an error throws `std::bad_variant_access`). The wrapper also works with
-  `-fno-exceptions`.
+  `tpbrt::expected<T>` is `mstd::expected<T, tpbrt::result>`, `std::expected` of C++23 in every standard: check it first,
+  `*r`, `r->` and `r.value()` of an error and `r.error()` of a value are failed asserts, nothing is thrown. `operator[]` is
+  checked by an assert too, `at()` returns an error. Lookups can be chained and new errors are made with
+  `tpbrt::unexpected`:
+
+  ```cpp
+  const auto type = scene.materials().at("gold").transform([](const tpbrt::material& m) { return m.type(); });
+  tpbrt::expected<int> f() { return tpbrt::unexpected(tpbrt::result::NotFound); }
+  ```
+
+  The wrapper also works with `-fno-exceptions`.
 - **Comparison and hashes.** Views compare by value (`==` and `<=>` compare the contents, not the addresses). Handles,
   `tpbrt::load_option_flags` and `tpbrt::string` have `std::hash` (e.g.
   `std::unordered_map<tpbrt::material_handle, my_material>`), the hash of strings is transparent; vectors and matrices
@@ -763,7 +771,8 @@ Things worth knowing:
 
 - **Asserts.** Mistakes of the program (an index out of range in `operator[]`, invalid load options) write a message
   to stderr with `tpbrt_assert` (an assert of [mstd](https://github.com/MAIPA01/mstd)) and stop debug builds; in a
-  constant expression they are compile errors. With `TINYPBRT_DISABLE_ASSERT_ON_RELEASE` they are removed from release builds (`NDEBUG`). The C
+  constant expression they are compile errors. With `TINYPBRT_DISABLE_ASSERT_ON_RELEASE` they are removed from release builds
+  (`NDEBUG`); the ones of `tpbrt::expected` are from mstd (`MSTD_DISABLE_ASSERT_ON_RELEASE`). The C
   library has no asserts: everything it checks comes from files or the caller and is returned as a `tpbrt_result_t`.
 
 ## Usage examples

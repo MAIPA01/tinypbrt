@@ -229,7 +229,7 @@ namespace tpbrt {
 			bezier_points_type::storage_type points {};
 				if (const auto res = static_cast<result>(tpbrt_shape_curve_get_bezier_segment(_native, segment, points.data()));
 				  res != result::Success) {
-					return res;
+					return unexpected(res);
 				}
 			return bezier_points_type(points);
 		}

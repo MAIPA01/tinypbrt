@@ -24,7 +24,7 @@
 | `tinypbrt/detail/cpp/allocator.hpp`    | `tpbrt::allocator` (wrapper of `tpbrt_allocator_t` and of standard allocators)                              |
 | `tinypbrt/detail/cpp/extension.hpp`    | `tpbrt::scene_extension`, `tpbrt::scene_extension_type`                                                     |
 | `tinypbrt/detail/cpp/image.hpp`        | `tpbrt::image`, `tpbrt::scene_images`, `tpbrt::scene_texture_images`                                        |
-| `tinypbrt/detail/cpp/result.hpp`       | `tpbrt::result`, `tpbrt::expected<T>`, `tpbrt::to_string(result)` (name), `tpbrt::get_result_message` (message) |
+| `tinypbrt/detail/cpp/result.hpp`       | `tpbrt::result`, `tpbrt::expected<T>`, `tpbrt::unexpected`, `tpbrt::to_string(result)` (name), `tpbrt::get_result_message` (message) |
 | `tinypbrt/detail/cpp/common.hpp`       | `tpbrt::string`, `tpbrt::array` (views or owning, see its docs), `tpbrt::handle<T>`, `std::hash` of handles and strings |
 | `tinypbrt/detail/cpp/math.hpp`         | `tpbrt::vec2/3/4`, `tpbrt::mat4` (`to_vec()`, `to_mat()`: types of mstd), arrays of numbers                 |
 | `tinypbrt/detail/cpp/exceptions.hpp`   | internal: exceptions of callbacks and allocators, thrown again after the C functions                        |

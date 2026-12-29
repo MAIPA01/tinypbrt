@@ -1,10 +1,10 @@
 include_guard(GLOBAL)
 
-# mstd (https://github.com/MAIPA01/mstd) for the C++ wrapper: mstd::flags, mstd::unique_types, mstd::uvec2, enum_range
-# and the asserts of the wrapper. mstd adds fmt itself. mstd and fmt downloaded with CPM are installed together with
+# mstd (https://github.com/MAIPA01/mstd) for the C++ wrapper: mstd::flags, mstd::expected, mstd::unique_types, mstd::uvec2,
+# enum_range and the asserts of the wrapper. mstd adds fmt itself. mstd and fmt downloaded with CPM are installed together with
 # tinypbrt, with TINYPBRT_MSTD_EXTERNAL an installed mstd is used and not installed with tinypbrt (the packages of
 # releases are built like that). An installed tinypbrt_cpp finds mstd with find_dependency(mstd) in both cases.
-set(TINYPBRT_MSTD_VERSION 3.1.0)
+set(TINYPBRT_MSTD_VERSION 3.2.0)
 
 # with TINYPBRT_INSTALL_TEST the dependencies of the library come from the installed package (find_dependency)
 if(TINYPBRT_BUILD_CPP_WRAPPER AND NOT TINYPBRT_INSTALL_TEST AND NOT TINYPBRT_MSTD_EXTERNAL AND NOT TARGET mstd::mstd)

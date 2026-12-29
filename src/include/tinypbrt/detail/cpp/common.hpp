@@ -390,8 +390,8 @@ namespace tpbrt {
 		template<class Element, class NativeElement, class Fn, class... Args>
 		[[nodiscard]] expected<Element> find_in(Fn fn, const Args&... args) noexcept {
 			const NativeElement* found = nullptr;
-				if (const auto res = static_cast<result>(fn(args..., &found)); res != result::Success) { return res; }
-				if (found == nullptr) { return result::NotFound; }
+				if (const auto res = static_cast<result>(fn(args..., &found)); res != result::Success) { return unexpected(res); }
+				if (found == nullptr) { return unexpected(result::NotFound); }
 			return Element(*found);
 		}
 
@@ -568,7 +568,7 @@ namespace tpbrt {
 
 			/// @brief Returns element on given index or result::IndexOutOfRange.
 			[[nodiscard]] constexpr expected<element_type> at(const size_t index) const noexcept {
-					if (index >= size()) { return result::IndexOutOfRange; }
+					if (index >= size()) { return unexpected(result::IndexOutOfRange); }
 				return element_type((*this)[index]);
 			}
 

@@ -174,7 +174,7 @@ namespace tpbrt {
 		 */
 		[[nodiscard]] constexpr expected<image> image_at(const array<std::span<const tpbrt_image_t>, image> images,
 		  const idx_t idx) noexcept {
-				if (idx == ImageInvalidIdx) { return result::InvalidHandle; }
+				if (idx == ImageInvalidIdx) { return unexpected(result::InvalidHandle); }
 			return images.at(idx);
 		}
 	} // namespace detail

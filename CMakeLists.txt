@@ -27,7 +27,7 @@ option(TINYPBRT_ENABLE_CLANG_FORMAT 		"Add clang-format targets (tinypbrt_format
 option(TINYPBRT_INSTALL 					"Enables installation of this project" 														${PROJECT_IS_TOP_LEVEL})
 option(TINYPBRT_INSTALL_TEST 				"Builds tests against installed tinypbrt (CMAKE_PREFIX_PATH must point to it)" 				OFF)
 
-option(TINYPBRT_MSTD_EXTERNAL 				"Use an installed mstd instead of downloading it (tested and compatible mstd version: 3.1.0)" OFF)
+option(TINYPBRT_MSTD_EXTERNAL 				"Use an installed mstd instead of downloading it (tested and compatible mstd version: 3.2.0)" OFF)
 option(TINYPBRT_STB_IMAGE_EXTERNAL 			"Use stb_image.h from the system or the parent project (tested and compatible version: 2.34)" OFF)
 option(TINYPBRT_TINYEXR_EXTERNAL 			"Use a tinyexr target from the parent project (tested and compatible tinyexr version: 3.4.0)" OFF)
 

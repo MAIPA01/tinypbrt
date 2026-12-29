@@ -209,7 +209,7 @@ TEST(cpp_variants, every_shape_type) {
 	EXPECT_EQ((*bezier)[3].x(), 3.0f);
 	EXPECT_EQ(bezier->back(), curve.p().back()); // one segment of 4 points: the control points themselves
 	EXPECT_TRUE(std::ranges::equal(*bezier, curve.p()));
-	EXPECT_EQ(curve.bezier_segment(1).get_error(), tpbrt::result::IndexOutOfRange);
+	EXPECT_EQ(curve.bezier_segment(1).error(), tpbrt::result::IndexOutOfRange);
 }
 
 TEST(cpp_variants, lights_and_scene_settings) {

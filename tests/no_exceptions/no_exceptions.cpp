@@ -18,7 +18,7 @@ int main() {
 	require(loaded->shapes().size() == 1u);
 	require(loaded->shapes()[0].as_sphere()->radius() == 2.0f);
 	require(loaded->materials().at("gold")->type() == tpbrt::material_type::Conductor);
-	require(tpbrt::load_scene_from_memory("WorldBegin\nShape \"unknown\"\n").get_error() == tpbrt::result::InvalidShapeType);
+	require(tpbrt::load_scene_from_memory("WorldBegin\nShape \"unknown\"\n").error() == tpbrt::result::InvalidShapeType);
 
 	// a scene in the blocks of a standard allocator
 	std::pmr::monotonic_buffer_resource resource;

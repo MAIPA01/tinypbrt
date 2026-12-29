@@ -14,13 +14,11 @@
 
 #include <tinypbrt/detail/result.h>
 
-#include <tinypbrt/detail/cpp/assert.hpp>
+#include <mstd/expected.hpp>
 
-#include <concepts>
 #include <string>
+#include <string_view>
 #include <type_traits>
-#include <utility>
-#include <variant>
 
 namespace tpbrt {
 	/**
@@ -181,101 +179,6 @@ namespace tpbrt {
 	};
 
 	/**
-	 * @brief Value of an operation or the error code (like C++23 std::expected<T, result>).
-	 * @details Never holds result::Success: it is either a value or a real error.
-	 * @tparam T Type of value returned on success.
-	 * @ingroup tinypbrt_cpp_error
-	 */
-	template<class T>
-	struct expected {
-		/// @brief Value type.
-		using value_type   = T;
-
-		/// @brief Error type.
-		using error_type   = result;
-
-		/// @brief Variant type of result.
-		using variant_type = std::variant<value_type, error_type>;
-
-	private:
-		/// @brief Holds either value or error.
-		variant_type _data;
-
-	public:
-		/// @brief Conversion constructor for error (asserted: result::Success is not an error).
-		constexpr expected(const error_type res) noexcept : _data(std::in_place_type<error_type>, res) { // NOLINT
-			tpbrt_assert(res != error_type::Success, "result::Success is not an error");
-		}
-
-		/// @brief Conversion constructor for value.
-		constexpr expected(const value_type& val) : _data(std::in_place_type<value_type>, val) {} // NOLINT
-
-		/// @brief Conversion constructor for r-value value.
-		constexpr expected(value_type&& val) noexcept(std::is_nothrow_move_constructible_v<value_type>) // NOLINT
-			: _data(std::in_place_type<value_type>, std::move(val)) {}
-
-		/// @brief Returns true if result has value.
-		[[nodiscard]] constexpr bool_t has_value() const noexcept { return std::holds_alternative<value_type>(_data); }
-
-		/// @brief Returns true if result has value.
-		[[nodiscard]] constexpr explicit operator bool() const noexcept { return has_value(); }
-
-		/// @brief Returns the error code (result::Success when it has a value).
-		[[nodiscard]] constexpr error_type get_error() const noexcept {
-				if (has_value()) { return error_type::Success; }
-			return *std::get_if<error_type>(&_data);
-		}
-
-		/// @brief Returns value (throws std::bad_variant_access when result holds an error).
-		[[nodiscard]] constexpr const value_type& get_value() const& { return std::get<value_type>(_data); }
-
-		/// @brief Returns value (throws std::bad_variant_access when result holds an error).
-		[[nodiscard]] constexpr value_type& get_value() & { return std::get<value_type>(_data); }
-
-		/// @brief Returns value (throws std::bad_variant_access when result holds an error).
-		[[nodiscard]] constexpr value_type&& get_value() && { return std::get<value_type>(std::move(_data)); }
-
-		/// @brief Returns value or given default value when result holds an error.
-		template<class U>
-		[[nodiscard]] constexpr value_type value_or(U&& default_value) const& {
-			return has_value() ? *std::get_if<value_type>(&_data) : static_cast<value_type>(std::forward<U>(default_value));
-		}
-
-		/// @brief Conversion to variant.
-		[[nodiscard]] constexpr const variant_type& to_variant() const noexcept { return _data; }
-
-		/// @brief Visits value or error.
-		template<class Visitor>
-		constexpr decltype(auto) visit(Visitor&& visitor) const {
-			return std::visit(std::forward<Visitor>(visitor), _data);
-		}
-
-		/// @brief Returns value (unchecked, like std::optional).
-		[[nodiscard]] constexpr const value_type& operator*() const& noexcept { return *std::get_if<value_type>(&_data); }
-
-		/// @brief Returns value (unchecked, like std::optional).
-		[[nodiscard]] constexpr value_type& operator*() & noexcept { return *std::get_if<value_type>(&_data); }
-
-		/// @brief Returns value (unchecked, like std::optional).
-		[[nodiscard]] constexpr value_type&& operator*() && noexcept { return std::move(*std::get_if<value_type>(&_data)); }
-
-		/// @brief Returns pointer to value (unchecked, like std::optional).
-		[[nodiscard]] constexpr const value_type* operator->() const noexcept { return std::get_if<value_type>(&_data); }
-
-		/// @brief Returns pointer to value (unchecked, like std::optional).
-		[[nodiscard]] constexpr value_type* operator->() noexcept { return std::get_if<value_type>(&_data); }
-
-		/// @brief Equality operator.
-		[[nodiscard]] constexpr bool operator==(const expected& rhs) const requires std::equality_comparable<value_type>
-		{
-			return _data == rhs._data;
-		}
-
-		/// @brief Equality operator (true when result holds given error).
-		[[nodiscard]] constexpr bool operator==(const error_type res) const noexcept { return get_error() == res; }
-	};
-
-	/**
 	 * @brief Writes the message of a result code to given buffer.
 	 * @param result_code Result code.
 	 * @param buffer Pointer to buffer in which the message will be stored.
@@ -383,5 +286,28 @@ namespace tpbrt {
 			}
 		return "UNKNOWN";
 	}
+
+	/**
+	 * @brief Makes result formattable with {fmt}: a failed assert of an expected without a value has the name of the error.
+	 * @param result_code Result code.
+	 * @return Name of the value (to_string()).
+	 * @ingroup tinypbrt_cpp_error
+	 */
+	[[nodiscard]] constexpr std::string_view format_as(const result result_code) noexcept { return to_string(result_code); }
+
+	/**
+	 * @brief Value of an operation or the error code: mstd::expected (the interface of std::expected of C++23, nothing is
+	 * thrown, access to a value or an error which is not there is a failed mstd_assert).
+	 * @tparam T Type of value returned on success (void when there is only success).
+	 * @ingroup tinypbrt_cpp_error
+	 */
+	template<class T>
+	using expected	 = mstd::expected<T, result>;
+
+	/**
+	 * @brief Error code for tpbrt::expected: `return tpbrt::unexpected(tpbrt::result::NotFound);`.
+	 * @ingroup tinypbrt_cpp_error
+	 */
+	using unexpected = mstd::unexpected<result>;
 } // namespace tpbrt
 #endif // _TINYPBRT_RESULT_HPP_

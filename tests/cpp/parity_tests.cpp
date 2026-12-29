@@ -29,7 +29,7 @@ TEST_P(cpp_parity, same_values_as_the_c_api) {
 	const c_scene c(path);
 	ASSERT_EQ(c.error, TPBRT_SUCCESS);
 	const auto loaded = tpbrt::load_scene_from_file(path);
-	ASSERT_TRUE(loaded) << tpbrt::get_result_message(loaded.get_error());
+	ASSERT_TRUE(loaded) << tpbrt::get_result_message(loaded.error());
 	const tpbrt::scene& s = *loaded;
 
 	ASSERT_EQ(s.shapes().size(), c.native.shapes.count);

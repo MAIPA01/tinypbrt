@@ -66,7 +66,7 @@ namespace {
 			else if constexpr (is_optional<T>::value) {
 					if (value.has_value()) { touch(*value); }
 			}
-			else if constexpr (requires { value.get_error(); }) {
+			else if constexpr (requires { value.error(); }) {
 					if (value) { touch(*value); }
 			}
 			else if constexpr (is_variant<T>::value) {
@@ -245,7 +245,7 @@ namespace {
 	/// @brief Loads a scene, reports the text that fails and reads all of it.
 	void touch_scene(const std::string& text) {
 		auto loaded = tpbrt::load_scene_from_memory(text);
-		ASSERT_TRUE(loaded) << tpbrt::get_result_message(loaded.get_error()) << "\n" << text;
+		ASSERT_TRUE(loaded) << tpbrt::get_result_message(loaded.error()) << "\n" << text;
 		touch(*loaded);
 	}
 

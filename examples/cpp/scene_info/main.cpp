@@ -45,7 +45,7 @@ int main(const int argc, const char* const* const argv) {
 		}
 	const auto scene = tpbrt::load_scene_from_file(argv[1]);
 		if (!scene) {
-			std::cerr << "cannot load " << argv[1] << ": " << tpbrt::get_result_message(scene.get_error()) << '\n';
+			std::cerr << "cannot load " << argv[1] << ": " << tpbrt::get_result_message(scene.error()) << '\n';
 			return 1;
 		}
 

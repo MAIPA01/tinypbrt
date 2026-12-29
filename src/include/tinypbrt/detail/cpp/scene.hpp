@@ -204,14 +204,14 @@ namespace tpbrt {
 		/// @brief Loads scene with given C loader (called with the C options and the output scene).
 		template<class Loader>
 		[[nodiscard]] static expected<scene> _load(const load_options& options, const Loader& loader) {
-			tpbrt_assert(options.validate() == result::Success, "invalid load options (see tpbrt::load_options::validate)");
+			tpbrt_assert(options.validate().has_value(), "invalid load options (see tpbrt::load_options::validate)");
 			auto owned = std::unique_ptr<tpbrt_scene_t, deleter>(new tpbrt_scene_t {}); // NOLINT
 			const detail::pending_exception pending;
 			const auto res = static_cast<result>(loader(&options.native, owned.get()));
 				// on error the C loader already freed everything it allocated, only the struct itself is left
 				if (res != result::Success) { delete owned.release(); } // NOLINT(cppcoreguidelines-owning-memory)
 			pending.rethrow();
-				if (res != result::Success) { return res; }
+				if (res != result::Success) { return unexpected(res); }
 			return scene(std::move(owned));
 		}
 
@@ -249,13 +249,13 @@ namespace tpbrt {
 
 		/**
 		 * @brief Loads scene from given file with load options checked at compile time.
-		 * @tparam Options Load options (load_options::validate() must give result::Success).
+		 * @tparam Options Load options (load_options::validate() must have a value).
 		 * @param filepath Path to scene file.
 		 * @return Result with error code or with scene.
 		 */
 		template<load_options Options>
 		[[nodiscard]] static expected<scene> load_from_file(const std::string& filepath) {
-			static_assert(Options.validate() == result::Success, "invalid load options (see tpbrt::load_options::validate)");
+			static_assert(Options.validate().has_value(), "invalid load options (see tpbrt::load_options::validate)");
 			return load_from_file(filepath, Options);
 		}
 
@@ -268,7 +268,7 @@ namespace tpbrt {
 		 */
 		[[nodiscard]] static expected<scene> load_from_memory(const char_t* const data,
 		  const std::string& working_directory = ".", const load_options& options = {}) {
-				if (data == nullptr) { return result::InvalidPointer; }
+				if (data == nullptr) { return unexpected(result::InvalidPointer); }
 			return _load(options, [&](const tpbrt_load_options_t* const native, tpbrt_scene_t* const out) {
 				return tpbrt_scene_load_from_memory_ex(data, working_directory.c_str(), native, out);
 			});
@@ -288,7 +288,7 @@ namespace tpbrt {
 
 		/**
 		 * @brief Loads scene from memory with load options checked at compile time.
-		 * @tparam Options Load options (load_options::validate() must give result::Success).
+		 * @tparam Options Load options (load_options::validate() must have a value).
 		 * @param data Scene text (std::string or a null-terminated string).
 		 * @param working_directory Directory used to resolve Include / Import and other relative paths.
 		 * @return Result with error code or with scene.
@@ -296,7 +296,7 @@ namespace tpbrt {
 		template<load_options Options, class Data>
 		requires std::is_convertible_v<const Data&, const std::string&> || std::is_convertible_v<const Data&, const char_t*>
 		[[nodiscard]] static expected<scene> load_from_memory(const Data& data, const std::string& working_directory = ".") {
-			static_assert(Options.validate() == result::Success, "invalid load options (see tpbrt::load_options::validate)");
+			static_assert(Options.validate().has_value(), "invalid load options (see tpbrt::load_options::validate)");
 			return load_from_memory(data, working_directory, Options);
 		}
 	};
@@ -314,7 +314,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief Loads scene from given file with load options checked at compile time (scene::load_from_file).
-	 * @tparam Options Load options (load_options::validate() must give result::Success).
+	 * @tparam Options Load options (load_options::validate() must have a value).
 	 * @param filepath Path to scene file.
 	 * @return Result with error code or with scene.
 	 * @ingroup tinypbrt_cpp_scene
@@ -341,7 +341,7 @@ namespace tpbrt {
 
 	/**
 	 * @brief Loads scene from memory with load options checked at compile time (scene::load_from_memory).
-	 * @tparam Options Load options (load_options::validate() must give result::Success).
+	 * @tparam Options Load options (load_options::validate() must have a value).
 	 * @param data Scene text (std::string or a null-terminated string).
 	 * @param working_directory Directory used to resolve Include / Import and other relative paths.
 	 * @return Result with error code or with scene.

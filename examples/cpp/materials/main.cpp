@@ -38,7 +38,7 @@ int main(const int argc, const char* const* const argv) {
 		}
 	const auto scene = tpbrt::load_scene_from_file(argv[1]);
 		if (!scene) {
-			std::fprintf(stderr, "cannot load %s: %s\n", argv[1], tpbrt::get_result_message(scene.get_error()).c_str());
+			std::fprintf(stderr, "cannot load %s: %s\n", argv[1], tpbrt::get_result_message(scene.error()).c_str());
 			return 1;
 		}
 
@@ -54,7 +54,7 @@ int main(const int argc, const char* const* const argv) {
 	const std::string name = argc > 2 ? argv[2] : "gold";
 	const auto material	   = scene->materials().at(name);
 		if (!material) {
-			std::printf("no material \"%s\": %s\n", name.c_str(), tpbrt::get_result_message(material.get_error()).c_str());
+			std::printf("no material \"%s\": %s\n", name.c_str(), tpbrt::get_result_message(material.error()).c_str());
 			return 0;
 		}
 	std::printf("\n\"%s\" is %s\n", name.c_str(), std::string(tpbrt::to_string(material->type())).c_str());

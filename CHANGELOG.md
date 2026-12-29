@@ -5,7 +5,7 @@ its description (`.github/workflows/release.yml`).
 
 ## 3.0.0
 
-The enums, the CMake options and the C++ wrapper follow the standard of the libraries of MAIPA01 (like mstd 3.1.0), so
+The enums, the CMake options and the C++ wrapper follow the standard of the libraries of MAIPA01 (like mstd 3.2.0), so
 the major version was increased.
 
 ### Breaking changes
@@ -25,6 +25,17 @@ the major version was increased.
   `camera_realistic_aperture_type`, `material_bump_map_type`, `material_conductor_value_type`,
   `material_subsurface_scattering_value`, `media_scattering_value` (e.g. `"TextureIdx"`, before it was `"textureidx"`). The
   other enums keep the names used in scene files (e.g. `"trianglemesh"`).
+- `tpbrt::expected<T>` is `mstd::expected<T, tpbrt::result>` (the interface of `std::expected`):
+
+  | Before                                        | Now                                                              |
+  |-----------------------------------------------|------------------------------------------------------------------|
+  | `r.get_error()`                               | `r.error()`, `r.error_or(tpbrt::result::Success)` without a check |
+  | `r.get_value()` (`std::bad_variant_access`)   | `r.value()` (a failed assert, nothing is thrown)                 |
+  | `return tpbrt::result::NotFound;`             | `return tpbrt::unexpected(tpbrt::result::NotFound);`             |
+  | `r == tpbrt::result::NotFound`                | `r == tpbrt::unexpected(tpbrt::result::NotFound)`                |
+  | `r.visit(...)`, `r.to_variant()`              | `if (r)`, `r.transform(...)`, `r.and_then(...)`, `r.or_else(...)` |
+
+- `tpbrt::load_options::validate()` returns `tpbrt::expected<void>` (was `tpbrt::result`): `options.validate().has_value()`.
 - An exception of a standard allocator is thrown again by the load functions, `tpbrt::allocator::allocate()` and
   `reallocate()` (they are not `noexcept` anymore), before it was `tpbrt::result::OutOfMemory`; now this code is only the
   error `TPBRT_ERROR_OUT_OF_MEMORY` of the C library.
@@ -79,7 +90,7 @@ the major version was increased.
   forbidden on purpose give their reason in C++26 (`_TPBRT_DELETE`).
 - `TPBRT_LAST_UPDATE_DAY`, `TPBRT_LAST_UPDATE_MONTH`, `TPBRT_LAST_UPDATE_YEAR` and `TPBRT_LAST_UPDATE_DATE`
   (`"day.month.year"`) in `tinypbrt/detail/version.h`; `tools/update_version.py --keep-date`.
-- `tpbrt::get_result_message(tpbrt::result)` (`std::string`).
+- `tpbrt::get_result_message(tpbrt::result)` (`std::string`), `tpbrt::unexpected` (an error for `tpbrt::expected`) and `{fmt}` formatting of `tpbrt::result`.
 - Result codes `TPBRT_ERROR_UNEXPECTED_END_OF_FILE` and `TPBRT_ERROR_INVALID_ATTRIBUTE_TARGET`
   (`tpbrt::result::UnexpectedEndOfFile` and `tpbrt::result::InvalidAttributeTarget`).
 - `TPBRT_RESULT_MIN_ENUM` and `TPBRT_RESULT_MAX_ENUM`: `tpbrt_result_t` is a signed 32-bit enumeration, so codes of a
@@ -111,14 +122,13 @@ the major version was increased.
 
 ### Changed
 
-- The C++ wrapper requires [mstd](https://github.com/MAIPA01/mstd) 3.1.0 (with {fmt} 12.1.0).
+- The C++ wrapper requires [mstd](https://github.com/MAIPA01/mstd) 3.2.0 (with {fmt} 12.1.0).
 - The C++ wrapper follows the configuration of clang-tidy of mstd (`modernize-*`, `bugprone-*`, `performance-*`), its
   headers have a license header and include `config.hpp` first; every public entity of the C and C++ headers is
   documented (Doxygen with `EXTRACT_ALL = NO` and no warnings, groups `tinypbrt`, `tinypbrt_c_<file>` and
   `tinypbrt_cpp_<file>`).
 - The README follows the order of the README of mstd, describes both libraries (C and C++) and has tables of the oldest
   compilers of the C library and of the C++ wrapper.
-- `tpbrt::expected` made from `result::Success` is a failed assert.
 - The documentation and the coverage report are published by `docs.yml` (was `pages.yml`).
 
 ### Fixed

@@ -28,10 +28,10 @@ export namespace tpbrt {
 	  tpbrt::char_t, tpbrt::color_space, tpbrt::coord_system_type, tpbrt::double_t, tpbrt::expected, tpbrt::film,
 	  tpbrt::film_gbuffer_params, tpbrt::film_sensor, tpbrt::film_spectral_params, tpbrt::film_type, tpbrt::filter,
 	  tpbrt::filter_gaussian_params, tpbrt::filter_mitchell_params, tpbrt::filter_sinc_params, tpbrt::filter_type,
-	  tpbrt::float_array, tpbrt::float_t, tpbrt::get_area_light, tpbrt::get_material, tpbrt::get_media, tpbrt::get_object,
-	  tpbrt::get_result_message, tpbrt::get_texture, tpbrt::get_transform, tpbrt::handle, tpbrt::idx_t, tpbrt::image,
-	  tpbrt::image_channels, tpbrt::image_format, tpbrt::image_handle, tpbrt::image_idx_t, tpbrt::int_array, tpbrt::int_t,
-	  tpbrt::integrator, tpbrt::integrator_ambient_occlusion_params, tpbrt::integrator_bdpt_params,
+	  tpbrt::float_array, tpbrt::float_t, tpbrt::format_as, tpbrt::get_area_light, tpbrt::get_material, tpbrt::get_media,
+	  tpbrt::get_object, tpbrt::get_result_message, tpbrt::get_texture, tpbrt::get_transform, tpbrt::handle, tpbrt::idx_t,
+	  tpbrt::image, tpbrt::image_channels, tpbrt::image_format, tpbrt::image_handle, tpbrt::image_idx_t, tpbrt::int_array,
+	  tpbrt::int_t, tpbrt::integrator, tpbrt::integrator_ambient_occlusion_params, tpbrt::integrator_bdpt_params,
 	  tpbrt::integrator_light_path_params, tpbrt::integrator_light_sampler, tpbrt::integrator_mlt_params,
 	  tpbrt::integrator_path_params, tpbrt::integrator_random_walk_params, tpbrt::integrator_simple_path_params,
 	  tpbrt::integrator_simple_vol_path_params, tpbrt::integrator_sppm_params, tpbrt::integrator_type,
@@ -72,12 +72,12 @@ export namespace tpbrt {
 	  tpbrt::texture_marble_params, tpbrt::texture_mix_params, tpbrt::texture_ptex_params, tpbrt::texture_scale_params,
 	  tpbrt::texture_type, tpbrt::texture_windy_params, tpbrt::texture_wrap, tpbrt::texture_wrinkled_params, tpbrt::textures_list,
 	  tpbrt::to_string, tpbrt::transform_animated, tpbrt::transform_handle, tpbrt::transform_idx_t, tpbrt::transforms_list,
-	  tpbrt::uchar_t, tpbrt::uint_array, tpbrt::uint_t, tpbrt::ulong_t, tpbrt::ulonglong_t, tpbrt::ushort_t, tpbrt::vec,
-	  tpbrt::vec2, tpbrt::vec2_array, tpbrt::vec3, tpbrt::vec3_array, tpbrt::vec4, tpbrt::vec_array, tpbrt::vec_base,
+	  tpbrt::uchar_t, tpbrt::uint_array, tpbrt::uint_t, tpbrt::ulong_t, tpbrt::ulonglong_t, tpbrt::unexpected, tpbrt::ushort_t,
+	  tpbrt::vec, tpbrt::vec2, tpbrt::vec2_array, tpbrt::vec3, tpbrt::vec3_array, tpbrt::vec4, tpbrt::vec_array, tpbrt::vec_base,
 	  tpbrt::wavelength, tpbrt::wavelength_array;
 } // namespace tpbrt
 
 // the types of mstd used in the API (sizes, flags)
 export namespace mstd {
-	using mstd::flags, mstd::mat, mstd::uvec2, mstd::vec;
+	using mstd::expected, mstd::flags, mstd::mat, mstd::unexpected, mstd::uvec2, mstd::vec;
 } // namespace mstd

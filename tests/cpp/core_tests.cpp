@@ -122,7 +122,7 @@ TEST(cpp_array, indexing_iteration_and_bounds) {
 	EXPECT_FLOAT_EQ(shapes.back().as_sphere()->radius(), 3.0f);
 	ASSERT_TRUE(shapes.at(2).has_value());
 	EXPECT_FLOAT_EQ(shapes.at(2)->as_sphere()->radius(), 3.0f);
-	EXPECT_EQ(shapes.at(3).get_error(), tpbrt::result::IndexOutOfRange);
+	EXPECT_EQ(shapes.at(3).error(), tpbrt::result::IndexOutOfRange);
 
 	std::vector<tpbrt::float_t> radii;
 		for (const tpbrt::shape shape : shapes) { radii.push_back(shape.as_sphere()->radius()); }
@@ -162,27 +162,28 @@ TEST(cpp_array, fixed_size_c_arrays) {
 }
 
 TEST(cpp_result, value_and_error) {
+	static_assert(std::is_same_v<tpbrt::expected<tpbrt::int_t>, mstd::expected<tpbrt::int_t, tpbrt::result>>);
+
 	constexpr tpbrt::expected<tpbrt::int_t> Ok = 5;
 	EXPECT_TRUE(Ok.has_value());
-	EXPECT_TRUE(static_cast<bool>(Ok));
 	EXPECT_EQ(*Ok, 5);
-	EXPECT_EQ(Ok.get_value(), 5);
-	EXPECT_EQ(Ok.get_error(), tpbrt::result::Success);
-	EXPECT_EQ(Ok.value_or(7), 5);
+	EXPECT_EQ(Ok.error_or(tpbrt::result::Success), tpbrt::result::Success);
 
-	constexpr tpbrt::expected<tpbrt::int_t> Failed = tpbrt::result::NotFound;
+	constexpr tpbrt::expected<tpbrt::int_t> Failed = tpbrt::unexpected(tpbrt::result::NotFound);
 	EXPECT_FALSE(Failed.has_value());
-	EXPECT_FALSE(static_cast<bool>(Failed));
-	EXPECT_EQ(Failed.get_error(), tpbrt::result::NotFound);
-	EXPECT_EQ(Failed, tpbrt::result::NotFound);
+	EXPECT_EQ(Failed.error(), tpbrt::result::NotFound);
+	EXPECT_EQ(Failed, tpbrt::unexpected(tpbrt::result::NotFound));
 	EXPECT_EQ(Failed.value_or(7), 7);
-	EXPECT_THROW((void)Failed.get_value(), std::bad_variant_access);
+}
 
-	const auto described = Failed.visit([]<typename T0>([[maybe_unused]] const T0& v) -> std::string {
-		if constexpr (std::is_same_v<std::decay_t<T0>, tpbrt::result>) { return "error"; }
-		else { return "value"; }
-	});
-	EXPECT_EQ(described, "error");
+TEST(cpp_result, lookups_in_a_chain) {
+	const auto loaded = tpbrt::load_scene_from_memory("WorldBegin\nMakeNamedMaterial \"gold\" \"string type\" \"conductor\"\n");
+	ASSERT_TRUE(loaded);
+	const auto type_of = [&](const std::string_view name) {
+		return loaded->materials().at(name).transform([](const tpbrt::material& material) { return material.type(); });
+	};
+	EXPECT_EQ(type_of("gold"), tpbrt::material_type::Conductor);
+	EXPECT_EQ(type_of("silver"), tpbrt::unexpected(tpbrt::result::NotFound));
 }
 
 TEST(cpp_error, messages) {
@@ -210,6 +211,6 @@ TEST(cpp_core, arrays_made_on_the_fly) {
 
 	constexpr tpbrt::array<std::array<tpbrt::float_t, Values.size()>> Owned(Values, 2);
 	static_assert(Owned.size() == 2 && Owned.back() == Values[1], "only the first count elements are used");
-	EXPECT_EQ(Owned.at(2).get_error(), tpbrt::result::IndexOutOfRange);
+	EXPECT_EQ(Owned.at(2).error(), tpbrt::result::IndexOutOfRange);
 	EXPECT_TRUE(std::ranges::equal(Owned, View.to_span().first(2)));
 }

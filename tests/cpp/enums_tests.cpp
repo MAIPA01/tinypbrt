@@ -210,6 +210,10 @@ namespace {
 			}
 	}
 
+	TEST(cpp_enums, format_of_a_result) {
+		EXPECT_EQ(fmt::format("{}", tpbrt::result::NotFound), tpbrt::to_string(tpbrt::result::NotFound));
+	}
+
 	TEST(cpp_enums, extension_types_of_a_newer_library) {
 		using enum tpbrt::scene_extension_type;
 		EXPECT_EQ(static_cast<std::int64_t>(MinEnum), std::numeric_limits<std::int32_t>::min());

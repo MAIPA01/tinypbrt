@@ -218,7 +218,7 @@ namespace tpbrt {
 
 		/// @brief Asserts valid options after a setter.
 		constexpr load_options& _checked() noexcept {
-			tpbrt_assert(validate() == result::Success, "invalid load options (see tpbrt::load_options::validate)");
+			tpbrt_assert(validate().has_value(), "invalid load options (see tpbrt::load_options::validate)");
 			return *this;
 		}
 
@@ -377,9 +377,9 @@ namespace tpbrt {
 		/**
 		 * @brief Checks the options like tpbrt_scene_load_from_file_ex does (except flags of features left out of the
 		 * build, see supported_load_option_flags(), and an allocator in a constant expression).
-		 * @return result::Success or result::InvalidLoadOptions.
+		 * @return Nothing (valid options) or result::InvalidLoadOptions.
 		 */
-		[[nodiscard]] constexpr result validate() const noexcept {
+		[[nodiscard]] constexpr expected<void> validate() const noexcept {
 			const auto at_least		 = [](const uint_t segments, const uint_t min) { return segments == 0u || segments >= min; };
 			const bool_t known_flags = (native.flags & ~static_cast<load_option_flags_t>(load_option_flag::All)) == 0u;
 			const bool_t segments =
@@ -389,10 +389,11 @@ namespace tpbrt {
 			  at_least(native.sphere_u_segments, MinAroundSegments) && at_least(native.sphere_v_segments, MinSphereVSegments);
 			const bool_t texture_images = native.texture_image_width <= TPBRT_TEXTURE_IMAGE_MAX_SIZE &&
 										  native.texture_image_height <= TPBRT_TEXTURE_IMAGE_MAX_SIZE;
-			return native.size == sizeof(tpbrt_load_options_t) && known_flags && _valid_allocator() && segments &&
-					   texture_images ?
-					 result::Success :
-					 result::InvalidLoadOptions;
+				if (native.size != sizeof(tpbrt_load_options_t) || !known_flags || !_valid_allocator() || !segments ||
+					!texture_images) {
+					return unexpected(result::InvalidLoadOptions);
+				}
+			return {};
 		}
 
 		/// @brief Conversion to the C options.

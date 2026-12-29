@@ -24,11 +24,11 @@ namespace {
 } // namespace
 
 static_assert(std::ranges::borrowed_range<tpbrt::shapes_list>);
-static_assert(Options.validate() == tpbrt::result::Success);
+static_assert(Options.validate().has_value());
 
 TEST(cpp_module, load_and_read) {
 	const auto loaded = tpbrt::load_scene_from_memory<Options>(Scene.data());
-	ASSERT_TRUE(loaded) << tpbrt::get_result_message(loaded.get_error());
+	ASSERT_TRUE(loaded) << tpbrt::get_result_message(loaded.error());
 
 	const auto shapes = loaded->shapes();
 	ASSERT_EQ(shapes.size(), 2u);
