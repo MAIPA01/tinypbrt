@@ -24,14 +24,14 @@ TEST(cpp_scene, load_from_c_string_and_static_functions) {
 	ASSERT_TRUE(a && b);
 	EXPECT_EQ(a->shapes()[0].type(), tpbrt::shape_type::Disk);
 	EXPECT_EQ(a->shapes(), b->shapes());
-	EXPECT_EQ(tpbrt::load_scene_from_memory(static_cast<const tpbrt::char_t*>(nullptr)).error(), tpbrt::result::InvalidPointer);
+	EXPECT_EQ(tpbrt::load_scene_from_memory(static_cast<const tpbrt::char_t*>(nullptr)), tpbrt::result::InvalidPointer);
 }
 
 TEST(cpp_scene, errors_are_returned_not_thrown) {
 	EXPECT_EQ(load_error("WorldBegin\nShape \"sphere\" \"string radius\" \"2\"\n"), tpbrt::result::ParamTypeMismatch);
 	EXPECT_EQ(load_error("WorldBegin\nShape \"cube\"\n"), tpbrt::result::InvalidShapeType);
 	EXPECT_EQ(load_error("WorldBegin\nWorldBegin\n"), tpbrt::result::WorldAlreadyStarted);
-	EXPECT_EQ(tpbrt::load_scene_from_file("this/file/does/not/exist.pbrt").error(), tpbrt::result::FileNotFound);
+	EXPECT_EQ(tpbrt::load_scene_from_file("this/file/does/not/exist.pbrt"), tpbrt::result::FileNotFound);
 }
 
 TEST(cpp_scene, load_from_file_with_include) {

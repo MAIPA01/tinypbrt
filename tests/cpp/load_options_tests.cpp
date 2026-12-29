@@ -158,13 +158,13 @@ TEST(cpp_load_options, flags) {
 TEST(cpp_load_options, validate_like_the_c_library) {
 	tpbrt::load_options options;
 	options.native.sphere_u_segments = 2u;
-	EXPECT_EQ(options.validate().error(), tpbrt::result::InvalidLoadOptions);
+	EXPECT_EQ(options.validate(), tpbrt::result::InvalidLoadOptions);
 	options.native.sphere_u_segments   = 0u;
 	options.native.texture_image_width = TPBRT_TEXTURE_IMAGE_MAX_SIZE + 1u;
-	EXPECT_EQ(options.validate().error(), tpbrt::result::InvalidLoadOptions);
+	EXPECT_EQ(options.validate(), tpbrt::result::InvalidLoadOptions);
 	options.native.texture_image_width = 0u;
 	options.native.flags			   = TPBRT_LOAD_OPTION_FLAG_ALL + 1u;
-	EXPECT_EQ(options.validate().error(), tpbrt::result::InvalidLoadOptions);
+	EXPECT_EQ(options.validate(), tpbrt::result::InvalidLoadOptions);
 
 	// the C library gives the same answer
 	tpbrt_scene_t c_scene {};

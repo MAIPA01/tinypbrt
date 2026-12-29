@@ -44,7 +44,7 @@ TEST(cpp_lookups, by_handle) {
 	const auto interior = s.medias().at(shape.interior_media_handle());
 	ASSERT_TRUE(interior);
 	EXPECT_EQ(interior->name(), "fog");
-	EXPECT_EQ(s.medias().at(shape.exterior_media_handle()).error(), tpbrt::result::InvalidHandle); // no exterior medium
+	EXPECT_EQ(s.medias().at(shape.exterior_media_handle()), tpbrt::result::InvalidHandle); // no exterior medium
 
 	const auto light = s.lights().area_lights().at(shape.area_light());
 	ASSERT_TRUE(light);
@@ -68,12 +68,12 @@ TEST(cpp_lookups, by_name) {
 	const tpbrt::scene s = load(NamedScene);
 	EXPECT_EQ(s.materials().at("gold")->type(), tpbrt::material_type::Conductor);
 	EXPECT_EQ(s.materials().at("wall")->type(), tpbrt::material_type::Diffuse);
-	EXPECT_EQ(s.materials().at(std::string_view("glass")).error(), tpbrt::result::NotFound);
+	EXPECT_EQ(s.materials().at(std::string_view("glass")), tpbrt::result::NotFound);
 	EXPECT_EQ(tpbrt::get_material(s.materials(), "gold")->name(), "gold");
 	EXPECT_EQ(s.textures().at("checks")->type(), tpbrt::texture_type::Spectrum);
 	EXPECT_EQ(s.medias().at("fog")->type(), tpbrt::media_type::Homogeneous);
 	EXPECT_EQ(s.objects().at("tree")->children().size(), 1u);
-	EXPECT_EQ(s.objects().at("forest").error(), tpbrt::result::NotFound);
+	EXPECT_EQ(s.objects().at("forest"), tpbrt::result::NotFound);
 
 	// a name taken from the scene (tpbrt::string converts to std::string_view)
 	const tpbrt::string name = s.materials()[0].name();
@@ -84,6 +84,6 @@ TEST(cpp_lookups, index_access_is_still_available) {
 	const tpbrt::scene s = load(NamedScene);
 	ASSERT_GE(s.materials().size(), 2u);
 	EXPECT_EQ(s.materials().at(0)->name(), s.materials()[0].name());
-	EXPECT_EQ(s.materials().at(1000).error(), tpbrt::result::IndexOutOfRange);
+	EXPECT_EQ(s.materials().at(1000), tpbrt::result::IndexOutOfRange);
 	EXPECT_EQ(s.transforms().at(0)->size(), 4u);
 }

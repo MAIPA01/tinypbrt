@@ -39,7 +39,7 @@ TEST(cpp_asserts, setter_with_an_invalid_value_keeps_it_and_reports_it) {
 	  "invalid load options",
 	  [](const tpbrt::load_options& options) {
 		  EXPECT_EQ(options.cylinder_u_segments(), TooFew);
-		  EXPECT_EQ(options.validate().error(), tpbrt::result::InvalidLoadOptions);
+		  EXPECT_EQ(options.validate(), tpbrt::result::InvalidLoadOptions);
 	  }
 	);
 }
@@ -48,7 +48,7 @@ TEST(cpp_asserts, loading_with_invalid_options_is_reported_and_fails) {
 	tpbrt::load_options options;
 	options.native.cylinder_u_segments = tpbrt::load_options::MinAroundSegments - 1u;
 	expect_failed_assert([&] { return tpbrt::load_scene_from_memory("WorldBegin\n", ".", options); }, "invalid load options",
-	  [](const tpbrt::expected<tpbrt::scene>& loaded) { EXPECT_EQ(loaded.error(), tpbrt::result::InvalidLoadOptions); });
+	  [](const tpbrt::expected<tpbrt::scene>& loaded) { EXPECT_EQ(loaded, tpbrt::result::InvalidLoadOptions); });
 }
 
 TEST(cpp_asserts, owning_array_with_more_elements_than_its_capacity_keeps_the_capacity) {

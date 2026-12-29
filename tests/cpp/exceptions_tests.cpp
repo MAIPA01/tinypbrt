@@ -133,7 +133,7 @@ TEST(cpp_exceptions, failed_allocation_of_c_is_out_of_memory) {
 	});
 	EXPECT_EQ(failing.allocate(1u), nullptr);
 	const auto loaded = tpbrt::load_scene_from_memory(SphereScene, ".", tpbrt::load_options().set_allocator(failing));
-	EXPECT_EQ(loaded.error(), tpbrt::result::OutOfMemory);
+	EXPECT_EQ(loaded, tpbrt::result::OutOfMemory);
 }
 
 TEST(cpp_exceptions, loading_in_a_callback_has_its_own_exception) {
