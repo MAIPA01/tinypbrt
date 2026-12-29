@@ -840,6 +840,17 @@ TEST(pbrt_v4, options_without_a_type) {
 	  << "only options have no type";
 }
 
+TEST(pbrt_v4, repeated_options_leak_nothing) {
+	expect_no_leaks_when_memory_runs_out(
+	  "Option \"msereferenceimage\" \"a.exr\"\nOption \"msereferenceimage\" \"b.exr\"\n"
+	  "Option \"msereferenceout\" \"a.txt\"\nOption \"msereferenceout\" \"b.txt\"\nWorldBegin\n",
+	  0u
+	);
+	const test_scene s("Option \"msereferenceout\" \"a.txt\"\nOption \"msereferenceout\" \"b.txt\"\nWorldBegin\n");
+	ASSERT_TRUE(s.ok()) << s.error();
+	EXPECT_EQ(to_std(s->options.mse_reference_out), "b.txt");
+}
+
 TEST(pbrt_v4, options_after_world_begin) {
 	const test_scene s("Option \"seed\" 1\nWorldBegin\nOption \"seed\" 2\nAttributeBegin\nOption \"integer seed\" 3\n"
 					   "AttributeEnd\n");
@@ -920,6 +931,73 @@ TEST(pbrt_v4, pixel_samples) {
 	EXPECT_EQ(samples("\"paddedsobol\" \"integer pixelsamples\" 100"), 100u);
 	EXPECT_EQ(samples("\"zsobol\" \"integer pixelsamples\" 100"), 64u) << "a power of 2, rounded down";
 	EXPECT_EQ(samples("\"zsobol\" \"integer pixelsamples\" 128"), 128u);
+}
+
+TEST(pbrt_v4, default_screen_window_follows_the_frame_aspect_ratio) {
+	const std::pair<const tpbrt_char_t*, std::vector<tpbrt_float_t>> windows[] = {
+		{ "2",	 { -2.0f, 2.0f, -1.0f, 1.0f } },
+		{ "0.5", { -1.0f, 1.0f, -2.0f, 2.0f } },
+		{ "1",	 { -1.0f, 1.0f, -1.0f, 1.0f } },
+	};
+		for (const auto& [ratio, window] : windows) {
+				for (const std::string camera : { "perspective", "orthographic" }) {
+					const test_scene s("Film \"rgb\" \"integer xresolution\" 300 \"integer yresolution\" 100\nCamera \"" +
+									   camera + R"(" "float frameaspectratio" )" + ratio + "\nWorldBegin\n");
+					ASSERT_TRUE(s.ok()) << s.error();
+					const tpbrt_float_t* const values = s->camera.type == TPBRT_CAMERA_TYPE_PERSPECTIVE ?
+														  s->camera.as.perspective.screen_window :
+														  s->camera.as.orthographic.screen_window;
+					EXPECT_EQ(std::vector<tpbrt_float_t>(values, values + 4), window) << camera << " " << ratio;
+				}
+		}
+}
+
+TEST(pbrt_v4, default_seed_is_the_seed_of_the_options) {
+	const test_scene s("Sampler \"halton\"\nOption \"seed\" 7\nIntegrator \"sppm\"\nWorldBegin\n");
+	ASSERT_TRUE(s.ok()) << s.error();
+	EXPECT_EQ(s->sampler.seed, 7);
+	EXPECT_EQ(s->integrator.as.sppm.seed, 7);
+
+	const test_scene own("Option \"seed\" 7\nSampler \"halton\" \"integer seed\" 0\nIntegrator \"sppm\" \"integer seed\" 3\n"
+						 "WorldBegin\n");
+	ASSERT_TRUE(own.ok()) << own.error();
+	EXPECT_EQ(own->sampler.seed, 0);
+	EXPECT_EQ(own->integrator.as.sppm.seed, 3);
+
+	const test_scene last("Option \"seed\" 7\nSampler \"halton\" \"integer seed\" 5\nSampler \"sobol\"\nWorldBegin\n");
+	ASSERT_TRUE(last.ok()) << last.error();
+	EXPECT_EQ(last->sampler.seed, 7) << "only the last sampler counts";
+
+	const test_scene default_sampler("Option \"seed\" 7\nWorldBegin\n");
+	ASSERT_TRUE(default_sampler.ok()) << default_sampler.error();
+	EXPECT_EQ(default_sampler->sampler.seed, 7);
+}
+
+TEST(pbrt_v4, default_scattering_of_subsurface) {
+	const test_scene s("WorldBegin\nMaterial \"subsurface\"\n"
+					   "Material \"subsurface\" \"rgb reflectance\" [.5 .5 .5]\n"
+					   "Material \"subsurface\" \"rgb reflectance\" [.5 .5 .5] \"float mfp\" 3\n"
+					   "Material \"subsurface\" \"rgb reflectance\" [.5 .5 .5] \"rgb sigma_a\" [1 1 1] \"rgb sigma_s\" [2 2 2]\n"
+					   "Material \"subsurface\" \"rgb reflectance\" [.5 .5 .5] \"string name\" \"Apple\"\n");
+	ASSERT_TRUE(s.ok()) << s.error();
+	const auto material = [&](const tpbrt_size_t i) -> const tpbrt_material_subsurface_params_t& {
+		return s->materials.materials[i].as.subsurface;
+	};
+	EXPECT_FLOAT_EQ(material(0).scattering.as.sigma.a.as.spectrum.as.rgb.r, 0.0011f);
+	EXPECT_FLOAT_EQ(material(0).scattering.as.sigma.s.as.spectrum.as.rgb.r, 2.55f);
+	EXPECT_TRUE(is_missing(material(0).mfp));
+
+	EXPECT_FLOAT_EQ(material(1).mfp.as.spectrum.as.constant, 1.0f);
+	EXPECT_TRUE(is_missing(material(1).scattering.as.sigma.a));
+	EXPECT_TRUE(is_missing(material(1).scattering.as.sigma.s));
+
+	EXPECT_FLOAT_EQ(material(2).mfp.as.spectrum.as.constant, 3.0f);
+	EXPECT_TRUE(is_missing(material(2).scattering.as.sigma.a));
+
+	EXPECT_TRUE(is_missing(material(3).mfp)) << "sigma_a and sigma_s win over reflectance";
+	EXPECT_FLOAT_EQ(material(3).scattering.as.sigma.s.as.spectrum.as.rgb.r, 2.0f);
+	EXPECT_TRUE(is_missing(material(4).mfp)) << "a name wins over reflectance";
+	EXPECT_EQ(material(4).scattering.type, TPBRT_MATERIAL_SUBSURFACE_SCATTERING_VALUE_BUILTIN);
 }
 
 TEST(pbrt_v4, default_color_of_hair) {
