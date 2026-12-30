@@ -1302,6 +1302,30 @@ tpbrt_bool_t tpbrt_shape_bake_transform(tpbrt_shape_t* const shape, const tpbrt_
 
 #pragma endregion
 
+#pragma region NORMALIZE_NORMALS
+
+void tpbrt_shape_normalize_normals(tpbrt_shape_t* const shape) {
+		if (shape == TPBRT_NULL) { return; }
+
+	tpbrt_normal_array_t* normals;
+		switch (shape->type) {
+		case TPBRT_SHAPE_TYPE_TRIANGLE_MESH: normals = &shape->as.triangle_mesh.n; break;
+		case TPBRT_SHAPE_TYPE_BILINEAR_MESH: normals = &shape->as.bilinear_mesh.n; break;
+		case TPBRT_SHAPE_TYPE_CURVE:		 normals = &shape->as.curve.n; break;
+		default:							 return;
+		}
+		for (tpbrt_size_t i = 0u; i < normals->count; ++i) {
+			const tpbrt_vec3_t n		= normals->data[i];
+			const tpbrt_double_t length = sqrt((tpbrt_double_t)n.x * n.x + (tpbrt_double_t)n.y * n.y + (tpbrt_double_t)n.z * n.z);
+				if (length > 0.0) {
+					normals->data[i] =
+					  TPBRT_VEC3((tpbrt_float_t)(n.x / length), (tpbrt_float_t)(n.y / length), (tpbrt_float_t)(n.z / length));
+				}
+		}
+}
+
+#pragma endregion
+
 #pragma region MIRROR
 
 /**

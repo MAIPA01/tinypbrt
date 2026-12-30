@@ -323,14 +323,15 @@ static tpbrt_result_t tpbrt_postprocess_bake(const tpbrt_transforms_list_builder
 #pragma endregion
 
 /**
- * @brief Applies baking and reverse orientation to every shape of the list.
+ * @brief Applies baking, reverse orientation and the normalization of normals to every shape of the list.
  * @ingroup load-options-private
  */
 static tpbrt_result_t tpbrt_postprocess_shapes(const tpbrt_load_settings_t* const settings,
   const tpbrt_transforms_list_builder_t* const builder, const tpbrt_transform_animated_t identity,
   const tpbrt_shapes_list_t* const shapes) {
-	const tpbrt_bool_t bake	   = tpbrt_load_settings_has(settings, TPBRT_LOAD_OPTION_FLAG_BAKE_TRANSFORMS);
-	const tpbrt_bool_t reverse = tpbrt_load_settings_has(settings, TPBRT_LOAD_OPTION_FLAG_APPLY_REVERSE_ORIENTATION);
+	const tpbrt_bool_t bake		 = tpbrt_load_settings_has(settings, TPBRT_LOAD_OPTION_FLAG_BAKE_TRANSFORMS);
+	const tpbrt_bool_t reverse	 = tpbrt_load_settings_has(settings, TPBRT_LOAD_OPTION_FLAG_APPLY_REVERSE_ORIENTATION);
+	const tpbrt_bool_t normalize = tpbrt_load_settings_has(settings, TPBRT_LOAD_OPTION_FLAG_NORMALIZE_NORMALS);
 
 		for (tpbrt_size_t i = 0u; i < shapes->count; ++i) {
 				if (bake == TPBRT_TRUE) {
@@ -341,6 +342,7 @@ static tpbrt_result_t tpbrt_postprocess_shapes(const tpbrt_load_settings_t* cons
 					const tpbrt_result_t res = tpbrt_shape_apply_reverse_orientation(&shapes->shapes[i]);
 						if (res != TPBRT_SUCCESS) { return res; }
 				}
+				if (normalize == TPBRT_TRUE) { tpbrt_shape_normalize_normals(&shapes->shapes[i]); }
 		}
 	return TPBRT_SUCCESS;
 }
@@ -362,7 +364,8 @@ tpbrt_result_t tpbrt_load_settings_apply_to_scene(const tpbrt_load_settings_t* c
 		}
 
 		if (tpbrt_load_settings_has(settings, TPBRT_LOAD_OPTION_FLAG_BAKE_TRANSFORMS) == TPBRT_FALSE &&
-			tpbrt_load_settings_has(settings, TPBRT_LOAD_OPTION_FLAG_APPLY_REVERSE_ORIENTATION) == TPBRT_FALSE) {
+			tpbrt_load_settings_has(settings, TPBRT_LOAD_OPTION_FLAG_APPLY_REVERSE_ORIENTATION) == TPBRT_FALSE &&
+			tpbrt_load_settings_has(settings, TPBRT_LOAD_OPTION_FLAG_NORMALIZE_NORMALS) == TPBRT_FALSE) {
 			return TPBRT_SUCCESS;
 		}
 

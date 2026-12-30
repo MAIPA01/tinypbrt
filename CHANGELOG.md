@@ -114,6 +114,10 @@ the major version was increased.
 
 ### Added
 
+- `TPBRT_LOAD_OPTION_FLAG_IGNORE_ANIMATIONS` (`tpbrt::load_option_flag::IgnoreAnimations`): the end transforms are ignored,
+  for renderers without motion blur.
+- `TPBRT_LOAD_OPTION_FLAG_NORMALIZE_NORMALS` (`tpbrt::load_option_flag::NormalizeNormals`): the normals of vertices have unit
+  length.
 - C++26: the wrapper builds and is tested in C++20, C++23 and C++26 (MSVC with `cmake/msvc_cxx26.cmake`); functions
   forbidden on purpose give their reason in C++26 (`_TPBRT_DELETE`).
 - `TPBRT_LAST_UPDATE_DAY`, `TPBRT_LAST_UPDATE_MONTH`, `TPBRT_LAST_UPDATE_YEAR` and `TPBRT_LAST_UPDATE_DATE`

@@ -46,7 +46,7 @@ extern "C" {
 		TPBRT_LOAD_OPTION_FLAG_CONVERT_SPHERE_TO_TRIANGLE_MESH		  = 1u << 4,
 		/// @brief Replace every loop subdivision surface with a triangle mesh subdivided "levels" times and moved to the
 		/// limit surface. The normals are the ones of pbrt-v4: opposite to the winding (reverse_orientation) and not
-		/// of unit length (0 where the surface has no normal).
+		/// of unit length (0 where the surface has no normal), see TPBRT_LOAD_OPTION_FLAG_NORMALIZE_NORMALS.
 		TPBRT_LOAD_OPTION_FLAG_APPLY_LOOP_SUBDIVISION				  = 1u << 5,
 		/// @brief Reverse the winding and the normals of triangle meshes (also those produced by the other flags) created
 		/// with ReverseOrientation, and clear their reverse_orientation. Meshes without "uv" get the default ones of
@@ -147,8 +147,19 @@ extern "C" {
 		/// "marble", 3D "checkerboard"), "directionmix", "ptex" and textures with a mapping other than "uv" get no image.
 		/// Works without TINYPBRT_ENABLE_LOAD_IMAGES.
 		TPBRT_LOAD_OPTION_FLAG_GENERATE_TEXTURE_IMAGES	  = 1u << 25,
+		/// @brief Drops the motion blur of ActiveTransform: the transforms of EndTime are ignored, so every end_transform is
+		/// the start_transform (camera, shapes, instances). TPBRT_LOAD_OPTION_FLAG_BAKE_TRANSFORMS then bakes all meshes.
+		/// start_time, end_time and the shutter of the camera are kept.
+		TPBRT_LOAD_OPTION_FLAG_IGNORE_ANIMATIONS		  = 1u << 26,
+		/// @brief Gives the normals of the vertices of triangle meshes, bilinear meshes and curves unit length, also the
+		/// ones from the file. Without it they have the lengths of pbrt-v4, which uses them as weights: it normalizes only
+		/// the normal interpolated over a face, so with this flag that normal can have another direction than in pbrt-v4
+		/// (after a non-uniform scale baked by TPBRT_LOAD_OPTION_FLAG_BAKE_TRANSFORMS, on surfaces of
+		/// TPBRT_LOAD_OPTION_FLAG_APPLY_LOOP_SUBDIVISION, for such normals in the file). An interpolated normal has to be
+		/// normalized anyway. A normal (0, 0, 0) stays: use the one of the face there. Applied at the end of loading.
+		TPBRT_LOAD_OPTION_FLAG_NORMALIZE_NORMALS		  = 1u << 27,
 		/// @brief All flags known by this version of the library.
-		TPBRT_LOAD_OPTION_FLAG_ALL						  = (1u << 26) - 1u,
+		TPBRT_LOAD_OPTION_FLAG_ALL						  = (1u << 28) - 1u,
 	} tpbrt_load_option_flag_t;
 
 	/**

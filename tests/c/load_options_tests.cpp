@@ -1069,6 +1069,74 @@ TEST(load_options, bake_skips_animated_transforms) {
 	EXPECT_FLOAT_EQ(s->shapes.shapes[0].as.triangle_mesh.p.data[1].x, 1.0f) << "vertices unchanged";
 }
 
+TEST(load_options, ignore_animations) {
+	const std::string animation = "ActiveTransform EndTime\nTranslate 0 0 5\nActiveTransform All\n";
+	const std::string scene		= "TransformTimes 0 2\n" + animation + "Camera \"perspective\"\nWorldBegin\nTranslate 1 0 0\n" +
+								  "ObjectBegin \"o\"\nShape \"sphere\"\nObjectEnd\n" + animation + "ObjectInstance \"o\"\n" +
+								  "Shape \"trianglemesh\" \"point3 P\" [ 0 0 0  1 0 0  0 1 0 ] \"integer indices\" [ 0 1 2 ]\n";
+	const auto expect_static	= [](const test_scene& s, const tpbrt_transform_animated_t& transform, const float x) {
+		EXPECT_EQ(transform.end_transform.transform_idx, transform.start_transform.transform_idx);
+		EXPECT_FLOAT_EQ(matrix_of(*s, transform.start_transform).m03, x);
+		EXPECT_FLOAT_EQ(matrix_of(*s, transform.start_transform).m23, 0.0f);
+	};
+
+	const tpbrt_load_options_t options = options_with(TPBRT_LOAD_OPTION_FLAG_IGNORE_ANIMATIONS);
+	const test_scene s(scene, &options);
+	ASSERT_TRUE(s.ok()) << s.error();
+	expect_static(s, s->camera.transform, 0.0f);
+	expect_static(s, s->instances.instances[0].transform, 1.0f);
+	expect_static(s, s->shapes.shapes[0].transform, 1.0f);
+	EXPECT_EQ(s->transforms.count, 2u) << "the matrices of the end are not stored";
+	EXPECT_EQ(s->end_time, 2.0f);
+
+	// without animations every mesh can be baked
+	const tpbrt_load_options_t bake_options =
+	  options_with(TPBRT_LOAD_OPTION_FLAG_IGNORE_ANIMATIONS | TPBRT_LOAD_OPTION_FLAG_BAKE_TRANSFORMS);
+	const test_scene baked(scene, &bake_options);
+	ASSERT_TRUE(baked.ok()) << baked.error();
+	expect_static(baked, baked->shapes.shapes[0].transform, 0.0f);
+	EXPECT_FLOAT_EQ(baked->shapes.shapes[0].as.triangle_mesh.p.data[1].x, 2.0f);
+}
+
+TEST(load_options, normalize_normals) {
+	const auto expect_normal = [](const tpbrt_vec3_t& n, const float x, const float y, const float z) {
+		EXPECT_NEAR(n.x, x, 1e-6f);
+		EXPECT_NEAR(n.y, y, 1e-6f);
+		EXPECT_NEAR(n.z, z, 1e-6f);
+	};
+	const std::string scene =
+	  "WorldBegin\nScale 1 1 4\n"
+	  "Shape \"trianglemesh\" \"point3 P\" [ 0 0 0  1 0 0  0 1 0 ] \"normal N\" [ 0 0 3  1 0 1  0 0 0 ]\n"
+	  "Shape \"bilinearmesh\" \"point3 P\" [ 0 0 0  1 0 0  0 1 0  1 1 0 ]"
+	  " \"normal N\" [ 0 0 2  0 0 2  0 0 2  0 0 2 ]\n"
+	  "Shape \"curve\" \"string type\" \"ribbon\" \"point3 P\" [ 0 0 0  1 0 0  2 0 0  3 0 0 ]"
+	  " \"normal N\" [ 0 0 5  0 0 -5 ]\n"
+	  "ObjectBegin \"o\"\nShape \"loopsubdiv\" \"point3 P\" [ 0 0 0  1 0 0  0 1 0 ] \"integer indices\" [ 0 1 2 ]\n"
+	  "ObjectEnd\nShape \"sphere\"\n";
+	const tpbrt_load_options_t options =
+	  options_with(TPBRT_LOAD_OPTION_FLAG_NORMALIZE_NORMALS | TPBRT_LOAD_OPTION_FLAG_APPLY_LOOP_SUBDIVISION);
+	const test_scene s(scene, &options);
+	ASSERT_TRUE(s.ok()) << s.error();
+	const tpbrt_shape_t* const shapes = s->shapes.shapes;
+	const tpbrt_normal_array_t& mesh  = shapes[0].as.triangle_mesh.n;
+	expect_normal(mesh.data[0], 0.0f, 0.0f, 1.0f);
+	expect_normal(mesh.data[1], std::sqrt(0.5f), 0.0f, std::sqrt(0.5f));
+	expect_normal(mesh.data[2], 0.0f, 0.0f, 0.0f);
+	expect_normal(shapes[1].as.bilinear_mesh.n.data[3], 0.0f, 0.0f, 1.0f);
+	expect_normal(shapes[2].as.curve.n.data[1], 0.0f, 0.0f, -1.0f);
+	const tpbrt_normal_array_t& subdivided = s->objects.objects[0].children.shapes[0].as.triangle_mesh.n;
+	ASSERT_GT(subdivided.count, 0u);
+		for (tpbrt_size_t i = 0; i < subdivided.count; ++i) { EXPECT_NEAR(length(to_vec(subdivided.data[i])), 1.0, 1e-6); }
+
+	// after baking: (1, 0, 1) becomes (1, 0, 1/4)
+	const tpbrt_load_options_t bake_options =
+	  options_with(TPBRT_LOAD_OPTION_FLAG_NORMALIZE_NORMALS | TPBRT_LOAD_OPTION_FLAG_BAKE_TRANSFORMS);
+	const test_scene baked(scene, &bake_options);
+	ASSERT_TRUE(baked.ok()) << baked.error();
+	const float baked_length = std::hypot(1.0f, 0.25f);
+	expect_normal(baked->shapes.shapes[0].as.triangle_mesh.n.data[1], 1.0f / baked_length, 0.0f, 0.25f / baked_length);
+}
+
 TEST(load_options, bake_converted_and_subdivided_meshes) {
 	const tpbrt_load_options_t options =
 	  options_with(TPBRT_LOAD_OPTION_FLAG_BAKE_TRANSFORMS | TPBRT_LOAD_OPTION_FLAG_CONVERT_SPHERE_TO_TRIANGLE_MESH);

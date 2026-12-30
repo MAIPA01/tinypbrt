@@ -85,6 +85,8 @@ extern "C" {
 		tpbrt_transform_idx_t* buckets;
 		/// @brief Transforms list buckets count.
 		tpbrt_size_t buckets_count;
+		/// @brief TPBRT_TRUE uses the start transform of animated transforms for the end too.
+		tpbrt_bool_t ignore_animations;
 	} tpbrt_transforms_list_builder_t;
 
 	/**

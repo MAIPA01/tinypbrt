@@ -144,6 +144,10 @@ tpbrt_result_t tpbrt_transforms_list_builder_append_animated(tpbrt_transforms_li
 
 	const tpbrt_result_t res = tpbrt_transforms_list_builder_append(builder, &transform->start, &out_transform->start_transform);
 		if (res != TPBRT_SUCCESS) { return res; }
+		if (builder->ignore_animations == TPBRT_TRUE) {
+			out_transform->end_transform = out_transform->start_transform;
+			return TPBRT_SUCCESS;
+		}
 
 	return tpbrt_transforms_list_builder_append(builder, &transform->end, &out_transform->end_transform);
 }

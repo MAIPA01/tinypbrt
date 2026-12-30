@@ -95,6 +95,10 @@ namespace tpbrt {
 		ApplyImageTextureParams			  = TPBRT_LOAD_OPTION_FLAG_APPLY_IMAGE_TEXTURE_PARAMS,
 		/// @copybrief TPBRT_LOAD_OPTION_FLAG_GENERATE_TEXTURE_IMAGES
 		GenerateTextureImages			  = TPBRT_LOAD_OPTION_FLAG_GENERATE_TEXTURE_IMAGES,
+		/// @copybrief TPBRT_LOAD_OPTION_FLAG_IGNORE_ANIMATIONS
+		IgnoreAnimations				  = TPBRT_LOAD_OPTION_FLAG_IGNORE_ANIMATIONS,
+		/// @copybrief TPBRT_LOAD_OPTION_FLAG_NORMALIZE_NORMALS
+		NormalizeNormals				  = TPBRT_LOAD_OPTION_FLAG_NORMALIZE_NORMALS,
 		/// @copybrief TPBRT_LOAD_OPTION_FLAG_ALL
 		All								  = TPBRT_LOAD_OPTION_FLAG_ALL,
 	};
@@ -135,6 +139,8 @@ namespace tpbrt {
 			case ConvertImagesToLinear:				return "ConvertImagesToLinear";
 			case ApplyImageTextureParams:			return "ApplyImageTextureParams";
 			case GenerateTextureImages:				return "GenerateTextureImages";
+			case IgnoreAnimations:					return "IgnoreAnimations";
+			case NormalizeNormals:					return "NormalizeNormals";
 			case All:								return "All";
 			}
 		return "UNKNOWN";

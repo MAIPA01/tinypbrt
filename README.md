@@ -399,8 +399,8 @@ Things worth knowing:
   loading (O (1), about 5 bytes per named object, nothing at all for scenes with at most 8 names in a list).
 - **Transforms.** Matrices are row-major `float m[16]` mapping object space to world space (for the camera: camera to
   world). Shapes, instances and the camera have a `start_transform` and an
-  `end_transform` for motion blur; both handles are equal when the transform is not animated. Lights, media and textures
-  have a single transform, as in pbrt-v4.
+  `end_transform` for motion blur; both handles are equal when the transform is not animated (always with
+  `TPBRT_LOAD_OPTION_FLAG_IGNORE_ANIMATIONS`). Lights, media and textures have a single transform, as in pbrt-v4.
 - **Texture parameters** (`tpbrt_texture_handle_t`) are either a reference to a texture
   (`value_type == TPBRT_TEXTURE_HANDLE_VALUE_TYPE_TEXTURE_IDX`) or an inline value (`..._SPECTRUM`); plain floats are
   stored as constant spectra (`as.spectrum.as.constant`).
@@ -437,6 +437,8 @@ tpbrt_result_t res = tpbrt_scene_load_from_file_ex("scene.pbrt", &options, &scen
 | `..._SKIP_MATERIALS/TEXTURES/LIGHTS/SHAPES/MEDIAS`  | the directives are only parsed; handles pointing to skipped elements are invalid, `SKIP_LIGHTS` includes area lights, `SKIP_SHAPES` includes objects and instances, `SKIP_MEDIAS` makes `MediumInterface` set no media                                    |
 | `..._FLATTEN_INSTANCES`                             | every `ObjectInstance` becomes copies of the object shapes (transform = instance * shape), objects and instances are removed                                                                                                                              |
 | `..._BAKE_TRANSFORMS`                               | static transforms of meshes are applied to vertices, normals (not normalized, like in pbrt-v4) and tangents (transform becomes identity); a handedness flip moves to `reverse_orientation` like in pbrt-v4                                                |
+| `..._IGNORE_ANIMATIONS`                             | for renderers without motion blur: the transforms of `ActiveTransform EndTime` are ignored, every `end_transform` is the `start_transform`                                                                                                                |
+| `..._NORMALIZE_NORMALS`                             | normals of the vertices of meshes and curves get unit length, the interpolated ones can differ from pbrt-v4, see [below](#normals)                                                                                                                        |
 | `..._RESOLVE_BUILTIN_SPECTRA`                       | named spectra (`"metal-Cu-eta"`, `"stdillum-D65"`, default light spectra, ...) become `(wavelength, value)` samples - the pbrt-v4 data, see [below](#spectral-data)                                                                                       |
 | `..._RESOLVE_BUILTIN_SCATTERING`                    | named measured media (`"preset"` of media, `"name"` of `subsurface`, e.g. `"Apple"`) become rgb `sigma_a`/`sigma_s` (pbrt-v4 values in mm^-1, sRGB converted to the active color space); `subsurface` gets `g` = 0 like in pbrt-v4                        |
 | `..._LOAD_WAVELENGTHS_FILES`                        | spectrum files are read into `(wavelength, value)` samples (`#` comments, paths resolved like `RESOLVE_FILE_PATHS`)                                                                                                                                       |
@@ -460,6 +462,24 @@ allocator) fail with `TPBRT_ERROR_INVALID_LOAD_OPTIONS`; a flag the library was 
 `TPBRT_ERROR_FEATURE_DISABLED` (`tpbrt_supported_load_option_flags()` returns the flags of the build). New fields are
 only appended to the structure and `size` tells the library which fields the caller knows, so a program built against an
 older header keeps working with a newer shared library.
+
+#### Normals
+
+The normals of vertices are **not** always of unit length: the ones from the file are kept as written, and the ones of
+`APPLY_LOOP_SUBDIVISION` and `BAKE_TRANSFORMS` have the lengths of pbrt-v4. pbrt-v4 interpolates them over the face and
+normalizes only the result, so a longer normal has more weight. To get the same shading do the same:
+
+```c
+n = normalize(b0 * n0 + b1 * n1 + b2 * n2);   // needed also for unit n0, n1, n2; use the normal of the face for (0, 0, 0)
+```
+
+A renderer which needs unit normals at the vertices (e.g. packed vertex formats, or shading at the vertices) can set
+`NORMALIZE_NORMALS`. Then all of them have the same weight, so between the vertices the normal can point in another
+direction than in pbrt-v4. For example `(1, 0, 0)` and `(0, 0, 1)` baked with `Scale 1 1 4` are `(1, 0, 0)` and
+`(0, 0, 0.25)`: half way between them pbrt-v4 has a normal 14 degrees from the x axis, with `NORMALIZE_NORMALS` it is 45
+degrees. A normal `(0, 0, 0)` stays. This has nothing to do with animations: `IGNORE_ANIMATIONS` does not change it.
+The normals are in the space of the shape, so its transform can change their lengths again; with `BAKE_TRANSFORMS` they
+are of unit length in the world (in the object for shapes of instances).
 
 #### Images
 
@@ -618,7 +638,7 @@ pbrt-v4 is left-handed: its camera looks along +z with x to the right. `CONVERT_
 Two things are up to the renderer, because no data can change them:
 
 - matrices with a mirror have no rotation to interpolate: take the mirror out of an animated `S * M` first, so
-  `S * interpolate(S * start, S * end)` (`S * S * M = M`),
+  `S * interpolate(S * start, S * end)` (`S * S * M = M`); with `IGNORE_ANIMATIONS` there is nothing to interpolate,
 - a vector from a cross product points the other way in the mirrored world: the second axis of the frame of a normal map
   (`cross(n, dpdu)` in pbrt-v4) has to be negated.
 

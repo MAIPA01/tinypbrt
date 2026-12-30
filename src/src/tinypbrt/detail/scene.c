@@ -2268,6 +2268,7 @@ static tpbrt_result_t tpbrt_scene_loader_init(tpbrt_scene_loader_t* const loader
 		if (res == TPBRT_SUCCESS) { res = tpbrt_states_stack_init(&loader->states); }
 		if (res == TPBRT_SUCCESS) { res = tpbrt_coord_system_map_init(&loader->coord_systems); }
 		if (res == TPBRT_SUCCESS) { res = tpbrt_transforms_list_builder_init(&loader->transforms, &loader->scene->transforms); }
+	loader->transforms.ignore_animations = tpbrt_load_settings_has(loader->settings, TPBRT_LOAD_OPTION_FLAG_IGNORE_ANIMATIONS);
 		if (res == TPBRT_SUCCESS) { res = tpbrt_parser_init(&loader->files[0].parser, main_file); }
 	return res;
 }

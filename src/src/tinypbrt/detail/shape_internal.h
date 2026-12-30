@@ -117,6 +117,13 @@ extern "C" {
 	 */
 	tpbrt_bool_t tpbrt_shape_bake_transform(tpbrt_shape_t* shape, const tpbrt_mat4_t* transform);
 	/**
+	 * @brief Gives the normals of the vertices of a mesh or a curve unit length (nothing for other shapes). Normals of length 0
+	 * stay.
+	 * @param shape Shape to change.
+	 * @ingroup shape-private
+	 */
+	void tpbrt_shape_normalize_normals(tpbrt_shape_t* shape);
+	/**
 	 * @brief Applies load settings to a just created shape (conversions to triangle meshes, reverse orientation).
 	 * @param shape Shape to convert in place. On error the shape is unchanged and still owns its data.
 	 * @param transform Transform of the shape.

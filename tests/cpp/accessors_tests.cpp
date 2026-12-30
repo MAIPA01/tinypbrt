@@ -336,6 +336,8 @@ TEST(cpp_accessors, every_medium) {
 
 TEST(cpp_accessors, every_load_option_flag) {
 	EXPECT_EQ(tpbrt::to_string(tpbrt::warning::UnknownImageColorSpace), "UnknownImageColorSpace");
+	EXPECT_EQ(tpbrt::to_string(tpbrt::load_option_flag::IgnoreAnimations), "IgnoreAnimations");
+	EXPECT_EQ(tpbrt::to_string(tpbrt::load_option_flag::NormalizeNormals), "NormalizeNormals");
 	EXPECT_EQ(tpbrt::to_string(tpbrt::load_option_flag::None), "None");
 	EXPECT_EQ(tpbrt::to_string(tpbrt::load_option_flag::All), "All");
 		for (tpbrt::uint_t bit = 0; bit < sizeof(tpbrt::load_option_flags_t) * CHAR_BIT; ++bit) {

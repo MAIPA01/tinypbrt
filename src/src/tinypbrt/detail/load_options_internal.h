@@ -82,7 +82,8 @@ extern "C" {
 	/**
 	 * @brief Applies the options that work on the whole loaded scene, in this order: TPBRT_LOAD_OPTION_FLAG_CONVERT_TO_RHS,
 	 * TPBRT_LOAD_OPTION_FLAG_FLATTEN_INSTANCES, TPBRT_LOAD_OPTION_FLAG_BAKE_TRANSFORMS,
-	 * TPBRT_LOAD_OPTION_FLAG_APPLY_REVERSE_ORIENTATION (baking can change reverse_orientation, so it is applied last).
+	 * TPBRT_LOAD_OPTION_FLAG_APPLY_REVERSE_ORIENTATION (baking can change reverse_orientation),
+	 * TPBRT_LOAD_OPTION_FLAG_NORMALIZE_NORMALS (baking changes the lengths of normals).
 	 * @param settings Load settings.
 	 * @param transforms_list_builder Builder of the scene transforms (new matrices are deduplicated like the others).
 	 * @param scene Loaded scene.
