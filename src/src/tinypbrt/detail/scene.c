@@ -994,24 +994,27 @@ static tpbrt_result_t tpbrt_scene_directive_attribute(tpbrt_state_t* const curre
 	static const tpbrt_string_t TEXTURE_STR	 = TPBRT_STRING_INIT("texture");
 	static const tpbrt_string_t MEDIUM_STR	 = TPBRT_STRING_INIT("medium");
 
+	const tpbrt_params_list_t* const params	 = &element->as.attribute.params;
+	tpbrt_params_list_set_color_space(params, current_state->current_color_space);
+
 		if (tpbrt_string_equals(element->as.attribute.target, SHAPE_STR)) {
-			return tpbrt_params_list_extend(&current_state->shape_params, &element->as.attribute.params);
+			return tpbrt_params_list_extend(&current_state->shape_params, params);
 		}
 
 		if (tpbrt_string_equals(element->as.attribute.target, LIGHT_STR)) {
-			return tpbrt_params_list_extend(&current_state->light_params, &element->as.attribute.params);
+			return tpbrt_params_list_extend(&current_state->light_params, params);
 		}
 
 		if (tpbrt_string_equals(element->as.attribute.target, MATERIAL_STR)) {
-			return tpbrt_params_list_extend(&current_state->material_params, &element->as.attribute.params);
+			return tpbrt_params_list_extend(&current_state->material_params, params);
 		}
 
 		if (tpbrt_string_equals(element->as.attribute.target, TEXTURE_STR)) {
-			return tpbrt_params_list_extend(&current_state->texture_params, &element->as.attribute.params);
+			return tpbrt_params_list_extend(&current_state->texture_params, params);
 		}
 
 		if (tpbrt_string_equals(element->as.attribute.target, MEDIUM_STR)) {
-			return tpbrt_params_list_extend(&current_state->medium_params, &element->as.attribute.params);
+			return tpbrt_params_list_extend(&current_state->medium_params, params);
 		}
 
 	return TPBRT_ERROR_INVALID_ATTRIBUTE_TARGET;
@@ -1101,7 +1104,8 @@ static tpbrt_result_t tpbrt_scene_directive_shape(tpbrt_scene_loader_t* const lo
 
 	const tpbrt_state_t* const current_state = &loader->state;
 	tpbrt_params_list_t* const params		 = &element->as.generic_with_params.params;
-	tpbrt_result_t res						 = tpbrt_params_list_extend_missing(params, &current_state->shape_params);
+	tpbrt_result_t res =
+	  tpbrt_params_list_extend_missing(params, &current_state->shape_params, current_state->current_color_space);
 		if (res != TPBRT_SUCCESS) { return res; }
 
 	tpbrt_transform_animated_t transform;
@@ -1243,7 +1247,8 @@ static tpbrt_result_t tpbrt_scene_directive_light_source(const tpbrt_state_t* co
 
 		if (is_world_block == TPBRT_FALSE) { return TPBRT_ERROR_UNEXPECTED_TOKEN; }
 
-	tpbrt_result_t res = tpbrt_params_list_extend_missing(&element->as.generic_with_params.params, &current_state->light_params);
+	tpbrt_result_t res = tpbrt_params_list_extend_missing(&element->as.generic_with_params.params, &current_state->light_params,
+	  current_state->current_color_space);
 		if (res != TPBRT_SUCCESS) { return res; }
 
 	tpbrt_transform_handle_t transform;
@@ -1294,7 +1299,8 @@ static tpbrt_result_t tpbrt_scene_directive_area_light_source(tpbrt_state_t* con
 
 		if (is_world_block == TPBRT_FALSE) { return TPBRT_ERROR_UNEXPECTED_TOKEN; }
 
-	tpbrt_result_t res = tpbrt_params_list_extend_missing(&element->as.generic_with_params.params, &current_state->light_params);
+	tpbrt_result_t res = tpbrt_params_list_extend_missing(&element->as.generic_with_params.params, &current_state->light_params,
+	  current_state->current_color_space);
 		if (res != TPBRT_SUCCESS) { return res; }
 
 	tpbrt_area_light_t area_light;
@@ -1329,7 +1335,8 @@ static tpbrt_result_t tpbrt_scene_directive_area_light_source(tpbrt_state_t* con
 static tpbrt_result_t tpbrt_scene_add_material(tpbrt_scene_loader_t* const loader, const tpbrt_string_t name,
   const tpbrt_string_t type, tpbrt_params_list_t* const params, tpbrt_material_handle_t* const out_handle) {
 	tpbrt_materials_list_t* const materials = &loader->scene->materials;
-	tpbrt_result_t res						= tpbrt_params_list_extend_missing(params, &loader->state.material_params);
+	tpbrt_result_t res =
+	  tpbrt_params_list_extend_missing(params, &loader->state.material_params, loader->state.current_color_space);
 		if (res != TPBRT_SUCCESS) { return res; }
 
 	tpbrt_scene_pending_material_t* const pending =
@@ -1502,7 +1509,8 @@ static tpbrt_result_t tpbrt_scene_directive_texture(const tpbrt_state_t* const c
 
 		if (is_world_block == TPBRT_FALSE) { return TPBRT_ERROR_UNEXPECTED_TOKEN; }
 
-	tpbrt_result_t res = tpbrt_params_list_extend_missing(&element->as.texture.params, &current_state->texture_params);
+	tpbrt_result_t res = tpbrt_params_list_extend_missing(&element->as.texture.params, &current_state->texture_params,
+	  current_state->current_color_space);
 		if (res != TPBRT_SUCCESS) { return res; }
 
 	tpbrt_transform_handle_t transform;
@@ -1552,7 +1560,8 @@ static tpbrt_result_t tpbrt_scene_directive_make_named_medium(const tpbrt_state_
 			return TPBRT_ERROR_INVALID_POINTER;
 		}
 
-	tpbrt_result_t res = tpbrt_params_list_extend_missing(&element->as.named_medium.params, &current_state->medium_params);
+	tpbrt_result_t res = tpbrt_params_list_extend_missing(&element->as.named_medium.params, &current_state->medium_params,
+	  current_state->current_color_space);
 		if (res != TPBRT_SUCCESS) { return res; }
 
 	tpbrt_transform_handle_t transform;

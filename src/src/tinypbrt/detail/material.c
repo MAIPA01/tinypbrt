@@ -652,7 +652,7 @@ static tpbrt_result_t tpbrt_material_read_subsurface_scattering(tpbrt_material_s
 	tpbrt_texture_handle_t sigma_a_default = TPBRT_TEXTURE_HANDLE_SPECTRUM_RGB_INIT(0.0011f, 0.0024f, 0.014f);
 	tpbrt_texture_handle_t sigma_s_default = TPBRT_TEXTURE_HANDLE_SPECTRUM_RGB_INIT(2.55f, 3.21f, 3.77f);
 	tpbrt_color_conversion_t from_srgb;
-	tpbrt_color_conversion_init(TPBRT_COLOR_SPACE_SRGB, color_space, &from_srgb);
+	tpbrt_color_conversion_init(TPBRT_COLOR_SPACE_SRGB, color_space, TPBRT_TRUE, &from_srgb);
 	sigma_a_default.as.spectrum.as.rgb	= tpbrt_color_conversion_apply(&from_srgb, sigma_a_default.as.spectrum.as.rgb);
 	sigma_s_default.as.spectrum.as.rgb	= tpbrt_color_conversion_apply(&from_srgb, sigma_s_default.as.spectrum.as.rgb);
 

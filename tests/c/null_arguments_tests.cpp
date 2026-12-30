@@ -460,7 +460,8 @@ TEST(null_arguments, param) {
 	}
 	{
 		const tpbrt_params_list_t src_params_list_value {};
-		EXPECT_EQ(tpbrt_params_list_extend_missing(nullptr, &src_params_list_value), TPBRT_ERROR_INVALID_POINTER);
+		EXPECT_EQ(tpbrt_params_list_extend_missing(nullptr, &src_params_list_value, TPBRT_COLOR_SPACE_SRGB),
+		  TPBRT_ERROR_INVALID_POINTER);
 	}
 	{
 		const tpbrt_params_list_t params_list_value {};

@@ -281,6 +281,12 @@ static tpbrt_result_t tpbrt_shape_convert_quadric(tpbrt_shape_t* const shape, co
  * @ingroup shape-private
  */
 #define TPBRT_BILINEAR_PATCH_TRIANGLES 2u
+/**
+ * @brief Texture coordinates of the corners of a bilinear patch without "uv" in pbrt-v4.
+ * @ingroup shape-private
+ */
+static const tpbrt_vec2_t TPBRT_BILINEAR_CORNERS_UV[TPBRT_BILINEAR_PATCH_CORNERS] = { TPBRT_VEC2_INIT(0.0f, 0.0f),
+	TPBRT_VEC2_INIT(1.0f, 0.0f), TPBRT_VEC2_INIT(0.0f, 1.0f), TPBRT_VEC2_INIT(1.0f, 1.0f) };
 
 /**
  * @brief Copies or unshares the vertices of a bilinear mesh. Shared vertices (the mesh has "uv") are copied as they are,
@@ -289,9 +295,7 @@ static tpbrt_result_t tpbrt_shape_convert_quadric(tpbrt_shape_t* const shape, co
  */
 static void tpbrt_bilinear_write_vertices(const tpbrt_shape_bilinear_mesh_params_t* const src,
   const tpbrt_shape_triangle_mesh_params_t* const mesh, const tpbrt_bool_t shared) {
-	static const tpbrt_vec2_t CORNER_U_VS[TPBRT_BILINEAR_PATCH_CORNERS] = { TPBRT_VEC2_INIT(0.0f, 0.0f),
-		TPBRT_VEC2_INIT(1.0f, 0.0f), TPBRT_VEC2_INIT(0.0f, 1.0f), TPBRT_VEC2_INIT(1.0f, 1.0f) };
-	const tpbrt_bool_t with_normals										= mesh->n.count > 0u ? TPBRT_TRUE : TPBRT_FALSE;
+	const tpbrt_bool_t with_normals = mesh->n.count > 0u ? TPBRT_TRUE : TPBRT_FALSE;
 
 		if (shared == TPBRT_TRUE) {
 			tpbrt_memory_copy(mesh->p.data, src->p.data, mesh->p.count * sizeof(tpbrt_vec3_t));
@@ -305,7 +309,7 @@ static void tpbrt_bilinear_write_vertices(const tpbrt_shape_bilinear_mesh_params
 		for (tpbrt_size_t i = 0u; i < mesh->p.count; ++i) {
 			const tpbrt_uint_t v = src->indices.data[i];
 			mesh->p.data[i]		 = src->p.data[v];
-			mesh->uv.data[i]	 = CORNER_U_VS[i % TPBRT_BILINEAR_PATCH_CORNERS];
+			mesh->uv.data[i]	 = TPBRT_BILINEAR_CORNERS_UV[i % TPBRT_BILINEAR_PATCH_CORNERS];
 				if (with_normals == TPBRT_TRUE) { mesh->n.data[i] = src->n.data[v]; }
 		}
 }
@@ -894,28 +898,134 @@ void tpbrt_shape_toggle_reverse_orientation(tpbrt_shape_t* const shape) {
 }
 
 /**
- * @brief Reverses the winding and the normals of a triangle mesh created with ReverseOrientation and clears the flag. The
- * result is the same as pbrt-v4 gives for the original mesh: it negates the normals of such a mesh and flips the geometric
- * normal when there are no normals.
+ * @brief Vertex data of a mesh.
  * @ingroup shape-private
  */
-void tpbrt_shape_apply_reverse_orientation(tpbrt_shape_t* const shape) {
-		if (shape == TPBRT_NULL || shape->type != TPBRT_SHAPE_TYPE_TRIANGLE_MESH || shape->reverse_orientation == TPBRT_FALSE) {
-			return;
+typedef struct tpbrt_mesh_vertices_t {
+	/// @brief Indices of the faces.
+	tpbrt_uint_array_t* indices;
+	/// @brief Positions, normals and tangents (TPBRT_NULL when the mesh has no such data).
+	tpbrt_vec3_array_t* vectors[3];
+	/// @brief Texture coordinates.
+	tpbrt_vec2_array_t* uv;
+} tpbrt_mesh_vertices_t;
+
+/**
+ * @brief Replaces the values of vertices with the values of the source vertices.
+ * @param values Values to replace.
+ * @param sources Index of the source of every new vertex.
+ * @param count Number of new vertices.
+ * @return Result code (possible errors TPBRT_ERROR_OUT_OF_MEMORY).
+ * @ingroup shape-private
+ */
+static tpbrt_result_t tpbrt_mesh_pick_vec3s(tpbrt_vec3_array_t* const values, const tpbrt_uint_t* const sources,
+  const tpbrt_size_t count) {
+	tpbrt_vec3_t* const data = tpbrt_malloc(count * sizeof(tpbrt_vec3_t));
+		if (data == TPBRT_NULL) { return TPBRT_ERROR_OUT_OF_MEMORY; }
+		for (tpbrt_size_t i = 0u; i < count; ++i) { data[i] = values->data[sources[i]]; }
+	tpbrt_vec3_array_free(values);
+	values->data  = data;
+	values->count = count;
+	return TPBRT_SUCCESS;
+}
+
+/**
+ * @brief Gives a mesh without "uv" the texture coordinates which pbrt-v4 uses for the corners of its faces. A vertex which is
+ * a different corner in different faces is repeated.
+ * @param mesh Mesh with valid indices.
+ * @param corners Texture coordinates of the corners of a face.
+ * @param face_size Number of the corners.
+ * @return Result code (possible errors TPBRT_ERROR_OUT_OF_MEMORY).
+ * @ingroup shape-private
+ */
+static tpbrt_result_t tpbrt_mesh_write_default_uv(const tpbrt_mesh_vertices_t* const mesh, const tpbrt_vec2_t* const corners,
+  const tpbrt_size_t face_size) {
+	const tpbrt_size_t indices_count = mesh->indices->count;
+	const tpbrt_size_t slots		 = mesh->vectors[0]->count * face_size;
+	const tpbrt_size_t max_vertices	 = slots < indices_count ? slots : indices_count;
+
+	// new vertex + 1 of every pair (vertex, corner), 0 when it is not used yet
+	tpbrt_uint_t* const new_vertices = tpbrt_calloc(slots, sizeof(tpbrt_uint_t));
+	tpbrt_uint_t* const sources		 = tpbrt_malloc(max_vertices * sizeof(tpbrt_uint_t));
+	tpbrt_vec2_t* const uv			 = tpbrt_malloc(max_vertices * sizeof(tpbrt_vec2_t));
+	tpbrt_result_t res =
+	  new_vertices == TPBRT_NULL || sources == TPBRT_NULL || uv == TPBRT_NULL || max_vertices >= (tpbrt_size_t)TPBRT_UINT_MAX ?
+		TPBRT_ERROR_OUT_OF_MEMORY :
+		TPBRT_SUCCESS;
+
+	tpbrt_size_t count = 0u;
+		for (tpbrt_size_t i = 0u; i < indices_count && res == TPBRT_SUCCESS; ++i) {
+			const tpbrt_uint_t vertex	   = mesh->indices->data[i];
+			const tpbrt_size_t corner	   = i % face_size;
+			tpbrt_uint_t* const new_vertex = &new_vertices[(tpbrt_size_t)vertex * face_size + corner];
+				if (*new_vertex == 0u) {
+					sources[count] = vertex;
+					uv[count]	   = corners[corner];
+					*new_vertex	   = (tpbrt_uint_t)(++count);
+				}
+			mesh->indices->data[i] = *new_vertex - 1u;
+		}
+		for (tpbrt_size_t v = 0u; v < sizeof(mesh->vectors) / sizeof(mesh->vectors[0]) && res == TPBRT_SUCCESS; ++v) {
+				if (mesh->vectors[v] != TPBRT_NULL && mesh->vectors[v]->count > 0u) {
+					res = tpbrt_mesh_pick_vec3s(mesh->vectors[v], sources, count);
+				}
 		}
 
-	const tpbrt_shape_triangle_mesh_params_t* const mesh = &shape->as.triangle_mesh;
+	tpbrt_free(new_vertices);
+	tpbrt_free(sources);
+		if (res != TPBRT_SUCCESS) {
+			tpbrt_free(uv);
+			return res;
+		}
+	mesh->uv->data	= uv;
+	mesh->uv->count = count;
+	return TPBRT_SUCCESS;
+}
 
+/**
+ * @brief Reverses the winding of every triangle, the texture coordinates of the corners stay.
+ * @ingroup shape-private
+ */
+static tpbrt_result_t tpbrt_triangle_mesh_reverse_winding(tpbrt_shape_triangle_mesh_params_t* const mesh) {
+	static const tpbrt_vec2_t CORNERS_UV[] = { TPBRT_VEC2_INIT(0.0f, 0.0f), TPBRT_VEC2_INIT(1.0f, 0.0f),
+		TPBRT_VEC2_INIT(1.0f, 1.0f) };
+		if (mesh->uv.count == 0u) {
+			const tpbrt_mesh_vertices_t vertices = {
+				.indices = &mesh->indices,
+				.vectors = { &mesh->p, &mesh->n, &mesh->s },
+				.uv		 = &mesh->uv
+			};
+			const tpbrt_result_t res =
+			  tpbrt_mesh_write_default_uv(&vertices, CORNERS_UV, sizeof(CORNERS_UV) / sizeof(CORNERS_UV[0]));
+				if (res != TPBRT_SUCCESS) { return res; }
+		}
 		for (tpbrt_size_t i = 0u; i + 2u < mesh->indices.count; i += 3u) {
 			const tpbrt_uint_t tmp	   = mesh->indices.data[i + 1u];
 			mesh->indices.data[i + 1u] = mesh->indices.data[i + 2u];
 			mesh->indices.data[i + 2u] = tmp;
 		}
+	return TPBRT_SUCCESS;
+}
+
+/**
+ * @brief Reverses the winding and the normals of a triangle mesh created with ReverseOrientation and clears the flag. The
+ * result is the same as pbrt-v4 gives for the original mesh: it negates the normals of such a mesh and flips the geometric
+ * normal when there are no normals.
+ * @ingroup shape-private
+ */
+tpbrt_result_t tpbrt_shape_apply_reverse_orientation(tpbrt_shape_t* const shape) {
+		if (shape == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
+		if (shape->type != TPBRT_SHAPE_TYPE_TRIANGLE_MESH || shape->reverse_orientation == TPBRT_FALSE) { return TPBRT_SUCCESS; }
+
+	tpbrt_shape_triangle_mesh_params_t* const mesh = &shape->as.triangle_mesh;
+	const tpbrt_result_t res					   = tpbrt_triangle_mesh_reverse_winding(mesh);
+		if (res != TPBRT_SUCCESS) { return res; }
 		for (tpbrt_size_t i = 0u; i < mesh->n.count; ++i) {
 			mesh->n.data[i] = TPBRT_VEC3(-mesh->n.data[i].x, -mesh->n.data[i].y, -mesh->n.data[i].z);
 		}
 
 	shape->reverse_orientation = TPBRT_FALSE;
+	return TPBRT_SUCCESS;
 }
 
 #pragma endregion
@@ -1114,53 +1224,55 @@ static void tpbrt_mirror_x_vec3s(tpbrt_vec3_t* const data, const tpbrt_size_t co
 }
 
 /**
- * @brief Reverses the winding of every triangle.
+ * @brief Swaps p10 and p01 of every patch (p00, p10, p01, p11), which reverses its normal. The texture coordinates of the
+ * corners stay.
  * @ingroup shape-private
  */
-static void tpbrt_reverse_triangles(const tpbrt_uint_array_t* const indices) {
-		for (tpbrt_size_t i = 0u; i + 2u < indices->count; i += 3u) {
-			const tpbrt_uint_t tmp = indices->data[i + 1u];
-			indices->data[i + 1u]  = indices->data[i + 2u];
-			indices->data[i + 2u]  = tmp;
+static tpbrt_result_t tpbrt_bilinear_mesh_reverse_winding(tpbrt_shape_bilinear_mesh_params_t* const mesh) {
+		if (mesh->uv.count == 0u) {
+			const tpbrt_mesh_vertices_t vertices = {
+				.indices = &mesh->indices,
+				.vectors = { &mesh->p, &mesh->n, TPBRT_NULL },
+				.uv		 = &mesh->uv
+			};
+			const tpbrt_result_t res =
+			  tpbrt_mesh_write_default_uv(&vertices, TPBRT_BILINEAR_CORNERS_UV, TPBRT_BILINEAR_PATCH_CORNERS);
+				if (res != TPBRT_SUCCESS) { return res; }
 		}
+		for (tpbrt_size_t i = 0u; i + 3u < mesh->indices.count; i += TPBRT_BILINEAR_PATCH_CORNERS) {
+			const tpbrt_uint_t tmp	   = mesh->indices.data[i + 1u];
+			mesh->indices.data[i + 1u] = mesh->indices.data[i + 2u];
+			mesh->indices.data[i + 2u] = tmp;
+		}
+	return TPBRT_SUCCESS;
 }
 
-tpbrt_bool_t tpbrt_shape_mirror_x(tpbrt_shape_t* const shape) {
-		if (shape == TPBRT_NULL) { return TPBRT_FALSE; }
+tpbrt_result_t tpbrt_shape_mirror_x(tpbrt_shape_t* const shape, tpbrt_bool_t* const out_mirrored) {
+		if (shape == TPBRT_NULL || out_mirrored == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
+	*out_mirrored = TPBRT_TRUE;
 		switch (shape->type) {
 			case TPBRT_SHAPE_TYPE_TRIANGLE_MESH: {
 				tpbrt_shape_triangle_mesh_params_t* const m = &shape->as.triangle_mesh;
 				tpbrt_mirror_x_vec3s(m->p.data, m->p.count);
 				tpbrt_mirror_x_vec3s(m->n.data, m->n.count);
 				tpbrt_mirror_x_vec3s(m->s.data, m->s.count);
-				tpbrt_reverse_triangles(&m->indices);
-				return TPBRT_TRUE;
+				return tpbrt_triangle_mesh_reverse_winding(m);
 			}
 			case TPBRT_SHAPE_TYPE_BILINEAR_MESH: {
 				tpbrt_shape_bilinear_mesh_params_t* const m = &shape->as.bilinear_mesh;
 				tpbrt_mirror_x_vec3s(m->p.data, m->p.count);
 				tpbrt_mirror_x_vec3s(m->n.data, m->n.count);
-					// patch (p00, p10, p01, p11): swapping p10 and p01 swaps u and v, which flips the normal back
-					for (tpbrt_size_t i = 0u; i + 3u < m->indices.count; i += 4u) {
-						const tpbrt_uint_t tmp	= m->indices.data[i + 1u];
-						m->indices.data[i + 1u] = m->indices.data[i + 2u];
-						m->indices.data[i + 2u] = tmp;
-					}
-				return TPBRT_TRUE;
+					if (m->uv.count > 0u || m->emission_file_name.size == 0u) { return tpbrt_bilinear_mesh_reverse_winding(m); }
+					// pbrt-v4 ignores the emission image of a mesh with "uv": the corners stay and reverse_orientation
+					// keeps the normal (a mesh with normals follows them)
+					if (m->n.count == 0u) { tpbrt_shape_toggle_reverse_orientation(shape); }
+				return TPBRT_SUCCESS;
 			}
-			case TPBRT_SHAPE_TYPE_LOOP_SUBDIV: {
-				tpbrt_mirror_x_vec3s(shape->as.loop_subdiv.p.data, shape->as.loop_subdiv.p.count);
-				tpbrt_reverse_triangles(&shape->as.loop_subdiv.indices);
-				return TPBRT_TRUE;
+			default: {
+				*out_mirrored = TPBRT_FALSE;
+				return TPBRT_SUCCESS;
 			}
-			case TPBRT_SHAPE_TYPE_CURVE: {
-				// the orientation of a curve comes from the ribbon normals, not from the order of points
-				tpbrt_mirror_x_vec3s(shape->as.curve.p.data, shape->as.curve.p.count);
-				tpbrt_mirror_x_vec3s(shape->as.curve.n.data, shape->as.curve.n.count);
-				return TPBRT_TRUE;
-			}
-		default: return TPBRT_FALSE;
 		}
 }
 

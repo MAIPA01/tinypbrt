@@ -100,11 +100,12 @@ extern "C" {
 	void tpbrt_shape_toggle_reverse_orientation(tpbrt_shape_t* shape);
 	/**
 	 * @brief Reverses the winding and the normals of a triangle mesh created with ReverseOrientation and clears its
-	 * reverse_orientation (nothing for other shapes).
+	 * reverse_orientation (nothing for other shapes). A mesh without "uv" gets the default ones of its former corners.
 	 * @param shape Shape to change.
+	 * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_OUT_OF_MEMORY).
 	 * @ingroup shape-private
 	 */
-	void tpbrt_shape_apply_reverse_orientation(tpbrt_shape_t* shape);
+	tpbrt_result_t tpbrt_shape_apply_reverse_orientation(tpbrt_shape_t* shape);
 	/**
 	 * @brief Applies a static transform to the vertices of a mesh shape (triangle mesh, bilinear mesh, loop subdivision
 	 * surface): positions, normals (inverse transpose, normalized) and tangents. Meshes without normals get
@@ -154,15 +155,17 @@ extern "C" {
 	 */
 	tpbrt_result_t tpbrt_shape_convert_curve(tpbrt_shape_t* shape, const tpbrt_load_settings_t* settings);
 	/**
-	 * @brief Mirrors the object space data of a shape over the x axis (x -> -x) when the shape stores its geometry as
-	 * points: triangle mesh, bilinear mesh, loop subdivision surface and curve. Positions, normals and tangents are mirrored
-	 * and the winding is reversed, so the geometric normal is the mirrored one.
+	 * @brief Mirrors the object space data of a triangle or bilinear mesh over the x axis (x -> -x). Positions, normals and
+	 * tangents are mirrored and the winding is reversed, so the geometric normal is the mirrored one. A mesh without "uv"
+	 * gets the default ones of its former corners.
 	 * @param shape Shape to change.
-	 * @return TPBRT_TRUE if the data was mirrored, TPBRT_FALSE for shapes defined by parameters or by a file (sphere,
-	 * cylinder, disk, PLY mesh), which have to get the mirror in their transform.
+	 * @param out_mirrored TPBRT_TRUE if the data was mirrored, TPBRT_FALSE for shapes which have to get the mirror in their
+	 * transform: the ones defined by parameters or by a file and the ones whose texture coordinates depend on the data
+	 * (v of curves on its handedness, the default uv of loop subdivision surfaces on the winding).
+	 * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_OUT_OF_MEMORY).
 	 * @ingroup shape-private
 	 */
-	tpbrt_bool_t tpbrt_shape_mirror_x(tpbrt_shape_t* shape);
+	tpbrt_result_t tpbrt_shape_mirror_x(tpbrt_shape_t* shape, tpbrt_bool_t* out_mirrored);
 
 #pragma endregion
 

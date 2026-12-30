@@ -17,7 +17,7 @@
 // pbrt-v4 is left-handed: its camera looks along +z with x to the right. Mirroring the whole world over the x-axis
 // (S = diag(-1, 1, 1)) and the camera with it keeps every image the same, and the mirrored world viewed by a right-handed
 // camera (x right, y up, looking along -z: F = diag(1, 1, -1) in camera space) is the right-handed version of the scene.
-// world' = S * world, so a transform M becomes S * M. Shapes stored as points are mirrored in their own data as well,
+// world' = S * world, so a transform M becomes S * M. Triangle and bilinear meshes are mirrored in their own data as well,
 // then S * M * S keeps the handedness of their transform (no negative determinant, winding gives outward normals).
 
 /**
@@ -25,9 +25,9 @@
  * @ingroup load-options-private
  */
 typedef enum tpbrt_rhs_mode_t {
-	/// @brief S * M: everything placed in the mirrored world (lights, media, textures, analytic shapes, PLY meshes).
+	/// @brief S * M: everything placed in the mirrored world (lights, media, textures, shapes other than meshes, PLY meshes).
 	TPBRT_RHS_MODE_WORLD  = 0,
-	/// @brief S * M * S: shapes whose data is mirrored too, object instances.
+	/// @brief S * M * S: meshes whose data is mirrored too, object instances.
 	TPBRT_RHS_MODE_MIRROR = 1,
 	/// @brief S * M * F: camera to world of a camera looking along -z.
 	TPBRT_RHS_MODE_CAMERA = 2,
@@ -85,13 +85,15 @@ static tpbrt_result_t tpbrt_rhs_animated(tpbrt_transforms_list_builder_t* const 
 static tpbrt_result_t tpbrt_rhs_shapes(tpbrt_transforms_list_builder_t* const builder, const tpbrt_shapes_list_t* const shapes) {
 		for (tpbrt_size_t i = 0u; i < shapes->count; ++i) {
 			tpbrt_shape_t* const shape = &shapes->shapes[i];
-			const tpbrt_rhs_mode_t mode =
-			  tpbrt_shape_mirror_x(shape) == TPBRT_TRUE ? TPBRT_RHS_MODE_MIRROR : TPBRT_RHS_MODE_WORLD;
+			tpbrt_bool_t mirrored	   = TPBRT_FALSE;
+			tpbrt_result_t res		   = tpbrt_shape_mirror_x(shape, &mirrored);
+				if (res != TPBRT_SUCCESS) { return res; }
+			const tpbrt_rhs_mode_t mode = mirrored == TPBRT_TRUE ? TPBRT_RHS_MODE_MIRROR : TPBRT_RHS_MODE_WORLD;
 				// S swaps the handedness of the transform, without the toggle the normals would be flipped
 				if (mode == TPBRT_RHS_MODE_WORLD && tpbrt_shape_has_object_normals(shape->type) == TPBRT_TRUE) {
 					tpbrt_shape_toggle_reverse_orientation(shape);
 				}
-			const tpbrt_result_t res = tpbrt_rhs_animated(builder, &shape->transform, mode);
+			res = tpbrt_rhs_animated(builder, &shape->transform, mode);
 				if (res != TPBRT_SUCCESS) { return res; }
 		}
 	return TPBRT_SUCCESS;
@@ -335,7 +337,10 @@ static tpbrt_result_t tpbrt_postprocess_shapes(const tpbrt_load_settings_t* cons
 					const tpbrt_result_t res = tpbrt_postprocess_bake(builder, identity, &shapes->shapes[i]);
 						if (res != TPBRT_SUCCESS) { return res; }
 				}
-				if (reverse == TPBRT_TRUE) { tpbrt_shape_apply_reverse_orientation(&shapes->shapes[i]); }
+				if (reverse == TPBRT_TRUE) {
+					const tpbrt_result_t res = tpbrt_shape_apply_reverse_orientation(&shapes->shapes[i]);
+						if (res != TPBRT_SUCCESS) { return res; }
+				}
 		}
 	return TPBRT_SUCCESS;
 }

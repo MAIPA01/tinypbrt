@@ -206,7 +206,7 @@ static tpbrt_result_t tpbrt_texgen_resolve_input(const tpbrt_texgen_t* const gen
 			*out_ok			   = input < idx && gen->nodes[input].renderable == TPBRT_TRUE ? TPBRT_TRUE : TPBRT_FALSE;
 			out_input->texture = input;
 				if (*out_ok == TPBRT_TRUE) {
-					tpbrt_color_conversion_init(gen->textures->textures[input].color_space, texture->color_space,
+					tpbrt_color_conversion_init(gen->textures->textures[input].color_space, texture->color_space, TPBRT_TRUE,
 					  &out_input->conversion);
 				}
 			return TPBRT_SUCCESS;
@@ -251,7 +251,7 @@ static void tpbrt_texgen_prepare_image_map(const tpbrt_texgen_t* const gen, cons
 
 	const tpbrt_texture_mapping_uv_params_t* const uv = &node->texture->mapping_as.uv;
 	node->source.image								  = image;
-	tpbrt_color_conversion_init(TPBRT_COLOR_SPACE_SRGB, node->texture->color_space, &node->source.conversion);
+	tpbrt_color_conversion_init(TPBRT_COLOR_SPACE_SRGB, node->texture->color_space, TPBRT_TRUE, &node->source.conversion);
 	node->width		 = tpbrt_texgen_clamp_size((tpbrt_float_t)image->width * fabsf(uv->u_scale));
 	node->height	 = tpbrt_texgen_clamp_size((tpbrt_float_t)image->height * fabsf(uv->v_scale));
 	node->renderable = TPBRT_TRUE;

@@ -82,11 +82,15 @@ extern "C" {
 		/// @brief Parameter value.
 		tpbrt_string_t value;
 		/// @brief Parameter type.
-		tpbrt_param_type_t type				: 6;
+		tpbrt_param_type_t type				   : 6;
 		/// @brief Parameter value type.
-		tpbrt_param_value_type_t value_type : 3;
+		tpbrt_param_value_type_t value_type	   : 3;
 		/// @brief TPBRT_TRUE when the parameter was read, or came from Attribute (which can have parameters of other types).
-		tpbrt_bool_t used					: 1;
+		tpbrt_bool_t used					   : 1;
+		/// @brief Color space of "rgb" values. It differs from target_color_space only for a parameter of Attribute.
+		tpbrt_color_space_t color_space		   : 4;
+		/// @brief Color space of the object which uses the parameter: "rgb" spectra are converted to it.
+		tpbrt_color_space_t target_color_space : 4;
 	} tpbrt_param_t;
 
 	/**
@@ -624,14 +628,22 @@ extern "C" {
 	 */
 	tpbrt_result_t tpbrt_params_list_extend(tpbrt_params_list_t* dst_params_list, const tpbrt_params_list_t* src_params_list);
 	/**
+	 * @brief Sets the color space in which the "rgb" values of the parameters are written.
+	 * @param params_list Parameters list data.
+	 * @param color_space Color space.
+	 * @ingroup param-private
+	 */
+	void tpbrt_params_list_set_color_space(const tpbrt_params_list_t* params_list, tpbrt_color_space_t color_space);
+	/**
 	 * @brief Adds all parameters from other parameters list. Adds only parameters which doesn't exist in destination list.
 	 * @param dst_params_list Destination parameters list.
 	 * @param src_params_list Source parameters list.
+	 * @param color_space Color space of the object described by the destination list.
 	 * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_OUT_OF_MEMORY).
 	 * @ingroup param-private
 	 */
 	tpbrt_result_t tpbrt_params_list_extend_missing(tpbrt_params_list_t* dst_params_list,
-	  const tpbrt_params_list_t* src_params_list);
+	  const tpbrt_params_list_t* src_params_list, tpbrt_color_space_t color_space);
 	/**
 	 * @brief Returns parameter of given name from list.
 	 * @param params_list Parameters list data.

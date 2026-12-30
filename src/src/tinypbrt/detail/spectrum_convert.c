@@ -375,7 +375,7 @@ static void tpbrt_mat3_inverse(const tpbrt_double_t m[3][3], tpbrt_double_t out[
 		}
 }
 
-void tpbrt_color_conversion_init(const tpbrt_color_space_t from, const tpbrt_color_space_t to,
+void tpbrt_color_conversion_init(const tpbrt_color_space_t from, const tpbrt_color_space_t to, const tpbrt_bool_t keep_white,
   tpbrt_color_conversion_t* const out_conversion) {
 	out_conversion->is_identity = from == to ? TPBRT_TRUE : TPBRT_FALSE;
 		if (from == to) { return; }
@@ -389,7 +389,7 @@ void tpbrt_color_conversion_init(const tpbrt_color_space_t from, const tpbrt_col
 					row[k] = rgb_from_xyz[r][0] * xyz_from_rgb[0][k] + rgb_from_xyz[r][1] * xyz_from_rgb[1][k] +
 							 rgb_from_xyz[r][2] * xyz_from_rgb[2][k];
 				}
-			const tpbrt_double_t white = row[0] + row[1] + row[2];
+			const tpbrt_double_t white = keep_white == TPBRT_TRUE ? row[0] + row[1] + row[2] : 1.0;
 				for (tpbrt_size_t k = 0u; k < 3u; ++k) { out_conversion->m[r][k] = row[k] / white; }
 		}
 }
@@ -410,7 +410,7 @@ static void tpbrt_scattering_rgb(const tpbrt_scattering_builtin_t builtin, const
   tpbrt_rgb_t* const out_sigma_a, tpbrt_rgb_t* const out_sigma_s) {
 	tpbrt_scattering_builtin_sigma(builtin, out_sigma_a, out_sigma_s);
 	tpbrt_color_conversion_t from_srgb;
-	tpbrt_color_conversion_init(TPBRT_COLOR_SPACE_SRGB, color_space, &from_srgb);
+	tpbrt_color_conversion_init(TPBRT_COLOR_SPACE_SRGB, color_space, TPBRT_TRUE, &from_srgb);
 	*out_sigma_a = tpbrt_color_conversion_apply(&from_srgb, *out_sigma_a);
 	*out_sigma_s = tpbrt_color_conversion_apply(&from_srgb, *out_sigma_s);
 }

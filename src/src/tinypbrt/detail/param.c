@@ -6,6 +6,7 @@
 #include <tinypbrt/detail/common_internal.h>
 #include <tinypbrt/detail/math_internal.h>
 #include <tinypbrt/detail/memory_internal.h>
+#include <tinypbrt/detail/spectrum_convert_internal.h>
 #include <tinypbrt/detail/texture_internal.h>
 
 #pragma region PARAM
@@ -621,6 +622,22 @@ tpbrt_result_t tpbrt_param_as_wavelengths_of_size(const tpbrt_param_t* const par
 
 #pragma region SPECTRUM
 
+/**
+ * @brief Converts the color of a spectrum parameter to the color space of the object which uses it. Reflectances and other
+ * unitless values are relative to the white of their color space, emission has the color of this white.
+ * @ingroup param-private
+ */
+static tpbrt_rgb_t tpbrt_param_convert_rgb(const tpbrt_param_t* const param, const tpbrt_rgb_t rgb) {
+	static const tpbrt_string_t EMISSION_NAMES[] = { TPBRT_STRING_INIT("L"), TPBRT_STRING_INIT("I"), TPBRT_STRING_INIT("Le") };
+	tpbrt_bool_t keep_white						 = TPBRT_TRUE;
+		for (tpbrt_size_t i = 0u; i < sizeof(EMISSION_NAMES) / sizeof(EMISSION_NAMES[0]); ++i) {
+				if (tpbrt_string_equals(param->name, EMISSION_NAMES[i]) == TPBRT_TRUE) { keep_white = TPBRT_FALSE; }
+		}
+	tpbrt_color_conversion_t conversion;
+	tpbrt_color_conversion_init(param->color_space, param->target_color_space, keep_white, &conversion);
+	return tpbrt_color_conversion_apply(&conversion, rgb);
+}
+
 tpbrt_result_t tpbrt_param_as_spectrum(const tpbrt_param_t* const param, tpbrt_spectrum_t* const out_val) {
 		if (param == TPBRT_NULL || out_val == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
@@ -631,7 +648,10 @@ tpbrt_result_t tpbrt_param_as_spectrum(const tpbrt_param_t* const param, tpbrt_s
 					if (res != TPBRT_SUCCESS) { return res; }
 
 				const tpbrt_rgb_t rgb = out_val->as.rgb;
-				return rgb.r < 0.0f || rgb.g < 0.0f || rgb.b < 0.0f ? TPBRT_ERROR_INVALID_PARAM_VALUE : TPBRT_SUCCESS;
+					if (rgb.r < 0.0f || rgb.g < 0.0f || rgb.b < 0.0f) { return TPBRT_ERROR_INVALID_PARAM_VALUE; }
+				// a color outside of the gamut of the other color space gets a negative component
+				out_val->as.rgb = tpbrt_param_convert_rgb(param, rgb);
+				return TPBRT_SUCCESS;
 			}
 			case TPBRT_PARAM_TYPE_BLACKBODY: {
 				out_val->type = TPBRT_SPECTRUM_TYPE_BLACKBODY;
@@ -1090,8 +1110,12 @@ tpbrt_result_t tpbrt_params_list_extend(tpbrt_params_list_t* const dst_params_li
 	return TPBRT_SUCCESS;
 }
 
+void tpbrt_params_list_set_color_space(const tpbrt_params_list_t* const params_list, const tpbrt_color_space_t color_space) {
+		for (tpbrt_size_t i = 0u; i < params_list->count; ++i) { params_list->params[i].color_space = color_space; }
+}
+
 tpbrt_result_t tpbrt_params_list_extend_missing(tpbrt_params_list_t* const dst_params_list,
-  const tpbrt_params_list_t* const src_params_list) {
+  const tpbrt_params_list_t* const src_params_list, const tpbrt_color_space_t color_space) {
 		if (dst_params_list == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	const tpbrt_result_t reserve_err =
@@ -1106,7 +1130,9 @@ tpbrt_result_t tpbrt_params_list_extend_missing(tpbrt_params_list_t* const dst_p
 
 			const tpbrt_result_t res = tpbrt_params_list_append(dst_params_list, &src_params_list->params[i]);
 				if (res != TPBRT_SUCCESS) { return res; }
-			dst_params_list->params[dst_params_list->count - 1u].used = TPBRT_TRUE;
+			tpbrt_param_t* const added = &dst_params_list->params[dst_params_list->count - 1u];
+			added->used				   = TPBRT_TRUE;
+			added->target_color_space  = color_space;
 		}
 	return TPBRT_SUCCESS;
 }

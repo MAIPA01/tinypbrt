@@ -65,8 +65,7 @@ extern "C" {
 	  tpbrt_color_space_t color_space, tpbrt_spectrum_usage_t usage, tpbrt_rgb_t* out_rgb);
 
 	/**
-	 * @brief Conversion of rgb between two color spaces through XYZ, scaled so that white stays white (rgb of
-	 * reflectances and other unitless values are relative to the white of their color space).
+	 * @brief Conversion of rgb between two color spaces through XYZ.
 	 * @ingroup spectrum-convert-private
 	 */
 	typedef struct tpbrt_color_conversion_t {
@@ -80,10 +79,13 @@ extern "C" {
 	 * @brief Makes the conversion between two color spaces.
 	 * @param from Color space of the input.
 	 * @param to Color space of the output.
+	 * @param keep_white TPBRT_TRUE scales the output so that white stays white: rgb of reflectances and other unitless
+	 * values are relative to the white of their color space. TPBRT_FALSE for emission, which has the color of the white.
 	 * @param out_conversion Conversion.
 	 * @ingroup spectrum-convert-private
 	 */
-	void tpbrt_color_conversion_init(tpbrt_color_space_t from, tpbrt_color_space_t to, tpbrt_color_conversion_t* out_conversion);
+	void tpbrt_color_conversion_init(tpbrt_color_space_t from, tpbrt_color_space_t to, tpbrt_bool_t keep_white,
+	  tpbrt_color_conversion_t* out_conversion);
 
 	/**
 	 * @brief Converts rgb.
