@@ -84,6 +84,21 @@ extern "C" {
 	 */
 	tpbrt_result_t tpbrt_shape_copy(tpbrt_shape_t* dst, const tpbrt_shape_t* src);
 	/**
+	 * @brief Checks if pbrt-v4 makes the normals of the shape before its transform (sphere, cylinder, disk and curve) and
+	 * flips them when the transform swaps handedness. The normals of meshes come from the transformed vertices or from
+	 * their own normals, so a transform which swaps handedness does not flip them.
+	 * @param type Shape type.
+	 * @return TPBRT_TRUE if the normals are made before the transform else TPBRT_FALSE.
+	 * @ingroup shape-private
+	 */
+	tpbrt_bool_t tpbrt_shape_has_object_normals(tpbrt_shape_type_t type);
+	/**
+	 * @brief Toggles reverse_orientation.
+	 * @param shape Shape to change.
+	 * @ingroup shape-private
+	 */
+	void tpbrt_shape_toggle_reverse_orientation(tpbrt_shape_t* shape);
+	/**
 	 * @brief Reverses the winding and the normals of a triangle mesh created with ReverseOrientation and clears its
 	 * reverse_orientation (nothing for other shapes).
 	 * @param shape Shape to change.
@@ -103,12 +118,14 @@ extern "C" {
 	/**
 	 * @brief Applies load settings to a just created shape (conversions to triangle meshes, reverse orientation).
 	 * @param shape Shape to convert in place. On error the shape is unchanged and still owns its data.
+	 * @param transform Transform of the shape.
 	 * @param settings Load settings.
 	 * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER, TPBRT_ERROR_OUT_OF_MEMORY,
 	 * TPBRT_ERROR_INVALID_PARAM_VALUE, TPBRT_ERROR_INDEX_OUT_OF_RANGE).
 	 * @ingroup shape-private
 	 */
-	tpbrt_result_t tpbrt_shape_apply_load_settings(tpbrt_shape_t* shape, const tpbrt_load_settings_t* settings);
+	tpbrt_result_t tpbrt_shape_apply_load_settings(tpbrt_shape_t* shape, const tpbrt_mat4_t* transform,
+	  const tpbrt_load_settings_t* settings);
 	/**
 	 * @brief Allocates arrays of a triangle mesh.
 	 * @param mesh Output mesh (all arrays empty on error).

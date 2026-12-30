@@ -87,6 +87,10 @@ static tpbrt_result_t tpbrt_rhs_shapes(tpbrt_transforms_list_builder_t* const bu
 			tpbrt_shape_t* const shape = &shapes->shapes[i];
 			const tpbrt_rhs_mode_t mode =
 			  tpbrt_shape_mirror_x(shape) == TPBRT_TRUE ? TPBRT_RHS_MODE_MIRROR : TPBRT_RHS_MODE_WORLD;
+				// S swaps the handedness of the transform, without the toggle the normals would be flipped
+				if (mode == TPBRT_RHS_MODE_WORLD && tpbrt_shape_has_object_normals(shape->type) == TPBRT_TRUE) {
+					tpbrt_shape_toggle_reverse_orientation(shape);
+				}
 			const tpbrt_result_t res = tpbrt_rhs_animated(builder, &shape->transform, mode);
 				if (res != TPBRT_SUCCESS) { return res; }
 		}
@@ -208,6 +212,7 @@ static tpbrt_result_t tpbrt_postprocess_compose(tpbrt_transforms_list_builder_t*
  * @brief Moves or copies one shape of an object to the scene shapes with the instance transform applied.
  * @param builder Transforms list builder.
  * @param instance_transform Transform of the instance.
+ * @param mirrored TPBRT_TRUE if the transform of the instance swaps handedness.
  * @param child Shape of the object.
  * @param move TPBRT_TRUE for the last instance of the object: the shape is moved, otherwise copied.
  * @param shapes Scene shapes list.
@@ -215,8 +220,8 @@ static tpbrt_result_t tpbrt_postprocess_compose(tpbrt_transforms_list_builder_t*
  * @ingroup load-options-private
  */
 static tpbrt_result_t tpbrt_postprocess_flatten_child(tpbrt_transforms_list_builder_t* const builder,
-  const tpbrt_transform_animated_t instance_transform, tpbrt_shape_t* const child, const tpbrt_bool_t move,
-  tpbrt_shapes_list_t* const shapes) {
+  const tpbrt_transform_animated_t instance_transform, const tpbrt_bool_t mirrored, tpbrt_shape_t* const child,
+  const tpbrt_bool_t move, tpbrt_shapes_list_t* const shapes) {
 	tpbrt_transform_animated_t transform;
 	tpbrt_result_t res = tpbrt_postprocess_compose(builder, instance_transform, child->transform, &transform);
 		if (res != TPBRT_SUCCESS) { return res; }
@@ -233,6 +238,10 @@ static tpbrt_result_t tpbrt_postprocess_flatten_child(tpbrt_transforms_list_buil
 				if (res != TPBRT_SUCCESS) { return res; }
 		}
 
+		// the transform of an instance does not flip the normals of its shapes
+		if (mirrored == TPBRT_TRUE && tpbrt_shape_has_object_normals(shape.type) == TPBRT_TRUE) {
+			tpbrt_shape_toggle_reverse_orientation(&shape);
+		}
 	shape.transform = transform;
 	res				= tpbrt_shapes_list_append(shapes, &shape);
 		if (res != TPBRT_SUCCESS) { tpbrt_shape_free(&shape); }
@@ -264,9 +273,14 @@ static tpbrt_result_t tpbrt_postprocess_flatten_instances(tpbrt_transforms_list_
 			const tpbrt_object_t* const object = &objects->objects[instance->object.object_idx];
 			const tpbrt_bool_t last			   = --remaining[instance->object.object_idx] == 0u ? TPBRT_TRUE : TPBRT_FALSE;
 
+			const tpbrt_mat4_t* transform	   = TPBRT_NULL;
+			res = tpbrt_transforms_list_get(builder->list, instance->transform.start_transform, &transform);
+				if (res != TPBRT_SUCCESS) { break; }
+			const tpbrt_bool_t mirrored = tpbrt_mat4_swaps_handedness(transform);
+
 				for (tpbrt_size_t c = 0u; c < object->children.count && res == TPBRT_SUCCESS; ++c) {
-					res = tpbrt_postprocess_flatten_child(builder, instance->transform, &object->children.shapes[c], last,
-					  &scene->shapes);
+					res = tpbrt_postprocess_flatten_child(builder, instance->transform, mirrored, &object->children.shapes[c],
+					  last, &scene->shapes);
 				}
 		}
 

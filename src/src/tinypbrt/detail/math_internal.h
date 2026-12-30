@@ -256,6 +256,14 @@ extern "C" {
 	 * @ingroup math-private
 	 */
 	tpbrt_uint_t tpbrt_mat4_hash(const tpbrt_mat4_t* m);
+
+	/**
+	 * @brief Checks if the transform swaps handedness (mirrors), so the determinant of its upper 3x3 part is negative.
+	 * @param m Matrix.
+	 * @return TPBRT_TRUE if it swaps handedness else TPBRT_FALSE.
+	 * @ingroup math-private
+	 */
+	tpbrt_bool_t tpbrt_mat4_swaps_handedness(const tpbrt_mat4_t* m);
 	/**
 	 * @brief Checks if two matrices are equal.
 	 * @param a First matrix.

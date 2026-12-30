@@ -532,8 +532,10 @@ TEST(null_arguments, shape_convert) {
 	{
 		tpbrt_shape_t shape_value {};
 		const tpbrt_load_settings_t settings_value {};
-		EXPECT_EQ(tpbrt_shape_apply_load_settings(nullptr, &settings_value), TPBRT_ERROR_INVALID_POINTER);
-		EXPECT_EQ(tpbrt_shape_apply_load_settings(&shape_value, nullptr), TPBRT_ERROR_INVALID_POINTER);
+		const tpbrt_mat4_t matrix_value {};
+		EXPECT_EQ(tpbrt_shape_apply_load_settings(nullptr, &matrix_value, &settings_value), TPBRT_ERROR_INVALID_POINTER);
+		EXPECT_EQ(tpbrt_shape_apply_load_settings(&shape_value, nullptr, &settings_value), TPBRT_ERROR_INVALID_POINTER);
+		EXPECT_EQ(tpbrt_shape_apply_load_settings(&shape_value, &matrix_value, nullptr), TPBRT_ERROR_INVALID_POINTER);
 	}
 }
 

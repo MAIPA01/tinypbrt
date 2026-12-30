@@ -1111,7 +1111,7 @@ static tpbrt_result_t tpbrt_scene_directive_shape(tpbrt_scene_loader_t* const lo
 		if (res != TPBRT_SUCCESS) { return res; }
 
 	res = tpbrt_scene_find_shape_textures(loader, params, &shape);
-		if (res == TPBRT_SUCCESS) { res = tpbrt_shape_apply_load_settings(&shape, loader->settings); }
+		if (res == TPBRT_SUCCESS) { res = tpbrt_shape_apply_load_settings(&shape, &current_state->ctm.start, loader->settings); }
 		if (res == TPBRT_SUCCESS) {
 			res = current_state->active_object != TPBRT_NULL ? tpbrt_object_add_shape(current_state->active_object, &shape) :
 															   tpbrt_shapes_list_append(&loader->scene->shapes, &shape);

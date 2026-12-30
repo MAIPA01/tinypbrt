@@ -270,3 +270,13 @@ void tpbrt_vec3_array_free(tpbrt_vec3_array_t* array) {
 	tpbrt_free(array->data);
 	*array = TPBRT_EMPTY_VEC3_ARRAY;
 }
+
+tpbrt_bool_t tpbrt_mat4_swaps_handedness(const tpbrt_mat4_t* const m) {
+	const tpbrt_double_t x =
+	  (tpbrt_double_t)m->rows[1].v[1] * m->rows[2].v[2] - (tpbrt_double_t)m->rows[1].v[2] * m->rows[2].v[1];
+	const tpbrt_double_t y =
+	  (tpbrt_double_t)m->rows[1].v[2] * m->rows[2].v[0] - (tpbrt_double_t)m->rows[1].v[0] * m->rows[2].v[2];
+	const tpbrt_double_t z =
+	  (tpbrt_double_t)m->rows[1].v[0] * m->rows[2].v[1] - (tpbrt_double_t)m->rows[1].v[1] * m->rows[2].v[0];
+	return m->rows[0].v[0] * x + m->rows[0].v[1] * y + m->rows[0].v[2] * z < 0.0 ? TPBRT_TRUE : TPBRT_FALSE;
+}

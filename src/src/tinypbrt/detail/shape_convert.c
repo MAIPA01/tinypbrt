@@ -882,6 +882,17 @@ static tpbrt_result_t tpbrt_shape_apply_loop_subdivision(tpbrt_shape_t* const sh
 
 #pragma region REVERSE_ORIENTATION
 
+tpbrt_bool_t tpbrt_shape_has_object_normals(const tpbrt_shape_type_t type) {
+	return type == TPBRT_SHAPE_TYPE_SPHERE || type == TPBRT_SHAPE_TYPE_CYLINDER || type == TPBRT_SHAPE_TYPE_DISK ||
+			   type == TPBRT_SHAPE_TYPE_CURVE ?
+			 TPBRT_TRUE :
+			 TPBRT_FALSE;
+}
+
+void tpbrt_shape_toggle_reverse_orientation(tpbrt_shape_t* const shape) {
+	shape->reverse_orientation = shape->reverse_orientation == TPBRT_TRUE ? TPBRT_FALSE : TPBRT_TRUE;
+}
+
 /**
  * @brief Reverses the winding and the normals of a triangle mesh created with ReverseOrientation and clears the flag. The
  * result is the same as pbrt-v4 gives for the original mesh: it negates the normals of such a mesh and flips the geometric
@@ -909,10 +920,13 @@ void tpbrt_shape_apply_reverse_orientation(tpbrt_shape_t* const shape) {
 
 #pragma endregion
 
-tpbrt_result_t tpbrt_shape_apply_load_settings(tpbrt_shape_t* const shape, const tpbrt_load_settings_t* const settings) {
-		if (shape == TPBRT_NULL || settings == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
+tpbrt_result_t tpbrt_shape_apply_load_settings(tpbrt_shape_t* const shape, const tpbrt_mat4_t* const transform,
+  const tpbrt_load_settings_t* const settings) {
+		if (shape == TPBRT_NULL || transform == TPBRT_NULL || settings == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	tpbrt_result_t res = TPBRT_SUCCESS;
+	const tpbrt_bool_t has_object_normals = tpbrt_shape_has_object_normals(shape->type);
+
+	tpbrt_result_t res					  = TPBRT_SUCCESS;
 		switch (shape->type) {
 			case TPBRT_SHAPE_TYPE_BILINEAR_MESH: {
 					if (tpbrt_load_settings_has(settings, TPBRT_LOAD_OPTION_FLAG_CONVERT_BILINEAR_MESH_TO_TRIANGLE_MESH) ==
@@ -949,10 +963,18 @@ tpbrt_result_t tpbrt_shape_apply_load_settings(tpbrt_shape_t* const shape, const
 			case TPBRT_SHAPE_TYPE_LOOP_SUBDIV: {
 					if (tpbrt_load_settings_has(settings, TPBRT_LOAD_OPTION_FLAG_APPLY_LOOP_SUBDIVISION) == TPBRT_TRUE) {
 						res = tpbrt_shape_apply_loop_subdivision(shape);
+							// pbrt-v4 orients the normals of the limit surface against the winding
+							if (res == TPBRT_SUCCESS) { tpbrt_shape_toggle_reverse_orientation(shape); }
 					}
 				break;
 			}
 		default: break;
+		}
+
+		if (res == TPBRT_SUCCESS && shape->type == TPBRT_SHAPE_TYPE_TRIANGLE_MESH && has_object_normals == TPBRT_TRUE &&
+			tpbrt_mat4_swaps_handedness(transform) == TPBRT_TRUE) {
+			// the normal of the mesh is not flipped by the transform any more
+			tpbrt_shape_toggle_reverse_orientation(shape);
 		}
 
 	// reverse orientation is applied at the end of loading, after transforms are baked (they can toggle it)
@@ -1075,9 +1097,7 @@ tpbrt_bool_t tpbrt_shape_bake_transform(tpbrt_shape_t* const shape, const tpbrt_
 		// ReverseOrientation); the baked mesh has no such transform any more, so the flip moves to reverse_orientation.
 		// Meshes with normals follow their normals, which were transformed above. Loop subdivision computes its normals
 		// from the winding, so it behaves like a mesh without normals.
-		if (det < 0.0 && (normals == TPBRT_NULL || normals->count == 0u)) {
-			shape->reverse_orientation = shape->reverse_orientation == TPBRT_TRUE ? TPBRT_FALSE : TPBRT_TRUE;
-		}
+		if (det < 0.0 && (normals == TPBRT_NULL || normals->count == 0u)) { tpbrt_shape_toggle_reverse_orientation(shape); }
 	return TPBRT_TRUE;
 }
 
