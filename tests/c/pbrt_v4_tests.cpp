@@ -913,6 +913,49 @@ TEST(pbrt_v4, objects_keep_the_color_space_they_were_defined_in) {
 	EXPECT_EQ(test_scene("WorldBegin\n")->film.color_space, TPBRT_COLOR_SPACE_SRGB) << "default";
 }
 
+TEST(pbrt_v4, colors_of_attributes_have_the_color_space_of_the_attribute) {
+	constexpr tpbrt_float_t Eps = 1e-3f;
+	const auto expect_rgb = [](const tpbrt_rgb_t rgb, const std::array<tpbrt_float_t, 3>& expected, const char* const what) {
+		EXPECT_NEAR(rgb.r, expected[0], Eps) << what;
+		EXPECT_NEAR(rgb.g, expected[1], Eps) << what;
+		EXPECT_NEAR(rgb.b, expected[2], Eps) << what;
+	};
+	const test_scene s("WorldBegin\nColorSpace \"rec2020\"\n"
+					   "Attribute \"material\" \"rgb reflectance\" [ 1 0 0 ]\n"
+					   "Attribute \"texture\" \"rgb value\" [ 1 0 0 ]\n"
+					   "ColorSpace \"aces2065-1\"\n"
+					   "Attribute \"light\" \"rgb L\" [ 1 1 1 ] \"rgb I\" [ 0.5 0.25 1 ]\n"
+					   "Attribute \"medium\" \"rgb sigma_a\" [ 1 1 1 ] \"rgb Le\" [ 1 1 1 ]\n"
+					   "ColorSpace \"srgb\"\n"
+					   "Material \"diffuse\"\n"
+					   "Material \"diffuse\" \"rgb reflectance\" [ 1 0 0 ]\n"
+					   "Texture \"t\" \"spectrum\" \"constant\"\n"
+					   "LightSource \"point\"\n"
+					   "AreaLightSource \"diffuse\"\n"
+					   "MakeNamedMedium \"m\" \"string type\" \"homogeneous\"\n"
+					   "ColorSpace \"rec2020\"\nMaterial \"diffuse\"\n");
+	ASSERT_TRUE(s.ok()) << s.error();
+
+	// reflectances are relative to the white of the color space, so white stays white
+	constexpr std::array<tpbrt_float_t, 3> Rec2020Red { 1.6605f, -0.1246f, -0.0182f };
+	ASSERT_EQ(s->materials.count, 3u);
+	const auto reflectance = [&s](const tpbrt_size_t i) {
+		return s->materials.materials[i].as.diffuse.reflectance.as.spectrum.as.rgb;
+	};
+	expect_rgb(reflectance(0), Rec2020Red, "attribute");
+	expect_rgb(reflectance(1), { 1.0f, 0.0f, 0.0f }, "parameter of the material");
+	expect_rgb(reflectance(2), { 1.0f, 0.0f, 0.0f }, "the same color space");
+	expect_rgb(s->textures.textures[0].as.constant.value.as.spectrum.as.rgb, Rec2020Red, "texture");
+	const tpbrt_media_homogeneous_params_t& medium = s->medias.medias[0].as.homogeneous;
+	expect_rgb(medium.scattering.as.sigma.a.as.rgb, { 1.0f, 1.0f, 1.0f }, "sigma_a");
+
+	// emission has the color of the white of the color space (D60 of ACES)
+	constexpr std::array<tpbrt_float_t, 3> D60 { 1.0469f, 0.9946f, 0.9155f };
+	expect_rgb(medium.le.as.rgb, D60, "Le");
+	expect_rgb(s->lights.area_lights.lights[0].as.diffuse.l.as.rgb, D60, "L");
+	expect_rgb(s->lights.lights_sources.lights[0].as.point.i.as.rgb, { 0.6074f, 0.1090f, 1.0355f }, "I");
+}
+
 TEST(pbrt_v4, names_of_color_spaces_ignore_case) {
 	const std::pair<const tpbrt_char_t*, tpbrt_color_space_t> names[] = {
 		{ "sRGB",		TPBRT_COLOR_SPACE_SRGB		  },

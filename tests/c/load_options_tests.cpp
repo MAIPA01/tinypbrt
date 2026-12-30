@@ -1298,13 +1298,12 @@ namespace {
 
 // pbrt-v4 makes the normals of these shapes before the transform and flips them when it swaps handedness
 
-TEST(load_options, normals_of_quadrics_in_the_right_handed_world) {
-		for (const std::string shape : { "Shape \"sphere\"\n", "Shape \"cylinder\"\n", "Shape \"disk\"\n" }) {
+TEST(load_options, normals_of_quadrics_and_curves_in_the_right_handed_world) {
+		for (const std::string shape : { "Shape \"sphere\"\n", "Shape \"cylinder\"\n", "Shape \"disk\"\n", Curve }) {
 			EXPECT_TRUE(reversed(shape, TPBRT_LOAD_OPTION_FLAG_CONVERT_TO_RHS)) << shape;
 			EXPECT_FALSE(reversed("ReverseOrientation\n" + shape, TPBRT_LOAD_OPTION_FLAG_CONVERT_TO_RHS)) << shape;
 		}
 	// mirrored in their own data
-	EXPECT_FALSE(reversed(Curve, TPBRT_LOAD_OPTION_FLAG_CONVERT_TO_RHS));
 	EXPECT_FALSE(reversed(Quad, TPBRT_LOAD_OPTION_FLAG_CONVERT_TO_RHS));
 }
 
@@ -1491,17 +1490,140 @@ TEST(load_options, convert_to_rhs_keeps_object_space_of_instances) {
 	EXPECT_EQ(child.as.triangle_mesh.p.data[1].x, -1.0f);
 }
 
-TEST(load_options, convert_to_rhs_mirrors_curves) {
+// v of a curve and the default uv of a subdivision surface depend on the handedness and the winding of their data
+TEST(load_options, convert_to_rhs_keeps_the_data_of_curves_and_subdivision_surfaces) {
 	const tpbrt_load_options_t options = options_with(TPBRT_LOAD_OPTION_FLAG_CONVERT_TO_RHS);
-	/* clang-format off */
 	const test_scene s("WorldBegin\nTranslate 1 0 0\nShape \"curve\" \"string type\" \"ribbon\""
-				  " \"point3 P\" [ 0 0 0  1 0 0  2 0 0  3 0 0 ] \"normal N\" [ 1 0 1  0 0 1 ]\n", &options);
-	/* clang-format on */
+					   " \"point3 P\" [ 0 0 0  1 0 0  2 0 0  3 0 0 ] \"normal N\" [ 1 0 1  0 0 1 ]\n" +
+						 std::string(Tetrahedron) + "\n",
+	  &options);
 	ASSERT_TRUE(s.ok()) << s.error();
-	const tpbrt_shape_curve_params_t& c = s->shapes.shapes[0].as.curve;
-	EXPECT_EQ(c.p.data[3].x, -3.0f);
-	EXPECT_EQ(c.n.data[0].x, -1.0f);
-	TPBRT_EXPECT_VEC3_NEAR(world_point(*s, s->shapes.shapes[0], c.p.data[3]), -4.0f, 0.0f, 0.0f);
+	const tpbrt_shape_t& curve = s->shapes.shapes[0];
+	EXPECT_EQ(curve.as.curve.p.data[3].x, 3.0f);
+	EXPECT_EQ(curve.as.curve.n.data[0].x, 1.0f);
+	EXPECT_LT(determinant3(matrix_of(*s, curve.transform.start_transform)), 0.0);
+	TPBRT_EXPECT_VEC3_NEAR(world_point(*s, curve, curve.as.curve.p.data[3]), -4.0f, 0.0f, 0.0f);
+	EXPECT_TRUE(curve.reverse_orientation) << "pbrt-v4 flips the normals under such a transform";
+
+	const tpbrt_shape_t& surface = s->shapes.shapes[1];
+	EXPECT_EQ(surface.as.loop_subdiv.p.data[0].x, 1.0f);
+	EXPECT_EQ(surface.as.loop_subdiv.indices.data[1], 1u);
+	EXPECT_LT(determinant3(matrix_of(*s, surface.transform.start_transform)), 0.0);
+	EXPECT_FALSE(surface.reverse_orientation) << "its normals are the ones of a mesh";
+}
+
+// endregion
+
+// region DEFAULT_UV_OF_REVERSED_MESHES
+
+namespace {
+	/// Texture coordinates of pbrt-v4 for the corners of a triangle and a bilinear patch of a mesh without "uv".
+	constexpr std::array<std::array<tpbrt_float_t, 2>, 3> TriangleUv {
+		{ { 0.0f, 0.0f }, { 1.0f, 0.0f }, { 1.0f, 1.0f } }
+	};
+	constexpr std::array<std::array<tpbrt_float_t, 2>, 4> PatchUv {
+		{ { 0.0f, 0.0f }, { 1.0f, 0.0f }, { 0.0f, 1.0f }, { 1.0f, 1.0f } }
+	};
+
+	// the vertices 0 and 2 are shared, 0 is the first corner of both triangles
+	constexpr const tpbrt_char_t* TwoTriangles =
+	  "\"point3 P\" [ 1 0 0  2 0 0  3 1 0  4 1 0 ] \"integer indices\" [ 0 1 2  0 2 3 ]\n";
+	constexpr const tpbrt_char_t* TwoPatches =
+	  "Shape \"bilinearmesh\" \"point3 P\" [ 1 0 0  2 0 0  3 1 0  4 1 0  5 2 0  6 2 0 ] \"integer indices\" [ 0 1 2 3  2 3 4 5 ]\n";
+
+	/// Checks that every corner of the faces has the position and the texture coordinates of the same corner of the
+	/// original mesh. The x coordinates of the vertices are index + 1.
+	template<class Mesh, std::size_t Corners>
+	void expect_default_uv(const Mesh& mesh, const std::vector<tpbrt_uint_t>& original,
+	  const std::array<std::array<tpbrt_float_t, 2>, Corners>& uv, const std::array<tpbrt_size_t, Corners>& order,
+	  const tpbrt_float_t side) {
+		ASSERT_EQ(mesh.indices.count, original.size());
+		ASSERT_EQ(mesh.uv.count, mesh.p.count);
+			for (tpbrt_size_t i = 0u; i < original.size(); ++i) {
+				const tpbrt_size_t corner = order[i % Corners];
+				const tpbrt_uint_t vertex = mesh.indices.data[i];
+				ASSERT_LT(vertex, mesh.p.count);
+				EXPECT_EQ(mesh.p.data[vertex].x * side, static_cast<tpbrt_float_t>(original[i - (i % Corners) + corner] + 1u))
+				  << i;
+				EXPECT_EQ(mesh.uv.data[vertex].x, uv[corner][0]) << i;
+				EXPECT_EQ(mesh.uv.data[vertex].y, uv[corner][1]) << i;
+			}
+	}
+
+	const tpbrt_shape_triangle_mesh_params_t& triangles_of(const test_scene& s) { return s->shapes.shapes[0].as.triangle_mesh; }
+} // namespace
+
+TEST(load_options, reversed_meshes_keep_the_default_uv) {
+	const std::vector<tpbrt_uint_t> indices { 0u, 1u, 2u, 0u, 2u, 3u };
+	constexpr std::array<tpbrt_size_t, 3> Reversed { 0u, 2u, 1u };
+	const std::string mesh			   = std::string("Shape \"trianglemesh\" ") + TwoTriangles;
+
+	const tpbrt_load_options_t rhs	   = options_with(TPBRT_LOAD_OPTION_FLAG_CONVERT_TO_RHS);
+	const tpbrt_load_options_t reverse = options_with(TPBRT_LOAD_OPTION_FLAG_APPLY_REVERSE_ORIENTATION);
+	const test_scene mirrored("WorldBegin\n" + mesh, &rhs);
+	const test_scene reversed("WorldBegin\nReverseOrientation\n" + mesh, &reverse);
+	ASSERT_TRUE(mirrored.ok()) << mirrored.error();
+	ASSERT_TRUE(reversed.ok()) << reversed.error();
+	expect_default_uv(triangles_of(mirrored), indices, TriangleUv, Reversed, -1.0f);
+	expect_default_uv(triangles_of(reversed), indices, TriangleUv, Reversed, 1.0f);
+	// only the vertex 2 is another corner in the second triangle
+	EXPECT_EQ(triangles_of(mirrored).p.count, 5u);
+
+	// reversed twice: the default uv stay the ones of the first winding
+	const tpbrt_load_options_t both =
+	  options_with(TPBRT_LOAD_OPTION_FLAG_CONVERT_TO_RHS | TPBRT_LOAD_OPTION_FLAG_APPLY_REVERSE_ORIENTATION);
+	const test_scene twice("WorldBegin\nReverseOrientation\n" + mesh, &both);
+	ASSERT_TRUE(twice.ok()) << twice.error();
+	expect_default_uv(triangles_of(twice), indices, TriangleUv, { 0u, 1u, 2u }, -1.0f);
+}
+
+TEST(load_options, reversed_meshes_repeat_the_normals_and_tangents_of_vertices) {
+	const tpbrt_load_options_t options = options_with(TPBRT_LOAD_OPTION_FLAG_CONVERT_TO_RHS);
+	const std::string vectors = R"( "normal N" [ 1 0 0  2 0 0  3 0 0  4 0 0 ] "vector3 S" [ 1 0 0  2 0 0  3 0 0  4 0 0 ] )";
+	const test_scene s("WorldBegin\nShape \"trianglemesh\"" + vectors + TwoTriangles, &options);
+	ASSERT_TRUE(s.ok()) << s.error();
+	const tpbrt_shape_triangle_mesh_params_t& mesh = triangles_of(s);
+	ASSERT_EQ(mesh.p.count, 5u);
+	ASSERT_EQ(mesh.n.count, mesh.p.count);
+	ASSERT_EQ(mesh.s.count, mesh.p.count);
+		for (tpbrt_size_t i = 0u; i < mesh.p.count; ++i) {
+			EXPECT_EQ(mesh.n.data[i].x, mesh.p.data[i].x) << i;
+			EXPECT_EQ(mesh.s.data[i].x, mesh.p.data[i].x) << i;
+		}
+
+	// a mesh with "uv" keeps its vertices
+	const test_scene with_uv(
+	  std::string("WorldBegin\nShape \"trianglemesh\" \"point2 uv\" [ 0 0  1 0  2 0  3 0 ] ") + TwoTriangles, &options
+	);
+	ASSERT_TRUE(with_uv.ok()) << with_uv.error();
+	EXPECT_EQ(triangles_of(with_uv).p.count, 4u);
+	EXPECT_EQ(triangles_of(with_uv).uv.data[3].x, 3.0f);
+}
+
+TEST(load_options, mirrored_bilinear_meshes_keep_the_default_uv) {
+	const std::vector<tpbrt_uint_t> indices { 0u, 1u, 2u, 3u, 2u, 3u, 4u, 5u };
+	const tpbrt_load_options_t options = options_with(TPBRT_LOAD_OPTION_FLAG_CONVERT_TO_RHS);
+	const test_scene s(std::string("WorldBegin\n") + TwoPatches, &options);
+	ASSERT_TRUE(s.ok()) << s.error();
+	expect_default_uv(s->shapes.shapes[0].as.bilinear_mesh, indices, PatchUv, { 0u, 2u, 1u, 3u }, -1.0f);
+	EXPECT_FALSE(s->shapes.shapes[0].reverse_orientation);
+}
+
+// pbrt-v4 ignores "emissionfilename" of a mesh with "uv", so such a mesh gets none and keeps its corners instead
+TEST(load_options, mirrored_bilinear_meshes_with_an_emission_image_keep_their_corners) {
+	const tpbrt_load_options_t options = options_with(TPBRT_LOAD_OPTION_FLAG_CONVERT_TO_RHS);
+	const std::string mesh =
+	  R"(Shape "bilinearmesh" "string emissionfilename" "e.png" "point3 P" [ 1 0 0  2 0 0  1 1 0  2 1 0 ])";
+	const test_scene s("WorldBegin\n" + mesh + "\n" + mesh + " \"normal N\" [ 0 0 1  0 0 1  0 0 1  0 0 1 ]\n", &options);
+	ASSERT_TRUE(s.ok()) << s.error();
+		for (tpbrt_size_t i = 0u; i < 2u; ++i) {
+			const tpbrt_shape_bilinear_mesh_params_t& patch = s->shapes.shapes[i].as.bilinear_mesh;
+			EXPECT_EQ(patch.uv.count, 0u) << i;
+			EXPECT_EQ(patch.p.data[1].x, -2.0f) << i;
+			EXPECT_EQ(patch.indices.data[1], 1u) << i;
+		}
+	EXPECT_TRUE(s->shapes.shapes[0].reverse_orientation) << "keeps the normal of the reversed corners";
+	EXPECT_FALSE(s->shapes.shapes[1].reverse_orientation) << "follows its own normals";
 }
 
 // endregion
