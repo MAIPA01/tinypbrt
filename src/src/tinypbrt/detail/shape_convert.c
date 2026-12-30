@@ -1097,6 +1097,14 @@ static tpbrt_result_t tpbrt_triangle_mesh_reverse_winding(tpbrt_shape_triangle_m
 }
 
 /**
+ * @brief Negates vectors.
+ * @ingroup shape-private
+ */
+static void tpbrt_negate_vec3s(tpbrt_vec3_t* const data, const tpbrt_size_t count) {
+		for (tpbrt_size_t i = 0u; i < count; ++i) { data[i] = TPBRT_VEC3(-data[i].x, -data[i].y, -data[i].z); }
+}
+
+/**
  * @brief Reverses the winding and the normals of a triangle mesh created with ReverseOrientation and clears the flag. The
  * result is the same as pbrt-v4 gives for the original mesh: it negates the normals of such a mesh and flips the geometric
  * normal when there are no normals.
@@ -1109,9 +1117,7 @@ tpbrt_result_t tpbrt_shape_apply_reverse_orientation(tpbrt_shape_t* const shape)
 	tpbrt_shape_triangle_mesh_params_t* const mesh = &shape->as.triangle_mesh;
 	const tpbrt_result_t res					   = tpbrt_triangle_mesh_reverse_winding(mesh);
 		if (res != TPBRT_SUCCESS) { return res; }
-		for (tpbrt_size_t i = 0u; i < mesh->n.count; ++i) {
-			mesh->n.data[i] = TPBRT_VEC3(-mesh->n.data[i].x, -mesh->n.data[i].y, -mesh->n.data[i].z);
-		}
+	tpbrt_negate_vec3s(mesh->n.data, mesh->n.count);
 
 	shape->reverse_orientation = TPBRT_FALSE;
 	return TPBRT_SUCCESS;
@@ -1284,11 +1290,13 @@ tpbrt_bool_t tpbrt_shape_bake_transform(tpbrt_shape_t* const shape, const tpbrt_
 				}
 		}
 
-		// pbrt-v4 flips the geometric normal of a mesh without normals when its transform swaps handedness (XOR with
-		// ReverseOrientation); the baked mesh has no such transform any more, so the flip moves to reverse_orientation.
-		// Meshes with normals follow their normals, which were transformed above. Loop subdivision computes its normals
-		// from the winding, so it behaves like a mesh without normals.
-		if (det < 0.0 && (normals == TPBRT_NULL || normals->count == 0u)) { tpbrt_shape_toggle_reverse_orientation(shape); }
+		// pbrt-v4 flips the geometric normal of a mesh when its transform swaps handedness (XOR with ReverseOrientation); the
+		// baked mesh has no such transform any more, so the flip moves to reverse_orientation, which negates the normals too.
+		// Loop subdivision computes its normals from the winding, so it behaves like a mesh.
+		if (det < 0.0) {
+				if (normals != TPBRT_NULL) { tpbrt_negate_vec3s(normals->data, normals->count); }
+			tpbrt_shape_toggle_reverse_orientation(shape);
+		}
 	return TPBRT_TRUE;
 }
 
@@ -1345,9 +1353,10 @@ tpbrt_result_t tpbrt_shape_mirror_x(tpbrt_shape_t* const shape, tpbrt_bool_t* co
 				tpbrt_mirror_x_vec3s(m->p.data, m->p.count);
 				tpbrt_mirror_x_vec3s(m->n.data, m->n.count);
 					if (m->uv.count > 0u || m->emission_file_name.size == 0u) { return tpbrt_bilinear_mesh_reverse_winding(m); }
-					// pbrt-v4 ignores the emission image of a mesh with "uv": the corners stay and reverse_orientation
-					// keeps the normal (a mesh with normals follows them)
-					if (m->n.count == 0u) { tpbrt_shape_toggle_reverse_orientation(shape); }
+				// pbrt-v4 ignores the emission image of a mesh with "uv": the corners stay and reverse_orientation keeps the
+				// normal (it negates the normals of the vertices too)
+				tpbrt_negate_vec3s(m->n.data, m->n.count);
+				tpbrt_shape_toggle_reverse_orientation(shape);
 				return TPBRT_SUCCESS;
 			}
 			default: {

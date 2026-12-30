@@ -224,6 +224,9 @@ the major version was increased.
   triangles is moved like in pbrt-v4, before it stayed at its place.
 - `TPBRT_LOAD_OPTION_FLAG_BAKE_TRANSFORMS` does not normalize the normals of meshes, like pbrt-v4: interpolated normals had
   another direction after a non-uniform scale.
+- `TPBRT_LOAD_OPTION_FLAG_BAKE_TRANSFORMS` toggles `reverse_orientation` also for meshes with normals (and negates these
+  normals) when the transform swaps handedness, before their winding was opposite to their normals, also after
+  `TPBRT_LOAD_OPTION_FLAG_APPLY_REVERSE_ORIENTATION`.
 - The triangles of `TPBRT_LOAD_OPTION_FLAG_APPLY_LOOP_SUBDIVISION` have the order of the corners of pbrt-v4, so the default
   texture coordinates are the same.
 - EXR images with `chromaticities` were taken as sRGB in texture images.
