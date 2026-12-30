@@ -78,14 +78,24 @@ the major version was increased.
   `tpbrt::float_array`: one value for every cell, one value for the whole grid or no values (a scale of 1).
 - Default values and numbers of samples are the ones of pbrt-v4:
 
-  | Value                                               | Before | Now                               |
-  |-----------------------------------------------------|--------|-----------------------------------|
-  | `focaldistance` of `perspective` and `orthographic` | 1e30   | 1e6                               |
-  | `pixelsamples` of `independent`                     | 16     | 4                                 |
-  | `pixelsamples` 100 of `sobol` and `paddedsobol`     | 128    | 100                               |
-  | `pixelsamples` 100 of `zsobol`                      | 128    | 64 (rounded down to a power of 2) |
-  | `eumelanin` of `hair` with another color parameter  | 1.3    | no value (an invalid handle)      |
+  | Value                                               | Before                       | Now                               |
+  |-----------------------------------------------------|------------------------------|-----------------------------------|
+  | `focaldistance` of `perspective` and `orthographic` | 1e30                         | 1e6                               |
+  | `pixelsamples` of `independent`                     | 16                           | 4                                 |
+  | `pixelsamples` 100 of `sobol` and `paddedsobol`     | 128                          | 100                               |
+  | `pixelsamples` 100 of `zsobol`                      | 128                          | 64 (rounded down to a power of 2) |
+  | `eumelanin` of `hair` with another color parameter  | 1.3                          | no value (an invalid handle)      |
+  | `screenwindow` with `frameaspectratio`              | from the resolution          | from `frameaspectratio`           |
+  | `seed` of the samplers and of `sppm`                | 0                            | the option `seed`                 |
+  | `mfp` of `subsurface` with only `reflectance`       | no value (an invalid handle) | 1                                 |
+  | `sigma_a` and `sigma_s` of the same `subsurface`    | the default rgb              | no value (an invalid handle)      |
 
+- Texture images (`TPBRT_LOAD_OPTION_FLAG_GENERATE_TEXTURE_IMAGES`, `TPBRT_LOAD_OPTION_FLAG_APPLY_IMAGE_TEXTURE_PARAMS`) have
+  the values of pbrt-v4: `inside` of `dots` is outside of the dots, colors of image files are converted from sRGB to the
+  color space of the texture, the alpha of integer images is decoded with the `encoding` (also with
+  `TPBRT_LOAD_OPTION_FLAG_CONVERT_IMAGES_TO_LINEAR`) and a float image map with the filter `point` is the red channel.
+- `TPBRT_LOAD_OPTION_FLAG_CONVERT_SPECTRA_TO_RGB` gives medium emission (`Le`) a luminance of 1 like lights, before it kept
+  the absolute value of the spectrum.
 - `TPBRT_INTEGRATOR_LIGHT_SAMPLER_MAX_NUM` and `TPBRT_TEXTURE_WRAP_MAX_NUM` are the new values `EXHAUSTIVE` and
   `OCTAHEDRAL_SPHERE`: a `switch` over these enums needs them.
 - The last value of a repeated parameter is used.
@@ -126,6 +136,9 @@ the major version was increased.
 - Warnings: `warning_callback` and `warning_user_data` of `tpbrt_load_options_t`, `tpbrt_warning_t`,
   `tpbrt::load_options::set_warning_callback()` and `tpbrt::warning`. A `goniometric` light without `filename` is the
   first one (before it was an error).
+- `color_space` of `tpbrt_film_t`, `tpbrt_material_t`, `tpbrt_light_source_t`, `tpbrt_area_light_t` and `tpbrt_media_t` (in
+  the wrapper `color_space()`): the `ColorSpace` in effect when the object was defined, `rgb` values are in it. Before,
+  only textures had it.
 - `exhaustive` of `lightsampler` (`TPBRT_INTEGRATOR_LIGHT_SAMPLER_EXHAUSTIVE`), `octahedralsphere` of `wrap`
   (`TPBRT_TEXTURE_WRAP_OCTAHEDRAL_SPHERE`, also in texture images) and `EWA`, the second name of the filter `ewa`.
 - `docs/pages/pbrt_v4_format.md`: the whole format of the scene files of pbrt-v4 (syntax, directives, every parameter with
@@ -187,6 +200,14 @@ the major version was increased.
 - Running out of memory while `AttributeBegin`, `ObjectBegin` or `Import` copied the graphics state was ignored: the scene
   could load without the values of `Attribute`, now it is `TPBRT_ERROR_OUT_OF_MEMORY`.
 - A moved-from `tpbrt::scene` is empty, before it was a view of the data of the new owner.
+- A repeated option with a file name (`msereferenceimage`, `msereferenceout`) leaked its former value.
+- Normals which were opposite to the ones of pbrt-v4 (`reverse_orientation` is toggled now):
+  - spheres, cylinders and disks with `TPBRT_LOAD_OPTION_FLAG_CONVERT_TO_RHS`;
+  - spheres, cylinders, disks and curves of a mirrored instance with `TPBRT_LOAD_OPTION_FLAG_FLATTEN_INSTANCES`;
+  - the same shapes under a transform which swaps handedness, converted to triangle meshes;
+  - `loopsubdiv` with `TPBRT_LOAD_OPTION_FLAG_APPLY_LOOP_SUBDIVISION`.
+- The default `sigma_a` and `sigma_s` of `subsurface` are sRGB, before they were in the color space of the material.
+- A texture image of a texture with inputs from another color space converts them to its own one.
 
 ## 2.1.0
 

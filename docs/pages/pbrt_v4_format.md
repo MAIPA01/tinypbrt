@@ -1005,8 +1005,10 @@ Texture "t" "float" "dots"
 
 | Parameter | Type        | Default | Meaning            |
 |-----------|-------------|---------|--------------------|
-| `inside`  | own texture | `1`     | value in the dots  |
-| `outside` | own texture | `0`     | value between them |
+| `inside`  | own texture | `1`     | value between dots |
+| `outside` | own texture | `0`     | value in the dots  |
+
+The names are swapped: pbrt-v4 uses `inside` outside of the dots and `outside` inside of them.
 
 ### "imagemap"
 
@@ -1023,6 +1025,9 @@ Texture "t" "spectrum" "imagemap" "string filename" "wood.png"
 | `scale`         | `float`  | `1`                                    | multiplies the value                                                   |
 | `invert`        | `bool`   | `false`                                | 1 - value, after `scale`                                               |
 | `encoding`      | `string` | sRGB for .png, linear for other images | of 8-bit images: `"sRGB"`, `"linear"` or `"gamma 2.2"` with any number |
+
+A `"float"` texture of an image with colors is their average, or the alpha channel when it is not 1 everywhere. With the
+filter `"point"` it is only the red channel.
 
 ### "ptex"
 
@@ -1231,15 +1236,13 @@ These scenes are right for pbrt-v4 (sometimes with a warning), but tinypbrt retu
 
 | pbrt-v4                                                                                                                             | tinypbrt                                              |
 |-------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------|
-| default `seed` of the samplers and of `"sppm"`: the option `seed`                                                                   | 0                                                     |
-| default `screenwindow` of `"perspective"` and `"orthographic"`: from `frameaspectratio`                                             | from the resolution of the image                      |
-| default `mfp` of `"subsurface"` with `reflectance`: 1                                                                               | no value, `sigma_a` and `sigma_s` have their defaults |
 | `Integrator "function"`                                                                                                             | error                                                 |
 | a texture of a texture which is an `"imagemap"` or `"ptex"` defined later                                                           | error                                                 |
 | unknown `splitmethod`, `lightsampler`, `mapping`, `filter`, `type` of a curve, `preset` and `ColorSpace`: a warning and the default | error                                                 |
 | `AttributeEnd` without `AttributeBegin`: ignored                                                                                    | error                                                 |
 | hexadecimal numbers of a `float` (`0x10`)                                                                                           | error                                                 |
 | names are compared after the normalization of UTF-8                                                                                 | byte by byte                                          |
+| the `rgb` of `Attribute` are in the color space of the `Attribute`                                                                  | in the one of the directive which uses them           |
 
 These scenes are errors in pbrt-v4, but tinypbrt reads them:
 

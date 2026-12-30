@@ -37,8 +37,8 @@ extern "C" {
 	tpbrt_float_t tpbrt_image_map_gamma(const tpbrt_texture_image_map_params_t* map);
 
 	/**
-	 * @brief Makes a linear float copy of an image: color channels of integer images are decoded with the encoding (like
-	 * pbrt-v4 reads them), alpha channels are normalized, float images are copied.
+	 * @brief Makes a linear float copy of an image: channels of integer images (the alpha too) are decoded with the encoding
+	 * like pbrt-v4 reads them, float images are copied.
 	 * @param raw Image.
 	 * @param encoding Encoding of integer values.
 	 * @param gamma Exponent of TPBRT_TEXTURE_ENCODING_GAMMA.

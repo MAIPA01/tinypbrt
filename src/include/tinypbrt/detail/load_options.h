@@ -21,8 +21,9 @@ extern "C" {
 	/**
 	 * @brief Flags of tpbrt_load_options_t::flags (combine with |).
 	 * @details Every shape produced by a conversion is a triangle mesh with positions, indices, normals and (except loop
-	 * subdivision) texture coordinates. Its winding gives the same geometric normal as the original shape, the other shape
-	 * values (transform, material, area light, media, alpha, reverse_orientation) are kept.
+	 * subdivision) texture coordinates. Its winding and reverse_orientation give the same geometric normal as the
+	 * original shape (reverse_orientation is toggled for loop subdivision surfaces and for shapes under a transform which
+	 * swaps handedness), the other shape values (transform, material, area light, media, alpha) are kept.
 	 * @ingroup tinypbrt_c_load_options
 	 */
 	typedef enum tpbrt_load_option_flag_t {
@@ -34,7 +35,8 @@ extern "C" {
 		/// @brief Replace every curve with a triangle mesh (see tpbrt_load_options_t::curve_segments). A "ribbon" becomes a
 		/// strip oriented by its normals; "flat" and "cylinder" curves, which always face the ray in pbrt-v4, become tubes
 		/// with the curve width as diameter (the only mesh with the same silhouette from every direction). Width and
-		/// texture coordinates follow pbrt-v4: u along every Bezier segment, v across the width (around a tube).
+		/// texture coordinates follow pbrt-v4: u along every Bezier segment, v across the width (around a tube). The
+		/// normals of a tube point outward.
 		TPBRT_LOAD_OPTION_FLAG_CONVERT_CURVE_TO_TRIANGLE_MESH		  = 1u << 1,
 		/// @brief Replace every cylinder with an equivalent triangle mesh (see tpbrt_load_options_t::cylinder_u_segments).
 		TPBRT_LOAD_OPTION_FLAG_CONVERT_CYLINDER_TO_TRIANGLE_MESH	  = 1u << 2,
@@ -43,14 +45,15 @@ extern "C" {
 		/// @brief Replace every sphere with an equivalent triangle mesh (see tpbrt_load_options_t::sphere_u_segments).
 		TPBRT_LOAD_OPTION_FLAG_CONVERT_SPHERE_TO_TRIANGLE_MESH		  = 1u << 4,
 		/// @brief Replace every loop subdivision surface with a triangle mesh subdivided "levels" times and moved to the
-		/// limit surface.
+		/// limit surface. Like in pbrt-v4 the normals of the surface are opposite to the winding (reverse_orientation).
 		TPBRT_LOAD_OPTION_FLAG_APPLY_LOOP_SUBDIVISION				  = 1u << 5,
 		/// @brief Reverse the winding and the normals of triangle meshes (also those produced by the other flags) created
 		/// with ReverseOrientation, and clear their reverse_orientation. Other shapes keep reverse_orientation. Applied at
 		/// the end of loading, after TPBRT_LOAD_OPTION_FLAG_BAKE_TRANSFORMS.
 		TPBRT_LOAD_OPTION_FLAG_APPLY_REVERSE_ORIENTATION			  = 1u << 6,
 		/// @brief Replaces every ObjectInstance with copies of the object shapes in the scene shapes list (transform =
-		/// instance transform * shape transform), then removes all objects and instances. For renderers without
+		/// instance transform * shape transform), then removes all objects and instances. The normals stay as in pbrt-v4:
+		/// spheres, cylinders, disks and curves get reverse_orientation toggled by a mirrored instance. For renderers without
 		/// instancing; the last instance of every object takes its shapes without a copy.
 		TPBRT_LOAD_OPTION_FLAG_FLATTEN_INSTANCES					  = 1u << 7,
 		/// @brief Applies static transforms of meshes (triangle meshes, also converted shapes, bilinear meshes, loop
@@ -82,8 +85,8 @@ extern "C" {
 		/// @brief Converts every spectrum to rgb in the color space active where it was defined (implies
 		/// TPBRT_LOAD_OPTION_FLAG_RESOLVE_BUILTIN_SPECTRA and TPBRT_LOAD_OPTION_FLAG_LOAD_WAVELENGTHS_FILES), for rgb
 		/// renderers. Reflectances and other material and medium values (eta, k, sigma) are projected under the illuminant
-		/// of the color space (white = rgb(1, 1, 1)), light spectra are normalized to a luminance of 1 like pbrt-v4 does
-		/// (the light scale stays separate) and medium emission keeps its absolute value. Constant (float) values and rgb
+		/// of the color space (white = rgb(1, 1, 1)), light spectra and medium emission are normalized to a luminance of
+		/// 1 like pbrt-v4 does (the scale stays separate). Constant (float) values and rgb
 		/// values are kept. The result is an approximation of the color the spectrum would give in pbrt-v4.
 		TPBRT_LOAD_OPTION_FLAG_CONVERT_SPECTRA_TO_RGB = 1u << 14 | TPBRT_LOAD_OPTION_FLAG_RESOLVE_BUILTIN_SPECTRA |
 		  TPBRT_LOAD_OPTION_FLAG_LOAD_WAVELENGTHS_FILES,
@@ -107,7 +110,8 @@ extern "C" {
 		/// @brief Converts the scene from the left-handed pbrt-v4 convention to a right-handed one by mirroring the world over
 		/// the x-axis (x -> -x), so a right-handed renderer gives the same image as pbrt-v4. Every transform M becomes
 		/// S * M (S = diag(-1, 1, 1)): lights, media, texture transforms, spheres, cylinders, disks and PLY meshes (their
-		/// transforms get a negative determinant, which pbrt-v4 and TPBRT_LOAD_OPTION_FLAG_BAKE_TRANSFORMS handle).
+		/// transforms get a negative determinant, spheres, cylinders and disks also a toggled reverse_orientation, so their
+		/// normals stay).
 		/// Triangle meshes, bilinear meshes, loop subdivision surfaces and curves are mirrored in their own data (positions,
 		/// normals, tangents, reversed winding) and get S * M * S, so their handedness and outward normals stay; object
 		/// instances get S * M * S too. The camera to world transform becomes S * M * F (F = diag(1, 1, -1)): the camera
@@ -122,19 +126,20 @@ extern "C" {
 		TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES				  = 1u << 22,
 		/// @brief Implies TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES. The images of tpbrt_scene_images_t become linear floats with
 		/// the encoding pbrt-v4 decodes them with: integer images of image map textures with the "encoding" of the
-		/// texture, images of lights as sRGB, normal maps as linear. Float images (EXR, PFM, HDR) are kept, alpha channels
-		/// are only converted to floats. "scale" and "invert" of textures are not applied here (see
+		/// texture, images of lights as sRGB, normal maps as linear. Like in pbrt-v4 the alpha channel is decoded too.
+		/// Float images (EXR, PFM, HDR) are kept. "scale" and "invert" of textures are not applied here (see
 		/// TPBRT_LOAD_OPTION_FLAG_APPLY_IMAGE_TEXTURE_PARAMS). A file used with different encodings gives several images.
 		TPBRT_LOAD_OPTION_FLAG_CONVERT_IMAGES_TO_LINEAR	  = 1u << 23 | TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES,
 		/// @brief Implies TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES. Every image map texture gets an image in the
 		/// TPBRT_SCENE_EXTENSION_TYPE_TEXTURE_IMAGES extension (tpbrt_scene_texture_images_t) with the values pbrt-v4
 		/// evaluates: decoded with "encoding", sampled with the texture mapping, "wrap" and "filter" (bilinear or point,
-		/// always from the full resolution image), multiplied by "scale" and inverted when "invert" is set. Textures with a
+		/// always from the full resolution image), multiplied by "scale", inverted when "invert" is set and converted from
+		/// sRGB to the color space of the texture. Textures with a
 		/// mapping other than "uv" get no image. See tpbrt_scene_texture_images_t for the layout and the resolution.
 		TPBRT_LOAD_OPTION_FLAG_APPLY_IMAGE_TEXTURE_PARAMS = 1u << 24 | TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES,
 		/// @brief Renders procedural textures into the TPBRT_SCENE_EXTENSION_TYPE_TEXTURE_IMAGES extension
 		/// (tpbrt_scene_texture_images_t) with the formulas of pbrt-v4: "constant", "bilerp", 2D "checkerboard" (with its
-		/// antialiasing over the pixel), "dots", "mix" and "scale" (when their inputs can be rendered too; image map
+		/// antialiasing over the pixel), "dots" ("inside" is used outside of the dots like in pbrt-v4), "mix" and "scale" (when their inputs can be rendered too; image map
 		/// inputs need TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES). Textures defined in 3D ("fbm", "wrinkled", "windy",
 		/// "marble", 3D "checkerboard"), "directionmix", "ptex" and textures with a mapping other than "uv" get no image.
 		/// Works without TINYPBRT_ENABLE_LOAD_IMAGES.
