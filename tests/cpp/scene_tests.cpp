@@ -150,6 +150,7 @@ TEST(cpp_scene, extensions_of_a_scene) {
 		EXPECT_EQ(image->channels(), tpbrt::image_channels::Gray);
 		EXPECT_TRUE(image->u8_pixels().empty());
 		EXPECT_EQ(image->f32_pixels()[0], 0.5f);
+		EXPECT_EQ(image->color_space(), tpbrt::color_space::DciP3);
 		EXPECT_EQ(loaded->textures()[0].color_space(), tpbrt::color_space::DciP3);
 	}
 

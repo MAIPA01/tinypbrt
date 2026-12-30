@@ -48,8 +48,9 @@ extern "C" {
 		/// limit surface. Like in pbrt-v4 the normals of the surface are opposite to the winding (reverse_orientation).
 		TPBRT_LOAD_OPTION_FLAG_APPLY_LOOP_SUBDIVISION				  = 1u << 5,
 		/// @brief Reverse the winding and the normals of triangle meshes (also those produced by the other flags) created
-		/// with ReverseOrientation, and clear their reverse_orientation. Other shapes keep reverse_orientation. Applied at
-		/// the end of loading, after TPBRT_LOAD_OPTION_FLAG_BAKE_TRANSFORMS.
+		/// with ReverseOrientation, and clear their reverse_orientation. Meshes without "uv" get the default ones of
+		/// pbrt-v4. Other shapes keep reverse_orientation. Applied at the end of loading, after
+		/// TPBRT_LOAD_OPTION_FLAG_BAKE_TRANSFORMS.
 		TPBRT_LOAD_OPTION_FLAG_APPLY_REVERSE_ORIENTATION			  = 1u << 6,
 		/// @brief Replaces every ObjectInstance with copies of the object shapes in the scene shapes list (transform =
 		/// instance transform * shape transform), then removes all objects and instances. The normals stay as in pbrt-v4:
@@ -107,16 +108,16 @@ extern "C" {
 		/// @brief Skips MakeNamedMedium; MediumInterface sets no media, so the media handles of the camera, shapes and
 		/// lights are invalid.
 		TPBRT_LOAD_OPTION_FLAG_SKIP_MEDIAS				  = 1u << 20,
-		/// @brief Converts the scene from the left-handed pbrt-v4 convention to a right-handed one by mirroring the world over
-		/// the x-axis (x -> -x), so a right-handed renderer gives the same image as pbrt-v4. Every transform M becomes
-		/// S * M (S = diag(-1, 1, 1)): lights, media, texture transforms, spheres, cylinders, disks and PLY meshes (their
-		/// transforms get a negative determinant, spheres, cylinders and disks also a toggled reverse_orientation, so their
-		/// normals stay).
-		/// Triangle meshes, bilinear meshes, loop subdivision surfaces and curves are mirrored in their own data (positions,
-		/// normals, tangents, reversed winding) and get S * M * S, so their handedness and outward normals stay; object
-		/// instances get S * M * S too. The camera to world transform becomes S * M * F (F = diag(1, 1, -1)): the camera
-		/// looks along -z with x right and y up (OpenGL, glTF). Texture space is kept. Applied at the end of loading,
-		/// before TPBRT_LOAD_OPTION_FLAG_FLATTEN_INSTANCES.
+		/// @brief Converts the scene from the left-handed pbrt-v4 convention to a right-handed one by mirroring the world
+		/// over the x-axis (x -> -x), so a right-handed renderer gives the same image as pbrt-v4. Every transform M becomes
+		/// S * M (S = diag(-1, 1, 1)): lights, media, texture transforms, spheres, cylinders, disks, curves, loop
+		/// subdivision surfaces and PLY meshes (their transforms get a negative determinant, spheres, cylinders, disks and
+		/// curves also a toggled reverse_orientation, so their normals stay). Triangle and bilinear meshes are mirrored in
+		/// their own data (positions, normals, tangents, reversed winding, the default "uv" of pbrt-v4 when they have none)
+		/// and get S * M * S, so their handedness and outward normals stay; object instances get S * M * S too. The camera
+		/// to world transform becomes S * M * F (F = diag(1, 1, -1)): the camera looks along -z with x right and y up
+		/// (OpenGL, glTF). Texture space is kept. Applied at the end of loading, before
+		/// TPBRT_LOAD_OPTION_FLAG_FLATTEN_INSTANCES.
 		TPBRT_LOAD_OPTION_FLAG_CONVERT_TO_RHS			  = 1u << 21,
 		/// @brief Reads the images the scene refers to (image map textures, normal maps, light and area light images) into
 		/// the TPBRT_SCENE_EXTENSION_TYPE_IMAGES extension (tpbrt_scene_images_t). Every file is read once, relative paths
@@ -134,8 +135,8 @@ extern "C" {
 		/// TPBRT_SCENE_EXTENSION_TYPE_TEXTURE_IMAGES extension (tpbrt_scene_texture_images_t) with the values pbrt-v4
 		/// evaluates: decoded with "encoding", sampled with the texture mapping, "wrap" and "filter" (bilinear or point,
 		/// always from the full resolution image), multiplied by "scale", inverted when "invert" is set and converted from
-		/// sRGB to the color space of the texture. Textures with a
-		/// mapping other than "uv" get no image. See tpbrt_scene_texture_images_t for the layout and the resolution.
+		/// the color space of the image to the one of the texture. Textures with a mapping other than "uv" get no image.
+		/// See tpbrt_scene_texture_images_t for the layout and the resolution.
 		TPBRT_LOAD_OPTION_FLAG_APPLY_IMAGE_TEXTURE_PARAMS = 1u << 24 | TPBRT_LOAD_OPTION_FLAG_LOAD_IMAGES,
 		/// @brief Renders procedural textures into the TPBRT_SCENE_EXTENSION_TYPE_TEXTURE_IMAGES extension
 		/// (tpbrt_scene_texture_images_t) with the formulas of pbrt-v4: "constant", "bilerp", 2D "checkerboard" (with its
@@ -168,10 +169,12 @@ extern "C" {
 	typedef enum tpbrt_warning_t {
 		/// @brief A "goniometric" light without "filename" (tpbrt_light_source_goniometric_params_t::file_name is empty).
 		TPBRT_WARNING_GONIOMETRIC_LIGHT_WITHOUT_FILE = 0,
+		/// @brief An EXR image with "chromaticities" of no tpbrt_color_space_t: its colors are taken as sRGB.
+		TPBRT_WARNING_UNKNOWN_IMAGE_COLOR_SPACE		 = 1,
 		/// @brief Lowest value.
 		TPBRT_WARNING_MIN_NUM						 = TPBRT_WARNING_GONIOMETRIC_LIGHT_WITHOUT_FILE,
 		/// @brief Highest value.
-		TPBRT_WARNING_MAX_NUM						 = TPBRT_WARNING_GONIOMETRIC_LIGHT_WITHOUT_FILE,
+		TPBRT_WARNING_MAX_NUM						 = TPBRT_WARNING_UNKNOWN_IMAGE_COLOR_SPACE,
 		/// @brief Keeps the enumeration a signed 32-bit integer: every int value is a value of the enumeration in C++ too
 		/// (a newer library can add warnings).
 		TPBRT_WARNING_MIN_ENUM						 = -0x7FFFFFFF - 1,

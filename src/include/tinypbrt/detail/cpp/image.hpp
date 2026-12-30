@@ -15,6 +15,7 @@
 #include <tinypbrt/detail/image.h>
 #include <tinypbrt/detail/scene.h>
 
+#include <tinypbrt/detail/cpp/color.hpp>
 #include <tinypbrt/detail/cpp/common.hpp>
 #include <tinypbrt/detail/cpp/extension.hpp>
 
@@ -129,6 +130,11 @@ namespace tpbrt {
 		/// @brief Returns linear value.
 		[[nodiscard]] constexpr bool_t linear() const noexcept { return _native->linear != False; }
 
+		/// @brief Returns color_space value.
+		[[nodiscard]] constexpr tpbrt::color_space color_space() const noexcept {
+			return static_cast<tpbrt::color_space>(_native->color_space);
+		}
+
 		/// @brief Returns the number of values (width * height * channels).
 		[[nodiscard]] constexpr size_t values_count() const noexcept {
 			return static_cast<size_t>(width()) * height() * static_cast<size_t>(_native->channels);
@@ -151,8 +157,8 @@ namespace tpbrt {
 
 		/// @brief Conversion to tuple (the pixels are compared by their address).
 		[[nodiscard]] constexpr auto reflect() const noexcept {
-			return std::make_tuple(file_name(), width(), height(), channels(), format(), linear(), u8_pixels().data(),
-			  u16_pixels().data(), f32_pixels().data());
+			return std::make_tuple(file_name(), width(), height(), channels(), format(), linear(), color_space(),
+			  u8_pixels().data(), u16_pixels().data(), f32_pixels().data());
 		}
 
 	private:

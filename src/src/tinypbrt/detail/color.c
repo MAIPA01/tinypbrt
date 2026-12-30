@@ -28,6 +28,31 @@ tpbrt_result_t tpbrt_color_space_from_string(const tpbrt_string_t color_space_st
 	return TPBRT_ERROR_INVALID_COLOR_SPACE;
 }
 
+tpbrt_bool_t tpbrt_color_space_from_chromaticities(const tpbrt_float_t* const chromaticities,
+  tpbrt_color_space_t* const out_color_space) {
+	static const tpbrt_float_t KNOWN[TPBRT_COLOR_SPACE_MAX_NUM + 1][TPBRT_COLOR_SPACE_CHROMATICITIES_COUNT] = {
+		[TPBRT_COLOR_SPACE_ACES_2065_1] = { 0.7347f, 0.2653f, 0.0f,	  1.0f,	  0.0001f, -0.077f, 0.32168f, 0.33767f },
+		[TPBRT_COLOR_SPACE_REC_2020]	= { 0.708f,	 0.292f,  0.170f, 0.797f, 0.131f,  0.046f,	0.31273f, 0.32902f },
+		[TPBRT_COLOR_SPACE_DCI_P3]		= { 0.680f,	 0.320f,  0.265f, 0.690f, 0.150f,  0.060f,	0.31273f, 0.32902f },
+		[TPBRT_COLOR_SPACE_SRGB]		= { 0.64f,	 0.33f,	  0.30f,  0.60f,  0.15f,   0.06f,	0.31273f, 0.32902f },
+	};
+	static const tpbrt_float_t RELATIVE_TOLERANCE = 1e-3f;
+
+		for (tpbrt_uint_t s = 0u; s <= (tpbrt_uint_t)TPBRT_COLOR_SPACE_MAX_NUM; ++s) {
+			tpbrt_bool_t same = TPBRT_TRUE;
+				for (tpbrt_size_t i = 0u; i < TPBRT_COLOR_SPACE_CHROMATICITIES_COUNT; ++i) {
+						if (!(fabsf(chromaticities[i] - KNOWN[s][i]) <= RELATIVE_TOLERANCE * fabsf(KNOWN[s][i]))) {
+							same = TPBRT_FALSE;
+						}
+				}
+				if (same == TPBRT_TRUE) {
+					*out_color_space = (tpbrt_color_space_t)s;
+					return TPBRT_TRUE;
+				}
+		}
+	return TPBRT_FALSE;
+}
+
 tpbrt_result_t tpbrt_spectrum_builtin_from_string(const tpbrt_string_t builtin_str, tpbrt_spectrum_builtin_t* const builtin_out) {
 	static const tpbrt_string_t BUILTINS_STRS[TPBRT_SPECTRUM_BUILTIN_MAX_NUM + 1] = {
 		TPBRT_STRING_INIT("glass-BK7"),

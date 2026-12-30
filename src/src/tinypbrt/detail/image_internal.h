@@ -77,14 +77,16 @@ extern "C" {
 
 	/**
 	 * @brief Decodes an image file: EXR and PFM by their magic numbers, everything else with stb_image. Sets pixels,
-	 * width, height, channels, format and linear (file_name is left as it is).
+	 * width, height, channels, format, linear and color_space (file_name is left as it is).
 	 * @param data File contents.
 	 * @param size File size in bytes.
+	 * @param settings Load settings (warning callback).
 	 * @param out_image Output image (pixels allocated with tpbrt_malloc()).
 	 * @return Result code (possible errors TPBRT_ERROR_OUT_OF_MEMORY, TPBRT_ERROR_INVALID_IMAGE).
 	 * @ingroup image-private
 	 */
-	tpbrt_result_t tpbrt_image_decode(const tpbrt_byte_t* data, tpbrt_size_t size, tpbrt_image_t* out_image);
+	tpbrt_result_t tpbrt_image_decode(const tpbrt_byte_t* data, tpbrt_size_t size, const tpbrt_load_settings_t* settings,
+	  tpbrt_image_t* out_image);
 
 	/**
 	 * @brief Decodes a PFM (portable float map) file, rows are flipped to go from the top to the bottom.
@@ -109,14 +111,17 @@ extern "C" {
 
 	/**
 	 * @brief Decodes the first flat part of an OpenEXR file with tinyexr (image_decode_exr.c) into floats: one
-	 * channel (gray), R, G, B and the optional A, or luminance and Chroma (Y, RY, BY) converted to RGBA.
+	 * channel (gray), R, G, B and the optional A, or luminance and Chroma (Y, RY, BY) converted to RGBA. color_space
+	 * is the one of the "chromaticities" of the file, it stays without them.
 	 * @param data File contents.
 	 * @param size File size in bytes.
+	 * @param settings Load settings (warning callback).
 	 * @param out_image Output image.
 	 * @return Result code (possible errors TPBRT_ERROR_OUT_OF_MEMORY, TPBRT_ERROR_INVALID_IMAGE).
 	 * @ingroup image-private
 	 */
-	tpbrt_result_t tpbrt_image_decode_exr(const tpbrt_byte_t* data, tpbrt_size_t size, tpbrt_image_t* out_image);
+	tpbrt_result_t tpbrt_image_decode_exr(const tpbrt_byte_t* data, tpbrt_size_t size, const tpbrt_load_settings_t* settings,
+	  tpbrt_image_t* out_image);
 #endif
 
 #ifdef __cplusplus

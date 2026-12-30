@@ -188,6 +188,8 @@ namespace tpbrt {
 	enum class warning : std::underlying_type_t<tpbrt_warning_t> {
 		/// @copybrief TPBRT_WARNING_GONIOMETRIC_LIGHT_WITHOUT_FILE
 		GoniometricLightWithoutFile = TPBRT_WARNING_GONIOMETRIC_LIGHT_WITHOUT_FILE,
+		/// @copybrief TPBRT_WARNING_UNKNOWN_IMAGE_COLOR_SPACE
+		UnknownImageColorSpace		= TPBRT_WARNING_UNKNOWN_IMAGE_COLOR_SPACE,
 		/// @copybrief TPBRT_WARNING_MIN_NUM
 		MinNum						= TPBRT_WARNING_MIN_NUM,
 		/// @copybrief TPBRT_WARNING_MAX_NUM
@@ -208,6 +210,7 @@ namespace tpbrt {
 		using enum warning;
 			switch (value) {
 			case GoniometricLightWithoutFile: return "GoniometricLightWithoutFile";
+			case UnknownImageColorSpace:	  return "UnknownImageColorSpace";
 			case MinEnum:
 			case MaxEnum:					  break;
 			}

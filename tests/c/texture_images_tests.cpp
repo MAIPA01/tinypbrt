@@ -144,6 +144,8 @@ TEST(texture_images, inputs_get_the_color_space_of_the_texture) {
 	const tpbrt_image_t* const scaled = image_of(*scene, 2);
 	ASSERT_NE(red, nullptr);
 	ASSERT_NE(scaled, nullptr);
+	EXPECT_EQ(red->color_space, TPBRT_COLOR_SPACE_REC_2020);
+	EXPECT_EQ(scaled->color_space, TPBRT_COLOR_SPACE_SRGB);
 	const std::vector<tpbrt_float_t> rec2020 { 1.0f, 0.0f, 0.0f };
 	EXPECT_EQ(values_of(*red), rec2020);
 	const std::vector<tpbrt_float_t> values = values_of(*scaled);

@@ -66,7 +66,7 @@ typedef struct tpbrt_texgen_source_t {
 	tpbrt_bool_t owned;
 	/// @brief Float texture of an RGBA image whose alpha is not all 1: pbrt-v4 returns the alpha channel.
 	tpbrt_bool_t use_alpha;
-	/// @brief Conversion of the colors of the image (sRGB) to the color space of the texture.
+	/// @brief Conversion of the colors of the image to the color space of the texture.
 	tpbrt_color_conversion_t conversion;
 	/// @brief Image of the texture in the images extension.
 	const tpbrt_image_t* image;
@@ -251,7 +251,7 @@ static void tpbrt_texgen_prepare_image_map(const tpbrt_texgen_t* const gen, cons
 
 	const tpbrt_texture_mapping_uv_params_t* const uv = &node->texture->mapping_as.uv;
 	node->source.image								  = image;
-	tpbrt_color_conversion_init(TPBRT_COLOR_SPACE_SRGB, node->texture->color_space, TPBRT_TRUE, &node->source.conversion);
+	tpbrt_color_conversion_init(image->color_space, node->texture->color_space, TPBRT_TRUE, &node->source.conversion);
 	node->width		 = tpbrt_texgen_clamp_size((tpbrt_float_t)image->width * fabsf(uv->u_scale));
 	node->height	 = tpbrt_texgen_clamp_size((tpbrt_float_t)image->height * fabsf(uv->v_scale));
 	node->renderable = TPBRT_TRUE;
@@ -786,12 +786,13 @@ static tpbrt_result_t tpbrt_texgen_render(const tpbrt_texgen_t* const gen, const
 				}
 		}
 
-	out_image->f32_pixels = pixels;
-	out_image->width	  = width;
-	out_image->height	  = height;
-	out_image->channels	  = channels;
-	out_image->format	  = TPBRT_IMAGE_FORMAT_F32;
-	out_image->linear	  = TPBRT_TRUE;
+	out_image->f32_pixels  = pixels;
+	out_image->width	   = width;
+	out_image->height	   = height;
+	out_image->channels	   = channels;
+	out_image->format	   = TPBRT_IMAGE_FORMAT_F32;
+	out_image->linear	   = TPBRT_TRUE;
+	out_image->color_space = texture->color_space;
 		// image maps keep the name of their file
 		if (texture->tex_class == TPBRT_TEXTURE_CLASS_IMAGE_MAP) {
 			return tpbrt_string_copy(&out_image->file_name, texture->as.image_map.file_name);

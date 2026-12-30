@@ -72,6 +72,7 @@ these names for parameters which can have more types:
 - An `rgb` used as a reflectance (`reflectance`, `transmittance`, `albedo`) cannot be larger than 1.
 - If a parameter is repeated, the last one is used. A parameter of a directive wins over the one from `Attribute`.
 - A parameter which its directive does not read (e.g. a wrong name) is an error, except the ones from `Attribute`.
+- The `rgb` values of a parameter from `Attribute` are in the color space which was active at the `Attribute`.
 - A name of a file is relative to the directory of the main scene file, also in an included file.
 
 ## Directives
@@ -1242,7 +1243,6 @@ These scenes are right for pbrt-v4 (sometimes with a warning), but tinypbrt retu
 | `AttributeEnd` without `AttributeBegin`: ignored                                                                                    | error                                                 |
 | hexadecimal numbers of a `float` (`0x10`)                                                                                           | error                                                 |
 | names are compared after the normalization of UTF-8                                                                                 | byte by byte                                          |
-| the `rgb` of `Attribute` are in the color space of the `Attribute`                                                                  | in the one of the directive which uses them           |
 
 These scenes are errors in pbrt-v4, but tinypbrt reads them:
 

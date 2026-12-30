@@ -146,9 +146,13 @@ static tpbrt_bool_t tpbrt_image_is_pfm(const tpbrt_byte_t* const data, const tpb
 																												 TPBRT_FALSE;
 }
 
-tpbrt_result_t tpbrt_image_decode(const tpbrt_byte_t* const data, const tpbrt_size_t size, tpbrt_image_t* const out_image) {
-		if (data == TPBRT_NULL || out_image == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
+tpbrt_result_t tpbrt_image_decode(const tpbrt_byte_t* const data, const tpbrt_size_t size,
+  const tpbrt_load_settings_t* const settings, tpbrt_image_t* const out_image) {
+		if (data == TPBRT_NULL || settings == TPBRT_NULL || out_image == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
+
+	// only EXR files can have another color space
+	out_image->color_space = TPBRT_COLOR_SPACE_SRGB;
 		if (tpbrt_image_is_pfm(data, size) == TPBRT_TRUE) { return tpbrt_image_decode_pfm(data, size, out_image); }
-		if (tpbrt_image_is_exr(data, size) == TPBRT_TRUE) { return tpbrt_image_decode_exr(data, size, out_image); }
+		if (tpbrt_image_is_exr(data, size) == TPBRT_TRUE) { return tpbrt_image_decode_exr(data, size, settings, out_image); }
 	return tpbrt_image_decode_stb(data, size, out_image);
 }

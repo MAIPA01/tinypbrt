@@ -4,6 +4,7 @@
 
 #include <tinypbrt/detail/fwd.h>
 
+#include <tinypbrt/detail/color.h>
 #include <tinypbrt/detail/common.h>
 #include <tinypbrt/detail/extension.h>
 
@@ -86,6 +87,9 @@ extern "C" {
 		/// @brief TPBRT_TRUE when the values are linear (floats from TPBRT_LOAD_OPTION_FLAG_CONVERT_IMAGES_TO_LINEAR,
 		/// texture images, EXR, PFM and HDR), TPBRT_FALSE when they are the values stored in the file.
 		tpbrt_bool_t linear;
+		/// @brief Color space of RGB pixels: sRGB, the one of the "chromaticities" of an EXR file, or the one of the texture
+		/// for a texture image.
+		tpbrt_color_space_t color_space;
 	} tpbrt_image_t;
 
 	/**

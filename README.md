@@ -405,7 +405,8 @@ Things worth knowing:
   (`value_type == TPBRT_TEXTURE_HANDLE_VALUE_TYPE_TEXTURE_IDX`) or an inline value (`..._SPECTRUM`); plain floats are
   stored as constant spectra (`as.spectrum.as.constant`).
 - **Spectra** (`tpbrt_spectrum_t`) are RGB (in the `color_space` of the texture, material, light, area light or medium),
-  blackbody temperature, wavelength/value pairs, a built-in name, a file name or a constant.
+  blackbody temperature, wavelength/value pairs, a built-in name, a file name or a constant. The colors of an `Attribute`
+  from another color space are converted, so a color outside of the gamut has a negative component.
 - **External files** (PLY meshes, images, spectra, NanoVDB grids, lens files) are not opened; their paths are stored as
   written in the scene file. Images and spectrum files can be read with [load options](#load-options).
 
@@ -429,7 +430,7 @@ tpbrt_result_t res = tpbrt_scene_load_from_file_ex("scene.pbrt", &options, &scen
 | `..._CONVERT_CURVE_TO_TRIANGLE_MESH`                | a `ribbon` becomes a strip oriented by its normals, `flat` and `cylinder` curves become tubes (same silhouette from every direction); `curve_segments` along every Bezier segment (default 2^`splitdepth`), `curve_width_segments` across / around        |
 | `..._CONVERT_CYLINDER/DISK/SPHERE_TO_TRIANGLE_MESH` | tessellation respecting `zmin`/`zmax`/`phimax`/`innerradius`, with normals and uvs (pbrt-v4 parameterization)                                                                                                                                             |
 | `..._APPLY_LOOP_SUBDIVISION`                        | `loopsubdiv` subdivided `levels` times, moved to the limit surface, with normals (opposite to the winding like in pbrt-v4)                                                                                                                                |
-| `..._APPLY_REVERSE_ORIENTATION`                     | triangle meshes created with `ReverseOrientation` get reversed winding and normals                                                                                                                                                                        |
+| `..._APPLY_REVERSE_ORIENTATION`                     | triangle meshes created with `ReverseOrientation` get reversed winding and normals; without `uv` they get the default ones of pbrt-v4                                                                                                                     |
 | `..._RESOLVE_FILE_PATHS`                            | relative input file paths (textures, PLY, spectra, lens, normal maps, ...) become absolute, resolved like `Include` against the main file's directory; the output image is kept                                                                           |
 | `..._IGNORE_UNKNOWN_DIRECTIVES`                     | unknown directives are skipped with their arguments instead of an error                                                                                                                                                                                   |
 | `..._IGNORE_UNKNOWN_PARAMETERS`                     | parameters of unknown type (e.g. `"color Kd"` from pbrt-v3) and parameters not used by their directive (e.g. a wrong name) are skipped instead of an error                                                                                                                                                               |
@@ -440,7 +441,7 @@ tpbrt_result_t res = tpbrt_scene_load_from_file_ex("scene.pbrt", &options, &scen
 | `..._RESOLVE_BUILTIN_SCATTERING`                    | named measured media (`"preset"` of media, `"name"` of `subsurface`, e.g. `"Apple"`) become rgb `sigma_a`/`sigma_s` (pbrt-v4 values in mm^-1, sRGB converted to the active color space); `subsurface` gets `g` = 0 like in pbrt-v4                        |
 | `..._LOAD_WAVELENGTHS_FILES`                        | spectrum files are read into `(wavelength, value)` samples (`#` comments, paths resolved like `RESOLVE_FILE_PATHS`)                                                                                                                                       |
 | `..._CONVERT_SPECTRA_TO_RGB`                        | contains `RESOLVE_BUILTIN_SPECTRA` and `LOAD_WAVELENGTHS_FILES`, then every spectrum (samples, blackbody) becomes rgb in the color space active where it was defined                                                                                      |
-| `..._CONVERT_TO_RHS`                                | the world is mirrored over x and the camera looks along -z (OpenGL/glTF), so a right-handed renderer gives the pbrt-v4 image; meshes and curves are mirrored in their data and keep the handedness of their transforms, see [below](#right-handed-scenes) |
+| `..._CONVERT_TO_RHS`                                | the world is mirrored over x and the camera looks along -z (OpenGL/glTF), so a right-handed renderer gives the pbrt-v4 image; triangle and bilinear meshes are mirrored in their data and keep the handedness of their transforms, see [below](#right-handed-scenes) |
 | `..._LOAD_IMAGES`                                   | images of image map textures, normal maps, lights and area lights are read into the images [extension](#scene-extensions), every file once, pixels as stored in the file; needs `TINYPBRT_ENABLE_LOAD_IMAGES`, see [below](#images)                       |
 | `..._CONVERT_IMAGES_TO_LINEAR`                      | contains `LOAD_IMAGES`, the images become linear floats decoded with the encoding of their use (texture `encoding`, sRGB for lights, linear for normal maps), see [below](#images)                                                                        |
 | `..._APPLY_IMAGE_TEXTURE_PARAMS`                    | contains `LOAD_IMAGES`, every image map texture gets an image in the texture images extension with `encoding`, `scale`, `invert`, mapping, `wrap` and `filter` applied, see [below](#texture-images)                                                      |
@@ -451,13 +452,14 @@ A flag that "contains" other flags has their bits in its value (`CONVERT_SPECTRA
 are set.
 
 Converted shapes keep everything else (transform, material, area light, media, alpha) and the geometric normal of the
-original shape (`reverse_orientation` is toggled where pbrt-v4 has a normal opposite to the winding; a mesh without `uv`
-then gets its default texture coordinates in another order). Shapes inside `ObjectBegin` and included files are
-converted too. Invalid options (unknown flag, too few segments, `size` not set, an incomplete allocator) fail with
-`TPBRT_ERROR_INVALID_LOAD_OPTIONS`; a flag the library was built without fails with `TPBRT_ERROR_FEATURE_DISABLED`
-(`tpbrt_supported_load_option_flags()` returns the flags of the build). New fields are only appended to the structure
-and `size` tells the library which fields the caller knows, so a program built against an older header keeps working
-with a newer shared library.
+original shape (`reverse_orientation` is toggled where pbrt-v4 has a normal opposite to the winding). A mesh without
+`uv` whose winding is reversed gets `uv` with the default texture coordinates of pbrt-v4 (they depend on the order of
+the corners); a vertex which is a different corner in different faces is repeated then. Shapes inside `ObjectBegin` and
+included files are converted too. Invalid options (unknown flag, too few segments, `size` not set, an incomplete
+allocator) fail with `TPBRT_ERROR_INVALID_LOAD_OPTIONS`; a flag the library was built without fails with
+`TPBRT_ERROR_FEATURE_DISABLED` (`tpbrt_supported_load_option_flags()` returns the flags of the build). New fields are
+only appended to the structure and `size` tells the library which fields the caller knows, so a program built against an
+older header keeps working with a newer shared library.
 
 #### Images
 
@@ -498,6 +500,10 @@ their `encoding`; with `CONVERT_IMAGES_TO_LINEAR` the images are decoded that wa
 one image per encoding. `scale` and `invert` of textures are applied only in the [texture images](#texture-images). A
 missing file is `TPBRT_ERROR_FILE_NOT_FOUND`, a damaged or unsupported one `TPBRT_ERROR_INVALID_IMAGE`.
 
+`tpbrt_image_t::color_space` is the color space of RGB pixels: sRGB, or the one of the `chromaticities` of an EXR file
+(`ACES2065-1`, `Rec2020`, `DCI-P3` or sRGB like in pbrt-v4; for others sRGB with the
+[warning](#warnings) `TPBRT_WARNING_UNKNOWN_IMAGE_COLOR_SPACE`). The pixels are not converted to another color space.
+
 From an EXR file the first part with flat pixels is read (scanline or tiled, level 0, every compression of tinyexr
 but DWAA/DWAB): one channel as gray, `R`, `G`, `B` and the optional `A`, or luminance with subsampled chroma
 (`Y`, `RY`, `BY`) converted to RGBA.
@@ -516,12 +522,12 @@ tinypbrt with the built-in tinyexr cannot be linked into a program that has its 
 `APPLY_IMAGE_TEXTURE_PARAMS` and `GENERATE_TEXTURE_IMAGES` give every texture they can an image with what pbrt-v4
 evaluates for it at the (u, v) of a surface: `tpbrt_scene_texture_images_t::textures[i]` is the image of
 `scene.textures.textures[i]` (or `TPBRT_IMAGE_IDX_INVALID`). The images are linear `F32` with 1 channel for float
-textures and RGB (in `tpbrt_texture_t::color_space`) for spectrum textures (image files are sRGB, also EXR files with
-other chromaticities). An image covers u and v from 0 to 1 with the mapping of the texture (`uscale`, `vscale`,
-`udelta`, `vdelta`) already in it, laid out like an image file: pixel (x, y) is the value at u = (x + 0.5) / width, v =
-1 - (y + 0.5) / height, so a renderer samples it with the plain uv of the mesh. Outside of [0, 1] repeating the image
-matches pbrt-v4 only for periodic patterns (a checkerboard with an even `uscale`); spectrum values are not clamped to
-[0, 1] (pbrt-v4 clamps albedo where the texture is used).
+textures and RGB (in `tpbrt_texture_t::color_space`) for spectrum textures (from the color space of the image). An image
+covers u and v from 0 to 1 with the mapping of the texture (`uscale`, `vscale`, `udelta`, `vdelta`) already in it, laid
+out like an image file: pixel (x, y) is the value at u = (x + 0.5) / width, v = 1 - (y + 0.5) / height, so a renderer
+samples it with the plain uv of the mesh. Outside of [0, 1] repeating the image matches pbrt-v4 only for periodic
+patterns (a checkerboard with an even `uscale`); spectrum values are not clamped to [0, 1] (pbrt-v4 clamps albedo where
+the texture is used).
 
 | Texture                                                                                                   | Image                                                                                                                                                                     |
 |-----------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -563,6 +569,7 @@ loaded, without it they are skipped:
 ```c
 static void on_warning(void* user, tpbrt_warning_t warning) {
 	if (warning == TPBRT_WARNING_GONIOMETRIC_LIGHT_WITHOUT_FILE) { fputs("a goniometric light has no file\n", stderr); }
+	if (warning == TPBRT_WARNING_UNKNOWN_IMAGE_COLOR_SPACE) { fputs("an EXR image is taken as sRGB\n", stderr); }
 }
 
 options.warning_callback = on_warning;   // options.warning_user_data is passed as user
@@ -598,13 +605,15 @@ pbrt-v4 is left-handed: its camera looks along +z with x to the right. `CONVERT_
 
 - the camera-to-world transform `M` becomes `S * M * F` with `F = diag(1, 1, -1)`: a proper rotation with the camera
   looking along -z, x right and y up,
-- triangle meshes, bilinear meshes, loop subdivision surfaces and curves are mirrored in their own data (positions,
-  normals, tangents, reversed winding) and their transforms (and those of object instances) become `S * M * S`, so
-  winding still gives outward normals and no transform has a negative determinant,
-- everything else (lights, media, texture transforms, spheres, cylinders, disks and PLY files, which tinypbrt does not
-  read) gets `S * M`; such a transform swaps handedness, so spheres, cylinders and disks get a toggled
-  `reverse_orientation` and keep their normals. Texture space stays
-  as it is, so 3D textures, texture mappings and direction mix give the same values at the mirrored points.
+- triangle and bilinear meshes are mirrored in their own data (positions, normals, tangents, reversed winding) and their
+  transforms (and those of object instances) become `S * M * S`, so winding still gives outward normals and these
+  transforms keep their handedness; without `uv` they get the default ones of pbrt-v4. A bilinear mesh with
+  `emissionfilename` and without `uv` keeps the order of its corners, `reverse_orientation` keeps its normal,
+- everything else (lights, media, texture transforms, spheres, cylinders, disks, curves, loop subdivision surfaces and PLY
+  files, which tinypbrt does not read) gets `S * M`; such a transform swaps handedness, so spheres, cylinders, disks and
+  curves get a toggled `reverse_orientation` and keep their normals. The data in object space does not change, so the
+  texture coordinates stay too (v of a curve depends on the handedness of the space in which it is intersected). Texture
+  space stays as it is, so 3D textures, texture mappings and direction mix give the same values at the mirrored points.
 
 #### Spectral data
 

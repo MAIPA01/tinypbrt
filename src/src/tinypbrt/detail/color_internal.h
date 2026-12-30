@@ -140,6 +140,12 @@ extern "C" {
  */
 #define TPBRT_SPECTRUM_CONSTANT(value) (tpbrt_spectrum_t) TPBRT_SPECTRUM_CONSTANT_INIT(value)
 
+/**
+ * @brief Number of values which describe the primaries and the white of a color space.
+ * @ingroup color-private
+ */
+#define TPBRT_COLOR_SPACE_CHROMATICITIES_COUNT 8u
+
 	/**
 	 * @brief Returns color space based on string value.
 	 * @param color_space_str String which is convertible to color space.
@@ -148,6 +154,14 @@ extern "C" {
 	 * @ingroup color-private
 	 */
 	tpbrt_result_t tpbrt_color_space_from_string(tpbrt_string_t color_space_str, tpbrt_color_space_t* color_space_out);
+	/**
+	 * @brief Finds the color space with the given chromaticities (with the tolerance of pbrt-v4).
+	 * @param chromaticities x and y of red, green, blue and white (TPBRT_COLOR_SPACE_CHROMATICITIES_COUNT values).
+	 * @param out_color_space Output color space, unchanged when there is none.
+	 * @return TPBRT_TRUE if there is such a color space else TPBRT_FALSE.
+	 * @ingroup color-private
+	 */
+	tpbrt_bool_t tpbrt_color_space_from_chromaticities(const tpbrt_float_t* chromaticities, tpbrt_color_space_t* out_color_space);
 	/**
 	 * @brief Returns spectrum builtin based on string value.
 	 * @param builtin_str String which is convertible to spectrum builtin.

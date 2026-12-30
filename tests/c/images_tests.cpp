@@ -3,12 +3,15 @@
 
 #include <test_helpers.hpp>
 
+#include <array>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <cstring>
 #include <initializer_list>
 #include <string>
 #include <type_traits>
+#include <utility>
 #include <vector>
 
 // Another copy of stb_image in the program: the one in tinypbrt is private, so this does not clash with it when linking.
@@ -178,6 +181,54 @@ namespace {
 		0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00,
 	};
 	/* clang-format on */
+
+	void append_text(std::string& out, const char* const text) { out.append(text, std::strlen(text) + 1u); }
+
+	/// Appends the bytes of the values (EXR files are little endian like the machines of the tests).
+	template<typename T>
+	void append_values(std::string& out, const std::vector<T>& values) {
+		out.append(reinterpret_cast<const char*>(values.data()), values.size() * sizeof(T));
+	}
+
+	template<typename T>
+	void append_attribute(std::string& out, const char* const name, const char* const type, const std::vector<T>& values) {
+		append_text(out, name);
+		append_text(out, type);
+		append_values(out, std::vector<tpbrt_uint_t> { static_cast<tpbrt_uint_t>(values.size() * sizeof(T)) });
+		append_values(out, values);
+	}
+
+	/// Red pixel as an uncompressed EXR file with "chromaticities" (x and y of red, green, blue and white).
+	std::string red_exr(const std::vector<tpbrt_float_t>& chromaticities) {
+		constexpr tpbrt_uint_t Magic   = 20'000'630u;
+		constexpr tpbrt_uint_t Version = 2u;
+		constexpr tpbrt_uint_t Float   = 2u;
+		std::string channels;
+			for (const char* const name : { "B", "G", "R" }) {
+				append_text(channels, name);
+				append_values(channels, std::vector<tpbrt_uint_t> { Float, 0u, 1u, 1u });
+			}
+		channels += '\0';
+
+		std::string file;
+		append_values(file, std::vector<tpbrt_uint_t> { Magic, Version });
+		append_attribute(file, "channels", "chlist", std::vector<char>(channels.begin(), channels.end()));
+		append_attribute(file, "chromaticities", "chromaticities", chromaticities);
+		append_attribute(file, "compression", "compression", std::vector<tpbrt_uchar_t> { 0u });
+		append_attribute(file, "dataWindow", "box2i", std::vector<tpbrt_uint_t>(4u, 0u));
+		append_attribute(file, "displayWindow", "box2i", std::vector<tpbrt_uint_t>(4u, 0u));
+		append_attribute(file, "lineOrder", "lineOrder", std::vector<tpbrt_uchar_t> { 0u });
+		append_attribute(file, "pixelAspectRatio", "float", std::vector<tpbrt_float_t> { 1.0f });
+		append_attribute(file, "screenWindowCenter", "v2f", std::vector<tpbrt_float_t> { 0.0f, 0.0f });
+		append_attribute(file, "screenWindowWidth", "float", std::vector<tpbrt_float_t> { 1.0f });
+		file += '\0';
+
+		const std::vector<tpbrt_float_t> pixel { 0.0f, 0.0f, 1.0f };
+		append_values(file, std::vector<std::uint64_t> { file.size() + sizeof(std::uint64_t) });
+		append_values(file, std::vector<tpbrt_uint_t> { 0u, static_cast<tpbrt_uint_t>(pixel.size() * sizeof(tpbrt_float_t)) });
+		append_values(file, pixel);
+		return file;
+	}
 
 	/// Files of the tests written into a temporary directory.
 	class image_files {
@@ -538,6 +589,60 @@ TEST(images, image_maps_get_texture_images_with_their_parameters) {
 	EXPECT_EQ(tiled.height, 1u);
 	EXPECT_EQ(tiled.channels, 3u);
 	EXPECT_EQ(std::string(tiled.file_name.data, tiled.file_name.size), "rgb8.png");
+}
+
+TEST(images, exr_images_have_the_color_space_of_their_chromaticities) {
+	SKIP_WITHOUT_IMAGES();
+	const image_files files;
+	files.write("aces.exr", red_exr({ 0.7347f, 0.2653f, 0.0f, 1.0f, 0.0001f, -0.077f, 0.32168f, 0.33767f }));
+	files.write("rec2020.exr", red_exr({ 0.708f, 0.292f, 0.170f, 0.797f, 0.131f, 0.046f, 0.3127f, 0.3290f }));
+	files.write("p3.exr", red_exr({ 0.680f, 0.320f, 0.265f, 0.690f, 0.150f, 0.060f, 0.3127f, 0.3290f }));
+	files.write("srgb.exr", red_exr({ 0.64f, 0.33f, 0.30f, 0.60f, 0.15f, 0.06f, 0.3127f, 0.3290f }));
+	files.write("adobe.exr", red_exr({ 0.64f, 0.33f, 0.21f, 0.71f, 0.15f, 0.06f, 0.3127f, 0.3290f }));
+
+	const std::array<std::pair<const char*, tpbrt_color_space_t>, 7> expected {
+		{
+		 { "aces.exr", TPBRT_COLOR_SPACE_ACES_2065_1 },
+		 { "rec2020.exr", TPBRT_COLOR_SPACE_REC_2020 },
+		 { "p3.exr", TPBRT_COLOR_SPACE_DCI_P3 },
+		 { "srgb.exr", TPBRT_COLOR_SPACE_SRGB },
+		 { "adobe.exr", TPBRT_COLOR_SPACE_SRGB },
+		 { "rgba.exr", TPBRT_COLOR_SPACE_SRGB },
+		 { "rgb8.png", TPBRT_COLOR_SPACE_SRGB },
+		 }
+	};
+	std::string world;
+		for (const auto& [name, color_space] : expected) {
+			world += std::string("Texture \"") + name + R"(" "spectrum" "imagemap" "string filename" ")" + name + "\"\n";
+		}
+
+	std::vector<tpbrt_warning_t> warnings;
+	tpbrt_load_options_t options = TPBRT_LOAD_OPTIONS_INIT;
+	options.flags				 = ApplyParams | TPBRT_LOAD_OPTION_FLAG_CONVERT_IMAGES_TO_LINEAR;
+	options.warning_user_data	 = &warnings;
+	options.warning_callback	 = [](void* const user_data, const tpbrt_warning_t warning) {
+		static_cast<std::vector<tpbrt_warning_t>*>(user_data)->push_back(warning);
+	};
+	const test_scene scene("Camera \"perspective\"\nWorldBegin\n" + world, &options, files.path().c_str());
+	ASSERT_TRUE(scene.ok()) << scene.error();
+	const tpbrt_scene_images_t* const images = images_of(*scene);
+	ASSERT_NE(images, nullptr);
+		for (tpbrt_size_t i = 0u; i < expected.size(); ++i) {
+			const tpbrt_image_t* const image = image_at(images, images->textures[i].image_idx);
+			ASSERT_NE(image, nullptr) << expected[i].first;
+			EXPECT_EQ(image->color_space, expected[i].second) << expected[i].first;
+		}
+	EXPECT_EQ(warnings, std::vector<tpbrt_warning_t>(1u, TPBRT_WARNING_UNKNOWN_IMAGE_COLOR_SPACE)) << "adobe.exr";
+
+	// texture images have the color space of the texture, here sRGB
+	const std::vector<tpbrt_float_t> converted = texture_values(*scene, 1);
+	ASSERT_EQ(converted.size(), 3u);
+	EXPECT_NEAR(converted[0], 1.6605f, 1e-3f);
+	EXPECT_NEAR(converted[1], -0.1246f, 1e-3f);
+	EXPECT_NEAR(converted[2], -0.0182f, 1e-3f);
+	const std::vector<tpbrt_float_t> kept = texture_values(*scene, 3);
+	const std::vector<tpbrt_float_t> red { 1.0f, 0.0f, 0.0f };
+	EXPECT_EQ(kept, red);
 }
 
 TEST(images, image_maps_get_the_color_space_of_the_texture) {

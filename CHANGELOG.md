@@ -91,11 +91,17 @@ the major version was increased.
   | `sigma_a` and `sigma_s` of the same `subsurface`    | the default rgb              | no value (an invalid handle)      |
 
 - Texture images (`TPBRT_LOAD_OPTION_FLAG_GENERATE_TEXTURE_IMAGES`, `TPBRT_LOAD_OPTION_FLAG_APPLY_IMAGE_TEXTURE_PARAMS`) have
-  the values of pbrt-v4: `inside` of `dots` is outside of the dots, colors of image files are converted from sRGB to the
-  color space of the texture, the alpha of integer images is decoded with the `encoding` (also with
+  the values of pbrt-v4: `inside` of `dots` is outside of the dots, colors of image files are converted to the color space of
+  the texture, the alpha of integer images is decoded with the `encoding` (also with
   `TPBRT_LOAD_OPTION_FLAG_CONVERT_IMAGES_TO_LINEAR`) and a float image map with the filter `point` is the red channel.
 - `TPBRT_LOAD_OPTION_FLAG_CONVERT_SPECTRA_TO_RGB` gives medium emission (`Le`) a luminance of 1 like lights, before it kept
   the absolute value of the spectrum.
+- `TPBRT_LOAD_OPTION_FLAG_CONVERT_TO_RHS` keeps the data of curves and loop subdivision surfaces and gives them the
+  transform `S * M` like spheres, before their data was mirrored and the transform was `S * M * S`: mirrored data changes v
+  of curves and the default texture coordinates of subdivision surfaces.
+- A mesh without `uv` whose winding is reversed (`TPBRT_LOAD_OPTION_FLAG_CONVERT_TO_RHS`,
+  `TPBRT_LOAD_OPTION_FLAG_APPLY_REVERSE_ORIENTATION`) gets `uv` with the default texture coordinates of pbrt-v4, vertices
+  which are different corners in different faces are repeated.
 - `TPBRT_INTEGRATOR_LIGHT_SAMPLER_MAX_NUM` and `TPBRT_TEXTURE_WRAP_MAX_NUM` are the new values `EXHAUSTIVE` and
   `OCTAHEDRAL_SPHERE`: a `switch` over these enums needs them.
 - The last value of a repeated parameter is used.
@@ -139,6 +145,9 @@ the major version was increased.
 - `color_space` of `tpbrt_film_t`, `tpbrt_material_t`, `tpbrt_light_source_t`, `tpbrt_area_light_t` and `tpbrt_media_t` (in
   the wrapper `color_space()`): the `ColorSpace` in effect when the object was defined, `rgb` values are in it. Before,
   only textures had it.
+- `color_space` of `tpbrt_image_t` (`tpbrt::image::color_space()`): sRGB, the color space of the `chromaticities` of an EXR
+  file or the one of the texture for a texture image. Unknown `chromaticities` give the warning
+  `TPBRT_WARNING_UNKNOWN_IMAGE_COLOR_SPACE` (`tpbrt::warning::UnknownImageColorSpace`).
 - `exhaustive` of `lightsampler` (`TPBRT_INTEGRATOR_LIGHT_SAMPLER_EXHAUSTIVE`), `octahedralsphere` of `wrap`
   (`TPBRT_TEXTURE_WRAP_OCTAHEDRAL_SPHERE`, also in texture images) and `EWA`, the second name of the filter `ewa`.
 - `docs/pages/pbrt_v4_format.md`: the whole format of the scene files of pbrt-v4 (syntax, directives, every parameter with
@@ -208,6 +217,11 @@ the major version was increased.
   - `loopsubdiv` with `TPBRT_LOAD_OPTION_FLAG_APPLY_LOOP_SUBDIVISION`.
 - The default `sigma_a` and `sigma_s` of `subsurface` are sRGB, before they were in the color space of the material.
 - A texture image of a texture with inputs from another color space converts them to its own one.
+- `rgb` values of `Attribute` are converted from the color space of the `Attribute` to the one of the object which uses
+  them, before they were read in the color space of the object.
+- The triangles of `TPBRT_LOAD_OPTION_FLAG_APPLY_LOOP_SUBDIVISION` have the order of the corners of pbrt-v4, so the default
+  texture coordinates are the same.
+- EXR images with `chromaticities` were taken as sRGB in texture images.
 
 ## 2.1.0
 

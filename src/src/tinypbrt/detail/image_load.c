@@ -214,15 +214,15 @@ static tpbrt_result_t tpbrt_image_collect(const tpbrt_scene_t* const scene, cons
 /**
  * @brief Reads and decodes a file.
  * @param file_name File name from the scene.
- * @param base_directory Directory of relative paths.
+ * @param settings Load settings.
  * @param out_raw Decoded file.
  * @return Result code.
  * @ingroup image-private
  */
-static tpbrt_result_t tpbrt_image_read(const tpbrt_string_t file_name, const tpbrt_string_t base_directory,
+static tpbrt_result_t tpbrt_image_read(const tpbrt_string_t file_name, const tpbrt_load_settings_t* const settings,
   tpbrt_image_t* const out_raw) {
 	tpbrt_string_t path;
-	tpbrt_result_t res = tpbrt_path_resolve(base_directory, file_name, &path);
+	tpbrt_result_t res = tpbrt_path_resolve(settings->base_directory, file_name, &path);
 		if (res != TPBRT_SUCCESS) { return res; }
 
 	tpbrt_string_t data;
@@ -230,7 +230,7 @@ static tpbrt_result_t tpbrt_image_read(const tpbrt_string_t file_name, const tpb
 	tpbrt_string_free(&path);
 		if (res != TPBRT_SUCCESS) { return res; }
 
-	res = tpbrt_image_decode((const tpbrt_byte_t*)data.data, data.size, out_raw);
+	res = tpbrt_image_decode((const tpbrt_byte_t*)data.data, data.size, settings, out_raw);
 	tpbrt_string_free(&data);
 	return res;
 }
@@ -249,7 +249,7 @@ static tpbrt_result_t tpbrt_image_make_file(const tpbrt_image_requests_t* const 
   const tpbrt_load_settings_t* const settings, tpbrt_image_t* const images) {
 	const tpbrt_string_t file_name = requests->data[first].file_name;
 	tpbrt_image_t raw			   = { .file_name = TPBRT_EMPTY_STRING, .f32_pixels = TPBRT_NULL };
-	tpbrt_result_t res			   = tpbrt_image_read(file_name, settings->base_directory, &raw);
+	tpbrt_result_t res			   = tpbrt_image_read(file_name, settings, &raw);
 
 		for (tpbrt_size_t i = first; i < requests->count && res == TPBRT_SUCCESS; ++i) {
 			const tpbrt_image_request_t* const request = &requests->data[i];

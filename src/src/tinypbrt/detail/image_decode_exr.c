@@ -6,6 +6,8 @@
 
 #include <tinypbrt/detail/image_internal.h>
 
+#include <tinypbrt/detail/color_internal.h>
+#include <tinypbrt/detail/load_options_internal.h>
 #include <tinypbrt/detail/memory_internal.h>
 
 #include <exr.h>
@@ -120,7 +122,7 @@ static tpbrt_result_t tpbrt_image_exr_interleave(const exr_part* const part, con
  * @ingroup image-private
  */
 static tpbrt_result_t tpbrt_image_exr_decode_part(const exr_allocator* const allocator, const exr_part* const part,
-  tpbrt_image_t* const out_image) {
+  const tpbrt_load_settings_t* const settings, tpbrt_image_t* const out_image) {
 		if (part->width <= 0 || part->height <= 0 || part->images == TPBRT_NULL) { return TPBRT_ERROR_INVALID_IMAGE; }
 
 	static const tpbrt_uint_t RGBA = TPBRT_IMAGE_EXR_MAX_CHANNELS;
@@ -158,11 +160,16 @@ static tpbrt_result_t tpbrt_image_exr_decode_part(const exr_allocator* const all
 	out_image->channels	  = (tpbrt_image_channels_t)channels_count;
 	out_image->format	  = TPBRT_IMAGE_FORMAT_F32;
 	out_image->linear	  = TPBRT_TRUE;
+		if (part->header.has_chromaticities != 0u &&
+			tpbrt_color_space_from_chromaticities(part->header.chromaticities, &out_image->color_space) == TPBRT_FALSE) {
+			tpbrt_load_settings_warn(settings, TPBRT_WARNING_UNKNOWN_IMAGE_COLOR_SPACE);
+		}
 	return TPBRT_SUCCESS;
 }
 
-tpbrt_result_t tpbrt_image_decode_exr(const tpbrt_byte_t* const data, const tpbrt_size_t size, tpbrt_image_t* const out_image) {
-		if (data == TPBRT_NULL || out_image == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
+tpbrt_result_t tpbrt_image_decode_exr(const tpbrt_byte_t* const data, const tpbrt_size_t size,
+  const tpbrt_load_settings_t* const settings, tpbrt_image_t* const out_image) {
+		if (data == TPBRT_NULL || settings == TPBRT_NULL || out_image == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	const exr_allocator allocator = { .user = TPBRT_NULL, .alloc = tpbrt_image_exr_alloc, .free = tpbrt_image_exr_free };
 	exr_image file				  = { 0 };
@@ -174,7 +181,8 @@ tpbrt_result_t tpbrt_image_decode_exr(const tpbrt_byte_t* const data, const tpbr
 				if (file.parts[p].is_deep == 0) { part = &file.parts[p]; }
 		}
 		if (res == TPBRT_SUCCESS) {
-			res = part != TPBRT_NULL ? tpbrt_image_exr_decode_part(&allocator, part, out_image) : TPBRT_ERROR_INVALID_IMAGE;
+			res =
+			  part != TPBRT_NULL ? tpbrt_image_exr_decode_part(&allocator, part, settings, out_image) : TPBRT_ERROR_INVALID_IMAGE;
 		}
 	exr_image_free(&file);
 	return res;

@@ -87,13 +87,14 @@ tpbrt_result_t tpbrt_image_convert_to_linear(const tpbrt_image_t* const raw, con
 		for (tpbrt_size_t i = 0u; i < values; ++i) { pixels[i] = tpbrt_image_fetch(raw, i, encoding, gamma, lut); }
 
 	*out_image = (tpbrt_image_t) {
-		.file_name	= TPBRT_EMPTY_STRING,
-		.f32_pixels = pixels,
-		.width		= raw->width,
-		.height		= raw->height,
-		.channels	= raw->channels,
-		.format		= TPBRT_IMAGE_FORMAT_F32,
-		.linear		= TPBRT_TRUE,
+		.file_name	 = TPBRT_EMPTY_STRING,
+		.f32_pixels	 = pixels,
+		.width		 = raw->width,
+		.height		 = raw->height,
+		.channels	 = raw->channels,
+		.format		 = TPBRT_IMAGE_FORMAT_F32,
+		.linear		 = TPBRT_TRUE,
+		.color_space = raw->color_space,
 	};
 	return TPBRT_SUCCESS;
 }
