@@ -442,7 +442,7 @@ TEST(images, images_become_linear_with_the_flag) {
 	EXPECT_NEAR(srgb[0], 0.2158605f, Eps);
 	EXPECT_NEAR(srgb[1], srgb_to_linear(64.0f / 255.0f), Eps);
 	EXPECT_NEAR(srgb[2], 1.0f, Eps);
-	EXPECT_NEAR(srgb[3], 128.0f / 255.0f, Eps) << "alpha is only normalized";
+	EXPECT_NEAR(srgb[3], srgb_to_linear(128.0f / 255.0f), Eps) << "pbrt-v4 decodes the alpha too";
 
 	const tpbrt_float_t half			 = 128.0f / 255.0f;
 	const std::vector<tpbrt_float_t> lin = values_of<tpbrt_float_t>(*image_at(images, images->textures[1].image_idx));
@@ -516,14 +516,15 @@ TEST(images, image_maps_get_texture_images_with_their_parameters) {
 	// 1 - 2 * 128 / 255 is below 0
 	expect_values(1, { 0.0f, 1.0f, 1.0f, 1.0f, 0.0f, 0.0f });
 	expect_values(2, { 1.0f / 3.0f, (half + 1.0f) / 3.0f });
-	expect_values(3, { half });
+	expect_values(3, { srgb_to_linear(half) });
 	expect_values(4, { 1.0f, 0.0f, 0.0f, 0.0f, half, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, half, 1.0f });
 	expect_values(5, { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f });
 	// u = 0.25 and 0.75 become s = 0.35 and 0.85: 0.2 of the way to the next texel (repeated)
 	const tpbrt_float_t t0 = 1.0f / 3.0f;
 	const tpbrt_float_t t1 = (half + 1.0f) / 3.0f;
 	expect_values(6, { (0.8f * t0) + (0.2f * t1), (0.8f * t1) + (0.2f * t0) });
-	expect_values(7, { t0, t1 });
+	// pbrt-v4 reads only the red channel of a point
+	expect_values(7, { 1.0f, 0.0f });
 	expect_values(8, { 128.5f / 64.0f, 64.5f / 64.0f, 32.5f / 64.0f });
 	EXPECT_EQ(images->textures[9].image_idx, TPBRT_IMAGE_IDX_INVALID);
 
@@ -537,6 +538,29 @@ TEST(images, image_maps_get_texture_images_with_their_parameters) {
 	EXPECT_EQ(tiled.height, 1u);
 	EXPECT_EQ(tiled.channels, 3u);
 	EXPECT_EQ(std::string(tiled.file_name.data, tiled.file_name.size), "rgb8.png");
+}
+
+TEST(images, image_maps_get_the_color_space_of_the_texture) {
+	SKIP_WITHOUT_IMAGES();
+	const image_files files;
+	const std::string map  = " \"spectrum\" \"imagemap\" \"string filename\" \"rgb8.png\" \"string encoding\" \"linear\"\n";
+	const test_scene scene = load(files,
+	  "Texture \"srgb\"" + map + "ColorSpace \"rec2020\"\nTexture \"rec2020\"" + map +
+		"Texture \"scaled\" \"spectrum\" \"scale\" \"texture tex\" \"rec2020\" \"float scale\" 0.5\n",
+	  ApplyParams | Generate);
+	ASSERT_TRUE(scene.ok()) << scene.error();
+	const std::vector<tpbrt_float_t> srgb	 = texture_values(*scene, 0);
+	const std::vector<tpbrt_float_t> rec2020 = texture_values(*scene, 1);
+	const std::vector<tpbrt_float_t> scaled	 = texture_values(*scene, 2);
+	ASSERT_EQ(srgb.size(), 6u);
+	ASSERT_EQ(rec2020.size(), 6u);
+	ASSERT_EQ(scaled.size(), 6u);
+	// the first texel is the red of sRGB
+	EXPECT_EQ(srgb[0], 1.0f);
+	EXPECT_NEAR(rec2020[0], 0.6274f, 1e-3f);
+	EXPECT_NEAR(rec2020[1], 0.0691f, 1e-3f);
+	EXPECT_NEAR(rec2020[2], 0.0164f, 1e-3f);
+		for (tpbrt_size_t i = 0u; i < scaled.size(); ++i) { EXPECT_NEAR(scaled[i], 0.5f * rec2020[i], Eps) << i; }
 }
 
 TEST(images, generated_textures_sample_image_maps) {

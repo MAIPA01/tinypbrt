@@ -110,6 +110,7 @@ TEST(texture_images, noise_is_the_noise_of_pbrt) {
 	EXPECT_EQ(tpbrt_noise(3.0f, -7.0f, 11.0f), 0.0f) << "0 at integer coordinates";
 }
 
+// pbrt-v4 uses "inside" outside of the dots and "outside" inside of them
 TEST(texture_images, dots_are_the_dots_of_pbrt) {
 	const test_scene scene = load("Texture \"d\" \"float\" \"dots\" \"float uscale\" 4 \"float vscale\" 4\n", 32u, 32u);
 	ASSERT_TRUE(scene.ok()) << scene.error();
@@ -124,10 +125,32 @@ TEST(texture_images, dots_are_the_dots_of_pbrt) {
 			std::string row;
 				for (tpbrt_uint_t x = 0u; x < 32u; ++x) {
 					// inside 1, outside 0 (the defaults)
-					row += image->f32_pixels[(y * 32u) + x] == 1.0f ? '#' : '.';
+					row += image->f32_pixels[(y * 32u) + x] == 0.0f ? '#' : '.';
 				}
 			EXPECT_EQ(row, PbrtDots[y]) << "row " << y;
 		}
+}
+
+TEST(texture_images, inputs_get_the_color_space_of_the_texture) {
+	const test_scene scene =
+	  load("ColorSpace \"rec2020\"\n"
+		   "Texture \"red\" \"spectrum\" \"constant\" \"rgb value\" [ 1 0 0 ]\n"
+		   "Texture \"half\" \"float\" \"constant\" \"float value\" 0.5\n"
+		   "ColorSpace \"srgb\"\n"
+		   "Texture \"scaled\" \"spectrum\" \"scale\" \"texture tex\" \"red\" \"texture scale\" \"half\"\n",
+		1u, 1u);
+	ASSERT_TRUE(scene.ok()) << scene.error();
+	const tpbrt_image_t* const red	  = image_of(*scene, 0);
+	const tpbrt_image_t* const scaled = image_of(*scene, 2);
+	ASSERT_NE(red, nullptr);
+	ASSERT_NE(scaled, nullptr);
+	const std::vector<tpbrt_float_t> rec2020 { 1.0f, 0.0f, 0.0f };
+	EXPECT_EQ(values_of(*red), rec2020);
+	const std::vector<tpbrt_float_t> values = values_of(*scaled);
+	ASSERT_EQ(values.size(), 3u);
+	EXPECT_NEAR(values[0], 0.5f * 1.6605f, 1e-3f);
+	EXPECT_NEAR(values[1], 0.5f * -0.1246f, 1e-3f);
+	EXPECT_NEAR(values[2], 0.5f * -0.0182f, 1e-3f);
 }
 
 TEST(texture_images, checkerboard_is_antialiased_like_pbrt) {

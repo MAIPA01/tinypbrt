@@ -788,7 +788,7 @@ TEST(load_options, convert_spectra_to_rgb) {
 		"LightSource \"point\" \"blackbody I\" 3000\n"
 		"LightSource \"point\" \"spectrum I\" [ 300 7 900 7 ]\n"
 		"AreaLightSource \"diffuse\" \"blackbody L\" 3000\n"
-		"MakeNamedMedium \"m\" \"homogeneous\" \"spectrum Le\" [ 300 1 900 1 ] \"spectrum sigma_a\" [ 300 2 900 2 ]\n"
+		"MakeNamedMedium \"m\" \"homogeneous\" \"spectrum Le\" [ 300 7 900 7 ] \"spectrum sigma_a\" [ 300 2 900 2 ]\n"
 		"ColorSpace \"aces2065-1\"\n"
 		"Material \"diffuse\" \"spectrum reflectance\" [ 300 0.5 900 0.5 ]\n"
 		"LightSource \"point\"\n";
@@ -820,7 +820,7 @@ TEST(load_options, convert_spectra_to_rgb) {
 	ASSERT_EQ(s->lights.area_lights.count, 1u);
 	EXPECT_RGB_NEAR(s->lights.area_lights.lights[0].as.diffuse.l, 1.770644, 0.844281, 0.272139);
 
-	// medium emission is absolute: the equal energy spectrum 1 has luminance 1
+	// pbrt-v4 divides the scale of the emission of a medium by the luminance of the spectrum too
 	const tpbrt_media_homogeneous_params_t& h = s->medias.medias[0].as.homogeneous;
 	EXPECT_RGB_NEAR(h.le, 1.204875, 0.948238, 0.909198);
 	ASSERT_EQ(h.scattering.type, TPBRT_MEDIA_SCATTERING_VALUE_SIGMA);
@@ -1277,6 +1277,67 @@ TEST(load_options, converted_curve_keeps_shape_values) {
 	const test_scene plain("WorldBegin\nShape \"curve\" \"point3 P\" [ 0 0 0  1 0 0  2 0 0  3 0 0 ]\n");
 	ASSERT_TRUE(plain.ok()) << plain.error();
 	EXPECT_EQ(plain->shapes.shapes[0].type, TPBRT_SHAPE_TYPE_CURVE) << "without the flag nothing changes";
+}
+
+// endregion
+
+// region NORMALS_OF_MIRRORED_SHAPES
+
+namespace {
+	/// @brief reverse_orientation of a shape after `Scale -1 1 1` in an object or in the world.
+	tpbrt_bool_t reversed(const std::string& world, const tpbrt_load_option_flags_t flags) {
+		const tpbrt_load_options_t options = options_with(flags);
+		const test_scene s("WorldBegin\n" + world, &options);
+		EXPECT_TRUE(s.ok()) << world << s.error();
+		return s->shapes.shapes[0].reverse_orientation;
+	}
+
+	constexpr const tpbrt_char_t* Curve = "Shape \"curve\" \"point3 P\" [ 0 0 0 1 0 0 2 1 0 3 0 0 ]\n";
+	constexpr const tpbrt_char_t* Quad	= "Shape \"trianglemesh\" \"point3 P\" [ 0 0 0 1 0 0 0 1 0 ]\n";
+} // namespace
+
+// pbrt-v4 makes the normals of these shapes before the transform and flips them when it swaps handedness
+
+TEST(load_options, normals_of_quadrics_in_the_right_handed_world) {
+		for (const std::string shape : { "Shape \"sphere\"\n", "Shape \"cylinder\"\n", "Shape \"disk\"\n" }) {
+			EXPECT_TRUE(reversed(shape, TPBRT_LOAD_OPTION_FLAG_CONVERT_TO_RHS)) << shape;
+			EXPECT_FALSE(reversed("ReverseOrientation\n" + shape, TPBRT_LOAD_OPTION_FLAG_CONVERT_TO_RHS)) << shape;
+		}
+	// mirrored in their own data
+	EXPECT_FALSE(reversed(Curve, TPBRT_LOAD_OPTION_FLAG_CONVERT_TO_RHS));
+	EXPECT_FALSE(reversed(Quad, TPBRT_LOAD_OPTION_FLAG_CONVERT_TO_RHS));
+}
+
+TEST(load_options, normals_in_a_flattened_mirrored_instance) {
+	const auto instance = [](const std::string& shape, const std::string& scale) {
+		return "ObjectBegin \"o\"\n" + shape + "ObjectEnd\nScale " + scale + "\nObjectInstance \"o\"\n";
+	};
+		for (const std::string& shape : { std::string("Shape \"sphere\"\n"), std::string("Shape \"cylinder\"\n"),
+				 std::string("Shape \"disk\"\n"), std::string(Curve) }) {
+			EXPECT_TRUE(reversed(instance(shape, "-1 1 1"), TPBRT_LOAD_OPTION_FLAG_FLATTEN_INSTANCES)) << shape;
+			EXPECT_FALSE(reversed(instance(shape, "-1 -1 1"), TPBRT_LOAD_OPTION_FLAG_FLATTEN_INSTANCES)) << shape;
+		}
+	EXPECT_FALSE(reversed(instance(Quad, "-1 1 1"), TPBRT_LOAD_OPTION_FLAG_FLATTEN_INSTANCES));
+}
+
+TEST(load_options, normals_of_mirrored_shapes_converted_to_meshes) {
+	constexpr tpbrt_load_option_flags_t ToMeshes =
+	  TPBRT_LOAD_OPTION_FLAG_CONVERT_SPHERE_TO_TRIANGLE_MESH | TPBRT_LOAD_OPTION_FLAG_CONVERT_CYLINDER_TO_TRIANGLE_MESH |
+	  TPBRT_LOAD_OPTION_FLAG_CONVERT_DISK_TO_TRIANGLE_MESH | TPBRT_LOAD_OPTION_FLAG_CONVERT_CURVE_TO_TRIANGLE_MESH |
+	  TPBRT_LOAD_OPTION_FLAG_CONVERT_BILINEAR_MESH_TO_TRIANGLE_MESH;
+		for (const std::string& shape : { std::string("Shape \"sphere\"\n"), std::string("Shape \"cylinder\"\n"),
+				 std::string("Shape \"disk\"\n"), std::string(Curve) }) {
+			EXPECT_TRUE(reversed("Scale -1 1 1\n" + shape, ToMeshes)) << shape;
+			EXPECT_FALSE(reversed("Scale 2 1 1\n" + shape, ToMeshes)) << shape;
+		}
+	EXPECT_FALSE(reversed(std::string("Scale -1 1 1\n") + Quad, ToMeshes));
+	EXPECT_FALSE(reversed("Scale -1 1 1\nShape \"bilinearmesh\" \"point3 P\" [ 0 0 0 1 0 0 0 1 0 1 1 0 ]\n", ToMeshes));
+}
+
+TEST(load_options, normals_of_loop_subdivision_are_against_the_winding) {
+	const std::string shape = std::string(Tetrahedron) + "\n";
+	EXPECT_TRUE(reversed(shape, TPBRT_LOAD_OPTION_FLAG_APPLY_LOOP_SUBDIVISION));
+	EXPECT_FALSE(reversed("ReverseOrientation\n" + shape, TPBRT_LOAD_OPTION_FLAG_APPLY_LOOP_SUBDIVISION));
 }
 
 // endregion
