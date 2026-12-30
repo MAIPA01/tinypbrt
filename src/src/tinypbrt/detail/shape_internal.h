@@ -108,7 +108,7 @@ extern "C" {
 	tpbrt_result_t tpbrt_shape_apply_reverse_orientation(tpbrt_shape_t* shape);
 	/**
 	 * @brief Applies a static transform to the vertices of a mesh shape (triangle mesh, bilinear mesh, loop subdivision
-	 * surface): positions, normals (inverse transpose, normalized) and tangents. Meshes without normals get
+	 * surface): positions, normals (inverse transpose, not normalized) and tangents. Meshes without normals get
 	 * reverse_orientation toggled when the transform swaps handedness, so the geometric normal stays the same.
 	 * @param shape Shape to change (other types are left untouched).
 	 * @param transform Transform to apply.

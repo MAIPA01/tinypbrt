@@ -59,8 +59,9 @@ extern "C" {
 		/// instancing; the last instance of every object takes its shapes without a copy.
 		TPBRT_LOAD_OPTION_FLAG_FLATTEN_INSTANCES					  = 1u << 7,
 		/// @brief Applies static transforms of meshes (triangle meshes, also converted shapes, bilinear meshes, loop
-		/// subdivision surfaces) to their vertices, normals and tangents; their transform becomes identity. Animated
-		/// transforms, other shapes and degenerate transforms are kept. Meshes without normals get reverse_orientation
+		/// subdivision surfaces) to their vertices, normals and tangents; their transform becomes identity. Like in
+		/// pbrt-v4 the normals are not normalized, so interpolated ones have the same direction. Animated transforms, other
+		/// shapes and degenerate transforms are kept. Meshes without normals get reverse_orientation
 		/// toggled when the transform swaps handedness, so the geometric normal stays as in pbrt-v4 (with
 		/// TPBRT_LOAD_OPTION_FLAG_APPLY_REVERSE_ORIENTATION it then becomes reversed winding). Shapes of objects get their
 		/// own transform baked, instance transforms are kept (use TPBRT_LOAD_OPTION_FLAG_FLATTEN_INSTANCES to bake them).

@@ -1212,19 +1212,10 @@ typedef struct tpbrt_bake_mat3_t {
  * @brief Multiplies a vector by a 3x3 matrix.
  * @ingroup shape-private
  */
-static tpbrt_vec3_t tpbrt_bake_vector(const tpbrt_bake_mat3_t* const a, const tpbrt_vec3_t v, const tpbrt_bool_t normalize) {
-	tpbrt_double_t x = a->m[0][0] * v.x + a->m[0][1] * v.y + a->m[0][2] * v.z;
-	tpbrt_double_t y = a->m[1][0] * v.x + a->m[1][1] * v.y + a->m[1][2] * v.z;
-	tpbrt_double_t z = a->m[2][0] * v.x + a->m[2][1] * v.y + a->m[2][2] * v.z;
-		if (normalize == TPBRT_TRUE) {
-			const tpbrt_double_t length = sqrt(x * x + y * y + z * z);
-				if (length > 0.0) {
-					x /= length;
-					y /= length;
-					z /= length;
-				}
-		}
-	return TPBRT_VEC3((tpbrt_float_t)x, (tpbrt_float_t)y, (tpbrt_float_t)z);
+static tpbrt_vec3_t tpbrt_bake_vector(const tpbrt_bake_mat3_t* const a, const tpbrt_vec3_t v) {
+	return TPBRT_VEC3((tpbrt_float_t)(a->m[0][0] * v.x + a->m[0][1] * v.y + a->m[0][2] * v.z),
+	  (tpbrt_float_t)(a->m[1][0] * v.x + a->m[1][1] * v.y + a->m[1][2] * v.z),
+	  (tpbrt_float_t)(a->m[2][0] * v.x + a->m[2][1] * v.y + a->m[2][2] * v.z));
 }
 
 tpbrt_bool_t tpbrt_shape_bake_transform(tpbrt_shape_t* const shape, const tpbrt_mat4_t* const transform) {
@@ -1282,13 +1273,14 @@ tpbrt_bool_t tpbrt_shape_bake_transform(tpbrt_shape_t* const shape, const tpbrt_
 			positions->data[i] = tpbrt_bake_point(transform, positions->data[i]);
 		}
 		if (normals != TPBRT_NULL) {
+				// not normalized like in pbrt-v4: the lengths are the weights of the normals when they are interpolated
 				for (tpbrt_size_t i = 0u; i < normals->count; ++i) {
-					normals->data[i] = tpbrt_bake_vector(&normal_matrix, normals->data[i], TPBRT_TRUE);
+					normals->data[i] = tpbrt_bake_vector(&normal_matrix, normals->data[i]);
 				}
 		}
 		if (tangents != TPBRT_NULL) {
 				for (tpbrt_size_t i = 0u; i < tangents->count; ++i) {
-					tangents->data[i] = tpbrt_bake_vector(&a, tangents->data[i], TPBRT_FALSE);
+					tangents->data[i] = tpbrt_bake_vector(&a, tangents->data[i]);
 				}
 		}
 
