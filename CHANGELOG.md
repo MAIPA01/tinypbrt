@@ -219,6 +219,9 @@ the major version was increased.
 - A texture image of a texture with inputs from another color space converts them to its own one.
 - `rgb` values of `Attribute` are converted from the color space of the `Attribute` to the one of the object which uses
   them, before they were read in the color space of the object.
+- The normals of `TPBRT_LOAD_OPTION_FLAG_APPLY_LOOP_SUBDIVISION` are the ones of pbrt-v4 (from the tangents of the limit
+  surface, not of unit length), before they were averages of the normals of the triangles. A vertex shared by separate fans of
+  triangles is moved like in pbrt-v4, before it stayed at its place.
 - The triangles of `TPBRT_LOAD_OPTION_FLAG_APPLY_LOOP_SUBDIVISION` have the order of the corners of pbrt-v4, so the default
   texture coordinates are the same.
 - EXR images with `chromaticities` were taken as sRGB in texture images.

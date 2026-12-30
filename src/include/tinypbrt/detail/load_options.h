@@ -45,7 +45,8 @@ extern "C" {
 		/// @brief Replace every sphere with an equivalent triangle mesh (see tpbrt_load_options_t::sphere_u_segments).
 		TPBRT_LOAD_OPTION_FLAG_CONVERT_SPHERE_TO_TRIANGLE_MESH		  = 1u << 4,
 		/// @brief Replace every loop subdivision surface with a triangle mesh subdivided "levels" times and moved to the
-		/// limit surface. Like in pbrt-v4 the normals of the surface are opposite to the winding (reverse_orientation).
+		/// limit surface. The normals are the ones of pbrt-v4: opposite to the winding (reverse_orientation) and not
+		/// of unit length (0 where the surface has no normal).
 		TPBRT_LOAD_OPTION_FLAG_APPLY_LOOP_SUBDIVISION				  = 1u << 5,
 		/// @brief Reverse the winding and the normals of triangle meshes (also those produced by the other flags) created
 		/// with ReverseOrientation, and clear their reverse_orientation. Meshes without "uv" get the default ones of
