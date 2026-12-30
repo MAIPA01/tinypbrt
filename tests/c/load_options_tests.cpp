@@ -1600,6 +1600,30 @@ TEST(load_options, reversed_meshes_repeat_the_normals_and_tangents_of_vertices) 
 	EXPECT_EQ(triangles_of(with_uv).uv.data[3].x, 3.0f);
 }
 
+// the corners of a triangle without "uv" have different texture coordinates, so their order matters
+TEST(load_options, loop_subdivision_keeps_the_corners_of_pbrt) {
+	const tpbrt_load_options_t options = options_with(TPBRT_LOAD_OPTION_FLAG_APPLY_LOOP_SUBDIVISION);
+	const test_scene cage(std::string("WorldBegin\n") + Tetrahedron + "\n");
+	const test_scene s(std::string("WorldBegin\n") + Tetrahedron + " \"integer levels\" 1\n", &options);
+	ASSERT_TRUE(cage.ok()) << cage.error();
+	ASSERT_TRUE(s.ok()) << s.error();
+	constexpr tpbrt_size_t Corners	 = 3u;
+	constexpr tpbrt_size_t Children	 = 4u;
+	const tpbrt_uint_array_t faces	 = cage->shapes.shapes[0].as.loop_subdiv.indices;
+	const tpbrt_uint_array_t indices = triangles_of(s).indices;
+	ASSERT_EQ(indices.count, faces.count * Children);
+		for (tpbrt_size_t i = 0u; i < faces.count; ++i) {
+			const tpbrt_size_t corner		   = i % Corners;
+			const tpbrt_size_t next			   = (corner + 1u) % Corners;
+			const tpbrt_uint_t* const children = &indices.data[(i - corner) * Children];
+			// the child of every corner has the former vertex at this corner, the middle child has the edges in order
+			EXPECT_EQ(children[(corner * Corners) + corner], faces.data[i]) << i;
+			const tpbrt_uint_t edge = children[(3u * Corners) + corner];
+			EXPECT_EQ(children[(corner * Corners) + next], edge) << i;
+			EXPECT_EQ(children[(next * Corners) + corner], edge) << i;
+		}
+}
+
 TEST(load_options, mirrored_bilinear_meshes_keep_the_default_uv) {
 	const std::vector<tpbrt_uint_t> indices { 0u, 1u, 2u, 3u, 2u, 3u, 4u, 5u };
 	const tpbrt_load_options_t options = options_with(TPBRT_LOAD_OPTION_FLAG_CONVERT_TO_RHS);
