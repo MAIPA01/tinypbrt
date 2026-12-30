@@ -1025,8 +1025,9 @@ TEST(load_options, bake_mirror_keeps_orientation) {
 	const test_scene baked(mirrored, &bake);
 	ASSERT_TRUE(baked.ok()) << baked.error();
 	EXPECT_TRUE(baked->shapes.shapes[0].reverse_orientation) << "the flip of the transform moves to reverse_orientation";
-	EXPECT_FALSE(baked->shapes.shapes[1].reverse_orientation) << "meshes with normals follow their normals";
-	EXPECT_FLOAT_EQ(baked->shapes.shapes[1].as.triangle_mesh.n.data[0].z, 1.0f);
+	EXPECT_TRUE(baked->shapes.shapes[1].reverse_orientation);
+	EXPECT_FLOAT_EQ(baked->shapes.shapes[1].as.triangle_mesh.n.data[0].z, -1.0f) << "reverse_orientation turns it back to +z";
+	EXPECT_LT(face_normal(baked->shapes.shapes[1].as.triangle_mesh, 0).z, 0.0) << "normals agree with the winding";
 	EXPECT_FLOAT_EQ(baked->shapes.shapes[0].as.triangle_mesh.p.data[1].x, -1.0f);
 
 	// with reverse orientation applied the flip ends up in the winding
@@ -1039,6 +1040,10 @@ TEST(load_options, bake_mirror_keeps_orientation) {
 	EXPECT_EQ(m.indices.data[1], 2u);
 	// world positions (0,0,0) (-1,0,0) (0,1,0) give -z, pbrt-v4 flips it because the mirror swaps handedness -> +z
 	EXPECT_GT(face_normal(m, 0).z, 0.0);
+	const tpbrt_shape_triangle_mesh_params_t& with_normals = applied->shapes.shapes[1].as.triangle_mesh;
+	EXPECT_FALSE(applied->shapes.shapes[1].reverse_orientation);
+	EXPECT_FLOAT_EQ(with_normals.n.data[0].z, 1.0f);
+	EXPECT_GT(face_normal(with_normals, 0).z, 0.0) << "normals agree with the winding";
 
 	// ReverseOrientation and the mirror cancel each other
 	const test_scene cancelled("WorldBegin\n"
@@ -1707,7 +1712,8 @@ TEST(load_options, mirrored_bilinear_meshes_with_an_emission_image_keep_their_co
 			EXPECT_EQ(patch.indices.data[1], 1u) << i;
 		}
 	EXPECT_TRUE(s->shapes.shapes[0].reverse_orientation) << "keeps the normal of the reversed corners";
-	EXPECT_FALSE(s->shapes.shapes[1].reverse_orientation) << "follows its own normals";
+	EXPECT_TRUE(s->shapes.shapes[1].reverse_orientation);
+	EXPECT_EQ(s->shapes.shapes[1].as.bilinear_mesh.n.data[0].z, -1.0f) << "reverse_orientation turns it back";
 }
 
 // endregion
