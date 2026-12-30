@@ -51,36 +51,21 @@ static tpbrt_float_t tpbrt_image_to_linear(const tpbrt_float_t value, const tpbr
 }
 
 /**
- * @brief Number of color channels (the alpha channel of 2 and 4 channel images is not a color).
- * @ingroup image-private
- */
-static tpbrt_uint_t tpbrt_image_color_channels(const tpbrt_image_channels_t channels) {
-		switch (channels) {
-		case TPBRT_IMAGE_CHANNELS_GRAY_ALPHA: return TPBRT_IMAGE_CHANNELS_GRAY;
-		case TPBRT_IMAGE_CHANNELS_RGB_ALPHA:  return TPBRT_IMAGE_CHANNELS_RGB;
-		default:							  return channels;
-		}
-}
-
-/**
- * @brief Value of a channel as a float: integers are normalized to [0, 1] and color channels decoded, floats are kept.
+ * @brief Value of a channel as a float: integers are normalized to [0, 1] and decoded (the alpha too, like in pbrt-v4),
+ * floats are kept.
  * @param raw Image.
  * @param i Index of the value.
- * @param color TPBRT_TRUE for a color channel (decoded with the encoding).
  * @param encoding Decoding of integer values.
  * @param gamma Exponent of TPBRT_TEXTURE_ENCODING_GAMMA.
  * @param lut Decoded values of the 256 8 bit values.
  * @ingroup image-private
  */
-static tpbrt_float_t tpbrt_image_fetch(const tpbrt_image_t* const raw, const tpbrt_size_t i, const tpbrt_bool_t color,
+static tpbrt_float_t tpbrt_image_fetch(const tpbrt_image_t* const raw, const tpbrt_size_t i,
   const tpbrt_texture_encoding_t encoding, const tpbrt_float_t gamma, const tpbrt_float_t* const lut) {
 		switch (raw->format) {
-		case TPBRT_IMAGE_FORMAT_U8:
-			return color == TPBRT_TRUE ? lut[raw->u8_pixels[i]] : (tpbrt_float_t)raw->u8_pixels[i] / TPBRT_IMAGE_U8_MAX;
-			case TPBRT_IMAGE_FORMAT_U16: {
-				const tpbrt_float_t value = (tpbrt_float_t)raw->u16_pixels[i] / TPBRT_IMAGE_U16_MAX;
-				return color == TPBRT_TRUE ? tpbrt_image_to_linear(value, encoding, gamma) : value;
-			}
+		case TPBRT_IMAGE_FORMAT_U8: return lut[raw->u8_pixels[i]];
+		case TPBRT_IMAGE_FORMAT_U16:
+			return tpbrt_image_to_linear((tpbrt_float_t)raw->u16_pixels[i] / TPBRT_IMAGE_U16_MAX, encoding, gamma);
 		default: return raw->f32_pixels[i];
 		}
 }
@@ -99,11 +84,7 @@ tpbrt_result_t tpbrt_image_convert_to_linear(const tpbrt_image_t* const raw, con
 			lut[v] = tpbrt_image_to_linear((tpbrt_float_t)v / TPBRT_IMAGE_U8_MAX, encoding, gamma);
 		}
 
-	const tpbrt_uint_t color_channels = tpbrt_image_color_channels(raw->channels);
-		for (tpbrt_size_t i = 0u; i < values; ++i) {
-			const tpbrt_bool_t color = i % raw->channels < color_channels ? TPBRT_TRUE : TPBRT_FALSE;
-			pixels[i]				 = tpbrt_image_fetch(raw, i, color, encoding, gamma, lut);
-		}
+		for (tpbrt_size_t i = 0u; i < values; ++i) { pixels[i] = tpbrt_image_fetch(raw, i, encoding, gamma, lut); }
 
 	*out_image = (tpbrt_image_t) {
 		.file_name	= TPBRT_EMPTY_STRING,

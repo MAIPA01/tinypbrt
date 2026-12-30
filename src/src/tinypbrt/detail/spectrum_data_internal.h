@@ -26,11 +26,6 @@ extern "C" {
  * @ingroup spectrum-data-private
  */
 #define TPBRT_CIE_SAMPLES 471
-/**
- * @brief Integral of the CIE Y matching function (pbrt-v4 CIE_Y_integral).
- * @ingroup spectrum-data-private
- */
-#define TPBRT_CIE_Y_INTEGRAL 106.856895
 
 	/// @brief CIE 1931 X color matching function sampled every nanometer from 360 nm.
 	/// @ingroup spectrum-data-private

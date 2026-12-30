@@ -101,15 +101,14 @@ static tpbrt_rgb_t tpbrt_spectrum_rgb(const tpbrt_spectrum_t* const spectrum, co
 					s *= illuminant;
 					normalizer += illuminant * (tpbrt_double_t)TPBRT_CIE_Y[i];
 				}
-				else if (usage == TPBRT_SPECTRUM_USAGE_LIGHT) {
-					// pbrt-v4 lights divide their scale by the luminance of the spectrum
+				else {
+					// pbrt-v4 divides the scale of lights and of the emission of media by the luminance of the spectrum
 					normalizer += s * (tpbrt_double_t)TPBRT_CIE_Y[i];
 				}
 			xyz[0] += s * (tpbrt_double_t)TPBRT_CIE_X[i];
 			xyz[1] += s * (tpbrt_double_t)TPBRT_CIE_Y[i];
 			xyz[2] += s * (tpbrt_double_t)TPBRT_CIE_Z[i];
 		}
-		if (usage == TPBRT_SPECTRUM_USAGE_EMISSION) { normalizer = TPBRT_CIE_Y_INTEGRAL; }
 
 	tpbrt_rgb_t rgb = TPBRT_RGB_INIT(0.0f, 0.0f, 0.0f);
 		if (normalizer <= 0.0) { return rgb; }
@@ -376,31 +375,31 @@ static void tpbrt_mat3_inverse(const tpbrt_double_t m[3][3], tpbrt_double_t out[
 		}
 }
 
-/**
- * @brief Converts rgb of the sRGB color space to the color space through XYZ, scaled so that white stays white (rgb of
- * reflectances and other unitless values are relative to the white of their color space).
- * @ingroup spectrum-convert-private
- */
-static tpbrt_rgb_t tpbrt_rgb_from_srgb(const tpbrt_rgb_t rgb, const tpbrt_color_space_t color_space) {
-		if (color_space == TPBRT_COLOR_SPACE_SRGB) { return rgb; }
+void tpbrt_color_conversion_init(const tpbrt_color_space_t from, const tpbrt_color_space_t to,
+  tpbrt_color_conversion_t* const out_conversion) {
+	out_conversion->is_identity = from == to ? TPBRT_TRUE : TPBRT_FALSE;
+		if (from == to) { return; }
 
-	tpbrt_double_t xyz_from_srgb[3][3];
-	tpbrt_mat3_inverse(TPBRT_COLOR_SPACES[TPBRT_COLOR_SPACE_SRGB].rgb_from_xyz, xyz_from_srgb);
-	const tpbrt_double_t(*const rgb_from_xyz)[3] = TPBRT_COLOR_SPACES[color_space].rgb_from_xyz;
-	const tpbrt_double_t in[3]					 = { rgb.r, rgb.g, rgb.b };
-	tpbrt_float_t out[3];
+	tpbrt_double_t xyz_from_rgb[3][3];
+	tpbrt_mat3_inverse(TPBRT_COLOR_SPACES[from].rgb_from_xyz, xyz_from_rgb);
+	const tpbrt_double_t(*const rgb_from_xyz)[3] = TPBRT_COLOR_SPACES[to].rgb_from_xyz;
 		for (tpbrt_size_t r = 0u; r < 3u; ++r) {
-			tpbrt_double_t value = 0.0;
-			tpbrt_double_t white = 0.0;
+			tpbrt_double_t row[3];
 				for (tpbrt_size_t k = 0u; k < 3u; ++k) {
-					const tpbrt_double_t m = rgb_from_xyz[r][0] * xyz_from_srgb[0][k] + rgb_from_xyz[r][1] * xyz_from_srgb[1][k] +
-											 rgb_from_xyz[r][2] * xyz_from_srgb[2][k];
-					value += m * in[k];
-					white += m;
+					row[k] = rgb_from_xyz[r][0] * xyz_from_rgb[0][k] + rgb_from_xyz[r][1] * xyz_from_rgb[1][k] +
+							 rgb_from_xyz[r][2] * xyz_from_rgb[2][k];
 				}
-			out[r] = (tpbrt_float_t)(value / white);
+			const tpbrt_double_t white = row[0] + row[1] + row[2];
+				for (tpbrt_size_t k = 0u; k < 3u; ++k) { out_conversion->m[r][k] = row[k] / white; }
 		}
-	return TPBRT_RGB(out[0], out[1], out[2]);
+}
+
+tpbrt_rgb_t tpbrt_color_conversion_apply(const tpbrt_color_conversion_t* const conversion, const tpbrt_rgb_t rgb) {
+		if (conversion->is_identity == TPBRT_TRUE) { return rgb; }
+	const tpbrt_double_t(*const m)[3] = conversion->m;
+	return TPBRT_RGB((tpbrt_float_t)(m[0][0] * rgb.r + m[0][1] * rgb.g + m[0][2] * rgb.b),
+	  (tpbrt_float_t)(m[1][0] * rgb.r + m[1][1] * rgb.g + m[1][2] * rgb.b),
+	  (tpbrt_float_t)(m[2][0] * rgb.r + m[2][1] * rgb.g + m[2][2] * rgb.b));
 }
 
 /**
@@ -410,8 +409,10 @@ static tpbrt_rgb_t tpbrt_rgb_from_srgb(const tpbrt_rgb_t rgb, const tpbrt_color_
 static void tpbrt_scattering_rgb(const tpbrt_scattering_builtin_t builtin, const tpbrt_color_space_t color_space,
   tpbrt_rgb_t* const out_sigma_a, tpbrt_rgb_t* const out_sigma_s) {
 	tpbrt_scattering_builtin_sigma(builtin, out_sigma_a, out_sigma_s);
-	*out_sigma_a = tpbrt_rgb_from_srgb(*out_sigma_a, color_space);
-	*out_sigma_s = tpbrt_rgb_from_srgb(*out_sigma_s, color_space);
+	tpbrt_color_conversion_t from_srgb;
+	tpbrt_color_conversion_init(TPBRT_COLOR_SPACE_SRGB, color_space, &from_srgb);
+	*out_sigma_a = tpbrt_color_conversion_apply(&from_srgb, *out_sigma_a);
+	*out_sigma_s = tpbrt_color_conversion_apply(&from_srgb, *out_sigma_s);
 }
 
 /**
@@ -603,7 +604,7 @@ tpbrt_result_t tpbrt_media_apply_spectrum_settings(tpbrt_media_t* const media, c
 
 	const tpbrt_result_t res = tpbrt_media_scattering_apply(scattering, settings, color_space);
 		if (res != TPBRT_SUCCESS) { return res; }
-	return tpbrt_spectrum_apply_load_settings(le, settings, color_space, TPBRT_SPECTRUM_USAGE_EMISSION);
+	return tpbrt_spectrum_apply_load_settings(le, settings, color_space, TPBRT_SPECTRUM_USAGE_LIGHT);
 }
 
 #pragma endregion

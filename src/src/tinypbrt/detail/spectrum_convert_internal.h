@@ -31,11 +31,9 @@ extern "C" {
 		/// @brief Reflectance or any unitless value (albedo, eta, k, sigma), seen under the illuminant of the color space, a
 		/// constant spectrum c gives rgb (c, c, c).
 		TPBRT_SPECTRUM_USAGE_REFLECTANCE = 0,
-		/// @brief Light emission, pbrt-v4 lights divide their scale by the luminance of the spectrum, so only the color is
-		/// kept (rgb with luminance 1).
+		/// @brief Emission of lights and media, pbrt-v4 divides their scale by the luminance of the spectrum, so only the
+		/// color is kept (rgb with luminance 1).
 		TPBRT_SPECTRUM_USAGE_LIGHT		 = 1,
-		/// @brief Emission which is not normalized (media Le), divided by the integral of the CIE Y function.
-		TPBRT_SPECTRUM_USAGE_EMISSION	 = 2,
 	} tpbrt_spectrum_usage_t;
 
 	/**
@@ -65,6 +63,36 @@ extern "C" {
 	 */
 	tpbrt_result_t tpbrt_spectrum_to_rgb(const tpbrt_spectrum_t* spectrum, tpbrt_string_t base_directory,
 	  tpbrt_color_space_t color_space, tpbrt_spectrum_usage_t usage, tpbrt_rgb_t* out_rgb);
+
+	/**
+	 * @brief Conversion of rgb between two color spaces through XYZ, scaled so that white stays white (rgb of
+	 * reflectances and other unitless values are relative to the white of their color space).
+	 * @ingroup spectrum-convert-private
+	 */
+	typedef struct tpbrt_color_conversion_t {
+		/// @brief Row major matrix, not set for the identity.
+		tpbrt_double_t m[3][3];
+		/// @brief TPBRT_TRUE when both color spaces are the same.
+		tpbrt_bool_t is_identity;
+	} tpbrt_color_conversion_t;
+
+	/**
+	 * @brief Makes the conversion between two color spaces.
+	 * @param from Color space of the input.
+	 * @param to Color space of the output.
+	 * @param out_conversion Conversion.
+	 * @ingroup spectrum-convert-private
+	 */
+	void tpbrt_color_conversion_init(tpbrt_color_space_t from, tpbrt_color_space_t to, tpbrt_color_conversion_t* out_conversion);
+
+	/**
+	 * @brief Converts rgb.
+	 * @param conversion Conversion.
+	 * @param rgb Value in the color space of the input.
+	 * @return Value in the color space of the output.
+	 * @ingroup spectrum-convert-private
+	 */
+	tpbrt_rgb_t tpbrt_color_conversion_apply(const tpbrt_color_conversion_t* conversion, tpbrt_rgb_t rgb);
 
 	/**
 	 * @brief Applies the spectrum load options to every spectrum of a material.

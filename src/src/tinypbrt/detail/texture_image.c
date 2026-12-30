@@ -51,6 +51,8 @@ typedef struct tpbrt_texgen_input_t {
 	tpbrt_texture_idx_t texture;
 	/// @brief Constant value (rgb in the color space of the texture).
 	tpbrt_texgen_value_t value;
+	/// @brief Conversion of the input texture to the color space of the texture.
+	tpbrt_color_conversion_t conversion;
 } tpbrt_texgen_input_t;
 
 /**
@@ -64,6 +66,8 @@ typedef struct tpbrt_texgen_source_t {
 	tpbrt_bool_t owned;
 	/// @brief Float texture of an RGBA image whose alpha is not all 1: pbrt-v4 returns the alpha channel.
 	tpbrt_bool_t use_alpha;
+	/// @brief Conversion of the colors of the image (sRGB) to the color space of the texture.
+	tpbrt_color_conversion_t conversion;
 	/// @brief Image of the texture in the images extension.
 	const tpbrt_image_t* image;
 } tpbrt_texgen_source_t;
@@ -163,8 +167,9 @@ static tpbrt_uint_t tpbrt_texgen_handles(const tpbrt_texture_t* const texture,
 				return 2u;
 			}
 			case TPBRT_TEXTURE_CLASS_DOTS: {
-				out_handles[0] = &texture->as.dots.inside;
-				out_handles[1] = &texture->as.dots.outside;
+				// pbrt-v4 uses "inside" outside of the dots and "outside" inside of them
+				out_handles[0] = &texture->as.dots.outside;
+				out_handles[1] = &texture->as.dots.inside;
 				return 2u;
 			}
 			case TPBRT_TEXTURE_CLASS_MIX: {
@@ -194,16 +199,20 @@ static tpbrt_uint_t tpbrt_texgen_handles(const tpbrt_texture_t* const texture,
  */
 static tpbrt_result_t tpbrt_texgen_resolve_input(const tpbrt_texgen_t* const gen, const tpbrt_size_t idx,
   const tpbrt_texture_handle_t* const handle, tpbrt_texgen_input_t* const out_input, tpbrt_bool_t* const out_ok) {
-	out_input->texture = TPBRT_TEXTURE_IDX_INVALID;
+	const tpbrt_texture_t* const texture = &gen->textures->textures[idx];
+	out_input->texture					 = TPBRT_TEXTURE_IDX_INVALID;
 		if (handle->value_type == TPBRT_TEXTURE_HANDLE_VALUE_TYPE_TEXTURE_IDX) {
 			const tpbrt_texture_idx_t input = handle->as.texture_idx;
 			*out_ok			   = input < idx && gen->nodes[input].renderable == TPBRT_TRUE ? TPBRT_TRUE : TPBRT_FALSE;
 			out_input->texture = input;
+				if (*out_ok == TPBRT_TRUE) {
+					tpbrt_color_conversion_init(gen->textures->textures[input].color_space, texture->color_space,
+					  &out_input->conversion);
+				}
 			return TPBRT_SUCCESS;
 		}
 
 	// like TPBRT_LOAD_OPTION_FLAG_CONVERT_SPECTRA_TO_RGB converts texture values
-	const tpbrt_texture_t* const texture = &gen->textures->textures[idx];
 	tpbrt_rgb_t rgb;
 	const tpbrt_result_t res = tpbrt_spectrum_to_rgb(&handle->as.spectrum, gen->settings->base_directory, texture->color_space,
 	  TPBRT_SPECTRUM_USAGE_REFLECTANCE, &rgb);
@@ -242,7 +251,8 @@ static void tpbrt_texgen_prepare_image_map(const tpbrt_texgen_t* const gen, cons
 
 	const tpbrt_texture_mapping_uv_params_t* const uv = &node->texture->mapping_as.uv;
 	node->source.image								  = image;
-	node->width										  = tpbrt_texgen_clamp_size((tpbrt_float_t)image->width * fabsf(uv->u_scale));
+	tpbrt_color_conversion_init(TPBRT_COLOR_SPACE_SRGB, node->texture->color_space, &node->source.conversion);
+	node->width		 = tpbrt_texgen_clamp_size((tpbrt_float_t)image->width * fabsf(uv->u_scale));
 	node->height	 = tpbrt_texgen_clamp_size((tpbrt_float_t)image->height * fabsf(uv->v_scale));
 	node->renderable = TPBRT_TRUE;
 }
@@ -421,6 +431,18 @@ static void tpbrt_texgen_eval(const tpbrt_texgen_t* gen, tpbrt_texture_idx_t idx
   tpbrt_texgen_value_t* out);
 
 /**
+ * @brief Converts the color space of a value.
+ * @ingroup texture-image-private
+ */
+static tpbrt_texgen_value_t tpbrt_texgen_convert(const tpbrt_color_conversion_t* const conversion,
+  const tpbrt_texgen_value_t value) {
+	const tpbrt_rgb_t rgb = tpbrt_color_conversion_apply(conversion, TPBRT_RGB(value.c[0], value.c[1], value.c[2]));
+	return (tpbrt_texgen_value_t) {
+		{ rgb.r, rgb.g, rgb.b }
+	};
+}
+
+/**
  * @brief Value of an input at a point.
  * @ingroup texture-image-private
  */
@@ -429,7 +451,9 @@ static tpbrt_texgen_value_t tpbrt_texgen_input(const tpbrt_texgen_t* const gen, 
 		if (input->texture == TPBRT_TEXTURE_IDX_INVALID) { return input->value; }
 	tpbrt_texgen_value_t value;
 	tpbrt_texgen_eval(gen, input->texture, point, &value);
-	return value;
+		// the values of float textures are not colors
+		if (gen->nodes[input->texture].texture->type == TPBRT_TEXTURE_TYPE_FLOAT) { return value; }
+	return tpbrt_texgen_convert(&input->conversion, value);
 }
 
 /**
@@ -550,7 +574,8 @@ static void tpbrt_texgen_mirror_octahedral(tpbrt_longlong_t* const x, tpbrt_long
 
 /**
  * @brief Texel of an image map source as the texture reads it: gray for 1 or 2 channels, rgb for 3 or 4; a float
- * texture averages rgb, or takes the alpha (tpbrt_texgen_source_t::use_alpha).
+ * texture averages rgb or takes the alpha (tpbrt_texgen_source_t::use_alpha), and only the red channel of a point like
+ * pbrt-v4.
  * @ingroup texture-image-private
  */
 static tpbrt_texgen_value_t tpbrt_texgen_texel(const tpbrt_texgen_node_t* const node, tpbrt_longlong_t x, tpbrt_longlong_t y) {
@@ -568,11 +593,13 @@ static tpbrt_texgen_value_t tpbrt_texgen_texel(const tpbrt_texgen_node_t* const 
 		}
 
 	const tpbrt_float_t* const texel = &image->f32_pixels[((tpbrt_size_t)y * image->width + (tpbrt_size_t)x) * image->channels];
-		if (image->channels < RGB) {
+	const tpbrt_bool_t spectrum		 = node->texture->type == TPBRT_TEXTURE_TYPE_SPECTRUM ? TPBRT_TRUE : TPBRT_FALSE;
+	const tpbrt_bool_t point = node->texture->as.image_map.filter == TPBRT_TEXTURE_FILTER_POINT ? TPBRT_TRUE : TPBRT_FALSE;
+		if (image->channels < RGB || (spectrum == TPBRT_FALSE && point == TPBRT_TRUE)) {
 			value.c[0] = value.c[1] = value.c[2] = texel[0];
 			return value;
 		}
-		if (node->texture->type == TPBRT_TEXTURE_TYPE_SPECTRUM) {
+		if (spectrum == TPBRT_TRUE) {
 			value.c[0] = texel[0];
 			value.c[1] = texel[1];
 			value.c[2] = texel[2];
@@ -611,7 +638,8 @@ static tpbrt_texgen_value_t tpbrt_texgen_sample(const tpbrt_texgen_node_t* const
 
 /**
  * @brief Value of an image map texture (pbrt-v4 FloatImageTexture and SpectrumImageTexture): sampled with t flipped
- * (image rows go from the top), multiplied by "scale", inverted, spectrum values clamped at 0.
+ * (image rows go from the top), multiplied by "scale", inverted, spectrum values clamped at 0. Colors (3 or 4 channels)
+ * get the color space of the texture.
  * @ingroup texture-image-private
  */
 static tpbrt_texgen_value_t tpbrt_texgen_image_map(const tpbrt_texgen_node_t* const node,
@@ -627,7 +655,9 @@ static tpbrt_texgen_value_t tpbrt_texgen_image_map(const tpbrt_texgen_node_t* co
 				if (map->invert == TPBRT_TRUE) { v = 1.0f - v; }
 			value.c[c] = (map->invert == TPBRT_TRUE || spectrum == TPBRT_TRUE) && v < 0.0f ? 0.0f : v;
 		}
-	return value;
+	const tpbrt_bool_t color =
+	  spectrum == TPBRT_TRUE && node->source.linear.channels >= TPBRT_IMAGE_CHANNELS_RGB ? TPBRT_TRUE : TPBRT_FALSE;
+	return color == TPBRT_TRUE ? tpbrt_texgen_convert(&node->source.conversion, value) : value;
 }
 
 /**
