@@ -697,7 +697,7 @@ static void tpbrt_loop_odd_vertices(const tpbrt_loop_vec_t* const p, const tpbrt
 
 /**
  * @brief Splits every triangle (v0, v1, v2) with the edge vertices m0 (v0 v1), m1 (v1 v2), m2 (v2 v0) into four triangles
- * with the same winding.
+ * with the same winding. The corners have the order of pbrt-v4, which gives them their default texture coordinates.
  * @ingroup shape-private
  */
 static void tpbrt_loop_split_triangles(const tpbrt_uint_t* const indices, const tpbrt_size_t triangles,
@@ -709,8 +709,8 @@ static void tpbrt_loop_split_triangles(const tpbrt_uint_t* const indices, const 
 			const tpbrt_uint_t m0		= (tpbrt_uint_t)(vertices + e[0]);
 			const tpbrt_uint_t m1		= (tpbrt_uint_t)(vertices + e[1]);
 			const tpbrt_uint_t m2		= (tpbrt_uint_t)(vertices + e[2]);
-			const tpbrt_uint_t tris[TPBRT_LOOP_SPLIT_TRIANGLES * TPBRT_LOOP_TRIANGLE_SIZE] = { v[0], m0, m2, v[1], m1, m0, v[2],
-				m2, m1, m0, m1, m2 };
+			const tpbrt_uint_t tris[TPBRT_LOOP_SPLIT_TRIANGLES * TPBRT_LOOP_TRIANGLE_SIZE] = { v[0], m0, m2, m0, v[1], m1, m2, m1,
+				v[2], m0, m1, m2 };
 			tpbrt_memory_copy(&out[t * SPLIT_INDICES], tris, sizeof(tris));
 		}
 }
