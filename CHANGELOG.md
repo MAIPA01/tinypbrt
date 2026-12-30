@@ -5,7 +5,7 @@ its description (`.github/workflows/release.yml`).
 
 ## 3.0.0
 
-The enums, the CMake options and the C++ wrapper follow the standard of the libraries of MAIPA01 (like mstd 3.3.0), so
+The enums, the CMake options and the C++ wrapper follow the standard of the libraries of MAIPA01 (like mstd 3.3.1), so
 the major version was increased.
 
 ### Breaking changes
@@ -154,7 +154,7 @@ the major version was increased.
 
 ### Changed
 
-- The C++ wrapper requires [mstd](https://github.com/MAIPA01/mstd) 3.3.0 (with {fmt} 12.1.0).
+- The C++ wrapper requires [mstd](https://github.com/MAIPA01/mstd) 3.3.1 (with {fmt} 12.1.0).
 - The C++ wrapper follows the configuration of clang-tidy of mstd (`modernize-*`, `bugprone-*`, `performance-*`), its
   headers have a license header and include `config.hpp` first; every public entity of the C and C++ headers is
   documented (Doxygen with `EXTRACT_ALL = NO` and no warnings, groups `tinypbrt`, `tinypbrt_c_<file>` and

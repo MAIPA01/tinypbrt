@@ -80,7 +80,7 @@ The tests of the C library are written in C++ (GoogleTest), so building them nee
 ### For the C++ wrapper
 
 - optional (`TINYPBRT_BUILD_CPP_WRAPPER`): C++20, C++23 or C++26 and
-  [mstd](https://github.com/MAIPA01/mstd) 3.3.0 with [{fmt}](https://github.com/fmtlib/fmt) 12.1.0 (header-only for the
+  [mstd](https://github.com/MAIPA01/mstd) 3.3.1 with [{fmt}](https://github.com/fmtlib/fmt) 12.1.0 (header-only for the
   wrapper, downloaded with CPM and installed together with tinypbrt, or an installed mstd with
   `TINYPBRT_MSTD_EXTERNAL`; an installed `tinypbrt_cpp` looks them up with `find_dependency(mstd)`)
 - the C++ module (optional, `import tinypbrt;`): CMake 3.28+ with Ninja or Visual Studio and Clang 17+ (with
@@ -116,7 +116,7 @@ only as far as the compiler implements it, the API is the same in every standard
 
 | Option | Default | Description |
 |:--|:--:|:--|
-| `TINYPBRT_MSTD_EXTERNAL` | `OFF` | use an installed mstd (`find_package`, tested and compatible mstd version: 3.3.0) instead of CPM, it is not installed then |
+| `TINYPBRT_MSTD_EXTERNAL` | `OFF` | use an installed mstd (`find_package`, tested and compatible mstd version: 3.3.1) instead of CPM, it is not installed then |
 | `TINYPBRT_STB_IMAGE_EXTERNAL` | `OFF` | use `stb_image.h` of your project (`TINYPBRT_STB_IMAGE_INCLUDE_DIR`, tested and compatible version: 2.34) |
 | `TINYPBRT_TINYEXR_EXTERNAL` | `OFF` | link a tinyexr 3.x target of your project (`TINYPBRT_TINYEXR_TARGET`, optionally from `find_package(${TINYPBRT_TINYEXR_PACKAGE})`, tested and compatible tinyexr version: 3.4.0) |
 
@@ -249,7 +249,7 @@ with mstd. With `TINYPBRT_MSTD_EXTERNAL=ON` tinypbrt uses an installed mstd (`fi
 mstd (it installs fmt) next to them:
 
 ```sh
-git clone --branch v3.3.0 https://github.com/MAIPA01/mstd.git
+git clone --branch v3.3.1 https://github.com/MAIPA01/mstd.git
 cmake -S mstd -B mstd/build -DCMAKE_BUILD_TYPE=Release -DMSTD_BUILD_TESTS=OFF -DMSTD_INSTALL=ON
 cmake --build mstd/build && cmake --install mstd/build --prefix /opt/mstd
 ```
