@@ -1004,9 +1004,9 @@ TEST(load_options, bake_transforms) {
 	EXPECT_FLOAT_EQ(m.p.data[1].x, 3.0f);
 	EXPECT_FLOAT_EQ(m.p.data[2].y, 6.0f);
 	EXPECT_FLOAT_EQ(m.p.data[2].z, 3.0f);
-	// normals use the inverse transpose: (1, 1, 0) / (2, 4, 1) -> (0.5, 0.25, 0), normalized
-	EXPECT_NEAR(m.n.data[0].x, 0.5 / std::hypot(0.5, 0.25), 1e-6);
-	EXPECT_NEAR(m.n.data[0].y, 0.25 / std::hypot(0.5, 0.25), 1e-6);
+	// normals use the inverse transpose: (1, 1, 0) / (2, 4, 1), pbrt-v4 interpolates them without normalizing
+	EXPECT_FLOAT_EQ(m.n.data[0].x, 0.5f);
+	EXPECT_FLOAT_EQ(m.n.data[0].y, 0.25f);
 	EXPECT_FLOAT_EQ(m.s.data[0].x, 2.0f) << "tangents are vectors (no translation)";
 	EXPECT_FALSE(mesh.reverse_orientation);
 
