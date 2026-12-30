@@ -615,6 +615,13 @@ pbrt-v4 is left-handed: its camera looks along +z with x to the right. `CONVERT_
   texture coordinates stay too (v of a curve depends on the handedness of the space in which it is intersected). Texture
   space stays as it is, so 3D textures, texture mappings and direction mix give the same values at the mirrored points.
 
+Two things are up to the renderer, because no data can change them:
+
+- matrices with a mirror have no rotation to interpolate: take the mirror out of an animated `S * M` first, so
+  `S * interpolate(S * start, S * end)` (`S * S * M = M`),
+- a vector from a cross product points the other way in the mirrored world: the second axis of the frame of a normal map
+  (`cross(n, dpdu)` in pbrt-v4) has to be negated.
+
 #### Spectral data
 
 `RESOLVE_BUILTIN_SPECTRA` and `CONVERT_SPECTRA_TO_RGB` use the spectral data of pbrt-v4 (CIE 1931 color matching

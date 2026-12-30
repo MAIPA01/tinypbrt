@@ -1242,6 +1242,7 @@ These scenes are right for pbrt-v4 (sometimes with a warning), but tinypbrt retu
 | unknown `splitmethod`, `lightsampler`, `mapping`, `filter`, `type` of a curve, `preset` and `ColorSpace`: a warning and the default | error                                                 |
 | `AttributeEnd` without `AttributeBegin`: ignored                                                                                    | error                                                 |
 | hexadecimal numbers of a `float` (`0x10`)                                                                                           | error                                                 |
+| numbers too large for a `float` (`1e40`): infinity                                                                                  | error                                                 |
 | names are compared after the normalization of UTF-8                                                                                 | byte by byte                                          |
 
 These scenes are errors in pbrt-v4, but tinypbrt reads them:
@@ -1251,6 +1252,7 @@ These scenes are errors in pbrt-v4, but tinypbrt reads them:
   `"subsurface"`, `v00` of `"bilerp"`) can be textures;
 - `rgb` reflectances larger than 1, wavelengths which do not increase;
 - both of two parameters which exclude each other (`L` and `filename`, `Le` and `temperature`, `sigma_a` and `reflectance`);
+- a parameter of `Attribute` with a wrong type or number of values which no directive uses;
 - missing `lensfile`, `density`, `filename` of `"nanovdb"`, `sigma_a` and `sigma_s` of `"rgbgrid"`, only one of `sigma_a` and
   `sigma_s` of `"subsurface"`;
 - `preset` of `"uniformgrid"`, `displacement` of `"hair"`, `"fastowen"` of `"halton"`, `"interface"` in `"mix"`, classes of textures
