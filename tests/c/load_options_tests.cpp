@@ -57,7 +57,7 @@ namespace {
 	}
 
 	/// Every triangle has nonzero area and its geometric normal agrees with the shading normals of its vertices.
-	void expect_consistent_mesh(const tpbrt_shape_triangle_mesh_params_t& m) {
+	void expect_consistent_mesh(const tpbrt_shape_triangle_mesh_params_t& m, const bool unit_normals = true) {
 		ASSERT_EQ(m.indices.count % 3, 0u);
 			for (tpbrt_size_t i = 0; i < m.indices.count; ++i) { ASSERT_LT(m.indices.data[i], m.p.count); }
 			for (tpbrt_size_t t = 0; t < m.indices.count / 3; ++t) {
@@ -67,7 +67,7 @@ namespace {
 						EXPECT_GT(dot(n, to_vec(m.n.data[m.indices.data[(t * 3) + k]])), 0.0) << "triangle " << t;
 					}
 			}
-			for (tpbrt_size_t v = 0; v < m.n.count; ++v) { EXPECT_NEAR(length(to_vec(m.n.data[v])), 1.0, 1e-5); }
+			for (tpbrt_size_t v = 0; v < m.n.count && unit_normals; ++v) { EXPECT_NEAR(length(to_vec(m.n.data[v])), 1.0, 1e-5); }
 	}
 } // namespace
 
@@ -313,7 +313,7 @@ TEST(load_options, loop_subdivision_level_0_moves_to_the_limit_surface) {
 	// valence 3: gamma = 1/5, limit = (1 - 3/5) p + 1/5 (sum of the others) = p / 5 for a tetrahedron around the origin
 	EXPECT_NEAR(m.p.data[0].x, 0.2f, 1e-6f);
 	EXPECT_NEAR(m.p.data[1].y, -0.2f, 1e-6f);
-	expect_consistent_mesh(m);
+	expect_consistent_mesh(m, false);
 		for (tpbrt_size_t t = 0; t < 4; ++t) { EXPECT_GT(dot(face_normal(m, t), face_center(m, t)), 0.0) << "outward"; }
 }
 
@@ -326,7 +326,7 @@ TEST(load_options, loop_subdivision_levels) {
 	EXPECT_EQ(m.p.count, 34u);
 	EXPECT_EQ(m.indices.count, 3u * 64u);
 	EXPECT_EQ(m.uv.count, 0u);
-	expect_consistent_mesh(m);
+	expect_consistent_mesh(m, false);
 		for (tpbrt_size_t t = 0; t < 64; ++t) { EXPECT_GT(dot(face_normal(m, t), face_center(m, t)), 0.0) << "outward"; }
 }
 
@@ -343,9 +343,69 @@ TEST(load_options, loop_subdivision_boundary_stays_planar) {
 	EXPECT_EQ(m.indices.count, 12u);
 		for (tpbrt_size_t v = 0; v < m.p.count; ++v) {
 			EXPECT_FLOAT_EQ(m.p.data[v].z, 0.0f);
-			EXPECT_FLOAT_EQ(m.n.data[v].z, 1.0f);
+			EXPECT_FLOAT_EQ(m.n.data[v].x, 0.0f);
+			EXPECT_FLOAT_EQ(m.n.data[v].y, 0.0f);
+			EXPECT_GT(m.n.data[v].z, 0.0f);
 		}
-	expect_consistent_mesh(m);
+	expect_consistent_mesh(m, false);
+}
+
+namespace {
+	/// Subdivision surface with the values of LoopSubdivide of pbrt-v4 for "levels" 0.
+	struct limit_surface final {
+		const char* name;
+		const char* shape;
+		std::vector<std::array<tpbrt_float_t, 3>> positions;
+		/// Not of unit length, against the winding.
+		std::vector<std::array<tpbrt_float_t, 3>> normals;
+	};
+} // namespace
+
+TEST(load_options, loop_subdivision_has_the_positions_and_normals_of_pbrt) {
+	const std::vector<limit_surface> surfaces {
+		{ .name		   = "interior vertex of valence 6, corners with 2 and 3 neighbors, edges with 4",
+		 .shape		= R"("point3 P" [ 0 0 0  1 0 1  2 0 0  0 1 1  1 1 3  2 1 0  0 2 0  1 2 1  2 2 2 ]
+			"integer indices" [ 0 1 4  0 4 3  1 2 5  1 5 4  3 4 7  3 7 6  4 5 8  4 8 7 ])",
+		 .positions = { { 0.2f, 0.2f, 0.4f }, { 1.0f, 0.0f, 0.6f }, { 1.8f, 0.2f, 0.2f }, { 0.0f, 1.0f, 0.6f },
+				{ 1.0f, 1.0f, 1.9166667f }, { 2.0f, 1.0f, 0.4f }, { 0.2f, 1.8f, 0.4f }, { 1.0f, 2.0f, 1.0f },
+				{ 1.8f, 1.8f, 1.4f } },
+		 .normals	= { { 1.5166668f, 1.5166668f, -1.6f }, { -0.72f, 4.9333334f, -5.76f }, { -0.72f, 0.48f, -1.2f },
+				{ 6.1333332f, 0.0f, -5.76f }, { 0.5542566f, 3.2562566f, -9.0066662f }, { -6.6133337f, 4.3200006f, -5.7600007f },
+				{ 1.04f, -0.56f, -1.2f }, { 3.6000009f, -3.9733338f, -5.76f }, { -0.9966667f, -0.0366666f, -1.6f } } },
+		{ .name		   = "boundary vertex with 5 neighbors",
+		 .shape		= R"("point3 P" [ 0 0 1  2 0 0  1 1 0  0 2 0  -1 1 0  -2 0 0 ]
+			"integer indices" [ 0 1 2  0 2 3  0 3 4  0 4 5 ])",
+		 .positions = { { 0.0f, 0.0f, 0.6f }, { 1.4f, 0.2f, 0.2f }, { 1.0f, 1.0f, 0.0f }, { 0.0f, 1.6f, 0.0f },
+				{ -1.0f, 1.0f, 0.0f }, { -1.4f, 0.2f, 0.2f } },
+		 .normals	= { { 0.0f, -0.7919597f, -4.1519599f }, { -0.56f, -0.88f, -2.4f }, { -0.64f, -1.04f, -2.8f },
+				{ 0.0f, -1.2f, -3.2f }, { 0.64f, -1.04f, -2.8f }, { 0.56f, -0.88f, -2.4f } }						 },
+		{ .name		   = "vertex shared by two separate fans: the last one is used",
+		 .shape		= R"("point3 P" [ 0 0 1  1 0 0  1 1 0  -1 0 0  -1 -2 0 ] "integer indices" [ 0 1 2  0 3 4 ])",
+		 .positions = { { -0.4f, -0.4f, 0.6f }, { 0.8f, 0.2f, 0.2f }, { 0.8f, 0.6f, 0.2f }, { -0.8f, -0.4f, 0.2f },
+				{ -0.8f, -1.2f, 0.2f } },
+		 .normals	= { { 0.64f, 0.0f, -0.64f }, { -0.32f, 0.0f, -0.96f }, { -0.32f, 0.0f, -0.96f }, { 0.64f, 0.0f, -0.64f },
+				{ 0.64f, 0.0f, -0.64f } }																			 },
+	};
+	constexpr tpbrt_float_t Eps		   = 2e-6f;
+	const tpbrt_load_options_t options = options_with(TPBRT_LOAD_OPTION_FLAG_APPLY_LOOP_SUBDIVISION);
+		for (const limit_surface& surface : surfaces) {
+			const test_scene s(std::string("WorldBegin\nShape \"loopsubdiv\" \"integer levels\" 0 ") + surface.shape + "\n",
+			  &options);
+			ASSERT_TRUE(s.ok()) << surface.name << s.error();
+			const tpbrt_shape_triangle_mesh_params_t& m = s->shapes.shapes[0].as.triangle_mesh;
+			ASSERT_EQ(m.p.count, surface.positions.size()) << surface.name;
+			ASSERT_EQ(m.n.count, surface.normals.size()) << surface.name;
+			// the normals of the mesh are oriented like its winding, reverse_orientation turns them around
+			EXPECT_TRUE(s->shapes.shapes[0].reverse_orientation) << surface.name;
+				for (tpbrt_size_t v = 0u; v < m.p.count; ++v) {
+					EXPECT_NEAR(m.p.data[v].x, surface.positions[v][0], Eps) << surface.name << v;
+					EXPECT_NEAR(m.p.data[v].y, surface.positions[v][1], Eps) << surface.name << v;
+					EXPECT_NEAR(m.p.data[v].z, surface.positions[v][2], Eps) << surface.name << v;
+					EXPECT_NEAR(m.n.data[v].x, -surface.normals[v][0], Eps) << surface.name << v;
+					EXPECT_NEAR(m.n.data[v].y, -surface.normals[v][1], Eps) << surface.name << v;
+					EXPECT_NEAR(m.n.data[v].z, -surface.normals[v][2], Eps) << surface.name << v;
+				}
+		}
 }
 
 TEST(load_options, loop_subdivision_errors) {
