@@ -880,6 +880,39 @@ TEST(pbrt_v4, resolved_path_of_an_option_without_a_type) {
 	EXPECT_GT(path.size(), std::string("mse.exr").size()) << path;
 }
 
+TEST(pbrt_v4, objects_keep_the_color_space_they_were_defined_in) {
+	const std::string objects = "Material \"diffuse\" \"rgb reflectance\" [ 1 0 0 ]\n"
+								"LightSource \"point\" \"rgb I\" [ 1 0 0 ]\n"
+								"AreaLightSource \"diffuse\" \"rgb L\" [ 1 0 0 ]\n";
+	const test_scene s("ColorSpace \"rec2020\"\nFilm \"rgb\"\nColorSpace \"srgb\"\nWorldBegin\n" + objects +
+					   "AttributeBegin\nColorSpace \"dci-p3\"\n" + objects +
+					   "MakeNamedMaterial \"named\" \"string type\" \"diffuse\"\n"
+					   "MakeNamedMedium \"medium\" \"string type\" \"homogeneous\" \"rgb sigma_a\" [ 1 0 0 ]\n"
+					   "AttributeEnd\n" +
+					   objects);
+	ASSERT_TRUE(s.ok()) << s.error();
+	EXPECT_EQ(s->film.color_space, TPBRT_COLOR_SPACE_REC_2020);
+	ASSERT_EQ(s->medias.count, 1u);
+	EXPECT_EQ(s->medias.medias[0].color_space, TPBRT_COLOR_SPACE_DCI_P3);
+
+	const tpbrt_material_t* const materials = s->materials.materials;
+	ASSERT_EQ(s->materials.count, 4u);
+	EXPECT_EQ(materials[0].color_space, TPBRT_COLOR_SPACE_SRGB);
+	EXPECT_EQ(materials[1].color_space, TPBRT_COLOR_SPACE_DCI_P3);
+	EXPECT_EQ(materials[2].color_space, TPBRT_COLOR_SPACE_DCI_P3) << "named";
+	EXPECT_EQ(materials[3].color_space, TPBRT_COLOR_SPACE_SRGB) << "after AttributeEnd";
+
+	const std::array<tpbrt_color_space_t, 3> lights { TPBRT_COLOR_SPACE_SRGB, TPBRT_COLOR_SPACE_DCI_P3, TPBRT_COLOR_SPACE_SRGB };
+	ASSERT_EQ(s->lights.lights_sources.count, lights.size());
+	ASSERT_EQ(s->lights.area_lights.count, lights.size());
+		for (tpbrt_size_t i = 0u; i < lights.size(); ++i) {
+			EXPECT_EQ(s->lights.lights_sources.lights[i].color_space, lights[i]) << i;
+			EXPECT_EQ(s->lights.area_lights.lights[i].color_space, lights[i]) << i;
+		}
+
+	EXPECT_EQ(test_scene("WorldBegin\n")->film.color_space, TPBRT_COLOR_SPACE_SRGB) << "default";
+}
+
 TEST(pbrt_v4, names_of_color_spaces_ignore_case) {
 	const std::pair<const tpbrt_char_t*, tpbrt_color_space_t> names[] = {
 		{ "sRGB",		TPBRT_COLOR_SPACE_SRGB		  },
@@ -998,6 +1031,16 @@ TEST(pbrt_v4, default_scattering_of_subsurface) {
 	EXPECT_FLOAT_EQ(material(3).scattering.as.sigma.s.as.spectrum.as.rgb.r, 2.0f);
 	EXPECT_TRUE(is_missing(material(4).mfp)) << "a name wins over reflectance";
 	EXPECT_EQ(material(4).scattering.type, TPBRT_MATERIAL_SUBSURFACE_SCATTERING_VALUE_BUILTIN);
+}
+
+// the default sigma_a and sigma_s of pbrt-v4 are always sRGB
+TEST(pbrt_v4, default_scattering_of_subsurface_in_another_color_space) {
+	const test_scene s("ColorSpace \"aces2065-1\"\nWorldBegin\nMaterial \"subsurface\"\n");
+	ASSERT_TRUE(s.ok()) << s.error();
+	const tpbrt_rgb_t sigma_a = s->materials.materials[0].as.subsurface.scattering.as.sigma.a.as.spectrum.as.rgb;
+	EXPECT_NEAR(sigma_a.r, 0.004038f, 1e-5f);
+	EXPECT_NEAR(sigma_a.g, 0.003469f, 1e-5f);
+	EXPECT_NEAR(sigma_a.b, 0.012501f, 1e-5f);
 }
 
 TEST(pbrt_v4, default_color_of_hair) {

@@ -8,6 +8,7 @@
 #include <tinypbrt/detail/name_index_internal.h>
 #include <tinypbrt/detail/param_internal.h>
 #include <tinypbrt/detail/scattering_internal.h>
+#include <tinypbrt/detail/spectrum_convert_internal.h>
 #include <tinypbrt/detail/texture_internal.h>
 
 #pragma region MATERIAL
@@ -606,12 +607,13 @@ static tpbrt_result_t tpbrt_material_read_mix(tpbrt_material_mix_params_t* const
  * and sigma_s, the first one which is given.
  * @param subsurface Subsurface data.
  * @param params Parameters list.
+ * @param color_space Active color space.
  * @param textures Textures list.
  * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
  * @ingroup material-private
  */
 static tpbrt_result_t tpbrt_material_read_subsurface_scattering(tpbrt_material_subsurface_params_t* const subsurface,
-  const tpbrt_params_list_t* const params, const tpbrt_textures_list_t* const textures) {
+  const tpbrt_params_list_t* const params, const tpbrt_color_space_t color_space, const tpbrt_textures_list_t* const textures) {
 		if (subsurface == TPBRT_NULL || params == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	static const tpbrt_string_t NAME_STR					 = TPBRT_STRING_INIT("name");
@@ -621,8 +623,6 @@ static tpbrt_result_t tpbrt_material_read_subsurface_scattering(tpbrt_material_s
 	static const tpbrt_string_t MFP_STR						 = TPBRT_STRING_INIT("mfp");
 
 	static const tpbrt_string_t NAME_DEFAULT				 = TPBRT_EMPTY_STRING_INIT;
-	static const tpbrt_texture_handle_t SIGMA_A_DEFAULT		 = TPBRT_TEXTURE_HANDLE_SPECTRUM_RGB_INIT(0.0011f, 0.0024f, 0.014f);
-	static const tpbrt_texture_handle_t SIGMA_S_DEFAULT		 = TPBRT_TEXTURE_HANDLE_SPECTRUM_RGB_INIT(2.55f, 3.21f, 3.77f);
 	static const tpbrt_texture_handle_t MFP_DEFAULT			 = TPBRT_TEXTURE_HANDLE_SPECTRUM_CONSTANT_INIT(1.0f);
 	static const tpbrt_texture_handle_t NO_VALUE			 = TPBRT_TEXTURE_HANDLE_INVALID_INIT;
 
@@ -646,7 +646,15 @@ static tpbrt_result_t tpbrt_material_read_subsurface_scattering(tpbrt_material_s
 		}
 	tpbrt_string_free(&name_str);
 
-	scattering->type					= TPBRT_MATERIAL_SUBSURFACE_SCATTERING_VALUE_SIGMA;
+	scattering->type					   = TPBRT_MATERIAL_SUBSURFACE_SCATTERING_VALUE_SIGMA;
+
+	// the default sigma_a and sigma_s of pbrt-v4 are always sRGB
+	tpbrt_texture_handle_t sigma_a_default = TPBRT_TEXTURE_HANDLE_SPECTRUM_RGB_INIT(0.0011f, 0.0024f, 0.014f);
+	tpbrt_texture_handle_t sigma_s_default = TPBRT_TEXTURE_HANDLE_SPECTRUM_RGB_INIT(2.55f, 3.21f, 3.77f);
+	tpbrt_color_conversion_t from_srgb;
+	tpbrt_color_conversion_init(TPBRT_COLOR_SPACE_SRGB, color_space, &from_srgb);
+	sigma_a_default.as.spectrum.as.rgb	= tpbrt_color_conversion_apply(&from_srgb, sigma_a_default.as.spectrum.as.rgb);
+	sigma_s_default.as.spectrum.as.rgb	= tpbrt_color_conversion_apply(&from_srgb, sigma_s_default.as.spectrum.as.rgb);
 
 	const tpbrt_bool_t from_reflectance = tpbrt_material_has_param(params, REFLECTANCE_STR) == TPBRT_TRUE &&
 											  tpbrt_material_has_param(params, SIGMA_A_STR) == TPBRT_FALSE &&
@@ -659,23 +667,24 @@ static tpbrt_result_t tpbrt_material_read_subsurface_scattering(tpbrt_material_s
 		if (res != TPBRT_SUCCESS) { return res; }
 
 	res = tpbrt_params_list_get_texture_of_type(params, SIGMA_A_STR, textures, TPBRT_TEXTURE_TYPE_SPECTRUM,
-	  from_reflectance == TPBRT_TRUE ? &NO_VALUE : &SIGMA_A_DEFAULT, &scattering->as.sigma.a);
+	  from_reflectance == TPBRT_TRUE ? &NO_VALUE : &sigma_a_default, &scattering->as.sigma.a);
 		if (res != TPBRT_SUCCESS) { return res; }
 
 	return tpbrt_params_list_get_texture_of_type(params, SIGMA_S_STR, textures, TPBRT_TEXTURE_TYPE_SPECTRUM,
-	  from_reflectance == TPBRT_TRUE ? &NO_VALUE : &SIGMA_S_DEFAULT, &scattering->as.sigma.s);
+	  from_reflectance == TPBRT_TRUE ? &NO_VALUE : &sigma_s_default, &scattering->as.sigma.s);
 }
 
 /**
  * @brief Reads subsurface parameters.
  * @param subsurface Subsurface data.
  * @param params Parameters list.
+ * @param color_space Active color space.
  * @param textures Textures list.
  * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
  * @ingroup material-private
  */
 static tpbrt_result_t tpbrt_material_read_subsurface(tpbrt_material_subsurface_params_t* const subsurface,
-  const tpbrt_params_list_t* const params, const tpbrt_textures_list_t* const textures) {
+  const tpbrt_params_list_t* const params, const tpbrt_color_space_t color_space, const tpbrt_textures_list_t* const textures) {
 		if (subsurface == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 	static const tpbrt_string_t ETA_STR						= TPBRT_STRING_INIT("eta");
@@ -702,7 +711,7 @@ static tpbrt_result_t tpbrt_material_read_subsurface(tpbrt_material_subsurface_p
 	  &REFLECTANCE_DEFAULT, &subsurface->reflectance);
 		if (res != TPBRT_SUCCESS) { return res; }
 
-	res = tpbrt_material_read_subsurface_scattering(subsurface, params, textures);
+	res = tpbrt_material_read_subsurface_scattering(subsurface, params, color_space, textures);
 		if (res != TPBRT_SUCCESS) { return res; }
 
 	res = tpbrt_params_list_get_float(params, SCALE_STR, SCALE_DEFAULT, &subsurface->scale);
@@ -734,13 +743,15 @@ static tpbrt_result_t tpbrt_material_read_thin_dielectric(tpbrt_material_thin_di
 }
 
 tpbrt_result_t tpbrt_material_init(const tpbrt_string_t type_str, const tpbrt_params_list_t* const params,
-  const tpbrt_textures_list_t* const textures, const tpbrt_materials_list_t* const materials, tpbrt_material_t* const material) {
+  const tpbrt_color_space_t color_space, const tpbrt_textures_list_t* const textures,
+  const tpbrt_materials_list_t* const materials, tpbrt_material_t* const material) {
 		if (material == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 		if (material == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 	tpbrt_memory_zero(material, sizeof(tpbrt_material_t));
 
-	material->idx = TPBRT_MATERIAL_IDX_INVALID;
+	material->idx		  = TPBRT_MATERIAL_IDX_INVALID;
+	material->color_space = color_space;
 
 	tpbrt_material_type_t type;
 	tpbrt_result_t res = tpbrt_material_type_from_string(type_str, &type);
@@ -795,7 +806,7 @@ tpbrt_result_t tpbrt_material_init(const tpbrt_string_t type_str, const tpbrt_pa
 				break;
 			}
 			case TPBRT_MATERIAL_TYPE_SUBSURFACE: {
-				res = tpbrt_material_read_subsurface(&material->as.subsurface, params, textures);
+				res = tpbrt_material_read_subsurface(&material->as.subsurface, params, color_space, textures);
 				break;
 			}
 			case TPBRT_MATERIAL_TYPE_THIN_DIELECTRIC: {
@@ -813,7 +824,8 @@ tpbrt_result_t tpbrt_material_init(const tpbrt_string_t type_str, const tpbrt_pa
 }
 
 tpbrt_result_t tpbrt_material_init_named(const tpbrt_string_t name, const tpbrt_params_list_t* const params,
-  const tpbrt_textures_list_t* const textures, const tpbrt_materials_list_t* const materials, tpbrt_material_t* const material) {
+  const tpbrt_color_space_t color_space, const tpbrt_textures_list_t* const textures,
+  const tpbrt_materials_list_t* const materials, tpbrt_material_t* const material) {
 		if (material == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 		if (tpbrt_string_empty(name)) { return TPBRT_ERROR_INVALID_STRING; }
@@ -827,7 +839,7 @@ tpbrt_result_t tpbrt_material_init_named(const tpbrt_string_t name, const tpbrt_
 	tpbrt_result_t res = tpbrt_params_list_get_string_required(params, TYPE_STR, &type_str);
 		if (res != TPBRT_SUCCESS) { return res; }
 
-	res = tpbrt_material_init(type_str, params, textures, materials, material);
+	res = tpbrt_material_init(type_str, params, color_space, textures, materials, material);
 	tpbrt_string_free(&type_str);
 		if (res != TPBRT_SUCCESS) { return res; }
 

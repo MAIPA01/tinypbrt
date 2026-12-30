@@ -238,7 +238,9 @@ extern "C" {
 		} as;
 
 		/// @brief Media value type.
-		tpbrt_media_type_t type : 4;
+		tpbrt_media_type_t type			: 4;
+		/// @brief Color space of the RGB values of the medium (the ColorSpace in effect when it was defined).
+		tpbrt_color_space_t color_space : 4;
 	} tpbrt_media_t;
 
 	/**

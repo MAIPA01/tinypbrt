@@ -238,14 +238,16 @@ TEST(null_arguments, material) {
 		const tpbrt_params_list_t params_value {};
 		const tpbrt_textures_list_t textures_value {};
 		const tpbrt_materials_list_t materials_value {};
-		EXPECT_EQ(tpbrt_material_init(tpbrt_string_t {}, &params_value, &textures_value, &materials_value, nullptr),
+		EXPECT_EQ(tpbrt_material_init(tpbrt_string_t {}, &params_value, TPBRT_COLOR_SPACE_SRGB, &textures_value, &materials_value,
+					nullptr),
 		  TPBRT_ERROR_INVALID_POINTER);
 	}
 	{
 		const tpbrt_params_list_t params_value {};
 		const tpbrt_textures_list_t textures_value {};
 		const tpbrt_materials_list_t materials_value {};
-		EXPECT_EQ(tpbrt_material_init_named(tpbrt_string_t {}, &params_value, &textures_value, &materials_value, nullptr),
+		EXPECT_EQ(tpbrt_material_init_named(tpbrt_string_t {}, &params_value, TPBRT_COLOR_SPACE_SRGB, &textures_value,
+					&materials_value, nullptr),
 		  TPBRT_ERROR_INVALID_POINTER);
 	}
 	{

@@ -223,6 +223,7 @@ tpbrt_result_t tpbrt_light_source_init(const tpbrt_string_t type_str, const tpbr
 	tpbrt_memory_zero(light_source, sizeof(tpbrt_light_source_t));
 
 	light_source->transform				= transform;
+	light_source->color_space			= color_space;
 	light_source->interior_media_handle = interior_media_handle;
 	light_source->exterior_media_handle = exterior_media_handle;
 
@@ -430,6 +431,7 @@ tpbrt_result_t tpbrt_area_light_init(const tpbrt_string_t type_str, const tpbrt_
 			return res;
 		}
 	area_light->type						 = area_light_type;
+	area_light->color_space					 = color_space;
 
 	static const tpbrt_string_t POWER_STR	 = TPBRT_STRING_INIT("power");
 	static const tpbrt_string_t SCALE_STR	 = TPBRT_STRING_INIT("scale");

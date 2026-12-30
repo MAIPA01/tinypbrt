@@ -235,6 +235,11 @@ namespace tpbrt {
 		/// @brief Returns type value.
 		[[nodiscard]] constexpr light_source_type type() const noexcept { return static_cast<light_source_type>(_native->type); }
 
+		/// @brief Returns color_space value.
+		[[nodiscard]] constexpr tpbrt::color_space color_space() const noexcept {
+			return static_cast<tpbrt::color_space>(_native->color_space);
+		}
+
 		/// @brief Returns true if type is distant.
 		[[nodiscard]] constexpr bool_t is_distant() const noexcept { return type() == light_source_type::Distant; }
 
@@ -307,7 +312,7 @@ namespace tpbrt {
 		/// @brief Conversion to tuple.
 		[[nodiscard]] constexpr auto reflect() const noexcept {
 			return std::make_tuple(transform(), scale(), power_illuminance(), interior_media_handle(), exterior_media_handle(),
-			  to_variant(), type());
+			  to_variant(), type(), color_space());
 		}
 	};
 
@@ -382,6 +387,11 @@ namespace tpbrt {
 		/// @brief Returns type value.
 		[[nodiscard]] constexpr area_light_type type() const noexcept { return static_cast<area_light_type>(_native->type); }
 
+		/// @brief Returns color_space value.
+		[[nodiscard]] constexpr tpbrt::color_space color_space() const noexcept {
+			return static_cast<tpbrt::color_space>(_native->color_space);
+		}
+
 		/// @brief Returns true if type is diffuse.
 		[[nodiscard]] constexpr bool_t is_diffuse() const noexcept { return type() == area_light_type::Diffuse; }
 
@@ -399,7 +409,7 @@ namespace tpbrt {
 
 		/// @brief Conversion to tuple.
 		[[nodiscard]] constexpr auto reflect() const noexcept {
-			return std::make_tuple(idx(), scale(), power(), to_variant(), type());
+			return std::make_tuple(idx(), scale(), power(), to_variant(), type(), color_space());
 		}
 	};
 

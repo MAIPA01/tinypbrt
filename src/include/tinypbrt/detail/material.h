@@ -417,7 +417,9 @@ extern "C" {
 		} as;
 
 		/// @brief Material value type.
-		tpbrt_material_type_t type : 5;
+		tpbrt_material_type_t type		: 5;
+		/// @brief Color space of the RGB values of the material (the ColorSpace in effect when it was defined).
+		tpbrt_color_space_t color_space : 4;
 	} tpbrt_material_t;
 
 	/**

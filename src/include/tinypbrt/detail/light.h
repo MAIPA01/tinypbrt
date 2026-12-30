@@ -154,7 +154,9 @@ extern "C" {
 		} as;
 
 		/// @brief Light value type.
-		tpbrt_light_source_type_t type : 4;
+		tpbrt_light_source_type_t type	: 4;
+		/// @brief Color space of the RGB values of the light source (the ColorSpace in effect when it was defined).
+		tpbrt_color_space_t color_space : 4;
 	} tpbrt_light_source_t;
 
 	/**
@@ -202,7 +204,9 @@ extern "C" {
 		} as;
 
 		/// @brief Area light value type.
-		tpbrt_area_light_type_t type : 2;
+		tpbrt_area_light_type_t type	: 2;
+		/// @brief Color space of the RGB values of the area light (the ColorSpace in effect when it was defined).
+		tpbrt_color_space_t color_space : 4;
 	} tpbrt_area_light_t;
 
 	/**

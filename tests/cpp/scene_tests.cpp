@@ -118,6 +118,19 @@ TEST(cpp_scene, extensions_of_a_scene) {
 	EXPECT_FALSE(plain.texture_images().has_value());
 
 	{
+		const auto loaded = tpbrt::load_scene_from_memory(
+		  "ColorSpace \"rec2020\"\nFilm \"rgb\"\nWorldBegin\nColorSpace \"dci-p3\"\nMaterial \"diffuse\"\n"
+		  "LightSource \"point\"\nAreaLightSource \"diffuse\"\nMakeNamedMedium \"m\" \"string type\" \"homogeneous\"\n"
+		);
+		ASSERT_TRUE(loaded) << tpbrt::get_result_message(loaded.error());
+		EXPECT_EQ(loaded->film().color_space(), tpbrt::color_space::Rec2020);
+		EXPECT_EQ(loaded->materials()[0].color_space(), tpbrt::color_space::DciP3);
+		EXPECT_EQ(loaded->lights().lights_sources()[0].color_space(), tpbrt::color_space::DciP3);
+		EXPECT_EQ(loaded->lights().area_lights()[0].color_space(), tpbrt::color_space::DciP3);
+		EXPECT_EQ(loaded->medias()[0].color_space(), tpbrt::color_space::DciP3);
+	}
+
+	{
 		// generated textures need no image support; options as a template argument are checked at compile time
 		constexpr tpbrt::load_options Generate = tpbrt::load_option_flag::GenerateTextureImages;
 		const auto loaded					   = tpbrt::load_scene_from_memory<Generate>(

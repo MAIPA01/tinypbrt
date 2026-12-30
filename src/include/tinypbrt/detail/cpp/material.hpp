@@ -14,6 +14,7 @@
 
 #include <tinypbrt/detail/material.h>
 
+#include <tinypbrt/detail/cpp/color.hpp>
 #include <tinypbrt/detail/cpp/scattering.hpp>
 #include <tinypbrt/detail/cpp/texture.hpp>
 
@@ -769,6 +770,11 @@ namespace tpbrt {
 		/// @brief Returns type value.
 		[[nodiscard]] constexpr material_type type() const noexcept { return static_cast<material_type>(_native->type); }
 
+		/// @brief Returns color_space value.
+		[[nodiscard]] constexpr tpbrt::color_space color_space() const noexcept {
+			return static_cast<tpbrt::color_space>(_native->color_space);
+		}
+
 		/// @brief Returns true if type is coated_diffuse.
 		[[nodiscard]] constexpr bool_t is_coated_diffuse() const noexcept { return type() == material_type::CoatedDiffuse; }
 
@@ -891,7 +897,9 @@ namespace tpbrt {
 		}
 
 		/// @brief Conversion to tuple.
-		[[nodiscard]] constexpr auto reflect() const noexcept { return std::make_tuple(idx(), name(), to_variant(), type()); }
+		[[nodiscard]] constexpr auto reflect() const noexcept {
+			return std::make_tuple(idx(), name(), to_variant(), type(), color_space());
+		}
 	};
 
 	/**

@@ -42,6 +42,7 @@ extern "C" {
 	 * @brief Initializes material.
 	 * @param type_str Material type string.
 	 * @param params Parameters list.
+	 * @param color_space Active color space.
 	 * @param textures Textures list.
 	 * @param materials Materials list.
 	 * @param material Output material data.
@@ -49,11 +50,13 @@ extern "C" {
 	 * @ingroup material-private
 	 */
 	tpbrt_result_t tpbrt_material_init(tpbrt_string_t type_str, const tpbrt_params_list_t* params,
-	  const tpbrt_textures_list_t* textures, const tpbrt_materials_list_t* materials, tpbrt_material_t* material);
+	  tpbrt_color_space_t color_space, const tpbrt_textures_list_t* textures, const tpbrt_materials_list_t* materials,
+	  tpbrt_material_t* material);
 	/**
 	 * @brief Initializes named material.
 	 * @param name Material name string.
 	 * @param params Parameters list.
+	 * @param color_space Active color space.
 	 * @param textures Textures list.
 	 * @param materials Materials list.
 	 * @param material Output material data.
@@ -61,7 +64,8 @@ extern "C" {
 	 * @ingroup material-private
 	 */
 	tpbrt_result_t tpbrt_material_init_named(tpbrt_string_t name, const tpbrt_params_list_t* params,
-	  const tpbrt_textures_list_t* textures, const tpbrt_materials_list_t* materials, tpbrt_material_t* material);
+	  tpbrt_color_space_t color_space, const tpbrt_textures_list_t* textures, const tpbrt_materials_list_t* materials,
+	  tpbrt_material_t* material);
 	/**
 	 * @brief Frees all material resources.
 	 * @param material Material data containing resources to free.

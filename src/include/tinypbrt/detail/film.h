@@ -4,6 +4,7 @@
 
 #include <tinypbrt/detail/fwd.h>
 
+#include <tinypbrt/detail/color.h>
 #include <tinypbrt/detail/common.h>
 #include <tinypbrt/detail/coord.h>
 
@@ -136,11 +137,13 @@ extern "C" {
 		} as;
 
 		/// @brief Film type.
-		tpbrt_film_type_t type	   : 3;
+		tpbrt_film_type_t type			: 3;
 		/// @brief Characterizes the sensor's response for red, green, and blue colors.
-		tpbrt_film_sensor_t sensor : 6;
+		tpbrt_film_sensor_t sensor		: 6;
 		/// @brief Whether 16-bit floating point values (as opposed to 32-bit floating point values) should be used when saving images in OpenEXR format.
-		tpbrt_bool_t save_fp16	   : 1;
+		tpbrt_bool_t save_fp16			: 1;
+		/// @brief Color space of the image (the ColorSpace in effect when the film was defined).
+		tpbrt_color_space_t color_space : 4;
 	} tpbrt_film_t;
 
 #ifdef __cplusplus

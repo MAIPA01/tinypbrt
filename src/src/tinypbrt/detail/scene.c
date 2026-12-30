@@ -809,21 +809,25 @@ static tpbrt_result_t tpbrt_scene_directive_color_space(tpbrt_state_t* const cur
 
 /**
  * @brief Process film directive.
+ * @param current_state Current state.
  * @param is_world_block TPBRT_TRUE if world begin directive was already processed else TPBRT_FALSE.
  * @param element Parsed element data.
  * @param film Output film data.
  * @return Result code (possible errors TPBRT_ERROR_INVALID_POINTER).
  * @ingroup scene-private
  */
-static tpbrt_result_t tpbrt_scene_directive_film(const tpbrt_bool_t is_world_block, const tpbrt_element_t* const element,
-  tpbrt_film_t* const film) {
-		if (element == TPBRT_NULL || film == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
+static tpbrt_result_t tpbrt_scene_directive_film(const tpbrt_state_t* const current_state, const tpbrt_bool_t is_world_block,
+  const tpbrt_element_t* const element, tpbrt_film_t* const film) {
+		if (current_state == TPBRT_NULL || element == TPBRT_NULL || film == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
 		if (is_world_block == TPBRT_TRUE) { return TPBRT_ERROR_UNEXPECTED_TOKEN; }
 
 	tpbrt_film_free(film);
 
-	return tpbrt_film_init(element->as.generic_with_params.type_name, &element->as.generic_with_params.params, film);
+	const tpbrt_result_t res =
+	  tpbrt_film_init(element->as.generic_with_params.type_name, &element->as.generic_with_params.params, film);
+	film->color_space = current_state->current_color_space;
+	return res;
 }
 
 /**
@@ -1409,9 +1413,10 @@ static tpbrt_result_t tpbrt_scene_create_material(const tpbrt_scene_loader_t* co
 	const tpbrt_bool_t is_named						 = tpbrt_string_empty(data->name) == TPBRT_TRUE ? TPBRT_FALSE : TPBRT_TRUE;
 
 	tpbrt_material_t material;
-	tpbrt_result_t res = is_named == TPBRT_TRUE ?
-						   tpbrt_material_init_named(data->name, &data->params, textures, materials, &material) :
-						   tpbrt_material_init(data->type, &data->params, textures, materials, &material);
+	tpbrt_result_t res =
+	  is_named == TPBRT_TRUE ?
+		tpbrt_material_init_named(data->name, &data->params, data->color_space, textures, materials, &material) :
+		tpbrt_material_init(data->type, &data->params, data->color_space, textures, materials, &material);
 		if (res != TPBRT_SUCCESS) { return res; }
 
 		// a named material can mix only the ones before it (like in pbrt-v4), so there are no cycles
@@ -1563,6 +1568,7 @@ static tpbrt_result_t tpbrt_scene_directive_make_named_medium(const tpbrt_state_
 	res = tpbrt_media_init(element->as.named_medium.name, element->as.named_medium.type, &element->as.named_medium.params,
 	  transform, &media);
 		if (res != TPBRT_SUCCESS) { return res; }
+	media.color_space = current_state->current_color_space;
 
 		if (tpbrt_load_settings_has_spectrum_flags(settings) == TPBRT_TRUE) {
 			res = tpbrt_media_apply_spectrum_settings(&media, settings, current_state->current_color_space);
@@ -1889,7 +1895,7 @@ static tpbrt_result_t tpbrt_scene_run_directive(tpbrt_scene_loader_t* const load
 				return tpbrt_scene_directive_color_space(current_state, element);
 			}
 			case TPBRT_DIRECTIVE_FILM: {
-				return tpbrt_scene_directive_film(is_world_block, element, &out_scene->film);
+				return tpbrt_scene_directive_film(current_state, is_world_block, element, &out_scene->film);
 			}
 			case TPBRT_DIRECTIVE_PIXEL_FILTER: {
 				return tpbrt_scene_directive_pixel_filter(is_world_block, element, &out_scene->filter);

@@ -127,6 +127,7 @@ tpbrt_result_t tpbrt_film_init_default(tpbrt_film_t* film) {
 		.white_balance		 = TPBRT_FILM_WHITE_BALANCE_DEFAULT,
 		.max_component_value = TPBRT_FILM_MAX_COMPONENT_VALUE_DEFAULT,
 		.type				 = TPBRT_FILM_TYPE_RGB,
+		.color_space		 = TPBRT_COLOR_SPACE_SRGB,
 	};
 
 	const tpbrt_result_t res = tpbrt_string_copy(&film->file_name, TPBRT_FILM_FILE_NAME_DEFAULT);

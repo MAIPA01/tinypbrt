@@ -401,6 +401,11 @@ namespace tpbrt {
 		/// @brief Returns type value.
 		[[nodiscard]] constexpr media_type type() const noexcept { return static_cast<media_type>(_native->type); }
 
+		/// @brief Returns color_space value.
+		[[nodiscard]] constexpr tpbrt::color_space color_space() const noexcept {
+			return static_cast<tpbrt::color_space>(_native->color_space);
+		}
+
 		/// @brief Returns true if type is cloud.
 		[[nodiscard]] constexpr bool_t is_cloud() const noexcept { return type() == media_type::Cloud; }
 
@@ -462,7 +467,7 @@ namespace tpbrt {
 
 		/// @brief Conversion to tuple.
 		[[nodiscard]] constexpr auto reflect() const noexcept {
-			return std::make_tuple(idx(), transform(), name(), to_variant(), type());
+			return std::make_tuple(idx(), transform(), name(), to_variant(), type(), color_space());
 		}
 	};
 

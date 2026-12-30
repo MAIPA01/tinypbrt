@@ -14,6 +14,7 @@
 
 #include <tinypbrt/detail/film.h>
 
+#include <tinypbrt/detail/cpp/color.hpp>
 #include <tinypbrt/detail/cpp/common.hpp>
 #include <tinypbrt/detail/cpp/coord.hpp>
 
@@ -224,6 +225,11 @@ namespace tpbrt {
 		/// @brief Returns type value.
 		[[nodiscard]] constexpr film_type type() const noexcept { return static_cast<film_type>(_native->type); }
 
+		/// @brief Returns color_space value.
+		[[nodiscard]] constexpr tpbrt::color_space color_space() const noexcept {
+			return static_cast<tpbrt::color_space>(_native->color_space);
+		}
+
 		/// @brief Returns true if type is gbuffer.
 		[[nodiscard]] constexpr bool_t is_gbuffer() const noexcept { return type() == film_type::Gbuffer; }
 
@@ -256,7 +262,7 @@ namespace tpbrt {
 		/// @brief Conversion to tuple.
 		[[nodiscard]] constexpr auto reflect() const noexcept {
 			return std::make_tuple(crop_window(), pixel_bounds(), file_name(), x_resolution(), y_resolution(), diagonal(), iso(),
-			  white_balance(), max_component_value(), to_variant(), type(), sensor(), save_fp16());
+			  white_balance(), max_component_value(), to_variant(), type(), sensor(), save_fp16(), color_space());
 		}
 	};
 } // namespace tpbrt
