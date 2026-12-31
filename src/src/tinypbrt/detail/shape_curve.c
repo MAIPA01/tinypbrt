@@ -342,11 +342,9 @@ static tpbrt_curve_vec_t tpbrt_curve_tangent(const tpbrt_curve_segment_t* const 
  */
 static void tpbrt_curve_write_vertices(const tpbrt_curve_desc_t* const desc,
   const tpbrt_shape_triangle_mesh_params_t* const mesh) {
-	const tpbrt_size_t row = desc->across + 1u;
-	tpbrt_curve_point_t point;
-	point.t				= tpbrt_cv(0.0, 0.0, 1.0);
-	point.r				= tpbrt_cv(1.0, 0.0, 0.0);
-	tpbrt_size_t vertex = 0u;
+	const tpbrt_size_t row	  = desc->across + 1u;
+	tpbrt_curve_point_t point = { .t = tpbrt_cv(0.0, 0.0, 1.0), .r = tpbrt_cv(1.0, 0.0, 0.0) };
+	tpbrt_size_t vertex		  = 0u;
 
 		for (tpbrt_size_t s = 0u; s < desc->count; ++s) {
 			tpbrt_curve_segment_t segment;
