@@ -34,6 +34,9 @@ participating media, object instancing, animated transforms, `Include`/`Import`)
 into plain C structures that you can feed into your own renderer. It does not render anything and it does not load
 external assets (PLY meshes, images, spectra files) - it gives you their file names.
 
+The scene format itself (syntax, directives, every parameter with its type and default value) is described in
+[The scene format of pbrt-v4](docs/pages/pbrt_v4_format.md).
+
 ```c
 tpbrt_scene_t scene;
 if (tpbrt_scene_load_from_file("scene.pbrt", &scene) == TPBRT_SUCCESS) {
