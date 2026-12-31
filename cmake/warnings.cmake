@@ -67,7 +67,9 @@ function(tinypbrt_configure_program TARGET)
 			tinypbrt_enable_clang_tidy(${TARGET})
 		endif()
 	endif()
-	if(WIN32 AND (TINYPBRT_BUILD_SHARED OR BUILD_SHARED_LIBS))
+	# only an executable has $<TARGET_RUNTIME_DLLS> (tinypbrt-example-utils is a static library)
+	get_target_property(PROGRAM_TYPE ${TARGET} TYPE)
+	if(WIN32 AND (TINYPBRT_BUILD_SHARED OR BUILD_SHARED_LIBS) AND PROGRAM_TYPE STREQUAL "EXECUTABLE")
 		set(PROGRAM_DLLS $<TARGET_RUNTIME_DLLS:${TARGET}>)
 		add_custom_command(TARGET ${TARGET} POST_BUILD COMMAND ${CMAKE_COMMAND} -E
 			"$<IF:$<BOOL:${PROGRAM_DLLS}>,copy_if_different;${PROGRAM_DLLS};$<TARGET_FILE_DIR:${TARGET}>,true>"
