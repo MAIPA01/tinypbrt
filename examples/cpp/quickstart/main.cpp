@@ -1,5 +1,9 @@
 // C++ quickstart: load a scene, walk over its shapes and print what each one is made of.
 //   tinypbrt-cpp-example-quickstart <scene.pbrt>
+// Run by ctest with examples/scenes/cornell_box.pbrt
+// Output:
+// film 512x512, 8 shapes, 7 materials, 1 lights
+//   bilinearmesh                 material: floor
 #include <tinypbrt/tinypbrt.hpp>
 
 #include <cstdio>
@@ -16,6 +20,8 @@ namespace {
 	overloaded(Fs...) -> overloaded<Fs...>;
 } // namespace
 
+// std::visit throws only for a variant without a value: the variants of the wrapper always have one
+// NOLINTNEXTLINE(bugprone-exception-escape)
 int main(const int argc, const char* const* const argv) {
 		if (argc < 2) {
 			std::fprintf(stderr, "usage: %s <scene.pbrt>\n", argv[0]);
@@ -25,7 +31,7 @@ int main(const int argc, const char* const* const argv) {
 	// expected<scene>: either the loaded scene or an error code (no exceptions)
 	auto loaded = tpbrt::load_scene_from_file(argv[1]);
 		if (!loaded) {
-			std::fprintf(stderr, "cannot load %s: %s\n", argv[1], tpbrt::to_string(loaded.get_error()).c_str());
+			std::fprintf(stderr, "cannot load %s: %s\n", argv[1], tpbrt::get_result_message(loaded.error()).c_str());
 			return 1;
 		}
 	// the scene owns the C memory and frees it in its destructor

@@ -1,0 +1,84 @@
+# Doxygen configuration of tinypbrt (only the values which differ from the defaults of Doxygen 1.16). cmake/doxygen.cmake
+# and docs.yml append the output directory, CI also WARN_AS_ERROR = FAIL_ON_WARNINGS.
+DOXYFILE_ENCODING      = UTF-8
+PROJECT_NAME           = "tinypbrt"
+PROJECT_NUMBER         = 3.0.0
+PROJECT_BRIEF          = "pbrt-v4 scene loader in C11 with a header-only C++20 wrapper"
+OUTPUT_DIRECTORY       = build/docs
+CREATE_SUBDIRS         = YES
+ALLOW_UNICODE_NAMES    = YES
+FULL_PATH_NAMES        = YES
+STRIP_FROM_PATH        = src/c/include \
+                         src/cpp/include
+STRIP_FROM_INC_PATH    = src/c/include \
+                         src/cpp/include
+JAVADOC_AUTOBRIEF      = YES
+TAB_SIZE               = 4
+MARKDOWN_SUPPORT       = YES
+TOC_INCLUDE_HEADINGS   = 3
+MARKDOWN_ID_STYLE      = GITHUB
+AUTOLINK_SUPPORT       = YES
+BUILTIN_STL_SUPPORT    = YES
+DISTRIBUTE_GROUP_DOC   = YES
+TYPEDEF_HIDES_STRUCT   = YES
+EXTRACT_ALL            = NO
+EXTRACT_PRIVATE        = NO
+EXTRACT_STATIC         = NO
+SORT_MEMBER_DOCS       = NO
+SHOW_HEADERFILE        = YES
+SHOW_USED_FILES        = NO
+QUIET                  = YES
+WARNINGS               = YES
+WARN_IF_UNDOCUMENTED   = YES
+WARN_IF_DOC_ERROR      = YES
+WARN_IF_INCOMPLETE_DOC = YES
+WARN_NO_PARAMDOC       = NO
+WARN_AS_ERROR          = NO
+WARN_FORMAT            = "$file:$line: $text"
+INPUT                  = README.md \
+                         CHANGELOG.md \
+                         THIRD_PARTY_NOTICES.md \
+                         docs/pages \
+                         src/c/include \
+                         src/cpp/include
+FILE_PATTERNS          = *.h \
+                         *.hpp \
+                         *.md
+RECURSIVE              = YES
+EXCLUDE_SYMBOLS        = _* detail tpbrt::detail tpbrt::detail::*
+EXAMPLE_PATH           = examples
+EXAMPLE_RECURSIVE      = YES
+IMAGE_PATH             = docs/images
+USE_MDFILE_AS_MAINPAGE = README.md
+GENERATE_HTML          = YES
+HTML_OUTPUT            = html
+HTML_COLORSTYLE        = TOGGLE
+HTML_CODE_FOLDING      = YES
+HTML_COPY_CLIPBOARD    = YES
+GENERATE_TREEVIEW      = YES
+SEARCHENGINE           = YES
+GENERATE_LATEX         = NO
+ENABLE_PREPROCESSING   = YES
+MACRO_EXPANSION        = YES
+EXPAND_ONLY_PREDEF     = YES
+SEARCH_INCLUDES        = YES
+INCLUDE_PATH           = src/c/include \
+                         src/cpp/include
+PREDEFINED             = __cplusplus=202302L \
+                         TPBRT_API= \
+                         TPBRT_ANONYMOUS_UNION=union \
+                         _TPBRT_CPLUSPLUS=202302L \
+                         _TPBRT_HAS_CXX20=1 \
+                         _TPBRT_HAS_CXX23=1 \
+                         _TPBRT_HAS_CXX26=1 \
+                         "_TPBRT_DELETE(reason)=delete"
+EXPAND_AS_DEFINED      = TPBRT_DECLARE_ARRAY
+SKIP_FUNCTION_MACROS   = YES
+HAVE_DOT               = YES
+DOT_IMAGE_FORMAT       = svg
+INTERACTIVE_SVG        = YES
+CLASS_GRAPH            = YES
+COLLABORATION_GRAPH    = NO
+INCLUDE_GRAPH          = NO
+INCLUDED_BY_GRAPH      = NO
+DOT_GRAPH_MAX_NODES    = 250

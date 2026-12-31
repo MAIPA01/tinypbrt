@@ -1,3 +1,11 @@
+// C scene summary: camera, film, sampler, integrator, filter, shapes, materials, textures, media and lights.
+//   tinypbrt-example-scene_info <scene.pbrt>
+// Run by ctest with examples/scenes/forest.pbrt
+// Output:
+// sampler:     halton pixelsamples=64 seed=0
+// integrator:  volpath maxdepth=5
+// filter:      gaussian radius=(1.5, 1.5)
+// accelerator: bvh
 #include <stdio.h>
 
 #include <tinypbrt/tinypbrt.h>
@@ -53,6 +61,7 @@ static void print_sampler(const tpbrt_sampler_t* const sampler) {
 		case TPBRT_SAMPLER_TYPE_PADDED_SOBOL: printf(" pixelsamples=%u", sampler->as.padded_sobol.pixel_samples); break;
 		case TPBRT_SAMPLER_TYPE_SOBOL:		  printf(" pixelsamples=%u", sampler->as.sobol.pixel_samples); break;
 		case TPBRT_SAMPLER_TYPE_Z_SOBOL:	  printf(" pixelsamples=%u", sampler->as.z_sobol.pixel_samples); break;
+		case TPBRT_SAMPLER_TYPE_PMJ02BN:	  printf(" pixelsamples=%u", sampler->as.pmj02bn.pixel_samples); break;
 		case TPBRT_SAMPLER_TYPE_STRATIFIED:
 			printf(" %ux%u jitter=%s", sampler->as.stratified.x_samples, sampler->as.stratified.y_samples,
 			  sampler->as.stratified.jitter ? "true" : "false");
@@ -98,7 +107,7 @@ int main(const int argc, char** argv) {
 	printf("accelerator: %s\n", EXAMPLE_NAME(EXAMPLE_ACCELERATOR_NAMES, scene.accelerator.type));
 	printf("time:        [%g, %g]\n", scene.start_time, scene.end_time);
 
-	tpbrt_size_t shapes_by_type[TPBRT_SHAPE_TYPE_MAX_NUM] = { 0 };
+	tpbrt_size_t shapes_by_type[TPBRT_SHAPE_TYPE_MAX_NUM + 1] = { 0 };
 		for (tpbrt_size_t i = 0; i < scene.shapes.count; ++i) { ++shapes_by_type[scene.shapes.shapes[i].type]; }
 	tpbrt_size_t object_shapes = 0u;
 		for (tpbrt_size_t o = 0; o < scene.objects.count; ++o) {
@@ -109,7 +118,7 @@ int main(const int argc, char** argv) {
 
 	printf("\nshapes:      %zu (+%zu inside %zu object(s), %zu instance(s))\n", scene.shapes.count, object_shapes,
 	  scene.objects.count, scene.instances.count);
-		for (tpbrt_uint_t t = 0; t < TPBRT_SHAPE_TYPE_MAX_NUM; ++t) {
+		for (tpbrt_uint_t t = 0; t <= TPBRT_SHAPE_TYPE_MAX_NUM; ++t) {
 				if (shapes_by_type[t] != 0u) { printf("  %-14s %zu\n", EXAMPLE_NAME(EXAMPLE_SHAPE_NAMES, t), shapes_by_type[t]); }
 		}
 

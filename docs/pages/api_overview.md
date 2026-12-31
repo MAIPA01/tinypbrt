@@ -1,5 +1,7 @@
 # API overview {#api_overview}
 
+The format of the scene files is described in @ref pbrt_v4_format.
+
 | Header                           | Contents                                                                                          |
 |----------------------------------|---------------------------------------------------------------------------------------------------|
 | `tinypbrt/tinypbrt.h`            | everything (include this one)                                                                     |
@@ -24,12 +26,14 @@
 | `tinypbrt/detail/cpp/allocator.hpp`    | `tpbrt::allocator` (wrapper of `tpbrt_allocator_t` and of standard allocators)                              |
 | `tinypbrt/detail/cpp/extension.hpp`    | `tpbrt::scene_extension`, `tpbrt::scene_extension_type`                                                     |
 | `tinypbrt/detail/cpp/image.hpp`        | `tpbrt::image`, `tpbrt::scene_images`, `tpbrt::scene_texture_images`                                        |
-| `tinypbrt/detail/cpp/result.hpp`       | `tpbrt::result`, `tpbrt::expected<T>`, `tpbrt::to_string(result)`                                           |
-| `tinypbrt/detail/cpp/common.hpp`       | `tpbrt::string`, `tpbrt::array` (views or owning, see its docs), `tpbrt::handle<T>`                          |
+| `tinypbrt/detail/cpp/result.hpp`       | `tpbrt::result`, `tpbrt::expected<T>`, `tpbrt::unexpected`, `tpbrt::to_string(result)` (name), `tpbrt::get_result_message` (message) |
+| `tinypbrt/detail/cpp/common.hpp`       | `tpbrt::string`, `tpbrt::array` (views or owning, see its docs), `tpbrt::handle<T>`, `std::hash` of handles and strings |
+| `tinypbrt/detail/cpp/math.hpp`         | `tpbrt::vec2/3/4`, `tpbrt::mat4` (`to_vec()`, `to_mat()`: types of mstd), arrays of numbers                 |
+| `tinypbrt/detail/cpp/exceptions.hpp`   | internal: exceptions of callbacks and allocators, thrown again after the C functions                        |
 | `tinypbrt/detail/cpp/assert.hpp`       | `tpbrt_assert` (mstd assert, off in release with `TPBRT_DISABLE_ASSERT_ON_RELEASE`)                         |
 | `tinypbrt/detail/cpp/fwd.hpp`          | forward declarations, scalar aliases (`tpbrt::byte_t` = `std::byte`) and constants                          |
-| `tinypbrt/detail/cpp/config.hpp`       | detection of the C++ standard (`TPBRT_CPLUSPLUS`, `TPBRT_HAS_CXX23`): C++20 minimum, C++23 used inside   |
-| `src/modules/tinypbrt.mpp`             | `import tinypbrt;` (`TINYPBRT_BUILD_MODULES`, `tinypbrt::modules`): namespace `tpbrt` and the mstd types of the API |
+| `tinypbrt/detail/cpp/config.hpp`       | detection of the C++ standard (internal `_TPBRT_HAS_CXX20/23/26`): C++20 minimum, newer ones used inside |
+| `src/cpp/module/tinypbrt.mpp`          | `import tinypbrt;` (`TINYPBRT_BUILD_MODULES`, `tinypbrt::modules`): namespace `tpbrt` and the mstd types of the API |
 
 Every C struct has a view type of the same name without the `tpbrt_` prefix and `_t` suffix (`tpbrt_material_t` →
 `tpbrt::material`). Views do not own memory, they point into the scene and are valid as long as the scene lives.

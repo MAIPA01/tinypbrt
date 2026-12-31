@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.30)
+cmake_minimum_required(VERSION 3.23...4.1)
 project(my_renderer LANGUAGES C)
 
 set(CPM_DOWNLOAD_LOCATION "${CMAKE_BINARY_DIR}/cmake/CPM.cmake")
@@ -10,7 +10,7 @@ include(${CPM_DOWNLOAD_LOCATION})
 CPMAddPackage(
     NAME tinypbrt
     GITHUB_REPOSITORY MAIPA01/tinypbrt
-    GIT_TAG v2.1.0
+    GIT_TAG v3.0.0
     OPTIONS
         "TINYPBRT_BUILD_SHARED OFF"     # ON -> tinypbrt.dll / libtinypbrt.so
 )

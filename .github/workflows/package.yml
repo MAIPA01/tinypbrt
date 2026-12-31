@@ -35,16 +35,16 @@ jobs:
           - { platform: macos-arm64, os: macos-latest,   cc: clang,    cxx: clang++,    modules: "OFF", archive: tar.gz }
     steps:
       - uses: actions/checkout@v4
-      # the version of the tag (with a pre-release suffix) or of project() in CMakeLists.txt, mstd from cmake/mstd.cmake
+      # the version of the tag (with a pre-release suffix) or of project() in CMakeLists.txt, mstd from cmake/third_party.cmake
       - name: Versions
         shell: bash
         run: |
           VERSION="${{ inputs.version }}"
           if [ -z "$VERSION" ]; then
-            VERSION=$(sed -nE 's/^project\(tinypbrt VERSION ([0-9]+\.[0-9]+\.[0-9]+).*/\1/p' CMakeLists.txt)
+            VERSION=$(sed -nE 's/^\s*VERSION ([0-9]+\.[0-9]+\.[0-9]+)\s*$/\1/p' CMakeLists.txt | head -1)
           fi
           echo "PACKAGE=tinypbrt-${VERSION}-${{ matrix.platform }}" >> "$GITHUB_ENV"
-          echo "MSTD_VERSION=$(sed -nE 's/^set\(TINYPBRT_MSTD_VERSION ([0-9.]+)\)/\1/p' cmake/mstd.cmake)" >> "$GITHUB_ENV"
+          echo "MSTD_VERSION=$(sed -nE 's/^set\(TINYPBRT_MSTD_VERSION ([0-9.]+)\)/\1/p' cmake/third_party.cmake)" >> "$GITHUB_ENV"
       - uses: ilammy/msvc-dev-cmd@v1
         if: runner.os == 'Windows'
       - name: Install Ninja
@@ -56,8 +56,8 @@ jobs:
       - name: Configure mstd and fmt
         run: >
           cmake -S mstd-src -B mstd-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=${{ matrix.cxx }}
-          -DMSTD_BUILD_TESTS=OFF -DMSTD_INSTALL=ON -DMSTD_ENABLE_CLANG_FORMAT=OFF
-      - run: cmake --build mstd-build
+          -DMSTD_BUILD_TESTS=OFF -DMSTD_BUILD_EXAMPLES=OFF -DMSTD_INSTALL=ON -DMSTD_ENABLE_CLANG_FORMAT=OFF
+      - run: cmake --build mstd-build -- -k 0
       - run: cmake --install mstd-build --prefix "${{ github.workspace }}/deps"
       # Release static library with image loading, C and C++ headers, tinypbrt.mpp, CMake packages and licenses (mstd and
       # fmt are dependencies, they are not in the package)
@@ -65,11 +65,9 @@ jobs:
         run: >
           cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=${{ matrix.cc }}
           -DCMAKE_CXX_COMPILER=${{ matrix.cxx }} -DCMAKE_C_STANDARD=11 -DCMAKE_C_EXTENSIONS=OFF -DCMAKE_CXX_STANDARD=20
-          -DCMAKE_CXX_EXTENSIONS=OFF -DTINYPBRT_BUILD_SHARED=OFF -DTINYPBRT_ENABLE_LOAD_IMAGES=ON -DTINYPBRT_INSTALL=ON
-          -DTINYPBRT_BUILD_TESTS=OFF -DTINYPBRT_BUILD_EXAMPLES=OFF -DTINYPBRT_BUILD_BENCHMARK=OFF
-          -DTINYPBRT_BUILD_DOCUMENTATION=OFF -DTINYPBRT_BUILD_COVERAGE=OFF -DTINYPBRT_ENABLE_CLANG_TIDY=OFF
-          -DTINYPBRT_SYNC_VERSION=OFF -DTINYPBRT_MSTD_EXTERNAL=ON -DCMAKE_PREFIX_PATH="${{ github.workspace }}/deps"
-      - run: cmake --build build
+          -DCMAKE_CXX_EXTENSIONS=OFF -DTINYPBRT_BUILD_SHARED=OFF -DTINYPBRT_ENABLE_LOAD_IMAGES=ON -DTINYPBRT_ENABLE_LOAD_GZIP=ON -DTINYPBRT_INSTALL=ON
+          -DTINYPBRT_BUILD_TESTS=OFF -DTINYPBRT_BUILD_EXAMPLES=OFF -DTINYPBRT_SYNC_VERSION=OFF -DTINYPBRT_MSTD_EXTERNAL=ON -DCMAKE_PREFIX_PATH="${{ github.workspace }}/deps"
+      - run: cmake --build build -- -k 0
       - run: cmake --install build --prefix "${{ github.workspace }}/${{ env.PACKAGE }}"
       # the package works: find_package(tinypbrt) and find_package(tinypbrt_cpp [COMPONENTS modules]) of a separate
       # project, import tinypbrt; compiled there from the installed interface
@@ -79,7 +77,7 @@ jobs:
           -DCMAKE_C_COMPILER=${{ matrix.cc }} -DCMAKE_CXX_COMPILER=${{ matrix.cxx }} -DCMAKE_CXX_STANDARD=20
           -DCMAKE_PREFIX_PATH="${{ github.workspace }}/${{ env.PACKAGE }};${{ github.workspace }}/deps"
           -DTINYPBRT_TEST_MODULES=${{ matrix.modules }}
-      - run: cmake --build build-install-test
+      - run: cmake --build build-install-test -- -k 0
       - run: ctest --test-dir build-install-test --output-on-failure
       - name: Archive
         run: >

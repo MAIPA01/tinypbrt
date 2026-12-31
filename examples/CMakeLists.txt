@@ -1,124 +1,73 @@
-set(TINYPBRT_EXAMPLES quickstart scene_info load_from_memory materials lights export_obj)
+# every example is a program tinypbrt-example-<name> (C, examples/<name>/main.c) or tinypbrt-cpp-example-<name> (C++,
+# examples/cpp/<name>/main.cpp) and a ctest test (label examples) with the scenes of examples/scenes: the output has to
+# contain the lines listed after "// Output:" in the comment at the top of the source
 set(TINYPBRT_EXAMPLE_SCENES ${CMAKE_CURRENT_SOURCE_DIR}/scenes)
+set(TINYPBRT_C_EXAMPLES quickstart scene_info load_from_memory materials lights export_obj)
+set(TINYPBRT_CPP_EXAMPLES quickstart scene_info materials)
 
-add_library(${PROJECT_NAME}-example-utils STATIC ${CMAKE_CURRENT_SOURCE_DIR}/common/example_utils.c
-                                                 ${CMAKE_CURRENT_SOURCE_DIR}/common/example_utils.h)
-target_include_directories(${PROJECT_NAME}-example-utils PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/common)
-target_link_libraries(${PROJECT_NAME}-example-utils PUBLIC tinypbrt::tinypbrt)
-set_target_properties(${PROJECT_NAME}-example-utils PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
-target_compile_options(${PROJECT_NAME}-example-utils PRIVATE
-    $<$<OR:$<C_COMPILER_ID:MSVC>,$<AND:$<C_COMPILER_ID:Clang>,$<C_COMPILER_FRONTEND_VARIANT:MSVC>>>:/W4>
-    $<$<OR:$<C_COMPILER_ID:GNU>,$<AND:$<C_COMPILER_ID:Clang>,$<C_COMPILER_FRONTEND_VARIANT:GNU>>>:-Wall -Wextra -Wpedantic>
-    $<$<BOOL:${TINYPBRT_WARNINGS_AS_ERRORS}>:$<IF:$<C_COMPILER_FRONTEND_VARIANT:MSVC>,/WX,-Werror>>
+set(TINYPBRT_EXAMPLE_ARGS_quickstart ${TINYPBRT_EXAMPLE_SCENES}/cornell_box.pbrt)
+set(TINYPBRT_EXAMPLE_ARGS_scene_info ${TINYPBRT_EXAMPLE_SCENES}/forest.pbrt)
+set(TINYPBRT_EXAMPLE_ARGS_load_from_memory ${TINYPBRT_EXAMPLE_SCENES})
+set(TINYPBRT_EXAMPLE_ARGS_materials ${TINYPBRT_EXAMPLE_SCENES}/cornell_box.pbrt gold)
+set(TINYPBRT_EXAMPLE_ARGS_lights ${TINYPBRT_EXAMPLE_SCENES}/forest.pbrt)
+set(TINYPBRT_EXAMPLE_ARGS_export_obj ${TINYPBRT_EXAMPLE_SCENES}/forest.pbrt ${CMAKE_CURRENT_BINARY_DIR}/forest.obj)
+
+set(TINYPBRT_EXAMPLE_C_LIBRARY tinypbrt::tinypbrt)
+if(TARGET tinypbrt::cpp)
+	set(TINYPBRT_EXAMPLE_CPP_LIBRARY tinypbrt::cpp)
+endif()
+
+add_library(tinypbrt-example-utils STATIC ${CMAKE_CURRENT_SOURCE_DIR}/common/example_utils.c
+	${CMAKE_CURRENT_SOURCE_DIR}/common/example_utils.h
 )
-tinypbrt_enable_sanitizers(${PROJECT_NAME}-example-utils)
-tinypbrt_enable_coverage(${PROJECT_NAME}-example-utils)
+target_include_directories(tinypbrt-example-utils PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/common)
+target_link_libraries(tinypbrt-example-utils PUBLIC ${TINYPBRT_EXAMPLE_C_LIBRARY})
+set_target_properties(tinypbrt-example-utils PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
+tinypbrt_configure_program(tinypbrt-example-utils)
 
-foreach(EXAMPLE ${TINYPBRT_EXAMPLES})
-    set(EXAMPLE_TARGET ${PROJECT_NAME}-example-${EXAMPLE})
-    add_executable(${EXAMPLE_TARGET} ${CMAKE_CURRENT_SOURCE_DIR}/${EXAMPLE}/main.c)
-    target_link_libraries(${EXAMPLE_TARGET} PRIVATE ${PROJECT_NAME}-example-utils)
-    set_target_properties(${EXAMPLE_TARGET} PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
-    target_compile_options(${EXAMPLE_TARGET} PRIVATE
-        $<$<OR:$<C_COMPILER_ID:MSVC>,$<AND:$<C_COMPILER_ID:Clang>,$<C_COMPILER_FRONTEND_VARIANT:MSVC>>>:/W4>
-        $<$<OR:$<C_COMPILER_ID:GNU>,$<AND:$<C_COMPILER_ID:Clang>,$<C_COMPILER_FRONTEND_VARIANT:GNU>>>:-Wall -Wextra -Wpedantic>
-        $<$<BOOL:${TINYPBRT_WARNINGS_AS_ERRORS}>:$<IF:$<C_COMPILER_FRONTEND_VARIANT:MSVC>,/WX,-Werror>>
-    )
-    if (NOT WIN32 AND NOT APPLE)
-        target_link_libraries(${EXAMPLE_TARGET} PRIVATE m)
-    endif()
-    tinypbrt_enable_sanitizers(${EXAMPLE_TARGET})
-    tinypbrt_enable_coverage(${EXAMPLE_TARGET})
+# NAME: example, TARGET: program, SOURCE: main.c or main.cpp
+function(tinypbrt_add_example NAME TARGET SOURCE LIBRARY)
+	add_executable(${TARGET} ${SOURCE})
+	target_link_libraries(${TARGET} PRIVATE ${LIBRARY})
+	set_target_properties(${TARGET} PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
+	if(NOT TINYPBRT_BUILD_TESTS)
+		tinypbrt_configure_program(${TARGET})
+		return()
+	endif()
+	tinypbrt_configure_program(${TARGET} COVERAGE)
 
-    if (WIN32 AND (TINYPBRT_BUILD_SHARED OR BUILD_SHARED_LIBS))
-        add_custom_command(TARGET ${EXAMPLE_TARGET} POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_RUNTIME_DLLS:${EXAMPLE_TARGET}> $<TARGET_FILE_DIR:${EXAMPLE_TARGET}>
-            COMMAND_EXPAND_LISTS
-        )
-    endif()
+	# expected output: the comment lines after "// Output:" (every line has to be printed, in this order)
+	file(STRINGS ${SOURCE} EXAMPLE_LINES)
+	set(EXAMPLE_OUTPUT "")
+	set(EXAMPLE_IN_OUTPUT FALSE)
+	foreach(EXAMPLE_LINE IN LISTS EXAMPLE_LINES)
+		if(EXAMPLE_LINE STREQUAL "// Output:")
+			set(EXAMPLE_IN_OUTPUT TRUE)
+		elseif(EXAMPLE_IN_OUTPUT AND EXAMPLE_LINE MATCHES "^// (.*)$")
+			string(REGEX REPLACE "([][+.*()^$?|\\\\])" "\\\\\\1" EXAMPLE_ESCAPED "${CMAKE_MATCH_1}")
+			string(APPEND EXAMPLE_OUTPUT "${EXAMPLE_ESCAPED}\n")
+		elseif(EXAMPLE_IN_OUTPUT)
+			break()
+		endif()
+	endforeach()
+	if(EXAMPLE_OUTPUT STREQUAL "")
+		message(FATAL_ERROR "${SOURCE} has no \"// Output:\" comment")
+	endif()
+
+	add_test(NAME ${TARGET} COMMAND ${TARGET} ${TINYPBRT_EXAMPLE_ARGS_${NAME}})
+	set_tests_properties(${TARGET} PROPERTIES LABELS examples PASS_REGULAR_EXPRESSION "${EXAMPLE_OUTPUT}")
+endfunction()
+
+foreach(TINYPBRT_EXAMPLE ${TINYPBRT_C_EXAMPLES})
+	tinypbrt_add_example(${TINYPBRT_EXAMPLE} tinypbrt-example-${TINYPBRT_EXAMPLE}
+		${CMAKE_CURRENT_SOURCE_DIR}/${TINYPBRT_EXAMPLE}/main.c tinypbrt-example-utils
+	)
 endforeach()
 
-if (TINYPBRT_BUILD_TESTS)
-    set(EXAMPLE_ARGS_quickstart        ${TINYPBRT_EXAMPLE_SCENES}/cornell_box.pbrt)
-    set(EXAMPLE_ARGS_scene_info        ${TINYPBRT_EXAMPLE_SCENES}/forest.pbrt)
-    set(EXAMPLE_ARGS_load_from_memory  ${TINYPBRT_EXAMPLE_SCENES})
-    set(EXAMPLE_ARGS_materials         ${TINYPBRT_EXAMPLE_SCENES}/cornell_box.pbrt gold)
-    set(EXAMPLE_ARGS_lights            ${TINYPBRT_EXAMPLE_SCENES}/forest.pbrt)
-    set(EXAMPLE_ARGS_export_obj        ${TINYPBRT_EXAMPLE_SCENES}/forest.pbrt ${CMAKE_CURRENT_BINARY_DIR}/forest.obj)
-
-    foreach(EXAMPLE ${TINYPBRT_EXAMPLES})
-        add_test(NAME ${PROJECT_NAME}-example-${EXAMPLE}_TEST COMMAND ${PROJECT_NAME}-example-${EXAMPLE} ${EXAMPLE_ARGS_${EXAMPLE}})
-        set_tests_properties(${PROJECT_NAME}-example-${EXAMPLE}_TEST PROPERTIES LABELS examples)
-        tinypbrt_set_sanitizers_test_environment(${PROJECT_NAME}-example-${EXAMPLE}_TEST)
-    endforeach()
+if(DEFINED TINYPBRT_EXAMPLE_CPP_LIBRARY)
+	foreach(TINYPBRT_EXAMPLE ${TINYPBRT_CPP_EXAMPLES})
+		tinypbrt_add_example(${TINYPBRT_EXAMPLE} tinypbrt-cpp-example-${TINYPBRT_EXAMPLE}
+			${CMAKE_CURRENT_SOURCE_DIR}/cpp/${TINYPBRT_EXAMPLE}/main.cpp ${TINYPBRT_EXAMPLE_CPP_LIBRARY}
+		)
+	endforeach()
 endif()
-
-# region CPP_EXAMPLES
-# C++20 examples of the header-only wrapper (examples/cpp/<name>/main.cpp)
-set(TINYPBRT_CPP_EXAMPLES quickstart scene_info materials)
-if (TINYPBRT_BUILD_CPP_WRAPPER AND TARGET tinypbrt_cpp)
-    foreach(EXAMPLE ${TINYPBRT_CPP_EXAMPLES})
-        set(EXAMPLE_TARGET ${PROJECT_NAME}-cpp-example-${EXAMPLE})
-        add_executable(${EXAMPLE_TARGET} ${CMAKE_CURRENT_SOURCE_DIR}/cpp/${EXAMPLE}/main.cpp)
-        target_link_libraries(${EXAMPLE_TARGET} PRIVATE tinypbrt::tinypbrt_cpp)
-        target_compile_features(${EXAMPLE_TARGET} PRIVATE cxx_std_20)
-        set_target_properties(${EXAMPLE_TARGET} PROPERTIES CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS OFF)
-        # warnings, sanitizers and coverage like the rest of the C++ targets
-        tinypbrt_configure_cpp_compile_options(${EXAMPLE_TARGET})
-        tinypbrt_enable_sanitizers(${EXAMPLE_TARGET})
-        tinypbrt_enable_coverage(${EXAMPLE_TARGET})
-
-        if (WIN32 AND (TINYPBRT_BUILD_SHARED OR BUILD_SHARED_LIBS))
-            add_custom_command(TARGET ${EXAMPLE_TARGET} POST_BUILD
-                COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_RUNTIME_DLLS:${EXAMPLE_TARGET}> $<TARGET_FILE_DIR:${EXAMPLE_TARGET}>
-                COMMAND_EXPAND_LISTS
-            )
-        endif()
-    endforeach()
-
-    if (TINYPBRT_BUILD_TESTS)
-        set(CPP_EXAMPLE_ARGS_quickstart     ${TINYPBRT_EXAMPLE_SCENES}/cornell_box.pbrt)
-        set(CPP_EXAMPLE_ARGS_scene_info     ${TINYPBRT_EXAMPLE_SCENES}/forest.pbrt)
-        set(CPP_EXAMPLE_ARGS_materials      ${TINYPBRT_EXAMPLE_SCENES}/cornell_box.pbrt gold)
-
-        foreach(EXAMPLE ${TINYPBRT_CPP_EXAMPLES})
-            set(EXAMPLE_TEST ${PROJECT_NAME}-cpp-example-${EXAMPLE}_TEST)
-            add_test(NAME ${EXAMPLE_TEST} COMMAND ${PROJECT_NAME}-cpp-example-${EXAMPLE} ${CPP_EXAMPLE_ARGS_${EXAMPLE}})
-            set_tests_properties(${EXAMPLE_TEST} PROPERTIES LABELS examples)
-            tinypbrt_set_sanitizers_test_environment(${EXAMPLE_TEST})
-        endforeach()
-    endif()
-endif()
-# endregion
-
-# region CLANG_TIDY
-if (TINYPBRT_ENABLE_CLANG_TIDY)
-    set(CLANG_TIDY_C_STANDARD c11)
-
-    tinypbrt_enable_clang_tidy(
-            TARGET ${PROJECT_NAME}-example-utils
-            GROUP examples
-            CONFIG "${PROJECT_SOURCE_DIR}/.clang-tidy"
-            CXX_STANDARD ${CLANG_TIDY_C_STANDARD}
-            HEADER_FILTER "^${CMAKE_CURRENT_SOURCE_DIR}[\\\\\/\\\\].*"
-            EXCLUDE_HEADER_FILTER "^${PROJECT_SOURCE_DIR}[\\\\\/\\\\]third_party[\\\\\/\\\\].*"
-    )
-
-    foreach(EXAMPLE ${TINYPBRT_EXAMPLES})
-        tinypbrt_enable_clang_tidy(TARGET ${PROJECT_NAME}-example-${EXAMPLE} GROUP examples)
-    endforeach()
-
-    if (TARGET tinypbrt_cpp)
-        foreach(EXAMPLE ${TINYPBRT_CPP_EXAMPLES})
-            tinypbrt_enable_clang_tidy(
-                    TARGET ${PROJECT_NAME}-cpp-example-${EXAMPLE}
-                    GROUP cpp-examples
-                    CONFIG "${CMAKE_CURRENT_SOURCE_DIR}/cpp/.clang-tidy"
-                    CXX_STANDARD c++20
-                    HEADER_FILTER "^${CMAKE_CURRENT_SOURCE_DIR}[\\\\\/\\\\].*"
-                    EXCLUDE_HEADER_FILTER "^${PROJECT_SOURCE_DIR}[\\\\\/\\\\]third_party[\\\\\/\\\\].*"
-            )
-        endforeach()
-    endif()
-endif()
-# endregion

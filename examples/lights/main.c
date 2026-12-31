@@ -1,3 +1,9 @@
+// C lights: print every light source and area light in world space.
+//   tinypbrt-example-lights <scene.pbrt>
+// Run by ctest with examples/scenes/forest.pbrt
+// Output:
+// light sources (4):
+//   distant     direction=(0 -10 0) spectrum=blackbody(5500 K) scale=3
 #include <stdio.h>
 
 #include <tinypbrt/tinypbrt.h>

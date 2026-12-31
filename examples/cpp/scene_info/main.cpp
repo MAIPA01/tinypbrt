@@ -1,65 +1,77 @@
 // C++ scene summary: camera, film, sampler, integrator, lights and textures with their parameters.
 //   tinypbrt-cpp-example-scene_info <scene.pbrt>
+// Run by ctest with examples/scenes/forest.pbrt
+// Output:
+// camera:     perspective (fov 50)
+// film:       rgb 800x450 -> forest.exr
+// sampler:    halton
+// integrator: volpath
 #include <tinypbrt/tinypbrt.hpp>
 
-#include <cstdio>
+#include <iostream>
 #include <type_traits>
 
 namespace {
-	void print_spectrum(const tpbrt::char_t* const label, const tpbrt::spectrum spectrum) {
-		std::printf("%s ", label);
+	void print_spectrum(const std::string_view label, const tpbrt::spectrum spectrum) {
+		std::cout << label << ' ';
 		// a generic lambda with if constexpr also works as a visitor
-		spectrum.visit([]<typename T0>(const T0& value) {
-			using T = std::decay_t<T0>;
-				if constexpr (std::is_same_v<T, tpbrt::rgb>) { std::printf("rgb(%g, %g, %g)", value.r(), value.g(), value.b()); }
-				else if constexpr (std::is_same_v<T, tpbrt::blackbody>) { std::printf("blackbody %g K", value.temperature()); }
-				else if constexpr (std::is_same_v<T, tpbrt::spectrum_builtin>) {
-					std::printf("builtin %s", tpbrt::to_string(value).data());
+		spectrum.visit([]<class Value>(const Value& value) {
+			using value_type = std::decay_t<Value>;
+				if constexpr (std::is_same_v<value_type, tpbrt::rgb>) {
+					std::cout << "rgb(" << value.r() << ", " << value.g() << ", " << value.b() << ')';
 				}
-				else if constexpr (std::is_same_v<T, tpbrt::float_t>) { std::printf("constant %g", value); }
-				else if constexpr (std::is_same_v<T, tpbrt::wavelength_array>) { std::printf("%zu samples", value.size()); }
-				else { std::printf("file %.*s", static_cast<tpbrt::int_t>(value.size()), value.data()); }
+				else if constexpr (std::is_same_v<value_type, tpbrt::blackbody>) {
+					std::cout << "blackbody " << value.temperature() << " K";
+				}
+				else if constexpr (std::is_same_v<value_type, tpbrt::spectrum_builtin>) {
+					std::cout << "builtin " << tpbrt::to_string(value);
+				}
+				else if constexpr (std::is_same_v<value_type, tpbrt::float_t>) { std::cout << "constant " << value; }
+				else if constexpr (std::is_same_v<value_type, tpbrt::wavelength_array>) {
+					std::cout << value.size() << " samples";
+				}
+				else { std::cout << "file " << value.to_string_view(); }
 		});
-		std::printf("\n");
+		std::cout << '\n';
 	}
 } // namespace
 
+// std::visit throws only for a variant without a value: the variants of the wrapper always have one
+// NOLINTNEXTLINE(bugprone-exception-escape)
 int main(const int argc, const char* const* const argv) {
 		if (argc < 2) {
-			std::fprintf(stderr, "usage: %s <scene.pbrt>\n", argv[0]);
+			std::cerr << "usage: " << argv[0] << " <scene.pbrt>\n";
 			return 1;
 		}
 	const auto scene = tpbrt::load_scene_from_file(argv[1]);
 		if (!scene) {
-			std::fprintf(stderr, "cannot load %s: %s\n", argv[1], tpbrt::to_string(scene.get_error()).c_str());
+			std::cerr << "cannot load " << argv[1] << ": " << tpbrt::get_result_message(scene.error()) << '\n';
 			return 1;
 		}
 
-	std::printf("camera:     %s", tpbrt::to_string(scene->camera().type()).data());
-		if (const auto perspective = scene->camera().as_perspective()) { std::printf(" (fov %g)", perspective->fov()); }
-	std::printf("\nfilm:       %s %ux%u -> %.*s\n", tpbrt::to_string(scene->film().type()).data(), scene->film().x_resolution(),
-	  scene->film().y_resolution(), static_cast<tpbrt::int_t>(scene->film().file_name().size()),
-	  scene->film().file_name().data());
-	std::printf("sampler:    %s\n", tpbrt::to_string(scene->sampler().type()).data());
-	std::printf("integrator: %s\n", tpbrt::to_string(scene->integrator().type()).data());
-	std::printf("filter:     %s (radius %g x %g)\n", tpbrt::to_string(scene->filter().type()).data(), scene->filter().x_radius(),
-	  scene->filter().y_radius());
+	std::cout << "camera:     " << tpbrt::to_string(scene->camera().type());
+		if (const auto perspective = scene->camera().as_perspective()) { std::cout << " (fov " << perspective->fov() << ')'; }
+	std::cout << "\nfilm:       " << tpbrt::to_string(scene->film().type()) << ' ' << scene->film().x_resolution() << 'x'
+			  << scene->film().y_resolution() << " -> " << scene->film().file_name().to_string_view() << '\n';
+	std::cout << "sampler:    " << tpbrt::to_string(scene->sampler().type()) << '\n';
+	std::cout << "integrator: " << tpbrt::to_string(scene->integrator().type()) << '\n';
+	std::cout << "filter:     " << tpbrt::to_string(scene->filter().type()) << " (radius " << scene->filter().x_radius() << " x "
+			  << scene->filter().y_radius() << ")\n";
 
 		for (const tpbrt::light_source light : scene->lights().lights_sources()) {
-			std::printf("light:      %s, scale %g\n", tpbrt::to_string(light.type()).data(), light.scale());
+			std::cout << "light:      " << tpbrt::to_string(light.type()) << ", scale " << light.scale() << '\n';
 				if (const auto infinite = light.as_infinite()) { print_spectrum("            L", infinite->l()); }
 				if (const auto point = light.as_point()) { print_spectrum("            I", point->i()); }
 		}
 		for (const tpbrt::area_light light : scene->lights().area_lights()) {
-			std::printf("area light: %s", tpbrt::to_string(light.type()).data());
-				if (light.power().has_value()) { std::printf(", power %g W", light.power().value()); }
-			std::printf("\n");
+			std::cout << "area light: " << tpbrt::to_string(light.type());
+				if (light.power().has_value()) { std::cout << ", power " << light.power().value() << " W"; }
+			std::cout << '\n';
 				if (const auto diffuse = light.as_diffuse()) { print_spectrum("            L", diffuse->l()); }
 		}
 		for (const tpbrt::texture texture : scene->textures()) {
-			std::printf("texture:    \"%.*s\" %s %s, mapping %s\n", static_cast<tpbrt::int_t>(texture.name().size()),
-			  texture.name().data(), tpbrt::to_string(texture.type()).data(), tpbrt::to_string(texture.tex_class()).data(),
-			  tpbrt::to_string(texture.mapping()).data());
+			std::cout << "texture:    \"" << texture.name().to_string_view() << "\" " << tpbrt::to_string(texture.type()) << ' '
+					  << tpbrt::to_string(texture.tex_class()) << ", mapping " << tpbrt::to_string(texture.mapping()) << '\n';
 		}
 	return 0;
 }

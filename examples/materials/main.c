@@ -1,3 +1,10 @@
+// C materials: print the material of every shape, then look one up by name.
+//   tinypbrt-example-materials <scene.pbrt> [material name]
+// Run by ctest with examples/scenes/cornell_box.pbrt gold
+// Output:
+// material "gold" found by name:
+//     conductor "gold"
+//       eta: builtin #11
 #include <stdio.h>
 #include <string.h>
 
@@ -29,7 +36,9 @@ static void print_material(const tpbrt_scene_t* const scene, const tpbrt_materia
 		case TPBRT_MATERIAL_TYPE_COATED_DIFFUSE:
 			printf("      reflectance: ");
 			example_print_texture_handle(stdout, textures, &material->as.coated_diffuse.reflectance);
-			printf("\n      thickness: %g\n", material->as.coated_diffuse.thickness);
+			printf("\n      thickness: ");
+			example_print_texture_handle(stdout, textures, &material->as.coated_diffuse.thickness);
+			printf("\n");
 			print_roughness(textures, &material->as.coated_diffuse.roughness_params);
 			break;
 			case TPBRT_MATERIAL_TYPE_CONDUCTOR: {

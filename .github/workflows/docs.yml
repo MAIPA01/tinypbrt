@@ -1,0 +1,61 @@
+name: Documentation
+
+# documentation (/) and coverage report (/coverage, with badge.json for shields.io) are published together on GitHub
+# Pages (in the settings of the repository: Pages -> Source: GitHub Actions); pull requests only build them
+on:
+  push:
+    branches: [main]
+    paths: [src/**, benchmarks/**, tests/**, examples/**, docs/**, tools/coverage/**, cmake/**, CMakeLists.txt, README.md, CHANGELOG.md, THIRD_PARTY_NOTICES.md, Doxyfile, .github/workflows/docs.yml]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ssciwr/doxygen-install@v1
+        with:
+          version: "1.16.1"
+      - run: sudo apt-get update && sudo apt-get install -y graphviz ninja-build llvm-18 libclang-rt-18-dev clang-tools-18
+      # doxygen creates only the last folder of OUTPUT_DIRECTORY; every warning is an error
+      - name: Generate documentation
+        run: mkdir -p build/docs && (cat Doxyfile; echo "WARN_AS_ERROR = FAIL_ON_WARNINGS") | doxygen -
+      - name: Generate coverage report
+        run: |
+          cmake -S . -B build/coverage -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_C_COMPILER=clang-18 \
+            -DCMAKE_CXX_COMPILER=clang++-18 -DCMAKE_CXX_STANDARD=20 -DCMAKE_CXX_EXTENSIONS=OFF \
+            -DTINYPBRT_ENABLE_LOAD_IMAGES=ON -DTINYPBRT_ENABLE_LOAD_GZIP=ON -DTINYPBRT_SYNC_VERSION=OFF -DTINYPBRT_BUILD_COVERAGE=ON \
+            -DTINYPBRT_BUILD_MODULES=ON
+          cmake --build build/coverage -- -k 0
+          cmake --build build/coverage --target coverage_report_tinypbrt-tests
+          cp -r build/coverage/coverage_report build/docs/html/coverage
+      # every test program and example, summary in the step summary
+      - name: Generate coverage badge
+        run: LLVM_COV=llvm-cov-18 python3 tools/coverage/check_coverage.py build/coverage --badge build/docs/html/coverage/badge.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/configure-pages@v5
+        if: github.event_name != 'pull_request'
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request'
+        with:
+          path: build/docs/html
+
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,3 +1,9 @@
+// C scenes from memory: load scenes from strings (also with Include) and print the expected errors.
+//   tinypbrt-example-load_from_memory <directory of scenes>
+// Run by ctest with examples/scenes
+// Output:
+// inline scene                 -> ok: 1 shape(s), 1 material(s)
+// scene with Include           -> ok: 5 shape(s), 4 material(s)
 #include <stdio.h>
 
 #include <tinypbrt/tinypbrt.h>

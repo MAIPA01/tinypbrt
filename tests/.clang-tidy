@@ -1,18 +1,25 @@
 ---
-# C++ code: static and global variables and constants, constexpr variables and enum values are CamelCase (the C code
-# uses UPPER_CASE, see the .clang-tidy of the repository). Digits next to digits keep an underscore (Aces2065_1).
+# tests intentionally use moved-from objects, copies of small types, many literals, test framework macros and objects
+# used only for their type (decltype), values of enums without a name, flags of the C API (int enumerators) and random
+# data with a fixed seed (the same in every run)
 InheritParentConfig: true
-# The tests cast values outside of the enums on purpose (to_string of an unknown value gives "UNKNOWN"), the enums of
-# the C++ wrapper have a fixed underlying type, so every such value is valid there.
-Checks: >
-  -clang-analyzer-optin.core.EnumCastOutOfRange
-CheckOptions:
-    # every EXPECT_* and ASSERT_* of gtest is a branch, only the code of the test itself counts
-    readability-function-cognitive-complexity.IgnoreMacros: true
-    readability-identifier-naming.EnumConstantCase:          CamelCase
-    readability-identifier-naming.EnumConstantIgnoredRegexp: '^[A-Z][a-zA-Z0-9]*[0-9]_[0-9][a-zA-Z0-9]*$'
-    readability-identifier-naming.StaticConstantCase:        CamelCase
-    readability-identifier-naming.StaticVariableCase:        CamelCase
-    readability-identifier-naming.GlobalConstantCase:        CamelCase
-    readability-identifier-naming.GlobalVariableCase:        CamelCase
-    readability-identifier-naming.ConstexprVariableCase:     CamelCase
+Checks: >-
+  -bugprone-random-generator-seed,
+  -bugprone-signed-bitwise,
+  -bugprone-use-after-move,
+  -bugprone-unchecked-optional-access,
+  -clang-analyzer-deadcode.DeadStores,
+  -clang-analyzer-optin.core.EnumCastOutOfRange,
+  -readability-enum-initial-value,
+  -cppcoreguidelines-*,
+  -modernize-loop-convert,
+  -modernize-pass-by-value,
+  -modernize-use-auto,
+  -modernize-use-emplace,
+  -performance-enum-size,
+  -performance-move-const-arg,
+  -readability-convert-member-functions-to-static,
+  -readability-identifier-naming,
+  -readability-qualified-auto,
+  -readability-simplify-boolean-expr
+

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generates src/src/tinypbrt/detail/spectrum_data.c from the pbrt-v4 sources.
+"""Generates src/c/src/tinypbrt/detail/spectrum_data.c from the pbrt-v4 sources.
 
 The spectral data (CIE 1931 color matching functions, standard illuminants, metals, glasses) and the RGB color spaces
 come from pbrt-v4 (https://github.com/mmp/pbrt-v4), Copyright(c) 1998-2020 Matt Pharr, Wenzel Jakob, and Greg Humphreys,
@@ -156,12 +156,12 @@ def main():
         for i in range(0, len(pairs), 4):
             o.append("\t" + ", ".join(pairs[i:i + 4]) + ",")
         o.append("};\n")
-    o.append("const tpbrt_builtin_spectrum_data_t TPBRT_BUILTIN_SPECTRA[TPBRT_SPECTRUM_BUILTIN_MAX_NUM] = {")
+    o.append("const tpbrt_builtin_spectrum_data_t TPBRT_BUILTIN_SPECTRA[TPBRT_SPECTRUM_BUILTIN_MAX_NUM + 1] = {")
     for name, array, norm in BUILTINS:
         o.append("\t{ SPECTRUM_%s, sizeof(SPECTRUM_%s) / sizeof(SPECTRUM_%s[0]) }, // %s" % ((array.upper(),) * 3 + (name,)))
     o.append("};\n")
     builtin_enum = {"illum-acesD60": "TPBRT_SPECTRUM_BUILTIN_ILLUM_ACES_D60", "stdillum-D65": "TPBRT_SPECTRUM_BUILTIN_STD_ILLUM_D65"}
-    o.append("const tpbrt_color_space_data_t TPBRT_COLOR_SPACES[TPBRT_COLOR_SPACE_MAX_NUM] = {")
+    o.append("const tpbrt_color_space_data_t TPBRT_COLOR_SPACES[TPBRT_COLOR_SPACE_MAX_NUM + 1] = {")
     for name, m, illum in spaces:
         rows = ", ".join("{ %s }" % ", ".join("%.17g" % v for v in row) for row in m)
         o.append("\t{ { %s }, %s }, // %s" % (rows, builtin_enum[illum], name))

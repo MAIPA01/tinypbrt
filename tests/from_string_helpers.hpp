@@ -57,10 +57,12 @@ namespace tpbrt_test {
 		return s;
 	}
 
+	/// @brief Checks a function on the names of all values, other_names are accepted too.
 	template<typename E, tpbrt_size_t N>
 	void check_from_string(const from_string_fn_t<E> fn, const from_string_case<E> (&cases)[N],
-	  const tpbrt_result_t invalid_error, const E max_num) {
-		ASSERT_EQ(N, static_cast<tpbrt_size_t>(max_num)) << "test nie obejmuje wszystkich wartosci enuma";
+	  const tpbrt_result_t invalid_error, const E max_num, const std::set<std::string>& other_names = {}) {
+		// values from 0 to the highest one (*_MAX_NUM)
+		ASSERT_EQ(N, static_cast<tpbrt_size_t>(max_num) + 1u) << "test nie obejmuje wszystkich wartosci enuma";
 		std::set<tpbrt_int_t> values;
 		std::set<std::string> texts;
 			for (const from_string_case<E>& c : cases) {
@@ -69,11 +71,11 @@ namespace tpbrt_test {
 				EXPECT_TRUE(texts.insert(c.text).second) << "zdublowany napis \"" << c.text << "\"";
 			}
 
-		const E sentinel = max_num;
-
 			for (const from_string_case<E>& c : cases) {
 				SCOPED_TRACE(c.text);
 				const std::string text = c.text;
+				// a value of the enum other than the expected one (a value outside of the enum is undefined in C++)
+				const E sentinel	   = c.value == max_num ? static_cast<E>(0) : max_num;
 
 				E out				   = sentinel;
 				EXPECT_EQ(call_from_string(fn, text, &out), TPBRT_SUCCESS);
@@ -90,7 +92,7 @@ namespace tpbrt_test {
 				}
 
 					if (const std::string prefix = text.substr(0u, text.size() - 1u);
-					  !prefix.empty() && texts.count(prefix) == 0u) {
+					  !prefix.empty() && !texts.contains(prefix)) {
 						out = sentinel;
 						EXPECT_EQ(call_from_string(fn, prefix, &out), invalid_error) << "prefiks \"" << prefix << "\"";
 						EXPECT_EQ(static_cast<tpbrt_int_t>(out), static_cast<tpbrt_int_t>(sentinel))
@@ -98,7 +100,7 @@ namespace tpbrt_test {
 					}
 
 					for (const std::string& bad : { text + "x", text + " ", " " + text, toggle_case(text) }) {
-							if (texts.count(bad) != 0u) { continue; }
+							if (texts.contains(bad) || other_names.contains(bad)) { continue; }
 						out = sentinel;
 						EXPECT_EQ(call_from_string(fn, bad, &out), invalid_error) << "\"" << bad << "\"";
 						EXPECT_EQ(static_cast<tpbrt_int_t>(out), static_cast<tpbrt_int_t>(sentinel))
@@ -108,7 +110,7 @@ namespace tpbrt_test {
 				EXPECT_EQ(call_from_string<E>(fn, text, nullptr), TPBRT_ERROR_INVALID_POINTER);
 			}
 
-		E out = sentinel;
+		E out = max_num;
 		EXPECT_EQ(call_from_string(fn, std::string(), &out), invalid_error);
 		tpbrt_string_t null_str;
 		null_str.data = nullptr;
@@ -117,7 +119,7 @@ namespace tpbrt_test {
 		EXPECT_EQ(fn(null_str, nullptr), TPBRT_ERROR_INVALID_POINTER);
 
 		EXPECT_EQ(call_from_string(fn, "definitely-not-a-pbrt-name", &out), invalid_error);
-		EXPECT_EQ(static_cast<tpbrt_int_t>(out), static_cast<tpbrt_int_t>(sentinel));
+		EXPECT_EQ(static_cast<tpbrt_int_t>(out), static_cast<tpbrt_int_t>(max_num));
 	}
 
 } // namespace tpbrt_test

@@ -1,0 +1,431 @@
+// Every accessor of the wrapper over scenes with every type of every object: the values are read through reflect(),
+// visit(), the is_*() / as_*() accessors, ranges and to_string(), and must be equal to themselves.
+#include <cpp_test_helpers.hpp>
+
+#include <climits>
+#include <concepts>
+#include <functional>
+#include <map>
+#include <optional>
+#include <ranges>
+#include <string>
+#include <tuple>
+#include <type_traits>
+#include <variant>
+
+using namespace tpbrt_cpp_test;
+
+namespace {
+	template<class T>
+	void touch(const T& value);
+
+	// the is_*() / as_*() accessors of every tagged union
+	void touch_as(const tpbrt::accelerator& value);
+	void touch_as(const tpbrt::camera_realistic_aperture& value);
+	void touch_as(const tpbrt::camera& value);
+	void touch_as(const tpbrt::spectrum& value);
+	void touch_as(const tpbrt::film& value);
+	void touch_as(const tpbrt::filter& value);
+	void touch_as(const tpbrt::integrator& value);
+	void touch_as(const tpbrt::light_source& value);
+	void touch_as(const tpbrt::area_light& value);
+	void touch_as(const tpbrt::material_bump_map_params& value);
+	void touch_as(const tpbrt::material_coated_conductor_params& value);
+	void touch_as(const tpbrt::material_conductor_params& value);
+	void touch_as(const tpbrt::material_subsurface_scattering& value);
+	void touch_as(const tpbrt::material& value);
+	void touch_as(const tpbrt::media_scattering& value);
+	void touch_as(const tpbrt::media& value);
+	void touch_as(const tpbrt::sampler& value);
+	void touch_as(const tpbrt::shape& value);
+	void touch_as(const tpbrt::texture_handle& value);
+	void touch_as(const tpbrt::texture& value);
+
+	template<class T> concept reflectable = requires (const T& value) { value.reflect(); };
+
+	template<class T> concept visitable	  = requires (const T& value) { value.visit([](const auto&) {}); };
+
+	template<class T>
+	struct is_optional : std::false_type {};
+
+	template<class T>
+	struct is_optional<std::optional<T>> : std::true_type {};
+
+	template<class T>
+	struct is_variant : std::false_type {};
+
+	template<class... Ts>
+	struct is_variant<std::variant<Ts...>> : std::true_type {};
+
+	/// @brief Reads a value and everything reachable from it.
+	template<class T>
+	void touch(const T& value) {
+			if constexpr (std::is_enum_v<T>) {
+					if constexpr (requires { tpbrt::to_string(value); }) { EXPECT_FALSE(tpbrt::to_string(value).empty()); }
+			}
+			else if constexpr (is_optional<T>::value) {
+					if (value.has_value()) { touch(*value); }
+			}
+			else if constexpr (requires { value.error(); }) {
+					if (value) { touch(*value); }
+			}
+			else if constexpr (is_variant<T>::value) {
+				std::visit([](const auto& alternative) { touch(alternative); }, value);
+			}
+			else {
+					if constexpr (reflectable<T>) {
+						std::apply([](const auto&... fields) { (touch(fields), ...); }, value.reflect());
+						EXPECT_TRUE(value == value);
+					}
+					if constexpr (requires { touch_as(value); }) { touch_as(value); }
+					if constexpr (visitable<T>) {
+						value.visit([](const auto& alternative) { touch(alternative); });
+					}
+					if constexpr (std::ranges::range<T> && !std::convertible_to<T, std::string_view>) {
+							for (const auto& element : value) { touch(element); }
+					}
+			}
+	}
+
+	void touch_as(const tpbrt::accelerator& value) {
+		touch(value.as_bvh());
+		touch(value.as_kd_tree());
+	}
+
+	void touch_as(const tpbrt::camera_realistic_aperture& value) {
+		touch(value.as_file_name());
+		touch(value.as_builtin());
+	}
+
+	void touch_as(const tpbrt::camera& value) {
+		touch(value.as_orthographic());
+		touch(value.as_perspective());
+		touch(value.as_spherical());
+		touch(value.as_realistic());
+	}
+
+	void touch_as(const tpbrt::spectrum& value) {
+		touch(value.as_wavelengths());
+		touch(value.as_rgb());
+		touch(value.as_blackbody());
+		touch(value.as_file());
+		touch(value.as_builtin());
+		touch(value.as_constant());
+	}
+
+	void touch_as(const tpbrt::film& value) {
+		touch(value.as_gbuffer());
+		touch(value.as_spectral());
+	}
+
+	void touch_as(const tpbrt::filter& value) {
+		touch(value.as_gaussian());
+		touch(value.as_mitchell());
+		touch(value.as_sinc());
+	}
+
+	void touch_as(const tpbrt::integrator& value) {
+		touch(value.as_ambient_occlusion());
+		touch(value.as_bdpt());
+		touch(value.as_light_path());
+		touch(value.as_mlt());
+		touch(value.as_path());
+		touch(value.as_random_walk());
+		touch(value.as_simple_path());
+		touch(value.as_simple_vol_path());
+		touch(value.as_sppm());
+		touch(value.as_vol_path());
+	}
+
+	void touch_as(const tpbrt::light_source& value) {
+		touch(value.as_distant());
+		touch(value.as_goniometric());
+		touch(value.as_infinite());
+		touch(value.as_point());
+		touch(value.as_projection());
+		touch(value.as_spot());
+	}
+
+	void touch_as(const tpbrt::area_light& value) { touch(value.as_diffuse()); }
+
+	void touch_as(const tpbrt::material_bump_map_params& value) {
+		touch(value.as_displacement());
+		touch(value.as_normal_map());
+	}
+
+	void touch_as(const tpbrt::material_coated_conductor_params& value) {
+		touch(value.as_eta_k());
+		touch(value.as_reflectance());
+	}
+
+	void touch_as(const tpbrt::material_conductor_params& value) {
+		touch(value.as_eta_k());
+		touch(value.as_reflectance());
+	}
+
+	void touch_as(const tpbrt::material_subsurface_scattering& value) {
+		touch(value.as_sigma());
+		touch(value.as_builtin());
+	}
+
+	void touch_as(const tpbrt::material& value) {
+		touch(value.as_coated_diffuse());
+		touch(value.as_coated_conductor());
+		touch(value.as_conductor());
+		touch(value.as_dielectric());
+		touch(value.as_diffuse());
+		touch(value.as_diffuse_transmission());
+		touch(value.as_hair());
+		touch(value.as_measured());
+		touch(value.as_mix());
+		touch(value.as_subsurface());
+		touch(value.as_thin_dielectric());
+	}
+
+	void touch_as(const tpbrt::media_scattering& value) {
+		touch(value.as_sigma());
+		touch(value.as_preset());
+	}
+
+	void touch_as(const tpbrt::media& value) {
+		touch(value.as_cloud());
+		touch(value.as_homogeneous());
+		touch(value.as_uniform_grid());
+		touch(value.as_rgb_grid());
+		touch(value.as_nano_vdb());
+	}
+
+	void touch_as(const tpbrt::sampler& value) {
+		touch(value.as_halton());
+		touch(value.as_independent());
+		touch(value.as_padded_sobol());
+		touch(value.as_sobol());
+		touch(value.as_stratified());
+		touch(value.as_z_sobol());
+		touch(value.as_pmj02bn());
+	}
+
+	void touch_as(const tpbrt::shape& value) {
+		touch(value.as_bilinear_mesh());
+		touch(value.as_curve());
+		touch(value.as_cylinder());
+		touch(value.as_disk());
+		touch(value.as_sphere());
+		touch(value.as_triangle_mesh());
+		touch(value.as_ply_mesh());
+		touch(value.as_loop_subdiv());
+	}
+
+	void touch_as(const tpbrt::texture_handle& value) {
+		touch(value.as_texture_idx());
+		touch(value.as_spectrum());
+	}
+
+	void touch_as(const tpbrt::texture& value) {
+		touch(value.as_bilerp());
+		touch(value.as_checkerboard());
+		touch(value.as_constant());
+		touch(value.as_direction_mix());
+		touch(value.as_dots());
+		touch(value.as_fbm());
+		touch(value.as_wrinkled());
+		touch(value.as_windy());
+		touch(value.as_image_map());
+		touch(value.as_marble());
+		touch(value.as_mix());
+		touch(value.as_ptex());
+		touch(value.as_scale());
+		touch(value.mapping_as_uv());
+		touch(value.mapping_as_spherical());
+		touch(value.mapping_as_cylindrical());
+		touch(value.mapping_as_planar());
+		touch(value.mapping_to_variant());
+	}
+
+	/// @brief Loads a scene, reports the text that fails and reads all of it.
+	void touch_scene(const std::string& text) {
+		auto loaded = tpbrt::load_scene_from_memory(text);
+		ASSERT_TRUE(loaded) << tpbrt::get_result_message(loaded.error()) << "\n" << text;
+		touch(*loaded);
+	}
+
+	/// @brief Scene with a float and a spectrum texture of the class.
+	std::string texture_scene(const std::string& name) {
+		const std::string texture = "\"" + name + "\"" + required_texture_params(name);
+		return "WorldBegin\nTexture \"f\" \"float\" " + texture + "\nTexture \"s\" \"spectrum\" " + texture + "\n";
+	}
+
+	/// @brief Name of an enum value as written in scene files.
+	template<class Enum>
+	std::string name_of(const Enum value) {
+		return std::string(tpbrt::to_string(value));
+	}
+} // namespace
+
+TEST(cpp_accessors, every_camera) {
+		for (const auto value : mstd::enum_range<tpbrt::camera_type>) {
+			touch_scene("Camera \"" + name_of(value) + "\"\nWorldBegin\n");
+		}
+}
+
+TEST(cpp_accessors, every_film) {
+		for (const auto value : mstd::enum_range<tpbrt::film_type>) {
+			touch_scene("Film \"" + name_of(value) + "\"\nWorldBegin\n");
+		}
+}
+
+TEST(cpp_accessors, every_sampler) {
+		for (const auto value : mstd::enum_range<tpbrt::sampler_type>) {
+			touch_scene("Sampler \"" + name_of(value) + "\"\nWorldBegin\n");
+		}
+}
+
+TEST(cpp_accessors, every_integrator) {
+		for (const auto value : mstd::enum_range<tpbrt::integrator_type>) {
+			touch_scene("Integrator \"" + name_of(value) + "\"\nWorldBegin\n");
+		}
+}
+
+TEST(cpp_accessors, every_filter) {
+		for (const auto value : mstd::enum_range<tpbrt::filter_type>) {
+			touch_scene("PixelFilter \"" + name_of(value) + "\"\nWorldBegin\n");
+		}
+}
+
+TEST(cpp_accessors, every_accelerator) {
+		for (const auto value : mstd::enum_range<tpbrt::accelerator_type>) {
+			touch_scene("Accelerator \"" + name_of(value) + "\"\nWorldBegin\n");
+		}
+}
+
+TEST(cpp_accessors, every_material) {
+		for (const auto value : mstd::enum_range<tpbrt::material_type>) {
+			const std::string name = name_of(value);
+			touch_scene("WorldBegin\nMakeNamedMaterial \"a\" \"string type\" \"diffuse\"\n"
+						"MakeNamedMaterial \"b\" \"string type\" \"conductor\"\nMaterial \"" +
+						name + "\"" + required_params(name) + "\n");
+		}
+}
+
+TEST(cpp_accessors, every_texture) {
+		for (const auto value : mstd::enum_range<tpbrt::texture_class>) {
+			const std::string name = name_of(value);
+			touch_scene(texture_scene(name));
+		}
+}
+
+TEST(cpp_accessors, every_light) {
+		for (const auto value : mstd::enum_range<tpbrt::light_source_type>) {
+			const std::string name = name_of(value);
+			touch_scene("WorldBegin\nLightSource \"" + name + "\"" + required_params(name) + "\n");
+		}
+}
+
+TEST(cpp_accessors, every_shape) {
+		for (const auto value : mstd::enum_range<tpbrt::shape_type>) {
+			const std::string name = name_of(value);
+			touch_scene("WorldBegin\nShape \"" + name + "\"" + required_params(name) + "\n");
+		}
+}
+
+TEST(cpp_accessors, every_medium) {
+		for (const auto value : mstd::enum_range<tpbrt::media_type>) {
+			touch_scene(R"(MakeNamedMedium "m" "string type" ")" + name_of(value) + "\"\nWorldBegin\n");
+		}
+}
+
+TEST(cpp_accessors, every_load_option_flag) {
+	EXPECT_EQ(tpbrt::to_string(tpbrt::warning::UnknownImageColorSpace), "UnknownImageColorSpace");
+	EXPECT_EQ(tpbrt::to_string(tpbrt::load_option_flag::IgnoreAnimations), "IgnoreAnimations");
+	EXPECT_EQ(tpbrt::to_string(tpbrt::load_option_flag::NormalizeNormals), "NormalizeNormals");
+	EXPECT_EQ(tpbrt::to_string(tpbrt::load_option_flag::None), "None");
+	EXPECT_EQ(tpbrt::to_string(tpbrt::load_option_flag::All), "All");
+		for (tpbrt::uint_t bit = 0; bit < sizeof(tpbrt::load_option_flags_t) * CHAR_BIT; ++bit) {
+			const auto flag = static_cast<tpbrt::load_option_flag>(tpbrt::load_option_flags_t { 1 } << bit);
+			EXPECT_FALSE(tpbrt::to_string(flag).empty()) << bit;
+		}
+}
+
+TEST(cpp_accessors, load_options_segments) {
+	constexpr tpbrt::uint_t Segments	  = 7;
+	constexpr tpbrt::uint_t WidthSegments = 3;
+	const tpbrt::load_options options	  = tpbrt::load_options()
+											  .set_curve_segments(Segments, WidthSegments)
+											  .set_cylinder_segments(Segments, WidthSegments)
+											  .set_disk_segments(Segments, WidthSegments)
+											  .set_sphere_segments(Segments, WidthSegments);
+	EXPECT_EQ(options.curve_segments(), Segments);
+	EXPECT_EQ(options.curve_width_segments(), WidthSegments);
+	EXPECT_EQ(options.cylinder_u_segments(), Segments);
+	EXPECT_EQ(options.cylinder_v_segments(), WidthSegments);
+	EXPECT_EQ(options.disk_u_segments(), Segments);
+	EXPECT_EQ(options.disk_v_segments(), WidthSegments);
+	EXPECT_EQ(options.sphere_u_segments(), Segments);
+	EXPECT_EQ(options.sphere_v_segments(), WidthSegments);
+}
+
+TEST(cpp_accessors, rich_scene_and_lookups) {
+	/* clang-format off */
+	const tpbrt::scene s = load(
+		"Camera \"realistic\" \"string aperture\" \"aperture.exr\"\n"
+		"MakeNamedMedium \"smoke\" \"string type\" \"homogeneous\" \"string preset\" \"Skin1\"\n"
+		"WorldBegin\n"
+		"Texture \"uv\" \"float\" \"checkerboard\" \"string mapping\" \"uv\"\n"
+		"Texture \"sph\" \"float\" \"checkerboard\" \"string mapping\" \"spherical\"\n"
+		"Texture \"cyl\" \"float\" \"checkerboard\" \"string mapping\" \"cylindrical\"\n"
+		"Texture \"pla\" \"float\" \"checkerboard\" \"string mapping\" \"planar\" \"vector3 v1\" [ 1 0 0 ] \"vector3 v2\" [ 0 1 0 ]\n"
+		"Texture \"cube\" \"spectrum\" \"checkerboard\" \"integer dimension\" 3\n"
+		"MakeNamedMaterial \"bumpy\" \"string type\" \"diffuse\" \"texture displacement\" \"uv\" \"texture reflectance\" \"cube\"\n"
+		"MakeNamedMaterial \"normal\" \"string type\" \"diffuse\" \"string normalmap\" \"normal.png\"\n"
+		"MakeNamedMaterial \"copper\" \"string type\" \"conductor\" \"rgb reflectance\" [ .9 .5 .3 ]\n"
+		"MakeNamedMaterial \"coated\" \"string type\" \"coatedconductor\" \"rgb reflectance\" [ .9 .5 .3 ]\n"
+		"MakeNamedMaterial \"coated_textures\" \"string type\" \"coatedconductor\" \"texture conductor.eta\" \"cube\"\n"
+		"MakeNamedMaterial \"skin\" \"string type\" \"subsurface\" \"string name\" \"Skin1\"\n"
+		"MakeNamedMaterial \"file\" \"string type\" \"diffuse\" \"spectrum reflectance\" \"reflectance.spd\"\n"
+		"MakeNamedMaterial \"hot\" \"string type\" \"diffuse\" \"blackbody reflectance\" 3000\n"
+		"NamedMaterial \"bumpy\"\n"
+		"AttributeBegin\n"
+		"  AreaLightSource \"diffuse\" \"rgb L\" [ 1 1 1 ] \"string filename\" \"emission.exr\"\n"
+		"  MediumInterface \"smoke\" \"\"\n"
+		"  Shape \"sphere\"\n"
+		"AttributeEnd\n"
+		"ObjectBegin \"ball\"\n"
+		"  Shape \"sphere\"\n"
+		"ObjectEnd\n"
+		"ObjectInstance \"ball\"\n");
+	/* clang-format on */
+	touch(s);
+
+		for (const tpbrt::shape shape : s.shapes()) {
+			touch(s.transforms()[shape.transform().start_transform()]);
+			touch(tpbrt::get_transform(s.transforms(), shape.transform().end_transform()));
+			touch(s.materials()[shape.material()]);
+			touch(tpbrt::get_material(s.materials(), shape.material()));
+			touch(s.lights().area_lights()[shape.area_light()]);
+			touch(tpbrt::get_area_light(s.lights().area_lights(), shape.area_light()));
+			touch(s.medias()[shape.interior_media_handle()]);
+			touch(tpbrt::get_media(s.medias(), shape.interior_media_handle()));
+		}
+		for (const tpbrt::material material : s.materials()) {
+			EXPECT_TRUE(s.materials()[material.name().to_string_view()]);
+			EXPECT_TRUE(tpbrt::get_material(s.materials(), material.name().to_string_view()));
+				if (const auto diffuse = material.as_diffuse()) { touch(s.textures()[diffuse->reflectance()]); }
+		}
+		for (const tpbrt::texture texture : s.textures()) {
+			EXPECT_TRUE(s.textures()[texture.name().to_string_view()]);
+			EXPECT_TRUE(tpbrt::get_texture(s.textures(), texture.name().to_string_view()));
+		}
+		for (const tpbrt::media media : s.medias()) {
+			EXPECT_TRUE(s.medias()[media.name().to_string_view()]);
+			EXPECT_TRUE(tpbrt::get_media(s.medias(), media.name().to_string_view()));
+		}
+		for (const tpbrt::object object : s.objects()) {
+			EXPECT_TRUE(s.objects()[object.name().to_string_view()]);
+			EXPECT_TRUE(tpbrt::get_object(s.objects(), object.name().to_string_view()));
+			touch(object.begin() == object.end());
+		}
+		for (const tpbrt::object_instance instance : s.instances()) {
+			touch(s.objects()[instance.object()]);
+			touch(tpbrt::get_object(s.objects(), instance.object()));
+		}
+}

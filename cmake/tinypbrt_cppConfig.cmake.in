@@ -2,39 +2,51 @@
 
 include(CMakeFindDependencyMacro)
 
-find_dependency(tinypbrt @PROJECT_VERSION@ EXACT CONFIG HINTS "${CMAKE_CURRENT_LIST_DIR}")
+find_dependency(tinypbrt @PROJECT_VERSION@ EXACT CONFIG HINTS "${CMAKE_CURRENT_LIST_DIR}/../tinypbrt")
 # mstd::flags, mstd::unique_types, mstd::uvec2 and the asserts of the wrapper (mstd finds fmt itself): installed together
 # with tinypbrt or separately (TINYPBRT_MSTD_EXTERNAL)
 find_dependency(mstd @TINYPBRT_MSTD_VERSION@ CONFIG)
 
-if(NOT TARGET @PROJECT_NAME@::@PROJECT_NAME@_cpp)
-    include(${CMAKE_CURRENT_LIST_DIR}/@PROJECT_NAME@_cppTargets.cmake)
-    target_link_libraries(@PROJECT_NAME@::@PROJECT_NAME@_cpp INTERFACE mstd::mstd)
+if(NOT TARGET tinypbrt::cpp)
+	include(${CMAKE_CURRENT_LIST_DIR}/tinypbrt_cppTargets.cmake)
+	target_link_libraries(tinypbrt::cpp INTERFACE mstd::mstd)
 endif()
 
-# find_package(tinypbrt_cpp COMPONENTS modules): import tinypbrt; - the installed interface (like a header) is compiled in
-# the project that uses it (CMake 3.28+, Ninja or Visual Studio, a compiler with C++20 modules)
-foreach(_tinypbrt_cpp_component ${@PROJECT_NAME@_cpp_FIND_COMPONENTS})
-    if(NOT _tinypbrt_cpp_component STREQUAL "modules")
-        set(@PROJECT_NAME@_cpp_FOUND FALSE)
-        set(@PROJECT_NAME@_cpp_NOT_FOUND_MESSAGE "Unsupported component: ${_tinypbrt_cpp_component}")
-        break()
-    endif()
-
-    if(NOT TARGET @PROJECT_NAME@::modules)
-        set(_tinypbrt_cpp_module "${PACKAGE_PREFIX_DIR}/@INSTALL_HEADERS_DIR@/@PROJECT_NAME@/modules/@PROJECT_NAME@.mpp")
-        set_source_files_properties(${_tinypbrt_cpp_module} PROPERTIES LANGUAGE CXX)
-
-        add_library(@PROJECT_NAME@_modules STATIC)
-        add_library(@PROJECT_NAME@::modules ALIAS @PROJECT_NAME@_modules)
-        target_sources(@PROJECT_NAME@_modules PUBLIC
-                FILE_SET CXX_MODULES BASE_DIRS "${PACKAGE_PREFIX_DIR}/@INSTALL_HEADERS_DIR@/@PROJECT_NAME@/modules"
-                FILES ${_tinypbrt_cpp_module}
-        )
-        target_compile_features(@PROJECT_NAME@_modules PUBLIC cxx_std_20)
-        target_link_libraries(@PROJECT_NAME@_modules PUBLIC @PROJECT_NAME@::@PROJECT_NAME@_cpp)
-    endif()
-    set(@PROJECT_NAME@_cpp_modules_FOUND TRUE)
+# no_assert_on_release: tinypbrt::no_assert_on_release (TPBRT_DISABLE_ASSERT_ON_RELEASE), modules: tinypbrt::modules from
+# the installed module interface (compiled in the project that uses it: CMake 3.28+, Ninja or Visual Studio, a compiler
+# with C++20 modules)
+foreach(_tinypbrt_cpp_component ${tinypbrt_cpp_FIND_COMPONENTS})
+	if(_tinypbrt_cpp_component STREQUAL "no_assert_on_release")
+		if(NOT TARGET tinypbrt::no_assert_on_release)
+			add_library(tinypbrt::no_assert_on_release INTERFACE IMPORTED)
+			set_target_properties(tinypbrt::no_assert_on_release PROPERTIES
+				INTERFACE_COMPILE_DEFINITIONS TPBRT_DISABLE_ASSERT_ON_RELEASE
+			)
+		endif()
+	elseif(_tinypbrt_cpp_component STREQUAL "modules")
+		if(CMAKE_VERSION VERSION_LESS 3.28)
+			set(tinypbrt_cpp_FOUND FALSE)
+			set(tinypbrt_cpp_NOT_FOUND_MESSAGE "the modules component of tinypbrt_cpp requires CMake 3.28 or newer")
+			break()
+		endif()
+		if(NOT TARGET tinypbrt::modules)
+			set(_tinypbrt_cpp_module_dir "@PACKAGE_CMAKE_INSTALL_INCLUDEDIR@/tinypbrt/module")
+			set_source_files_properties(${_tinypbrt_cpp_module_dir}/tinypbrt.mpp PROPERTIES LANGUAGE CXX)
+			add_library(tinypbrt_modules STATIC)
+			add_library(tinypbrt::modules ALIAS tinypbrt_modules)
+			target_sources(tinypbrt_modules PUBLIC
+				FILE_SET CXX_MODULES BASE_DIRS ${_tinypbrt_cpp_module_dir} FILES ${_tinypbrt_cpp_module_dir}/tinypbrt.mpp
+			)
+			target_compile_features(tinypbrt_modules PUBLIC cxx_std_20)
+			target_link_libraries(tinypbrt_modules PUBLIC tinypbrt::cpp)
+			set_target_properties(tinypbrt_modules PROPERTIES CXX_SCAN_FOR_MODULES ON)
+		endif()
+	else()
+		set(tinypbrt_cpp_FOUND FALSE)
+		set(tinypbrt_cpp_NOT_FOUND_MESSAGE "Unsupported component: ${_tinypbrt_cpp_component}")
+		break()
+	endif()
+	set(tinypbrt_cpp_${_tinypbrt_cpp_component}_FOUND TRUE)
 endforeach()
 
-check_required_components(@PROJECT_NAME@_cpp)
+check_required_components(tinypbrt_cpp)

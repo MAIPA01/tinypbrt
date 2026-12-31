@@ -1,3 +1,10 @@
+// C quickstart: load a scene, print the film, the number of objects and every shape.
+//   tinypbrt-example-quickstart <scene.pbrt>
+// Run by ctest with examples/scenes/cornell_box.pbrt
+// Output:
+// film:   512x512 -> cornell.exr
+// shapes: 8, lights: 0, materials: 7, textures: 1
+// triangle mesh: 4 vertices, 2 triangles
 #include <stdio.h>
 
 #include <tinypbrt/tinypbrt.h>
