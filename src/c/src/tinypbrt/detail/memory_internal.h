@@ -6,18 +6,6 @@
 
 #include <tinypbrt/detail/load_options.h>
 
-/**
- * @brief Thread local storage (MSVC C has no _Thread_local).
- * @ingroup memory-private
- */
-#if defined(__cplusplus)
-#define TPBRT_THREAD_LOCAL thread_local
-#elif defined(_MSC_VER) && !defined(__clang__)
-#define TPBRT_THREAD_LOCAL __declspec(thread)
-#else
-#define TPBRT_THREAD_LOCAL _Thread_local
-#endif
-
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -73,27 +61,34 @@ extern "C" {
 	 * @return Block (the copy at its beginning) or TPBRT_NULL when out of memory.
 	 * @ingroup memory-private
 	 */
-	void* tpbrt_malloc_allocator_owner(const tpbrt_allocator_t* allocator, tpbrt_size_t size);
+	_TPBRT_NODISCARD void* tpbrt_malloc_allocator_owner(const tpbrt_allocator_t* allocator, tpbrt_size_t size);
 
 	/**
 	 * @brief Allocates size bytes (malloc). A request of 0 bytes gets a block of 1 byte, so TPBRT_NULL always means out
 	 * of memory (malloc(0) may return TPBRT_NULL).
 	 * @ingroup memory-private
 	 */
-	void* tpbrt_malloc(tpbrt_size_t size);
+	_TPBRT_NODISCARD void* tpbrt_malloc(tpbrt_size_t size);
+
+	/**
+	 * @brief Allocates an array of count items of size bytes, 0 bytes like tpbrt_malloc().
+	 * @return Block or TPBRT_NULL when out of memory, also when the size of the array does not fit in tpbrt_size_t.
+	 * @ingroup memory-private
+	 */
+	_TPBRT_NODISCARD void* tpbrt_malloc_array(tpbrt_size_t count, tpbrt_size_t size);
 
 	/**
 	 * @brief Allocates count zeroed items of size bytes (calloc), 0 bytes like tpbrt_malloc().
 	 * @ingroup memory-private
 	 */
-	void* tpbrt_calloc(tpbrt_size_t count, tpbrt_size_t size);
+	_TPBRT_NODISCARD void* tpbrt_calloc(tpbrt_size_t count, tpbrt_size_t size);
 
 	/**
 	 * @brief Resizes a block (realloc) with the allocator of the block, TPBRT_NULL ptr allocates. 0 bytes like
 	 * tpbrt_malloc(), never frees the block.
 	 * @ingroup memory-private
 	 */
-	void* tpbrt_realloc(void* ptr, tpbrt_size_t size);
+	_TPBRT_NODISCARD void* tpbrt_realloc(void* ptr, tpbrt_size_t size);
 
 	/**
 	 * @brief Frees a block (free) with the allocator of the block, TPBRT_NULL is ignored.

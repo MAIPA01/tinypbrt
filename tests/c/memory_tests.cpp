@@ -2,11 +2,13 @@
 #include <pch.hpp>
 
 #include <tinypbrt/detail/load_options.h>
+#include <tinypbrt/detail/memory_internal.h>
 #include <tinypbrt/detail/scene.h>
 
 #include <test_helpers.hpp>
 
 #include <cstring>
+#include <limits>
 #include <string>
 #include <thread>
 #include <vector>
@@ -249,6 +251,19 @@ TEST(memory, scene_without_extensions) {
 	std::memset(&zeroed, 0, sizeof(zeroed));
 	tpbrt_scene_free(&zeroed);
 	tpbrt_scene_free(nullptr);
+}
+
+TEST(memory, malloc_array) {
+	constexpr tpbrt_size_t Max = std::numeric_limits<tpbrt_size_t>::max();
+	void* const block		   = tpbrt_malloc_array(3u, sizeof(tpbrt_uint_t));
+	EXPECT_NE(block, nullptr);
+	tpbrt_free(block);
+	void* const empty = tpbrt_malloc_array(0u, sizeof(tpbrt_uint_t));
+	EXPECT_NE(empty, nullptr) << "like tpbrt_malloc(0)";
+	tpbrt_free(empty);
+	// the size of the array does not fit in tpbrt_size_t
+	EXPECT_EQ(tpbrt_malloc_array(Max / 2u, 4u), nullptr);
+	EXPECT_EQ(tpbrt_calloc(Max / 2u, 4u), nullptr);
 }
 
 // NOLINTEND(readability-function-cognitive-complexity, readability-magic-numbers)

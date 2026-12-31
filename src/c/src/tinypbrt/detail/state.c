@@ -106,7 +106,7 @@ tpbrt_result_t tpbrt_states_stack_init(tpbrt_states_stack_t* const stack) {
 tpbrt_result_t tpbrt_states_stack_push(tpbrt_states_stack_t* const stack, const tpbrt_state_t* const state) {
 		if (stack == TPBRT_NULL || state == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	static const tpbrt_uint_t MIN_CAPACITY = 8u;
+	_TPBRT_CONSTANT tpbrt_uint_t MIN_CAPACITY = 8u;
 
 		if (stack->count >= stack->capacity) {
 			const tpbrt_size_t new_capacity = stack->capacity == 0 ? MIN_CAPACITY : stack->capacity * 2u;

@@ -96,13 +96,13 @@ static tpbrt_result_t tpbrt_camera_read_image(tpbrt_float_t* const frame_aspect_
 			return TPBRT_ERROR_INVALID_POINTER;
 		}
 
-	static const tpbrt_string_t FRAME_ASPECT_RATIO_STR = TPBRT_STRING_INIT("frameaspectratio");
-	static const tpbrt_string_t SCREEN_WINDOW_STR	   = TPBRT_STRING_INIT("screenwindow");
-	static const tpbrt_string_t LENS_RADIUS_STR		   = TPBRT_STRING_INIT("lensradius");
-	static const tpbrt_string_t FOCAL_DISTANCE_STR	   = TPBRT_STRING_INIT("focaldistance");
+	static const tpbrt_string_t FRAME_ASPECT_RATIO_STR	 = TPBRT_STRING_INIT("frameaspectratio");
+	static const tpbrt_string_t SCREEN_WINDOW_STR		 = TPBRT_STRING_INIT("screenwindow");
+	static const tpbrt_string_t LENS_RADIUS_STR			 = TPBRT_STRING_INIT("lensradius");
+	static const tpbrt_string_t FOCAL_DISTANCE_STR		 = TPBRT_STRING_INIT("focaldistance");
 
-	const tpbrt_float_t default_aspect_ratio		   = (tpbrt_float_t)film->x_resolution / (tpbrt_float_t)film->y_resolution;
-	static const tpbrt_float_t FOCAL_DISTANCE_DEFAULT  = 1e+6f;
+	const tpbrt_float_t default_aspect_ratio			 = (tpbrt_float_t)film->x_resolution / (tpbrt_float_t)film->y_resolution;
+	_TPBRT_CONSTANT tpbrt_float_t FOCAL_DISTANCE_DEFAULT = 1e+6f;
 
 	tpbrt_result_t res = tpbrt_params_list_get_float(params, FRAME_ASPECT_RATIO_STR, default_aspect_ratio, frame_aspect_ratio);
 		if (res != TPBRT_SUCCESS) { return res; }
@@ -160,9 +160,9 @@ static tpbrt_result_t tpbrt_camera_read_perspective(tpbrt_camera_perspective_par
   const tpbrt_film_t* const film, const tpbrt_params_list_t* const params) {
 		if (perspective_params == TPBRT_NULL || film == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	static const tpbrt_string_t FOV_STR	   = TPBRT_STRING_INIT("fov");
+	static const tpbrt_string_t FOV_STR		  = TPBRT_STRING_INIT("fov");
 
-	static const tpbrt_float_t FOV_DEFAULT = 90.0f;
+	_TPBRT_CONSTANT tpbrt_float_t FOV_DEFAULT = 90.0f;
 
 	const tpbrt_result_t res = tpbrt_camera_read_image(&perspective_params->frame_aspect_ratio, perspective_params->screen_window,
 	  &perspective_params->lens_radius, &perspective_params->focal_distance, film, params);
@@ -182,15 +182,15 @@ static tpbrt_result_t tpbrt_camera_read_realistic(tpbrt_camera_realistic_params_
   const tpbrt_params_list_t* const params) {
 		if (realistic_params == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	static const tpbrt_string_t LENS_FILE_STR			 = TPBRT_STRING_INIT("lensfile");
-	static const tpbrt_string_t APERTURE_DIAMETER_STR	 = TPBRT_STRING_INIT("aperturediameter");
-	static const tpbrt_string_t FOCUS_DISTANCE_STR		 = TPBRT_STRING_INIT("focusdistance");
-	static const tpbrt_string_t APERTURE_STR			 = TPBRT_STRING_INIT("aperture");
+	static const tpbrt_string_t LENS_FILE_STR				= TPBRT_STRING_INIT("lensfile");
+	static const tpbrt_string_t APERTURE_DIAMETER_STR		= TPBRT_STRING_INIT("aperturediameter");
+	static const tpbrt_string_t FOCUS_DISTANCE_STR			= TPBRT_STRING_INIT("focusdistance");
+	static const tpbrt_string_t APERTURE_STR				= TPBRT_STRING_INIT("aperture");
 
-	static const tpbrt_string_t LENS_FILE_DEFAULT		 = TPBRT_EMPTY_STRING_INIT;
-	static const tpbrt_float_t APERTURE_DIAMETER_DEFAULT = 1.0f;
-	static const tpbrt_float_t FOCUS_DISTANCE_DEFAULT	 = 10.0f;
-	static const tpbrt_string_t APERTURE_DEFAULT		 = TPBRT_EMPTY_STRING_INIT;
+	static const tpbrt_string_t LENS_FILE_DEFAULT			= TPBRT_EMPTY_STRING_INIT;
+	_TPBRT_CONSTANT tpbrt_float_t APERTURE_DIAMETER_DEFAULT = 1.0f;
+	_TPBRT_CONSTANT tpbrt_float_t FOCUS_DISTANCE_DEFAULT	= 10.0f;
+	static const tpbrt_string_t APERTURE_DEFAULT			= TPBRT_EMPTY_STRING_INIT;
 
 	tpbrt_result_t res = tpbrt_params_list_get_string(params, LENS_FILE_STR, LENS_FILE_DEFAULT, &realistic_params->lens_file);
 		if (res != TPBRT_SUCCESS) { return res; }

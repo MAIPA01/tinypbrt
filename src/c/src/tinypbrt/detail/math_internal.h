@@ -135,6 +135,16 @@ extern "C" {
 	tpbrt_uint_t tpbrt_previous_power_of_two(tpbrt_uint_t n);
 
 	/**
+	 * @brief Multiplies two sizes and checks the overflow.
+	 * @param a First size.
+	 * @param b Second size.
+	 * @param out_product a * b (its lowest bits when it does not fit).
+	 * @return TPBRT_TRUE if the product fits in tpbrt_size_t.
+	 * @ingroup math-private
+	 */
+	_TPBRT_NODISCARD tpbrt_bool_t tpbrt_size_mul(tpbrt_size_t a, tpbrt_size_t b, tpbrt_size_t* out_product);
+
+	/**
 	 * @brief Dot product of two 3 component vectors.
 	 * @param a First 3 component vector.
 	 * @param b Second 3 component vector.

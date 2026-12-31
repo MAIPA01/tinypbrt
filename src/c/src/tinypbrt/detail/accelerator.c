@@ -61,11 +61,11 @@ static tpbrt_result_t tpbrt_accelerator_read_bvh(tpbrt_accelerator_bvh_params_t*
   const tpbrt_params_list_t* const params) {
 		if (bvh_params == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	static const tpbrt_string_t MAX_NODES_PRIMS_STR	  = TPBRT_STRING_INIT("maxnodeprims");
-	static const tpbrt_string_t SPLIT_METHOD_STR	  = TPBRT_STRING_INIT("splitmethod");
+	static const tpbrt_string_t MAX_NODES_PRIMS_STR		 = TPBRT_STRING_INIT("maxnodeprims");
+	static const tpbrt_string_t SPLIT_METHOD_STR		 = TPBRT_STRING_INIT("splitmethod");
 
-	static const tpbrt_uint_t MAX_NODES_PRIMS_DEFAULT = 4u;
-	static const tpbrt_string_t SPLIT_METHOD_DEFAULT  = TPBRT_EMPTY_STRING_INIT;
+	_TPBRT_CONSTANT tpbrt_uint_t MAX_NODES_PRIMS_DEFAULT = 4u;
+	static const tpbrt_string_t SPLIT_METHOD_DEFAULT	 = TPBRT_EMPTY_STRING_INIT;
 
 	tpbrt_result_t res =
 	  tpbrt_params_list_get_uint(params, MAX_NODES_PRIMS_STR, MAX_NODES_PRIMS_DEFAULT, &bvh_params->max_node_prims);
@@ -99,17 +99,17 @@ static tpbrt_result_t tpbrt_accelerator_read_kd_tree(tpbrt_accelerator_kd_tree_p
   const tpbrt_params_list_t* const params) {
 		if (kd_tree_params == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	static const tpbrt_string_t INTERSECT_COST_STR	 = TPBRT_STRING_INIT("intersectcost");
-	static const tpbrt_string_t TRAVERSAL_COST_STR	 = TPBRT_STRING_INIT("traversalcost");
-	static const tpbrt_string_t EMPTY_BONUS_STR		 = TPBRT_STRING_INIT("emptybonus");
-	static const tpbrt_string_t MAX_PRIMS_STR		 = TPBRT_STRING_INIT("maxprims");
-	static const tpbrt_string_t MAX_DEPTH_STR		 = TPBRT_STRING_INIT("maxdepth");
+	static const tpbrt_string_t INTERSECT_COST_STR		= TPBRT_STRING_INIT("intersectcost");
+	static const tpbrt_string_t TRAVERSAL_COST_STR		= TPBRT_STRING_INIT("traversalcost");
+	static const tpbrt_string_t EMPTY_BONUS_STR			= TPBRT_STRING_INIT("emptybonus");
+	static const tpbrt_string_t MAX_PRIMS_STR			= TPBRT_STRING_INIT("maxprims");
+	static const tpbrt_string_t MAX_DEPTH_STR			= TPBRT_STRING_INIT("maxdepth");
 
-	static const tpbrt_uint_t INTERSECT_COST_DEFAULT = 5u;
-	static const tpbrt_uint_t TRAVERSAL_COST_DEFAULT = 1u;
-	static const tpbrt_float_t EMPTY_BONUS_DEFAULT	 = 0.5f;
-	static const tpbrt_uint_t MAX_PRIMS_DEFAULT		 = 1u;
-	static const tpbrt_int_t MAX_DEPTH_DEFAULT		 = -1;
+	_TPBRT_CONSTANT tpbrt_uint_t INTERSECT_COST_DEFAULT = 5u;
+	_TPBRT_CONSTANT tpbrt_uint_t TRAVERSAL_COST_DEFAULT = 1u;
+	_TPBRT_CONSTANT tpbrt_float_t EMPTY_BONUS_DEFAULT	= 0.5f;
+	_TPBRT_CONSTANT tpbrt_uint_t MAX_PRIMS_DEFAULT		= 1u;
+	_TPBRT_CONSTANT tpbrt_int_t MAX_DEPTH_DEFAULT		= -1;
 
 	tpbrt_result_t res =
 	  tpbrt_params_list_get_uint(params, INTERSECT_COST_STR, INTERSECT_COST_DEFAULT, &kd_tree_params->intersect_cost);

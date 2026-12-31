@@ -5,12 +5,25 @@
 #include <tinypbrt/detail/memory_internal.h>
 
 tpbrt_uint_t tpbrt_previous_power_of_two(tpbrt_uint_t n) {
+#if _TPBRT_HAS_STDBIT
+	return n == 0u ? 1u : stdc_bit_floor(n);
+#else
 	tpbrt_uint_t power = 1u;
 		while (n > 1u) {
 			n >>= 1u;
 			power <<= 1u;
 		}
 	return power;
+#endif
+}
+
+tpbrt_bool_t tpbrt_size_mul(const tpbrt_size_t a, const tpbrt_size_t b, tpbrt_size_t* const out_product) {
+#if _TPBRT_HAS_STDCKDINT
+	return ckd_mul(out_product, a, b) ? TPBRT_FALSE : TPBRT_TRUE;
+#else
+	*out_product = a * b;
+	return b == 0u || a <= TPBRT_SIZE_MAX / b ? TPBRT_TRUE : TPBRT_FALSE;
+#endif
 }
 
 tpbrt_float_t tpbrt_vec3_dot(const tpbrt_vec3_t a, const tpbrt_vec3_t b) { return (a.x * b.x) + (a.y * b.y) + (a.z * b.z); }
@@ -44,7 +57,7 @@ tpbrt_bool_t tpbrt_vec3_equals(const tpbrt_vec3_t a, const tpbrt_vec3_t b) {
 void tpbrt_mat4_identity(tpbrt_mat4_t* const m) {
 		if (m == TPBRT_NULL) { return; }
 
-	static const tpbrt_uint_t STEP_SIZE = 5u;
+	_TPBRT_CONSTANT tpbrt_uint_t STEP_SIZE = 5u;
 	// NOLINTNEXTLINE(readability-magic-numbers)
 		for (tpbrt_uint_t i = 0; i < 16u; ++i) { m->m[i] = i % STEP_SIZE == 0 ? 1.0f : 0.0f; }
 }
@@ -212,8 +225,8 @@ tpbrt_uint_t tpbrt_mat4_hash(const tpbrt_mat4_t* const m) {
 	const tpbrt_uchar_t* const bytes = (const tpbrt_uchar_t*)m;
 
 	/* clang-format off */
-		static const tpbrt_uint_t HASH_START = 2166136261u;
-		static const tpbrt_uint_t HASH_MULTIPLIER = 16777619u;
+		_TPBRT_CONSTANT tpbrt_uint_t HASH_START = 2166136261u;
+		_TPBRT_CONSTANT tpbrt_uint_t HASH_MULTIPLIER = 16777619u;
 	/* clang-format on */
 
 	tpbrt_uint_t hash				 = HASH_START;

@@ -63,8 +63,8 @@ static tpbrt_bool_t tpbrt_image_request_equals(const tpbrt_image_request_t* cons
  */
 static tpbrt_result_t tpbrt_image_request_add(tpbrt_image_requests_t* const requests, const tpbrt_image_request_t request,
   tpbrt_image_handle_t* const out_handle) {
-	static const tpbrt_size_t INITIAL_CAPACITY = 8u;
-	out_handle->image_idx					   = TPBRT_IMAGE_IDX_INVALID;
+	_TPBRT_CONSTANT tpbrt_size_t INITIAL_CAPACITY = 8u;
+	out_handle->image_idx						  = TPBRT_IMAGE_IDX_INVALID;
 		if (tpbrt_string_empty(request.file_name) == TPBRT_TRUE) { return TPBRT_SUCCESS; }
 
 		for (tpbrt_size_t i = 0u; i < requests->count; ++i) {

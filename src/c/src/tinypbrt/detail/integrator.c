@@ -68,9 +68,9 @@ tpbrt_result_t tpbrt_integrator_light_sampler_from_string(const tpbrt_string_t s
 static tpbrt_result_t tpbrt_integrator_read_max_depth(tpbrt_uint_t* const max_depth, const tpbrt_params_list_t* const params) {
 		if (max_depth == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	static const tpbrt_string_t MAX_DEPTH_STR	= TPBRT_STRING_INIT("maxdepth");
+	static const tpbrt_string_t MAX_DEPTH_STR	   = TPBRT_STRING_INIT("maxdepth");
 
-	static const tpbrt_uint_t MAX_DEPTH_DEFAULT = 5u;
+	_TPBRT_CONSTANT tpbrt_uint_t MAX_DEPTH_DEFAULT = 5u;
 
 	return tpbrt_params_list_get_uint(params, MAX_DEPTH_STR, MAX_DEPTH_DEFAULT, max_depth);
 }
@@ -85,9 +85,9 @@ static tpbrt_result_t tpbrt_integrator_read_max_depth(tpbrt_uint_t* const max_de
 static tpbrt_result_t tpbrt_integrator_read_regularize(tpbrt_bool_t* const regularize, const tpbrt_params_list_t* const params) {
 		if (regularize == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	static const tpbrt_string_t REGULARIZE_STR	 = TPBRT_STRING_INIT("regularize");
+	static const tpbrt_string_t REGULARIZE_STR		= TPBRT_STRING_INIT("regularize");
 
-	static const tpbrt_bool_t REGULARIZE_DEFAULT = TPBRT_FALSE;
+	_TPBRT_CONSTANT tpbrt_bool_t REGULARIZE_DEFAULT = TPBRT_FALSE;
 
 	return tpbrt_params_list_get_bool(params, REGULARIZE_STR, REGULARIZE_DEFAULT, regularize);
 }
@@ -133,11 +133,11 @@ static tpbrt_result_t tpbrt_integrator_read_ambient_occlusion(
 ) {
 		if (ambient_occlusion == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	static const tpbrt_string_t COS_SAMPLE_STR		= TPBRT_STRING_INIT("cossample");
-	static const tpbrt_string_t MAX_DISTANCE_STR	= TPBRT_STRING_INIT("maxdistance");
+	static const tpbrt_string_t COS_SAMPLE_STR		   = TPBRT_STRING_INIT("cossample");
+	static const tpbrt_string_t MAX_DISTANCE_STR	   = TPBRT_STRING_INIT("maxdistance");
 
-	static const tpbrt_bool_t COS_SAMPLE_DEFAULT	= TPBRT_TRUE;
-	static const tpbrt_float_t MAX_DISTANCE_DEFAULT = TPBRT_INFINITY;
+	_TPBRT_CONSTANT tpbrt_bool_t COS_SAMPLE_DEFAULT	   = TPBRT_TRUE;
+	_TPBRT_CONSTANT tpbrt_float_t MAX_DISTANCE_DEFAULT = TPBRT_INFINITY;
 
 	tpbrt_bool_t cos_sample;
 	const tpbrt_result_t res = tpbrt_params_list_get_bool(params, COS_SAMPLE_STR, COS_SAMPLE_DEFAULT, &cos_sample);
@@ -158,13 +158,13 @@ static tpbrt_result_t tpbrt_integrator_read_bdpt(tpbrt_integrator_bdpt_params_t*
   const tpbrt_params_list_t* const params) {
 		if (bdpt == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	static const tpbrt_string_t VISUALIZE_STRATEGIES_STR   = TPBRT_STRING_INIT("visualizestrategies");
-	static const tpbrt_string_t VISUALIZE_WEIGHTS_STR	   = TPBRT_STRING_INIT("visualizeweights");
+	static const tpbrt_string_t VISUALIZE_STRATEGIES_STR	  = TPBRT_STRING_INIT("visualizestrategies");
+	static const tpbrt_string_t VISUALIZE_WEIGHTS_STR		  = TPBRT_STRING_INIT("visualizeweights");
 
-	static const tpbrt_bool_t VISUALIZE_STRATEGIES_DEFAULT = TPBRT_FALSE;
-	static const tpbrt_bool_t VISUALIZE_WEIGHTS_DEFAULT	   = TPBRT_FALSE;
+	_TPBRT_CONSTANT tpbrt_bool_t VISUALIZE_STRATEGIES_DEFAULT = TPBRT_FALSE;
+	_TPBRT_CONSTANT tpbrt_bool_t VISUALIZE_WEIGHTS_DEFAULT	  = TPBRT_FALSE;
 
-	tpbrt_result_t res									   = tpbrt_integrator_read_max_depth(&bdpt->max_depth, params);
+	tpbrt_result_t res										  = tpbrt_integrator_read_max_depth(&bdpt->max_depth, params);
 		if (res != TPBRT_SUCCESS) { return res; }
 
 	tpbrt_bool_t temp;
@@ -207,19 +207,19 @@ static tpbrt_result_t tpbrt_integrator_read_mlt(tpbrt_integrator_mlt_params_t* c
   const tpbrt_params_list_t* const params) {
 		if (mlt == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	static const tpbrt_string_t BOOTSTRAP_SAMPLES_STR		  = TPBRT_STRING_INIT("bootstrapsamples");
-	static const tpbrt_string_t CHAINS_STR					  = TPBRT_STRING_INIT("chains");
-	static const tpbrt_string_t MUTATIONS_PER_PIXEL_STR		  = TPBRT_STRING_INIT("mutationsperpixel");
-	static const tpbrt_string_t LARGE_STEP_PROBABILITY_STR	  = TPBRT_STRING_INIT("largestepprobability");
-	static const tpbrt_string_t SIGMA_STR					  = TPBRT_STRING_INIT("sigma");
+	static const tpbrt_string_t BOOTSTRAP_SAMPLES_STR			 = TPBRT_STRING_INIT("bootstrapsamples");
+	static const tpbrt_string_t CHAINS_STR						 = TPBRT_STRING_INIT("chains");
+	static const tpbrt_string_t MUTATIONS_PER_PIXEL_STR			 = TPBRT_STRING_INIT("mutationsperpixel");
+	static const tpbrt_string_t LARGE_STEP_PROBABILITY_STR		 = TPBRT_STRING_INIT("largestepprobability");
+	static const tpbrt_string_t SIGMA_STR						 = TPBRT_STRING_INIT("sigma");
 
-	static const tpbrt_uint_t BOOTSTRAP_SAMPLES_DEFAULT		  = 100u * 1000u;
-	static const tpbrt_uint_t CHAINS_DEFAULT				  = 1000u;
-	static const tpbrt_uint_t MUTATIONS_PER_PIXEL_DEFAULT	  = 100u;
-	static const tpbrt_float_t LARGE_STEP_PROBABILITY_DEFAULT = 0.3f;
-	static const tpbrt_float_t SIGMA_DEFAULT				  = 0.01f;
+	_TPBRT_CONSTANT tpbrt_uint_t BOOTSTRAP_SAMPLES_DEFAULT		 = 100u * 1000u;
+	_TPBRT_CONSTANT tpbrt_uint_t CHAINS_DEFAULT					 = 1000u;
+	_TPBRT_CONSTANT tpbrt_uint_t MUTATIONS_PER_PIXEL_DEFAULT	 = 100u;
+	_TPBRT_CONSTANT tpbrt_float_t LARGE_STEP_PROBABILITY_DEFAULT = 0.3f;
+	_TPBRT_CONSTANT tpbrt_float_t SIGMA_DEFAULT					 = 0.01f;
 
-	tpbrt_result_t res										  = tpbrt_integrator_read_max_depth(&mlt->max_depth, params);
+	tpbrt_result_t res											 = tpbrt_integrator_read_max_depth(&mlt->max_depth, params);
 		if (res != TPBRT_SUCCESS) { return res; }
 
 	tpbrt_bool_t regularize;
@@ -295,13 +295,13 @@ static tpbrt_result_t tpbrt_integrator_read_simple_path(tpbrt_integrator_simple_
   const tpbrt_params_list_t* const params) {
 		if (simple_path == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	static const tpbrt_string_t SAMPLE_BSDF_STR		= TPBRT_STRING_INIT("samplebsdf");
-	static const tpbrt_string_t SAMPLE_LIGHTS_STR	= TPBRT_STRING_INIT("samplelights");
+	static const tpbrt_string_t SAMPLE_BSDF_STR		   = TPBRT_STRING_INIT("samplebsdf");
+	static const tpbrt_string_t SAMPLE_LIGHTS_STR	   = TPBRT_STRING_INIT("samplelights");
 
-	static const tpbrt_bool_t SAMPLE_BSDF_DEFAULT	= TPBRT_TRUE;
-	static const tpbrt_bool_t SAMPLE_LIGHTS_DEFAULT = TPBRT_TRUE;
+	_TPBRT_CONSTANT tpbrt_bool_t SAMPLE_BSDF_DEFAULT   = TPBRT_TRUE;
+	_TPBRT_CONSTANT tpbrt_bool_t SAMPLE_LIGHTS_DEFAULT = TPBRT_TRUE;
 
-	tpbrt_result_t res								= tpbrt_integrator_read_max_depth(&simple_path->max_depth, params);
+	tpbrt_result_t res								   = tpbrt_integrator_read_max_depth(&simple_path->max_depth, params);
 		if (res != TPBRT_SUCCESS) { return res; }
 
 	tpbrt_bool_t temp;
@@ -340,15 +340,15 @@ static tpbrt_result_t tpbrt_integrator_read_sppm(tpbrt_integrator_sppm_params_t*
   const tpbrt_params_list_t* const params) {
 		if (sppm == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	static const tpbrt_string_t PHOTONS_PER_ITERATION_STR  = TPBRT_STRING_INIT("photonsperiteration");
-	static const tpbrt_string_t RADIUS_STR				   = TPBRT_STRING_INIT("radius");
-	static const tpbrt_string_t SEED_STR				   = TPBRT_STRING_INIT("seed");
+	static const tpbrt_string_t PHOTONS_PER_ITERATION_STR	  = TPBRT_STRING_INIT("photonsperiteration");
+	static const tpbrt_string_t RADIUS_STR					  = TPBRT_STRING_INIT("radius");
+	static const tpbrt_string_t SEED_STR					  = TPBRT_STRING_INIT("seed");
 
-	static const tpbrt_int_t PHOTONS_PER_ITERATION_DEFAULT = -1;
-	static const tpbrt_float_t RADIUS_DEFAULT			   = 1.0f;
-	static const tpbrt_int_t SEED_DEFAULT				   = 0;
+	_TPBRT_CONSTANT tpbrt_int_t PHOTONS_PER_ITERATION_DEFAULT = -1;
+	_TPBRT_CONSTANT tpbrt_float_t RADIUS_DEFAULT			  = 1.0f;
+	_TPBRT_CONSTANT tpbrt_int_t SEED_DEFAULT				  = 0;
 
-	tpbrt_result_t res									   = tpbrt_integrator_read_max_depth(&sppm->max_depth, params);
+	tpbrt_result_t res										  = tpbrt_integrator_read_max_depth(&sppm->max_depth, params);
 		if (res != TPBRT_SUCCESS) { return res; }
 
 	res =
@@ -393,12 +393,12 @@ tpbrt_result_t tpbrt_integrator_init_default(tpbrt_integrator_t* const integrato
 		if (integrator == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 	tpbrt_memory_zero(integrator, sizeof(tpbrt_integrator_t));
 
-	static const tpbrt_uint_t MAX_DEPTH_DEFAULT = 5u;
+	_TPBRT_CONSTANT tpbrt_uint_t MAX_DEPTH_DEFAULT = 5u;
 
-	integrator->type							= TPBRT_INTEGRATOR_TYPE_VOL_PATH;
+	integrator->type							   = TPBRT_INTEGRATOR_TYPE_VOL_PATH;
 
-	integrator->as.vol_path.max_depth			= MAX_DEPTH_DEFAULT;
-	integrator->as.vol_path.light_sampler		= TPBRT_INTEGRATOR_LIGHT_SAMPLER_BVH;
+	integrator->as.vol_path.max_depth			   = MAX_DEPTH_DEFAULT;
+	integrator->as.vol_path.light_sampler		   = TPBRT_INTEGRATOR_LIGHT_SAMPLER_BVH;
 
 	return TPBRT_SUCCESS;
 }

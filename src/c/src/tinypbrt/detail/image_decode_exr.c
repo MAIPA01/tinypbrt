@@ -82,7 +82,7 @@ static tpbrt_bool_t tpbrt_image_exr_select_channels(const exr_header* const head
 		}
 
 	static const tpbrt_char_t* const NAMES[TPBRT_IMAGE_EXR_MAX_CHANNELS] = { "R", "G", "B", "A" };
-	static const tpbrt_uint_t RGB										 = 3u;
+	_TPBRT_CONSTANT tpbrt_uint_t RGB									 = 3u;
 		for (tpbrt_uint_t c = 0u; c < TPBRT_IMAGE_EXR_MAX_CHANNELS; ++c) {
 			out_channels->index[c] = tpbrt_image_exr_find_channel(header, NAMES[c]);
 		}
@@ -125,9 +125,9 @@ static tpbrt_result_t tpbrt_image_exr_decode_part(const exr_allocator* const all
   const tpbrt_load_settings_t* const settings, tpbrt_image_t* const out_image) {
 		if (part->width <= 0 || part->height <= 0 || part->images == TPBRT_NULL) { return TPBRT_ERROR_INVALID_IMAGE; }
 
-	static const tpbrt_uint_t RGBA = TPBRT_IMAGE_EXR_MAX_CHANNELS;
-	tpbrt_float_t* pixels		   = TPBRT_NULL;
-	tpbrt_uint_t channels_count	   = 0u;
+	_TPBRT_CONSTANT tpbrt_uint_t RGBA = TPBRT_IMAGE_EXR_MAX_CHANNELS;
+	tpbrt_float_t* pixels			  = TPBRT_NULL;
+	tpbrt_uint_t channels_count		  = 0u;
 		if (exr_part_is_luminance_chroma(part) != 0) {
 			// subsampled chroma, tinyexr reconstructs the colors
 			tpbrt_int_t width  = 0;

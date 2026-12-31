@@ -12,47 +12,47 @@
  * @brief Film default X resolution.
  * @ingroup film-private
  */
-static const tpbrt_uint_t TPBRT_FILM_X_RES_DEFAULT				  = 1280;
+_TPBRT_CONSTANT tpbrt_uint_t TPBRT_FILM_X_RES_DEFAULT				 = 1280;
 /**
  * @brief Film default Y resolution.
  * @ingroup film-private
  */
-static const tpbrt_uint_t TPBRT_FILM_Y_RES_DEFAULT				  = 720;
+_TPBRT_CONSTANT tpbrt_uint_t TPBRT_FILM_Y_RES_DEFAULT				 = 720;
 /**
  * @brief Film default diagonal.
  * @ingroup film-private
  */
-static const tpbrt_float_t TPBRT_FILM_DIAGONAL_DEFAULT			  = 35.0f;
+_TPBRT_CONSTANT tpbrt_float_t TPBRT_FILM_DIAGONAL_DEFAULT			 = 35.0f;
 /**
  * @brief Film default filename.
  * @ingroup film-private
  */
-static const tpbrt_string_t TPBRT_FILM_FILE_NAME_DEFAULT		  = TPBRT_STRING_INIT("pbrt.exr");
+static const tpbrt_string_t TPBRT_FILM_FILE_NAME_DEFAULT			 = TPBRT_STRING_INIT("pbrt.exr");
 /**
  * @brief Film default save fp16.
  * @ingroup film-private
  */
-static const tpbrt_bool_t TPBRT_FILM_SAVE_FP16_DEFAULT			  = TPBRT_TRUE;
+_TPBRT_CONSTANT tpbrt_bool_t TPBRT_FILM_SAVE_FP16_DEFAULT			 = TPBRT_TRUE;
 /**
  * @brief Film default iso.
  * @ingroup film-private
  */
-static const tpbrt_float_t TPBRT_FILM_ISO_DEFAULT				  = 100.0f;
+_TPBRT_CONSTANT tpbrt_float_t TPBRT_FILM_ISO_DEFAULT				 = 100.0f;
 /**
  * @brief Film default white balance.
  * @ingroup film-private
  */
-static const tpbrt_float_t TPBRT_FILM_WHITE_BALANCE_DEFAULT		  = 0.0f;
+_TPBRT_CONSTANT tpbrt_float_t TPBRT_FILM_WHITE_BALANCE_DEFAULT		 = 0.0f;
 /**
  * @brief Film default sensor.
  * @ingroup film-private
  */
-static const tpbrt_film_sensor_t TPBRT_FILM_SENSOR_DEFAULT		  = TPBRT_FILM_SENSOR_CIE_1931;
+static const tpbrt_film_sensor_t TPBRT_FILM_SENSOR_DEFAULT			 = TPBRT_FILM_SENSOR_CIE_1931;
 /**
  * @brief Film default max component value.
  * @ingroup film-private
  */
-static const tpbrt_float_t TPBRT_FILM_MAX_COMPONENT_VALUE_DEFAULT = INFINITY;
+_TPBRT_CONSTANT tpbrt_float_t TPBRT_FILM_MAX_COMPONENT_VALUE_DEFAULT = INFINITY;
 
 tpbrt_result_t tpbrt_film_type_from_string(const tpbrt_string_t type_str, tpbrt_film_type_t* const type) {
 	static const tpbrt_string_t TYPES_STRS[TPBRT_FILM_TYPE_MAX_NUM + 1] = {
@@ -183,13 +183,13 @@ static tpbrt_result_t tpbrt_film_read_spectral(tpbrt_film_spectral_params_t* con
   const tpbrt_params_list_t* const params) {
 		if (spectral == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	static const tpbrt_string_t N_BUCKETS_STR	  = TPBRT_STRING_INIT("nbuckets");
-	static const tpbrt_string_t LAMBDA_MIN_STR	  = TPBRT_STRING_INIT("lambdamin");
-	static const tpbrt_string_t LAMBDA_MAX_STR	  = TPBRT_STRING_INIT("lambdamax");
+	static const tpbrt_string_t N_BUCKETS_STR		 = TPBRT_STRING_INIT("nbuckets");
+	static const tpbrt_string_t LAMBDA_MIN_STR		 = TPBRT_STRING_INIT("lambdamin");
+	static const tpbrt_string_t LAMBDA_MAX_STR		 = TPBRT_STRING_INIT("lambdamax");
 
-	static const tpbrt_uint_t N_BUCKETS_DEFAULT	  = 16u;
-	static const tpbrt_float_t LAMBDA_MIN_DEFAULT = 360.0f;
-	static const tpbrt_float_t LAMBDA_MAX_DEFAULT = 830.0f;
+	_TPBRT_CONSTANT tpbrt_uint_t N_BUCKETS_DEFAULT	 = 16u;
+	_TPBRT_CONSTANT tpbrt_float_t LAMBDA_MIN_DEFAULT = 360.0f;
+	_TPBRT_CONSTANT tpbrt_float_t LAMBDA_MAX_DEFAULT = 830.0f;
 
 	tpbrt_result_t res = tpbrt_params_list_get_uint(params, N_BUCKETS_STR, N_BUCKETS_DEFAULT, &spectral->nbuckets);
 		if (res != TPBRT_SUCCESS) { return res; }

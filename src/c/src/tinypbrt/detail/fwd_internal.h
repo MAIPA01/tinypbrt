@@ -2,6 +2,8 @@
 #ifndef _TINYPBRT_FWD_INTERNAL_H_
 #define _TINYPBRT_FWD_INTERNAL_H_
 
+#include <tinypbrt/detail/config_internal.h>
+
 #include <tinypbrt/detail/fwd.h>
 
 #ifdef __cplusplus

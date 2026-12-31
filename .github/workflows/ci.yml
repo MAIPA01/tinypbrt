@@ -16,7 +16,8 @@ env:
   # CMake knows no option of MSVC for C++26 (cmake/msvc_cxx26.cmake). The quotes are for PowerShell: it splits an option
   # with a dot into two arguments (...msvc_cxx26 and .cmake)
   MSVC_CXX26: "-DCMAKE_CXX_STANDARD=23 '-DCMAKE_PROJECT_tinypbrt_INCLUDE=cmake/msvc_cxx26.cmake'"
-  # every job: images and .gz files too, the C code as strict C11, no writing of the version into README.md
+  # every job: images and .gz files too, the C code as strict C11 (the jobs below also set C17 and C23), no writing of the
+  # version into README.md
   COMMON_OPTIONS: >-
     -DCMAKE_C_STANDARD=11 -DCMAKE_C_STANDARD_REQUIRED=ON -DCMAKE_C_EXTENSIONS=OFF -DCMAKE_CXX_STANDARD_REQUIRED=ON
     -DCMAKE_CXX_EXTENSIONS=OFF -DTINYPBRT_ENABLE_LOAD_IMAGES=ON -DTINYPBRT_ENABLE_LOAD_GZIP=ON -DTINYPBRT_SYNC_VERSION=OFF
@@ -79,6 +80,8 @@ jobs:
           - { name: msvc-2022, std: 23, os: windows-2022, cc: cl, cxx: cl }
           - { name: msvc-2022, std: 26, os: windows-2022, cc: cl, cxx: cl }
     env:
+      # every compiler builds the C library in every standard too: C11 with C++20, C17 with C++23, C23 with C++26
+      C_STANDARD: ${{ matrix.std == 20 && 11 || matrix.std == 23 && 17 || 23 }}
       CXXFLAGS: ${{ matrix.libstdcxx && format('-nostdinc++ -isystem/usr/include/c++/{0} -isystem/usr/include/x86_64-linux-gnu/c++/{0}', matrix.libstdcxx) || '' }}
     steps:
       - uses: actions/checkout@v4
@@ -90,6 +93,13 @@ jobs:
         run: |
           choco upgrade llvm -y --no-progress
           clang-cl --version
+      # the option of C23 is known since CMake 4.2 (MSVC) and 4.1 (clang-cl)
+      - name: Update CMake
+        if: runner.os == 'Windows' && matrix.std == 26
+        shell: bash
+        run: |
+          pip install "cmake>=4.2"
+          python -c "import cmake; print(cmake.CMAKE_BIN_DIR)" >> "$GITHUB_PATH"
       - name: Install Ninja
         if: runner.os != 'Windows'
         run: ${{ runner.os == 'macOS' && 'brew install ninja' || format('sudo apt-get update && sudo apt-get install -y ninja-build {0}', matrix.package || 'g++-14') }}
@@ -104,7 +114,7 @@ jobs:
         run: >
           cmake -S . -B build -G "Ninja Multi-Config" -DCMAKE_C_COMPILER=${{ matrix.cc }}
           -DCMAKE_CXX_COMPILER=${{ matrix.cxx }} ${{ matrix.cxx == 'cl' && matrix.std == 26 && env.MSVC_CXX26 || format('-DCMAKE_CXX_STANDARD={0}', matrix.std) }}
-          ${{ env.COMMON_OPTIONS }} -DTINYPBRT_BUILD_SHARED=${{ matrix.shared }}
+          ${{ env.COMMON_OPTIONS }} -DCMAKE_C_STANDARD=${{ env.C_STANDARD }} -DTINYPBRT_BUILD_SHARED=${{ matrix.shared }}
       # -k 0: the log has the errors of every file, not only of the first one
       - run: cmake --build build --config Debug -- -k 0
       - run: ctest --test-dir build -C Debug --output-on-failure
@@ -114,11 +124,12 @@ jobs:
   # the oldest compilers of the C library from README.md (the tests are C++: g++-14), the C library of every other job is
   # built by the compiler of the job
   c-oldest:
-    name: c11 ${{ matrix.cc }}
+    name: c${{ matrix.std }} ${{ matrix.cc }}
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
+        std: [11, 17, 23]
         cc: [gcc-9, clang-14]
     steps:
       - uses: actions/checkout@v4
@@ -130,7 +141,8 @@ jobs:
       - name: Configure
         run: >
           cmake -S . -B build -G "Ninja Multi-Config" -DCMAKE_C_COMPILER=${{ matrix.cc }} -DCMAKE_CXX_COMPILER=g++-14
-          -DCMAKE_CXX_STANDARD=20 ${{ env.COMMON_OPTIONS }} -DTINYPBRT_BUILD_CPP_WRAPPER=OFF
+          -DCMAKE_CXX_STANDARD=20 ${{ env.COMMON_OPTIONS }} -DCMAKE_C_STANDARD=${{ matrix.std }}
+          -DTINYPBRT_BUILD_CPP_WRAPPER=OFF
       - run: cmake --build build --config Debug -- -k 0
       - run: ctest --test-dir build -C Debug --output-on-failure
       - run: cmake --build build --config Release -- -k 0
@@ -167,6 +179,7 @@ jobs:
         run: >
           cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=${{ matrix.cc }}
           -DCMAKE_CXX_COMPILER=${{ matrix.cxx }} -DCMAKE_CXX_STANDARD=26 ${{ env.COMMON_OPTIONS }}
+          -DCMAKE_C_STANDARD=23
       - run: cmake --build build -- -k 0
       - run: ctest --test-dir build --output-on-failure
 

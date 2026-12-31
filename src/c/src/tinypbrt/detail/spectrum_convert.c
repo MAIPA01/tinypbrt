@@ -45,10 +45,10 @@ static tpbrt_double_t tpbrt_samples_eval(const tpbrt_wavelength_t* const samples
  */
 static tpbrt_double_t tpbrt_blackbody(const tpbrt_double_t lambda, const tpbrt_double_t temperature) {
 	// speed of light, Planck and Boltzmann constants (the values of pbrt-v4)
-	static const tpbrt_double_t C		  = 299792458.0;
-	static const tpbrt_double_t H		  = 6.62606957e-34;
-	static const tpbrt_double_t KB		  = 1.3806488e-23;
-	static const tpbrt_double_t NANOMETER = 1e-9;
+	_TPBRT_CONSTANT tpbrt_double_t C		 = 299792458.0;
+	_TPBRT_CONSTANT tpbrt_double_t H		 = 6.62606957e-34;
+	_TPBRT_CONSTANT tpbrt_double_t KB		 = 1.3806488e-23;
+	_TPBRT_CONSTANT tpbrt_double_t NANOMETER = 1e-9;
 		if (temperature <= 0.0) { return 0.0; }
 	const tpbrt_double_t two_hc2 = 2.0 * H * C * C;
 	const tpbrt_double_t l		 = lambda * NANOMETER;
@@ -84,8 +84,8 @@ static tpbrt_rgb_t tpbrt_spectrum_rgb(const tpbrt_spectrum_t* const spectrum, co
 	tpbrt_double_t blackbody_norm				  = 1.0;
 		if (spectrum->type == TPBRT_SPECTRUM_TYPE_BLACKBODY && spectrum->as.blackbody > 0.0f) {
 			// Wien's displacement law gives the peak (in meters, converted to nanometers)
-			static const tpbrt_double_t WIEN_CONSTANT		 = 2.8977721e-3;
-			static const tpbrt_double_t NANOMETERS_PER_METER = 1e9;
+			_TPBRT_CONSTANT tpbrt_double_t WIEN_CONSTANT		= 2.8977721e-3;
+			_TPBRT_CONSTANT tpbrt_double_t NANOMETERS_PER_METER = 1e9;
 			const tpbrt_double_t lambda_max = WIEN_CONSTANT / (tpbrt_double_t)spectrum->as.blackbody * NANOMETERS_PER_METER;
 			blackbody_norm					= 1.0 / tpbrt_blackbody(lambda_max, (tpbrt_double_t)spectrum->as.blackbody);
 		}
@@ -175,9 +175,9 @@ static tpbrt_result_t tpbrt_spectrum_file_append(tpbrt_wavelength_array_t* const
 			return TPBRT_ERROR_INVALID_PARAM_VALUE;
 		}
 		if (samples->count == *capacity) {
-			static const tpbrt_size_t INITIAL_CAPACITY = 64u;
-			const tpbrt_size_t new_capacity			   = *capacity == 0u ? INITIAL_CAPACITY : *capacity * 2u;
-			tpbrt_wavelength_t* const grown			   = tpbrt_realloc(samples->data, new_capacity * sizeof(tpbrt_wavelength_t));
+			_TPBRT_CONSTANT tpbrt_size_t INITIAL_CAPACITY = 64u;
+			const tpbrt_size_t new_capacity				  = *capacity == 0u ? INITIAL_CAPACITY : *capacity * 2u;
+			tpbrt_wavelength_t* const grown = tpbrt_realloc(samples->data, new_capacity * sizeof(tpbrt_wavelength_t));
 				if (grown == TPBRT_NULL) { return TPBRT_ERROR_OUT_OF_MEMORY; }
 			samples->data = grown;
 			*capacity	  = new_capacity;

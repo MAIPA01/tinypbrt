@@ -23,6 +23,8 @@ extern "C" {
 		tpbrt_bool_t has_allocator;
 	};
 
+	_TPBRT_STATIC_ASSERT(offsetof(tpbrt_scene_internal_t, allocator) == 0u, "the copy of the allocator starts its own block");
+
 	/**
 	 * @brief Appends an extension to the chain of the scene, the scene takes ownership of it.
 	 * @param scene Scene.

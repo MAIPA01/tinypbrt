@@ -35,8 +35,8 @@ static const tpbrt_string_t* tpbrt_name_index_name_at(const tpbrt_name_index_vie
  */
 static tpbrt_uint_t tpbrt_name_index_hash(const tpbrt_string_t name) {
 	// clang-format off
-		static const tpbrt_uint_t FN_V1_A32_OFFSET_BASIS = 2166136261u;
-		static const tpbrt_uint_t FN_V1_A32_PRIME		  = 16777619u;
+		_TPBRT_CONSTANT tpbrt_uint_t FN_V1_A32_OFFSET_BASIS = 2166136261u;
+		_TPBRT_CONSTANT tpbrt_uint_t FN_V1_A32_PRIME		  = 16777619u;
 	// clang-format on
 
 	tpbrt_uint_t hash = FN_V1_A32_OFFSET_BASIS;
@@ -207,9 +207,12 @@ void* tpbrt_array_reserve_append(void* const data, const tpbrt_size_t count, con
 		if (data != TPBRT_NULL && count != 0u && (count & (count - 1u)) != 0u) { return data; }
 
 	const tpbrt_size_t new_capacity = count == 0u ? 1u : count * 2u;
-		if (element_size == 0u || new_capacity < count || new_capacity > SIZE_MAX / element_size) { return TPBRT_NULL; }
+	tpbrt_size_t new_size			= 0u;
+		if (element_size == 0u || new_capacity < count || tpbrt_size_mul(new_capacity, element_size, &new_size) == TPBRT_FALSE) {
+			return TPBRT_NULL;
+		}
 
-	return tpbrt_realloc(data, new_capacity * element_size);
+	return tpbrt_realloc(data, new_size);
 }
 
 void* tpbrt_array_shrink_to_fit(void* const data, const tpbrt_size_t count, const tpbrt_size_t element_size) {

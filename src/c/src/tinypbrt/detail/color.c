@@ -36,7 +36,7 @@ tpbrt_bool_t tpbrt_color_space_from_chromaticities(const tpbrt_float_t* const ch
 		[TPBRT_COLOR_SPACE_DCI_P3]		= { 0.680f,	 0.320f,  0.265f, 0.690f, 0.150f,  0.060f,	0.31273f, 0.32902f },
 		[TPBRT_COLOR_SPACE_SRGB]		= { 0.64f,	 0.33f,	  0.30f,  0.60f,  0.15f,   0.06f,	0.31273f, 0.32902f },
 	};
-	static const tpbrt_float_t RELATIVE_TOLERANCE = 1e-3f;
+	_TPBRT_CONSTANT tpbrt_float_t RELATIVE_TOLERANCE = 1e-3f;
 
 		for (tpbrt_uint_t s = 0u; s <= (tpbrt_uint_t)TPBRT_COLOR_SPACE_MAX_NUM; ++s) {
 			tpbrt_bool_t same = TPBRT_TRUE;

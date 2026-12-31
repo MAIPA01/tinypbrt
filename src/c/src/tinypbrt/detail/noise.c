@@ -13,7 +13,7 @@
  * instead, which gives the same values.
  * @ingroup noise-private
  */
-static const tpbrt_byte_t TPBRT_NOISE_PERM[TPBRT_NOISE_PERM_SIZE] = {
+_TPBRT_CONSTANT tpbrt_byte_t TPBRT_NOISE_PERM[TPBRT_NOISE_PERM_SIZE] = {
 	/* clang-format off */
 	151, 160, 137,  91,  90,  15, 131,  13, 201,  95,  96,  53, 194, 233,   7, 225,
 	140,  36, 103,  30,  69, 142,   8,  99,  37, 240,  21,  10,  23, 190,   6, 148,
@@ -48,11 +48,11 @@ static tpbrt_int_t tpbrt_noise_wrap(const tpbrt_int_t value) {
  */
 static tpbrt_float_t tpbrt_noise_grad(const tpbrt_int_t x, const tpbrt_int_t y, const tpbrt_int_t z, const tpbrt_float_t dx,
   const tpbrt_float_t dy, const tpbrt_float_t dz) {
-	static const tpbrt_int_t GRADIENT_MASK = 15;
-	static const tpbrt_int_t FIRST_HALF	   = 8;
-	static const tpbrt_int_t FIRST_QUARTER = 4;
-	static const tpbrt_int_t USE_DX_A	   = 12;
-	static const tpbrt_int_t USE_DX_B	   = 13;
+	_TPBRT_CONSTANT tpbrt_int_t GRADIENT_MASK = 15;
+	_TPBRT_CONSTANT tpbrt_int_t FIRST_HALF	  = 8;
+	_TPBRT_CONSTANT tpbrt_int_t FIRST_QUARTER = 4;
+	_TPBRT_CONSTANT tpbrt_int_t USE_DX_A	  = 12;
+	_TPBRT_CONSTANT tpbrt_int_t USE_DX_B	  = 13;
 	const tpbrt_int_t h =
 	  TPBRT_NOISE_PERM[tpbrt_noise_wrap(TPBRT_NOISE_PERM[tpbrt_noise_wrap(TPBRT_NOISE_PERM[tpbrt_noise_wrap(x)] + y)] + z)] &
 	  GRADIENT_MASK;
@@ -67,14 +67,14 @@ static tpbrt_float_t tpbrt_noise_grad(const tpbrt_int_t x, const tpbrt_int_t y, 
  * @ingroup noise-private
  */
 static tpbrt_float_t tpbrt_noise_weight(const tpbrt_float_t t) {
-	static const tpbrt_float_t A = 6.0f;
-	static const tpbrt_float_t B = 15.0f;
-	static const tpbrt_float_t C = 10.0f;
+	_TPBRT_CONSTANT tpbrt_float_t A = 6.0f;
+	_TPBRT_CONSTANT tpbrt_float_t B = 15.0f;
+	_TPBRT_CONSTANT tpbrt_float_t C = 10.0f;
 	// the powers are multiplied in the order of Pow<n> of pbrt-v4, so the rounding is the same
-	const tpbrt_float_t t2		 = t * t;
-	const tpbrt_float_t t3		 = t2 * t;
-	const tpbrt_float_t t4		 = t2 * t2;
-	const tpbrt_float_t t5		 = t4 * t;
+	const tpbrt_float_t t2			= t * t;
+	const tpbrt_float_t t3			= t2 * t;
+	const tpbrt_float_t t4			= t2 * t2;
+	const tpbrt_float_t t5			= t4 * t;
 	return A * t5 - B * t4 + C * t3;
 }
 
@@ -88,37 +88,37 @@ static tpbrt_float_t tpbrt_noise_lerp(const tpbrt_float_t t, const tpbrt_float_t
 
 tpbrt_float_t tpbrt_noise(tpbrt_float_t x, tpbrt_float_t y, tpbrt_float_t z) {
 	// large coordinates would overflow the integer cell indices
-	static const tpbrt_float_t PERIOD = (tpbrt_float_t)(1 << 30);
-	x								  = fmodf(x, PERIOD);
-	y								  = fmodf(y, PERIOD);
-	z								  = fmodf(z, PERIOD);
-	const tpbrt_int_t ix			  = (tpbrt_int_t)floorf(x);
-	const tpbrt_int_t iy			  = (tpbrt_int_t)floorf(y);
-	const tpbrt_int_t iz			  = (tpbrt_int_t)floorf(z);
-	const tpbrt_float_t dx			  = x - (tpbrt_float_t)ix;
-	const tpbrt_float_t dy			  = y - (tpbrt_float_t)iy;
-	const tpbrt_float_t dz			  = z - (tpbrt_float_t)iz;
-	const tpbrt_int_t x0			  = tpbrt_noise_wrap(ix);
-	const tpbrt_int_t y0			  = tpbrt_noise_wrap(iy);
-	const tpbrt_int_t z0			  = tpbrt_noise_wrap(iz);
+	_TPBRT_CONSTANT tpbrt_float_t PERIOD = (tpbrt_float_t)(1 << 30);
+	x									 = fmodf(x, PERIOD);
+	y									 = fmodf(y, PERIOD);
+	z									 = fmodf(z, PERIOD);
+	const tpbrt_int_t ix				 = (tpbrt_int_t)floorf(x);
+	const tpbrt_int_t iy				 = (tpbrt_int_t)floorf(y);
+	const tpbrt_int_t iz				 = (tpbrt_int_t)floorf(z);
+	const tpbrt_float_t dx				 = x - (tpbrt_float_t)ix;
+	const tpbrt_float_t dy				 = y - (tpbrt_float_t)iy;
+	const tpbrt_float_t dz				 = z - (tpbrt_float_t)iz;
+	const tpbrt_int_t x0				 = tpbrt_noise_wrap(ix);
+	const tpbrt_int_t y0				 = tpbrt_noise_wrap(iy);
+	const tpbrt_int_t z0				 = tpbrt_noise_wrap(iz);
 
-	const tpbrt_float_t w000		  = tpbrt_noise_grad(x0, y0, z0, dx, dy, dz);
-	const tpbrt_float_t w100		  = tpbrt_noise_grad(x0 + 1, y0, z0, dx - 1.0f, dy, dz);
-	const tpbrt_float_t w010		  = tpbrt_noise_grad(x0, y0 + 1, z0, dx, dy - 1.0f, dz);
-	const tpbrt_float_t w110		  = tpbrt_noise_grad(x0 + 1, y0 + 1, z0, dx - 1.0f, dy - 1.0f, dz);
-	const tpbrt_float_t w001		  = tpbrt_noise_grad(x0, y0, z0 + 1, dx, dy, dz - 1.0f);
-	const tpbrt_float_t w101		  = tpbrt_noise_grad(x0 + 1, y0, z0 + 1, dx - 1.0f, dy, dz - 1.0f);
-	const tpbrt_float_t w011		  = tpbrt_noise_grad(x0, y0 + 1, z0 + 1, dx, dy - 1.0f, dz - 1.0f);
-	const tpbrt_float_t w111		  = tpbrt_noise_grad(x0 + 1, y0 + 1, z0 + 1, dx - 1.0f, dy - 1.0f, dz - 1.0f);
+	const tpbrt_float_t w000			 = tpbrt_noise_grad(x0, y0, z0, dx, dy, dz);
+	const tpbrt_float_t w100			 = tpbrt_noise_grad(x0 + 1, y0, z0, dx - 1.0f, dy, dz);
+	const tpbrt_float_t w010			 = tpbrt_noise_grad(x0, y0 + 1, z0, dx, dy - 1.0f, dz);
+	const tpbrt_float_t w110			 = tpbrt_noise_grad(x0 + 1, y0 + 1, z0, dx - 1.0f, dy - 1.0f, dz);
+	const tpbrt_float_t w001			 = tpbrt_noise_grad(x0, y0, z0 + 1, dx, dy, dz - 1.0f);
+	const tpbrt_float_t w101			 = tpbrt_noise_grad(x0 + 1, y0, z0 + 1, dx - 1.0f, dy, dz - 1.0f);
+	const tpbrt_float_t w011			 = tpbrt_noise_grad(x0, y0 + 1, z0 + 1, dx, dy - 1.0f, dz - 1.0f);
+	const tpbrt_float_t w111			 = tpbrt_noise_grad(x0 + 1, y0 + 1, z0 + 1, dx - 1.0f, dy - 1.0f, dz - 1.0f);
 
-	const tpbrt_float_t wx			  = tpbrt_noise_weight(dx);
-	const tpbrt_float_t wy			  = tpbrt_noise_weight(dy);
-	const tpbrt_float_t wz			  = tpbrt_noise_weight(dz);
-	const tpbrt_float_t x00			  = tpbrt_noise_lerp(wx, w000, w100);
-	const tpbrt_float_t x10			  = tpbrt_noise_lerp(wx, w010, w110);
-	const tpbrt_float_t x01			  = tpbrt_noise_lerp(wx, w001, w101);
-	const tpbrt_float_t x11			  = tpbrt_noise_lerp(wx, w011, w111);
-	const tpbrt_float_t y0v			  = tpbrt_noise_lerp(wy, x00, x10);
-	const tpbrt_float_t y1v			  = tpbrt_noise_lerp(wy, x01, x11);
+	const tpbrt_float_t wx				 = tpbrt_noise_weight(dx);
+	const tpbrt_float_t wy				 = tpbrt_noise_weight(dy);
+	const tpbrt_float_t wz				 = tpbrt_noise_weight(dz);
+	const tpbrt_float_t x00				 = tpbrt_noise_lerp(wx, w000, w100);
+	const tpbrt_float_t x10				 = tpbrt_noise_lerp(wx, w010, w110);
+	const tpbrt_float_t x01				 = tpbrt_noise_lerp(wx, w001, w101);
+	const tpbrt_float_t x11				 = tpbrt_noise_lerp(wx, w011, w111);
+	const tpbrt_float_t y0v				 = tpbrt_noise_lerp(wy, x00, x10);
+	const tpbrt_float_t y1v				 = tpbrt_noise_lerp(wy, x01, x11);
 	return tpbrt_noise_lerp(wz, y0v, y1v);
 }

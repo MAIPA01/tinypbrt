@@ -36,10 +36,10 @@
 static tpbrt_float_t tpbrt_image_to_linear(const tpbrt_float_t value, const tpbrt_texture_encoding_t encoding,
   const tpbrt_float_t gamma) {
 	// sRGB transfer function (IEC 61966-2-1)
-	static const tpbrt_float_t SRGB_THRESHOLD = 0.04045f;
-	static const tpbrt_float_t SRGB_SLOPE	  = 12.92f;
-	static const tpbrt_float_t SRGB_OFFSET	  = 0.055f;
-	static const tpbrt_float_t SRGB_EXPONENT  = 2.4f;
+	_TPBRT_CONSTANT tpbrt_float_t SRGB_THRESHOLD = 0.04045f;
+	_TPBRT_CONSTANT tpbrt_float_t SRGB_SLOPE	 = 12.92f;
+	_TPBRT_CONSTANT tpbrt_float_t SRGB_OFFSET	 = 0.055f;
+	_TPBRT_CONSTANT tpbrt_float_t SRGB_EXPONENT	 = 2.4f;
 		switch (encoding) {
 			case TPBRT_TEXTURE_ENCODING_SRGB: {
 				return value <= SRGB_THRESHOLD ? value / SRGB_SLOPE :
@@ -74,9 +74,8 @@ tpbrt_result_t tpbrt_image_convert_to_linear(const tpbrt_image_t* const raw, con
   const tpbrt_float_t gamma, tpbrt_image_t* const out_image) {
 		if (raw == TPBRT_NULL || out_image == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	const tpbrt_size_t values = (tpbrt_size_t)raw->width * raw->height * raw->channels;
-		if (values > TPBRT_SIZE_MAX / sizeof(tpbrt_float_t)) { return TPBRT_ERROR_OUT_OF_MEMORY; }
-	tpbrt_float_t* const pixels = tpbrt_malloc(values * sizeof(tpbrt_float_t));
+	const tpbrt_size_t values	= (tpbrt_size_t)raw->width * raw->height * raw->channels;
+	tpbrt_float_t* const pixels = tpbrt_malloc_array(values, sizeof(tpbrt_float_t));
 		if (pixels == TPBRT_NULL) { return TPBRT_ERROR_OUT_OF_MEMORY; }
 
 	tpbrt_float_t lut[TPBRT_IMAGE_U8_VALUES];

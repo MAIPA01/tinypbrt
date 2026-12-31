@@ -190,15 +190,15 @@ static tpbrt_result_t tpbrt_shape_read_bilinear_mesh(tpbrt_shape_bilinear_mesh_p
  */
 static tpbrt_result_t tpbrt_shape_read_curve_kind(tpbrt_shape_curve_params_t* const curve,
   const tpbrt_params_list_t* const params) {
-	static const tpbrt_string_t BASIS_STR	  = TPBRT_STRING_INIT("basis");
-	static const tpbrt_string_t DEGREE_STR	  = TPBRT_STRING_INIT("degree");
-	static const tpbrt_string_t TYPE_STR	  = TPBRT_STRING_INIT("type");
-	static const tpbrt_string_t EMPTY_DEFAULT = TPBRT_EMPTY_STRING_INIT;
-	static const tpbrt_uint_t DEGREE_DEFAULT  = 3u;
-	static const tpbrt_uint_t DEGREE_MIN	  = 2u;
-	static const tpbrt_uint_t DEGREE_MAX	  = 3u;
+	static const tpbrt_string_t BASIS_STR		= TPBRT_STRING_INIT("basis");
+	static const tpbrt_string_t DEGREE_STR		= TPBRT_STRING_INIT("degree");
+	static const tpbrt_string_t TYPE_STR		= TPBRT_STRING_INIT("type");
+	static const tpbrt_string_t EMPTY_DEFAULT	= TPBRT_EMPTY_STRING_INIT;
+	_TPBRT_CONSTANT tpbrt_uint_t DEGREE_DEFAULT = 3u;
+	_TPBRT_CONSTANT tpbrt_uint_t DEGREE_MIN		= 2u;
+	_TPBRT_CONSTANT tpbrt_uint_t DEGREE_MAX		= 3u;
 
-	tpbrt_shape_curve_basis_t basis			  = TPBRT_SHAPE_CURVE_BASIS_BEZIER;
+	tpbrt_shape_curve_basis_t basis				= TPBRT_SHAPE_CURVE_BASIS_BEZIER;
 	tpbrt_string_t text;
 	tpbrt_result_t res = tpbrt_params_list_get_string(params, BASIS_STR, EMPTY_DEFAULT, &text);
 		if (res == TPBRT_SUCCESS && tpbrt_string_empty(text) == TPBRT_FALSE) {
@@ -235,16 +235,16 @@ static tpbrt_result_t tpbrt_shape_read_curve_kind(tpbrt_shape_curve_params_t* co
 static tpbrt_result_t tpbrt_shape_read_curve(tpbrt_shape_curve_params_t* const curve, const tpbrt_params_list_t* const params) {
 		if (curve == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	static const tpbrt_string_t P_STR			  = TPBRT_STRING_INIT("P");
-	static const tpbrt_string_t N_STR			  = TPBRT_STRING_INIT("N");
-	static const tpbrt_string_t WIDTH_STR		  = TPBRT_STRING_INIT("width");
-	static const tpbrt_string_t WIDTH0_STR		  = TPBRT_STRING_INIT("width0");
-	static const tpbrt_string_t WIDTH1_STR		  = TPBRT_STRING_INIT("width1");
-	static const tpbrt_string_t SPLIT_DEPTH_STR	  = TPBRT_STRING_INIT("splitdepth");
-	static const tpbrt_float_t WIDTH_DEFAULT	  = 1.0f;
-	static const tpbrt_uint_t SPLIT_DEPTH_DEFAULT = 3u;
+	static const tpbrt_string_t P_STR				 = TPBRT_STRING_INIT("P");
+	static const tpbrt_string_t N_STR				 = TPBRT_STRING_INIT("N");
+	static const tpbrt_string_t WIDTH_STR			 = TPBRT_STRING_INIT("width");
+	static const tpbrt_string_t WIDTH0_STR			 = TPBRT_STRING_INIT("width0");
+	static const tpbrt_string_t WIDTH1_STR			 = TPBRT_STRING_INIT("width1");
+	static const tpbrt_string_t SPLIT_DEPTH_STR		 = TPBRT_STRING_INIT("splitdepth");
+	_TPBRT_CONSTANT tpbrt_float_t WIDTH_DEFAULT		 = 1.0f;
+	_TPBRT_CONSTANT tpbrt_uint_t SPLIT_DEPTH_DEFAULT = 3u;
 
-	tpbrt_result_t res							  = tpbrt_shape_read_curve_kind(curve, params);
+	tpbrt_result_t res								 = tpbrt_shape_read_curve_kind(curve, params);
 		if (res != TPBRT_SUCCESS) { return res; }
 
 	res = tpbrt_params_list_get_point3s(params, P_STR, &curve->p);
@@ -282,15 +282,15 @@ static tpbrt_result_t tpbrt_shape_read_cylinder(tpbrt_shape_cylinder_params_t* c
   const tpbrt_params_list_t* const params) {
 		if (cylinder == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	static const tpbrt_string_t RADIUS_STR	   = TPBRT_STRING_INIT("radius");
-	static const tpbrt_string_t Z_MIN_STR	   = TPBRT_STRING_INIT("zmin");
-	static const tpbrt_string_t Z_MAX_STR	   = TPBRT_STRING_INIT("zmax");
-	static const tpbrt_string_t PHI_MAX_STR	   = TPBRT_STRING_INIT("phimax");
+	static const tpbrt_string_t RADIUS_STR		  = TPBRT_STRING_INIT("radius");
+	static const tpbrt_string_t Z_MIN_STR		  = TPBRT_STRING_INIT("zmin");
+	static const tpbrt_string_t Z_MAX_STR		  = TPBRT_STRING_INIT("zmax");
+	static const tpbrt_string_t PHI_MAX_STR		  = TPBRT_STRING_INIT("phimax");
 
-	static const tpbrt_float_t RADIUS_DEFAULT  = 1.0f;
-	static const tpbrt_float_t Z_MIN_DEFAULT   = -1.0f;
-	static const tpbrt_float_t Z_MAX_DEFAULT   = 1.0f;
-	static const tpbrt_float_t PHI_MAX_DEFAULT = 360.0f;
+	_TPBRT_CONSTANT tpbrt_float_t RADIUS_DEFAULT  = 1.0f;
+	_TPBRT_CONSTANT tpbrt_float_t Z_MIN_DEFAULT	  = -1.0f;
+	_TPBRT_CONSTANT tpbrt_float_t Z_MAX_DEFAULT	  = 1.0f;
+	_TPBRT_CONSTANT tpbrt_float_t PHI_MAX_DEFAULT = 360.0f;
 
 	tpbrt_result_t res = tpbrt_params_list_get_float(params, RADIUS_STR, RADIUS_DEFAULT, &cylinder->radius);
 		if (res != TPBRT_SUCCESS) { return res; }
@@ -314,15 +314,15 @@ static tpbrt_result_t tpbrt_shape_read_cylinder(tpbrt_shape_cylinder_params_t* c
 static tpbrt_result_t tpbrt_shape_read_disk(tpbrt_shape_disk_params_t* const disk, const tpbrt_params_list_t* const params) {
 		if (disk == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	static const tpbrt_string_t HEIGHT_STR			= TPBRT_STRING_INIT("height");
-	static const tpbrt_string_t RADIUS_STR			= TPBRT_STRING_INIT("radius");
-	static const tpbrt_string_t INNER_RADIUS_STR	= TPBRT_STRING_INIT("innerradius");
-	static const tpbrt_string_t PHI_MAX_STR			= TPBRT_STRING_INIT("phimax");
+	static const tpbrt_string_t HEIGHT_STR			   = TPBRT_STRING_INIT("height");
+	static const tpbrt_string_t RADIUS_STR			   = TPBRT_STRING_INIT("radius");
+	static const tpbrt_string_t INNER_RADIUS_STR	   = TPBRT_STRING_INIT("innerradius");
+	static const tpbrt_string_t PHI_MAX_STR			   = TPBRT_STRING_INIT("phimax");
 
-	static const tpbrt_float_t HEIGHT_DEFAULT		= 0.0f;
-	static const tpbrt_float_t RADIUS_DEFAULT		= 1.0f;
-	static const tpbrt_float_t INNER_RADIUS_DEFAULT = 0.0f;
-	static const tpbrt_float_t PHI_MAX_DEFAULT		= 360.0f;
+	_TPBRT_CONSTANT tpbrt_float_t HEIGHT_DEFAULT	   = 0.0f;
+	_TPBRT_CONSTANT tpbrt_float_t RADIUS_DEFAULT	   = 1.0f;
+	_TPBRT_CONSTANT tpbrt_float_t INNER_RADIUS_DEFAULT = 0.0f;
+	_TPBRT_CONSTANT tpbrt_float_t PHI_MAX_DEFAULT	   = 360.0f;
 
 	tpbrt_result_t res = tpbrt_params_list_get_float(params, HEIGHT_STR, HEIGHT_DEFAULT, &disk->height);
 		if (res != TPBRT_SUCCESS) { return res; }
@@ -347,15 +347,15 @@ static tpbrt_result_t tpbrt_shape_read_sphere(tpbrt_shape_sphere_params_t* const
   const tpbrt_params_list_t* const params) {
 		if (sphere == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	static const tpbrt_string_t RADIUS_STR	   = TPBRT_STRING_INIT("radius");
-	static const tpbrt_string_t Z_MIN_STR	   = TPBRT_STRING_INIT("zmin");
-	static const tpbrt_string_t Z_MAX_STR	   = TPBRT_STRING_INIT("zmax");
-	static const tpbrt_string_t PHI_MAX_STR	   = TPBRT_STRING_INIT("phimax");
+	static const tpbrt_string_t RADIUS_STR		  = TPBRT_STRING_INIT("radius");
+	static const tpbrt_string_t Z_MIN_STR		  = TPBRT_STRING_INIT("zmin");
+	static const tpbrt_string_t Z_MAX_STR		  = TPBRT_STRING_INIT("zmax");
+	static const tpbrt_string_t PHI_MAX_STR		  = TPBRT_STRING_INIT("phimax");
 
-	static const tpbrt_float_t RADIUS_DEFAULT  = 1.0f;
-	static const tpbrt_float_t PHI_MAX_DEFAULT = 360.0f;
+	_TPBRT_CONSTANT tpbrt_float_t RADIUS_DEFAULT  = 1.0f;
+	_TPBRT_CONSTANT tpbrt_float_t PHI_MAX_DEFAULT = 360.0f;
 
-	tpbrt_result_t res						   = tpbrt_params_list_get_float(params, RADIUS_STR, RADIUS_DEFAULT, &sphere->radius);
+	tpbrt_result_t res = tpbrt_params_list_get_float(params, RADIUS_STR, RADIUS_DEFAULT, &sphere->radius);
 		if (res != TPBRT_SUCCESS) { return res; }
 
 	res = tpbrt_params_list_get_float(params, Z_MIN_STR, -sphere->radius, &sphere->z_min);
@@ -435,7 +435,7 @@ static tpbrt_result_t tpbrt_shape_read_ply_mesh(tpbrt_shape_ply_mesh_params_t* c
 	static const tpbrt_string_t EDGE_LENGTH_STR				 = TPBRT_STRING_INIT("edgelength");
 
 	static const tpbrt_texture_handle_t DISPLACEMENT_DEFAULT = TPBRT_TEXTURE_HANDLE_INVALID_INIT;
-	static const tpbrt_float_t EDGE_LENGTH_DEFAULT			 = 1.0f;
+	_TPBRT_CONSTANT tpbrt_float_t EDGE_LENGTH_DEFAULT		 = 1.0f;
 
 	tpbrt_result_t res = tpbrt_params_list_get_string_required(params, FILE_NAME_STR, &ply_mesh->file_name);
 		if (res != TPBRT_SUCCESS) { return res; }
@@ -458,14 +458,14 @@ static tpbrt_result_t tpbrt_shape_read_loop_subdiv(tpbrt_shape_loop_subdiv_param
   const tpbrt_params_list_t* const params) {
 		if (loop_subdiv == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	static const tpbrt_string_t LEVELS_STR	 = TPBRT_STRING_INIT("levels");
-	static const tpbrt_string_t INDICES_STR	 = TPBRT_STRING_INIT("indices");
-	static const tpbrt_string_t P_STR		 = TPBRT_STRING_INIT("P");
+	static const tpbrt_string_t LEVELS_STR		= TPBRT_STRING_INIT("levels");
+	static const tpbrt_string_t INDICES_STR		= TPBRT_STRING_INIT("indices");
+	static const tpbrt_string_t P_STR			= TPBRT_STRING_INIT("P");
 
-	static const tpbrt_uint_t LEVELS_DEFAULT = 3u;
+	_TPBRT_CONSTANT tpbrt_uint_t LEVELS_DEFAULT = 3u;
 
 	// read by pbrt-v4 (and not used), without a field in the C API
-	static const tpbrt_string_t SCHEME_STR	 = TPBRT_STRING_INIT("scheme");
+	static const tpbrt_string_t SCHEME_STR		= TPBRT_STRING_INIT("scheme");
 	tpbrt_params_list_mark_used(params, SCHEME_STR);
 
 	tpbrt_result_t res = tpbrt_params_list_get_uint(params, LEVELS_STR, LEVELS_DEFAULT, &loop_subdiv->levels);
@@ -572,9 +572,9 @@ void tpbrt_shape_free(tpbrt_shape_t* const shape) {
  * @ingroup shape-private
  */
 static void* tpbrt_shape_dup_items(const void* const src, const tpbrt_size_t count, const tpbrt_size_t item_size) {
-		if (count == 0u || src == TPBRT_NULL || count > SIZE_MAX / item_size) { return TPBRT_NULL; }
+		if (count == 0u || src == TPBRT_NULL) { return TPBRT_NULL; }
 
-	void* const dst = tpbrt_malloc(count * item_size);
+	void* const dst = tpbrt_malloc_array(count, item_size);
 		if (dst != TPBRT_NULL) { tpbrt_memory_copy(dst, src, count * item_size); }
 	return dst;
 }
@@ -819,12 +819,12 @@ static tpbrt_point3_t tpbrt_shape_curve_lerp(const tpbrt_float_t t, const tpbrt_
  */
 static void tpbrt_shape_curve_elevate(const tpbrt_point3_t p0, const tpbrt_point3_t p1, const tpbrt_point3_t p2,
   tpbrt_point3_t out[4]) {
-	static const tpbrt_float_t ONE_THIRD  = 1.0f / 3.0f;
-	static const tpbrt_float_t TWO_THIRDS = 2.0f / 3.0f;
-	out[0]								  = p0;
-	out[1]								  = tpbrt_shape_curve_lerp(TWO_THIRDS, p0, p1);
-	out[2]								  = tpbrt_shape_curve_lerp(ONE_THIRD, p1, p2);
-	out[3]								  = p2;
+	_TPBRT_CONSTANT tpbrt_float_t ONE_THIRD	 = 1.0f / 3.0f;
+	_TPBRT_CONSTANT tpbrt_float_t TWO_THIRDS = 2.0f / 3.0f;
+	out[0]									 = p0;
+	out[1]									 = tpbrt_shape_curve_lerp(TWO_THIRDS, p0, p1);
+	out[2]									 = tpbrt_shape_curve_lerp(ONE_THIRD, p1, p2);
+	out[3]									 = p2;
 }
 
 /**
@@ -832,22 +832,22 @@ static void tpbrt_shape_curve_elevate(const tpbrt_point3_t p0, const tpbrt_point
  * @ingroup shape-private
  */
 static void tpbrt_shape_curve_cubic_bspline(const tpbrt_point3_t* const cp, tpbrt_point3_t out[4]) {
-	static const tpbrt_float_t ONE_THIRD  = 1.0f / 3.0f;
-	static const tpbrt_float_t TWO_THIRDS = 2.0f / 3.0f;
-	static const tpbrt_float_t HALF		  = 0.5f;
-	const tpbrt_point3_t p122			  = tpbrt_shape_curve_lerp(TWO_THIRDS, cp[0], cp[1]);
-	const tpbrt_point3_t p223			  = tpbrt_shape_curve_lerp(ONE_THIRD, cp[1], cp[2]);
-	const tpbrt_point3_t p233			  = tpbrt_shape_curve_lerp(TWO_THIRDS, cp[1], cp[2]);
-	const tpbrt_point3_t p334			  = tpbrt_shape_curve_lerp(ONE_THIRD, cp[2], cp[3]);
-	out[0]								  = tpbrt_shape_curve_lerp(HALF, p122, p223);
-	out[1]								  = p223;
-	out[2]								  = p233;
-	out[3]								  = tpbrt_shape_curve_lerp(HALF, p233, p334);
+	_TPBRT_CONSTANT tpbrt_float_t ONE_THIRD	 = 1.0f / 3.0f;
+	_TPBRT_CONSTANT tpbrt_float_t TWO_THIRDS = 2.0f / 3.0f;
+	_TPBRT_CONSTANT tpbrt_float_t HALF		 = 0.5f;
+	const tpbrt_point3_t p122				 = tpbrt_shape_curve_lerp(TWO_THIRDS, cp[0], cp[1]);
+	const tpbrt_point3_t p223				 = tpbrt_shape_curve_lerp(ONE_THIRD, cp[1], cp[2]);
+	const tpbrt_point3_t p233				 = tpbrt_shape_curve_lerp(TWO_THIRDS, cp[1], cp[2]);
+	const tpbrt_point3_t p334				 = tpbrt_shape_curve_lerp(ONE_THIRD, cp[2], cp[3]);
+	out[0]									 = tpbrt_shape_curve_lerp(HALF, p122, p223);
+	out[1]									 = p223;
+	out[2]									 = p233;
+	out[3]									 = tpbrt_shape_curve_lerp(HALF, p233, p334);
 }
 
 tpbrt_result_t tpbrt_shape_curve_get_bezier_segment(const tpbrt_shape_curve_params_t* const curve, const tpbrt_size_t segment,
   tpbrt_point3_t out_points[4]) {
-	static const tpbrt_float_t HALF = 0.5f;
+	_TPBRT_CONSTANT tpbrt_float_t HALF = 0.5f;
 		if (curve == TPBRT_NULL || out_points == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 		if (segment >= tpbrt_shape_curve_segments_count(curve)) { return TPBRT_ERROR_INDEX_OUT_OF_RANGE; }
 

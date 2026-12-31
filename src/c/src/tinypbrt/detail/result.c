@@ -5,7 +5,7 @@
 #include <tinypbrt/detail/common_internal.h>
 
 tpbrt_size_t tpbrt_get_result_message(const tpbrt_result_t result, tpbrt_char_t* const buffer, const tpbrt_size_t buffer_size) {
-	static const tpbrt_string_t MESSAGES[TPBRT_RESULT_MAX_NUM + 2] = {
+	static const tpbrt_string_t MESSAGES[] = {
 		TPBRT_STRING_INIT("Success"),						  // TPBRT_SUCCESS
 		TPBRT_STRING_INIT("No tokens"),						  // TPBRT_ERROR_END_OF_FILE
 		TPBRT_STRING_INIT("Invalid token"),					  // TPBRT_ERROR_INVALID_TOKEN
@@ -83,6 +83,7 @@ tpbrt_size_t tpbrt_get_result_message(const tpbrt_result_t result, tpbrt_char_t*
 		TPBRT_STRING_INIT("Invalid gzip file"),				 // TPBRT_ERROR_INVALID_GZIP
 		TPBRT_STRING_INIT("Unknown result"),				 // DEFAULT
 	};
+	_TPBRT_STATIC_ASSERT(sizeof(MESSAGES) / sizeof(MESSAGES[0]) == TPBRT_RESULT_MAX_NUM + 2, "every result has a message");
 
 		if (buffer == TPBRT_NULL || buffer_size == 0) { return 0; }
 

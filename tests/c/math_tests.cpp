@@ -4,6 +4,8 @@
 
 #include <test_helpers.hpp>
 
+#include <limits>
+
 using namespace tpbrt_test;
 
 namespace {
@@ -108,6 +110,23 @@ TEST(math, equals_and_hash) {
 
 	EXPECT_EQ(tpbrt_mat4_equals(&a, nullptr), TPBRT_FALSE);
 	EXPECT_EQ(tpbrt_mat4_hash(nullptr), 0u);
+}
+
+TEST(math, size_mul) {
+	constexpr tpbrt_size_t Max = std::numeric_limits<tpbrt_size_t>::max();
+	tpbrt_size_t product	   = 1u;
+	EXPECT_EQ(tpbrt_size_mul(0u, Max, &product), TPBRT_TRUE);
+	EXPECT_EQ(product, 0u);
+	EXPECT_EQ(tpbrt_size_mul(Max, 0u, &product), TPBRT_TRUE);
+	EXPECT_EQ(product, 0u);
+	EXPECT_EQ(tpbrt_size_mul(6u, 7u, &product), TPBRT_TRUE);
+	EXPECT_EQ(product, 42u);
+	EXPECT_EQ(tpbrt_size_mul(Max / 2u, 2u, &product), TPBRT_TRUE);
+	EXPECT_EQ(product, Max - 1u);
+	EXPECT_EQ(tpbrt_size_mul(Max / 2u + 1u, 2u, &product), TPBRT_FALSE);
+	EXPECT_EQ(product, 0u) << "the lowest bits of the product";
+	EXPECT_EQ(tpbrt_size_mul(Max, Max, &product), TPBRT_FALSE);
+	EXPECT_EQ(product, 1u);
 }
 
 TEST(math, previous_power_of_two) {

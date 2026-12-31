@@ -193,17 +193,17 @@ static tpbrt_result_t tpbrt_texture_read_mapping_uv(tpbrt_texture_mapping_uv_par
   const tpbrt_params_list_t* const params) {
 		if (uv == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	static const tpbrt_string_t U_SCALE_STR	   = TPBRT_STRING_INIT("uscale");
-	static const tpbrt_string_t V_SCALE_STR	   = TPBRT_STRING_INIT("vscale");
-	static const tpbrt_string_t U_DELTA_STR	   = TPBRT_STRING_INIT("udelta");
-	static const tpbrt_string_t V_DELTA_STR	   = TPBRT_STRING_INIT("vdelta");
+	static const tpbrt_string_t U_SCALE_STR		  = TPBRT_STRING_INIT("uscale");
+	static const tpbrt_string_t V_SCALE_STR		  = TPBRT_STRING_INIT("vscale");
+	static const tpbrt_string_t U_DELTA_STR		  = TPBRT_STRING_INIT("udelta");
+	static const tpbrt_string_t V_DELTA_STR		  = TPBRT_STRING_INIT("vdelta");
 
-	static const tpbrt_float_t U_SCALE_DEFAULT = 1.0f;
-	static const tpbrt_float_t V_SCALE_DEFAULT = 1.0f;
-	static const tpbrt_float_t U_DELTA_DEFAULT = 0.0f;
-	static const tpbrt_float_t V_DELTA_DEFAULT = 0.0f;
+	_TPBRT_CONSTANT tpbrt_float_t U_SCALE_DEFAULT = 1.0f;
+	_TPBRT_CONSTANT tpbrt_float_t V_SCALE_DEFAULT = 1.0f;
+	_TPBRT_CONSTANT tpbrt_float_t U_DELTA_DEFAULT = 0.0f;
+	_TPBRT_CONSTANT tpbrt_float_t V_DELTA_DEFAULT = 0.0f;
 
-	tpbrt_result_t res						   = tpbrt_params_list_get_float(params, U_SCALE_STR, U_SCALE_DEFAULT, &uv->u_scale);
+	tpbrt_result_t res = tpbrt_params_list_get_float(params, U_SCALE_STR, U_SCALE_DEFAULT, &uv->u_scale);
 		if (res != TPBRT_SUCCESS) { return res; }
 
 	res = tpbrt_params_list_get_float(params, V_SCALE_STR, V_SCALE_DEFAULT, &uv->v_scale);
@@ -259,17 +259,17 @@ static tpbrt_result_t tpbrt_texture_read_mapping_planar(tpbrt_texture_mapping_pl
   const tpbrt_params_list_t* const params, const tpbrt_transform_handle_t transform) {
 		if (planar == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	planar->transform						   = transform;
+	planar->transform							  = transform;
 
-	static const tpbrt_string_t U_DELTA_STR	   = TPBRT_STRING_INIT("udelta");
-	static const tpbrt_string_t V_DELTA_STR	   = TPBRT_STRING_INIT("vdelta");
-	static const tpbrt_string_t V1_STR		   = TPBRT_STRING_INIT("v1");
-	static const tpbrt_string_t V2_STR		   = TPBRT_STRING_INIT("v2");
+	static const tpbrt_string_t U_DELTA_STR		  = TPBRT_STRING_INIT("udelta");
+	static const tpbrt_string_t V_DELTA_STR		  = TPBRT_STRING_INIT("vdelta");
+	static const tpbrt_string_t V1_STR			  = TPBRT_STRING_INIT("v1");
+	static const tpbrt_string_t V2_STR			  = TPBRT_STRING_INIT("v2");
 
-	static const tpbrt_float_t U_DELTA_DEFAULT = 0.0f;
-	static const tpbrt_float_t V_DELTA_DEFAULT = 0.0f;
-	static const tpbrt_vec3_t V1_DEFAULT	   = TPBRT_VEC3_INIT(1.0f, 0.0f, 0.0f);
-	static const tpbrt_vec3_t V2_DEFAULT	   = TPBRT_VEC3_INIT(0.0f, 1.0f, 0.0f);
+	_TPBRT_CONSTANT tpbrt_float_t U_DELTA_DEFAULT = 0.0f;
+	_TPBRT_CONSTANT tpbrt_float_t V_DELTA_DEFAULT = 0.0f;
+	static const tpbrt_vec3_t V1_DEFAULT		  = TPBRT_VEC3_INIT(1.0f, 0.0f, 0.0f);
+	static const tpbrt_vec3_t V2_DEFAULT		  = TPBRT_VEC3_INIT(0.0f, 1.0f, 0.0f);
 
 	tpbrt_result_t res = tpbrt_params_list_get_float(params, U_DELTA_STR, U_DELTA_DEFAULT, &planar->u_delta);
 		if (res != TPBRT_SUCCESS) { return res; }
@@ -339,7 +339,7 @@ static tpbrt_result_t tpbrt_texture_read_checkerboard(tpbrt_texture_checkerboard
 	static const tpbrt_string_t TEX1_STR			 = TPBRT_STRING_INIT("tex1");
 	static const tpbrt_string_t TEX2_STR			 = TPBRT_STRING_INIT("tex2");
 
-	static const tpbrt_uint_t DIMENSION_DEFAULT		 = 2u;
+	_TPBRT_CONSTANT tpbrt_uint_t DIMENSION_DEFAULT	 = 2u;
 	static const tpbrt_texture_handle_t TEX1_DEFAULT = TPBRT_TEXTURE_HANDLE_SPECTRUM_CONSTANT_INIT(1.0f);
 	static const tpbrt_texture_handle_t TEX2_DEFAULT = TPBRT_TEXTURE_HANDLE_SPECTRUM_CONSTANT_INIT(0.0f);
 
@@ -445,13 +445,13 @@ static tpbrt_result_t tpbrt_texture_read_fbm(tpbrt_texture_fbm_params_t* const f
   const tpbrt_transform_handle_t transform) {
 		if (fbm == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	static const tpbrt_string_t OCTAVES_STR		 = TPBRT_STRING_INIT("octaves");
-	static const tpbrt_string_t ROUGHNESS_STR	 = TPBRT_STRING_INIT("roughness");
+	static const tpbrt_string_t OCTAVES_STR			= TPBRT_STRING_INIT("octaves");
+	static const tpbrt_string_t ROUGHNESS_STR		= TPBRT_STRING_INIT("roughness");
 
-	static const tpbrt_uint_t OCTAVES_DEFAULT	 = 8u;
-	static const tpbrt_float_t ROUGHNESS_DEFAULT = 0.5f;
+	_TPBRT_CONSTANT tpbrt_uint_t OCTAVES_DEFAULT	= 8u;
+	_TPBRT_CONSTANT tpbrt_float_t ROUGHNESS_DEFAULT = 0.5f;
 
-	fbm->transform								 = transform;
+	fbm->transform									= transform;
 
 	const tpbrt_result_t res = tpbrt_params_list_get_uint(params, OCTAVES_STR, OCTAVES_DEFAULT, &fbm->octaves);
 		if (res != TPBRT_SUCCESS) { return res; }
@@ -471,13 +471,13 @@ static tpbrt_result_t tpbrt_texture_read_wrinkled(tpbrt_texture_wrinkled_params_
   const tpbrt_params_list_t* const params, const tpbrt_transform_handle_t transform) {
 		if (wrinkled == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	static const tpbrt_string_t OCTAVES_STR		 = TPBRT_STRING_INIT("octaves");
-	static const tpbrt_string_t ROUGHNESS_STR	 = TPBRT_STRING_INIT("roughness");
+	static const tpbrt_string_t OCTAVES_STR			= TPBRT_STRING_INIT("octaves");
+	static const tpbrt_string_t ROUGHNESS_STR		= TPBRT_STRING_INIT("roughness");
 
-	static const tpbrt_uint_t OCTAVES_DEFAULT	 = 8u;
-	static const tpbrt_float_t ROUGHNESS_DEFAULT = 0.5f;
+	_TPBRT_CONSTANT tpbrt_uint_t OCTAVES_DEFAULT	= 8u;
+	_TPBRT_CONSTANT tpbrt_float_t ROUGHNESS_DEFAULT = 0.5f;
 
-	wrinkled->transform							 = transform;
+	wrinkled->transform								= transform;
 
 	const tpbrt_result_t res = tpbrt_params_list_get_uint(params, OCTAVES_STR, OCTAVES_DEFAULT, &wrinkled->octaves);
 		if (res != TPBRT_SUCCESS) { return res; }
@@ -497,13 +497,13 @@ static tpbrt_result_t tpbrt_texture_read_windy(tpbrt_texture_windy_params_t* con
   const tpbrt_transform_handle_t transform) {
 		if (windy == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	static const tpbrt_string_t OCTAVES_STR		 = TPBRT_STRING_INIT("octaves");
-	static const tpbrt_string_t ROUGHNESS_STR	 = TPBRT_STRING_INIT("roughness");
+	static const tpbrt_string_t OCTAVES_STR			= TPBRT_STRING_INIT("octaves");
+	static const tpbrt_string_t ROUGHNESS_STR		= TPBRT_STRING_INIT("roughness");
 
-	static const tpbrt_uint_t OCTAVES_DEFAULT	 = 8u;
-	static const tpbrt_float_t ROUGHNESS_DEFAULT = 0.5f;
+	_TPBRT_CONSTANT tpbrt_uint_t OCTAVES_DEFAULT	= 8u;
+	_TPBRT_CONSTANT tpbrt_float_t ROUGHNESS_DEFAULT = 0.5f;
 
-	windy->transform							 = transform;
+	windy->transform								= transform;
 
 	const tpbrt_result_t res = tpbrt_params_list_get_uint(params, OCTAVES_STR, OCTAVES_DEFAULT, &windy->octaves);
 		if (res != TPBRT_SUCCESS) { return res; }
@@ -540,20 +540,20 @@ static tpbrt_result_t tpbrt_texture_read_image_map(tpbrt_texture_image_map_param
   const tpbrt_params_list_t* const params) {
 		if (image_map == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	static const tpbrt_string_t FILE_NAME_STR		  = TPBRT_STRING_INIT("filename");
-	static const tpbrt_string_t WRAP_STR			  = TPBRT_STRING_INIT("wrap");
-	static const tpbrt_string_t MAX_ANISOTROPY_STR	  = TPBRT_STRING_INIT("maxanisotropy");
-	static const tpbrt_string_t FILTER_STR			  = TPBRT_STRING_INIT("filter");
-	static const tpbrt_string_t ENCODING_STR		  = TPBRT_STRING_INIT("encoding");
-	static const tpbrt_string_t SCALE_STR			  = TPBRT_STRING_INIT("scale");
-	static const tpbrt_string_t INVERT_STR			  = TPBRT_STRING_INIT("invert");
+	static const tpbrt_string_t FILE_NAME_STR			 = TPBRT_STRING_INIT("filename");
+	static const tpbrt_string_t WRAP_STR				 = TPBRT_STRING_INIT("wrap");
+	static const tpbrt_string_t MAX_ANISOTROPY_STR		 = TPBRT_STRING_INIT("maxanisotropy");
+	static const tpbrt_string_t FILTER_STR				 = TPBRT_STRING_INIT("filter");
+	static const tpbrt_string_t ENCODING_STR			 = TPBRT_STRING_INIT("encoding");
+	static const tpbrt_string_t SCALE_STR				 = TPBRT_STRING_INIT("scale");
+	static const tpbrt_string_t INVERT_STR				 = TPBRT_STRING_INIT("invert");
 
-	static const tpbrt_string_t WRAP_DEFAULT		  = TPBRT_EMPTY_STRING_INIT;
-	static const tpbrt_float_t MAX_ANISOTROPY_DEFAULT = 8.0f;
-	static const tpbrt_string_t FILTER_DEFAULT		  = TPBRT_EMPTY_STRING_INIT;
-	static const tpbrt_string_t ENCODING_DEFAULT	  = TPBRT_EMPTY_STRING_INIT;
-	static const tpbrt_float_t SCALE_DEFAULT		  = 1.0f;
-	static const tpbrt_bool_t INVERT_DEFAULT		  = TPBRT_FALSE;
+	static const tpbrt_string_t WRAP_DEFAULT			 = TPBRT_EMPTY_STRING_INIT;
+	_TPBRT_CONSTANT tpbrt_float_t MAX_ANISOTROPY_DEFAULT = 8.0f;
+	static const tpbrt_string_t FILTER_DEFAULT			 = TPBRT_EMPTY_STRING_INIT;
+	static const tpbrt_string_t ENCODING_DEFAULT		 = TPBRT_EMPTY_STRING_INIT;
+	_TPBRT_CONSTANT tpbrt_float_t SCALE_DEFAULT			 = 1.0f;
+	_TPBRT_CONSTANT tpbrt_bool_t INVERT_DEFAULT			 = TPBRT_FALSE;
 
 	tpbrt_result_t res = tpbrt_params_list_get_string_required(params, FILE_NAME_STR, &image_map->file_name);
 		if (res != TPBRT_SUCCESS) { return res; }
@@ -625,17 +625,17 @@ static tpbrt_result_t tpbrt_texture_read_marble(tpbrt_texture_marble_params_t* c
   const tpbrt_params_list_t* const params, const tpbrt_transform_handle_t transform) {
 		if (marble == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	marble->transform							 = transform;
+	marble->transform								= transform;
 
-	static const tpbrt_string_t OCTAVES_STR		 = TPBRT_STRING_INIT("octaves");
-	static const tpbrt_string_t ROUGHNESS_STR	 = TPBRT_STRING_INIT("roughness");
-	static const tpbrt_string_t SCALE_STR		 = TPBRT_STRING_INIT("scale");
-	static const tpbrt_string_t VARIATION_STR	 = TPBRT_STRING_INIT("variation");
+	static const tpbrt_string_t OCTAVES_STR			= TPBRT_STRING_INIT("octaves");
+	static const tpbrt_string_t ROUGHNESS_STR		= TPBRT_STRING_INIT("roughness");
+	static const tpbrt_string_t SCALE_STR			= TPBRT_STRING_INIT("scale");
+	static const tpbrt_string_t VARIATION_STR		= TPBRT_STRING_INIT("variation");
 
-	static const tpbrt_uint_t OCTAVES_DEFAULT	 = 8u;
-	static const tpbrt_float_t ROUGHNESS_DEFAULT = 0.5f;
-	static const tpbrt_float_t SCALE_DEFAULT	 = 1.0f;
-	static const tpbrt_float_t VARIATION_DEFAULT = 0.2f;
+	_TPBRT_CONSTANT tpbrt_uint_t OCTAVES_DEFAULT	= 8u;
+	_TPBRT_CONSTANT tpbrt_float_t ROUGHNESS_DEFAULT = 0.5f;
+	_TPBRT_CONSTANT tpbrt_float_t SCALE_DEFAULT		= 1.0f;
+	_TPBRT_CONSTANT tpbrt_float_t VARIATION_DEFAULT = 0.2f;
 
 	tpbrt_result_t res = tpbrt_params_list_get_uint(params, OCTAVES_STR, OCTAVES_DEFAULT, &marble->octaves);
 		if (res != TPBRT_SUCCESS) { return res; }
@@ -698,7 +698,7 @@ static tpbrt_result_t tpbrt_texture_read_ptex(tpbrt_texture_ptex_params_t* const
 	static const tpbrt_string_t ENCODING_DEFAULT  = TPBRT_EMPTY_STRING_INIT;
 	static const tpbrt_opt_float_t GAMMA_DEFAULT  = TPBRT_OPT_FLOAT_VALUE_INIT(2.2f);
 	static const tpbrt_string_t FILE_NAME_DEFAULT = TPBRT_EMPTY_STRING_INIT;
-	static const tpbrt_float_t SCALE_DEFAULT	  = 1.0f;
+	_TPBRT_CONSTANT tpbrt_float_t SCALE_DEFAULT	  = 1.0f;
 
 	tpbrt_string_t temp_str;
 	tpbrt_result_t res = tpbrt_params_list_get_string(params, ENCODING_STR, ENCODING_DEFAULT, &temp_str);

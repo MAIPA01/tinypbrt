@@ -5,7 +5,7 @@
 [![Coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fmaipa01.github.io%2Ftinypbrt%2Fcoverage%2Fbadge.json)](https://maipa01.github.io/tinypbrt/coverage/)
 [![Version](https://img.shields.io/github/v/release/MAIPA01/tinypbrt)](https://github.com/MAIPA01/tinypbrt/releases)
 [![License](https://img.shields.io/badge/license-BSD--3--Clause%20with%20attribution-blue)](LICENSE)
-[![C11](https://img.shields.io/badge/C-11-blue)](https://en.cppreference.com/w/c/11)
+[![C11/17/23](https://img.shields.io/badge/C-11%20%7C%2017%20%7C%2023-blue)](https://en.cppreference.com/w/c)
 [![C++](https://img.shields.io/badge/C%2B%2B-20%20%7C%2023%20%7C%2026-blue)](https://en.cppreference.com/w/cpp/20)
 [![Modules](https://img.shields.io/badge/C%2B%2B20%20modules-import%20tinypbrt-blue)](#c-modules)
 [![CMake](https://img.shields.io/badge/CMake-3.23%2B-blue)](https://cmake.org)
@@ -15,14 +15,15 @@
 
 ## About
 
-Tiny but powerful [pbrt-v4](https://pbrt.org/fileformat-v4) scene file loader written in C11, with an optional
-header-only C++20 wrapper (C++23 and C++26 are used when available, also as a module: `import tinypbrt;`).
+Tiny but powerful [pbrt-v4](https://pbrt.org/fileformat-v4) scene file loader written in C11 (C17 and C23 are used when
+available), with an optional header-only C++20 wrapper (C++23 and C++26 are used when available, also as a module:
+`import tinypbrt;`).
 
 The repository has two libraries, and the C++ one is built on the C one:
 
 | Library | What it is | CMake target | Include | Names |
 |:--------|:-----------|:-------------|:--------|:------|
-| **tinypbrt** | the loader, C11, compiled (static or shared), no dependencies | `tinypbrt::tinypbrt` | `<tinypbrt/tinypbrt.h>` | `tpbrt_*`, `TPBRT_*` |
+| **tinypbrt** | the loader, C11/17/23, compiled (static or shared), no dependencies | `tinypbrt::tinypbrt` | `<tinypbrt/tinypbrt.h>` | `tpbrt_*`, `TPBRT_*` |
 | **tinypbrt_cpp** (optional) | C++20/23/26 wrapper of the C library: header-only, also a module | `tinypbrt::tinypbrt_cpp`, `tinypbrt::modules` | `<tinypbrt/tinypbrt.hpp>`, `import tinypbrt;` | namespace `tpbrt` |
 
 The C library is usable on its own from C or any language with a C FFI. The C++ wrapper follows the standard of the C++
@@ -66,17 +67,30 @@ report of the tests at <https://maipa01.github.io/tinypbrt/coverage/>.
 
 ### For the C library
 
-- an ISO C11 compiler, it builds warning-free with `-Wall -Wextra -Wpedantic`; no runtime dependencies (only the C
+- C11, C17 or C23, it builds warning-free with `-Wall -Wextra -Wpedantic`; no runtime dependencies (only the C
   standard library, `libm` is linked automatically where needed)
 
-The oldest compilers of the C library (built and tested by CI, Debug and Release):
+The oldest compilers of the C library (every one is built and tested by CI in each standard, Debug and Release):
 
-| Compiler | C11 |
-|:---------|:---:|
-| GCC | 9 |
-| Clang | 14 |
-| Apple Clang (Xcode) | 16 |
-| MSVC 19.44, toolset 14.44 (Visual Studio 2022 17.14) | ✓ |
+| Compiler | C11 | C17 | C23 |
+|:---------|:---:|:---:|:---:|
+| GCC | 9 | 9 | 9 |
+| Clang | 14 | 14 | 14 |
+| Apple Clang (Xcode) | 16 | 16 | 16 |
+| MSVC 19.44, toolset 14.44 (Visual Studio 2022 17.14) | ✓ | ✓ | ✓ |
+
+C11 is the minimum and a newer standard is detected automatically (`__STDC_VERSION__`): the library is compiled with the
+default standard of the compiler or with `CMAKE_C_STANDARD`. C23 is used only as far as the compiler and its C library
+implement it, the API and the results are the same in every standard. `CMAKE_C_STANDARD=23` needs CMake 4.2 with MSVC and
+4.1 with clang-cl. What C23 adds inside the library:
+
+| Feature | Used for |
+|:--------|:---------|
+| `ckd_mul` (`<stdckdint.h>`) | sizes of arrays with a check of the overflow |
+| `stdc_bit_floor` (`<stdbit.h>`) | the previous power of two |
+| `constexpr` | constants: a value which the type cannot hold is an error of the compilation |
+| `[[nodiscard]]` | a warning when a new block or the result of a check is ignored |
+| `static_assert`, `thread_local` | the keywords instead of `_Static_assert` and `_Thread_local` |
 
 The tests of the C library are written in C++ (GoogleTest), so building them needs a compiler of the C++ wrapper too
 (CI builds the C library with GCC 9 and Clang 14 and its tests with GCC 14). GCC older than 13 does not know
@@ -976,6 +990,9 @@ busy machine compare the medians of repetitions (`--benchmark_repetitions=10`) a
 
 ## Development
 
+The C library is in [`src/c`](src/c) (`include`: public headers, `src`: sources and internal headers), the C++ wrapper in
+[`src/cpp`](src/cpp) (`include`: headers, `module`: `import tinypbrt;`).
+
 ```sh
 git clone https://github.com/MAIPA01/tinypbrt.git
 cd tinypbrt
@@ -984,19 +1001,21 @@ cmake --build --preset linux-gcc-debug-cpp20
 ctest --preset linux-gcc-debug-cpp20
 ```
 
-The presets cover every supported standard (`cpp20`, `cpp23`, `cpp26`, Debug and Release) on Linux (GCC, Clang),
-Windows (Clang x64/x86, MSVC x64; MSVC C++26 through [`cmake/msvc_cxx26.cmake`](cmake/msvc_cxx26.cmake)) and macOS, and
-the checks: `linux-clang-modules`, `msvc-x64-modules`, `linux-gcc-shared`, `linux-clang-coverage`, `linux-clang-tidy`,
-`linux-gcc-sanitizers`, `linux-clang-sanitizers`, `linux-clang-thread-sanitizer`, `linux-clang-fuzzers`,
-`linux-clang-benchmarks` and `linux-docs`. `python3 tools/verify/verify.py` (`quick`) or `python3 tools/verify/verify.py
-full` runs the checks of CI locally on the same presets (logs in `build/verify/`).
+The presets cover every supported standard (`cpp20` with C11, `cpp23` with C17, `cpp26` with C23, Debug and Release) on
+Linux (GCC, Clang), Windows (Clang x64/x86, MSVC x64; MSVC C++26 through
+[`cmake/msvc_cxx26.cmake`](cmake/msvc_cxx26.cmake)) and macOS, and the checks: `linux-clang-modules`,
+`msvc-x64-modules`, `linux-gcc-shared`, `linux-clang-coverage`, `linux-clang-tidy`, `linux-gcc-sanitizers`,
+`linux-clang-sanitizers`, `linux-clang-thread-sanitizer`, `linux-clang-fuzzers`, `linux-clang-benchmarks` and
+`linux-docs`. `python3 tools/verify/verify.py` (`quick`) or `python3 tools/verify/verify.py full` runs the checks of CI
+locally on the same presets (logs in `build/verify/`).
 
 - **Tests.** `tinypbrt-tests` (GoogleTest) covers the parser, parameters, every directive and object type, error paths,
   null arguments, running out of memory at any allocation and the allocators; `tinypbrt-c-api-tests` checks that the
-  public headers compile and work as strict C11; `tinypbrt-cpp-tests` tests the wrapper (every variant alternative, every
-  enum against the C parser, asserts, lookups, threads, that whole scenes read through the wrapper give the same values
-  as the C API); `tinypbrt-no-exceptions-test` builds the wrapper with `-fno-exceptions`; `tinypbrt-module-tests` uses
-  `import tinypbrt;`; the target `tinypbrt_header_check` compiles every public header on its own (C headers also as C).
+  public headers compile and work as strict C (C11 or `CMAKE_C_STANDARD`); `tinypbrt-cpp-tests` tests the wrapper (every
+  variant alternative, every enum against the C parser, asserts, lookups, threads, that whole scenes read through the
+  wrapper give the same values as the C API); `tinypbrt-no-exceptions-test` builds the wrapper with `-fno-exceptions`;
+  `tinypbrt-module-tests` uses `import tinypbrt;`; the target `tinypbrt_header_check` compiles every public header on
+  its own (C headers also as C).
 - **Format.** `cmake --build <build> --target tinypbrt_format` (or `tinypbrt_format_check`), clang-format 23.1.5.
 - **clang-tidy.** The `linux-clang-tidy` preset (`TINYPBRT_ENABLE_CLANG_TIDY=ON`, clang-tidy 23.1.6) checks the C++ code
   while it is built, also `tinypbrt_header_check`: `cmake --build --preset linux-clang-tidy --target all tinypbrt_header_check`.
@@ -1021,10 +1040,11 @@ full` runs the checks of CI locally on the same presets (logs in `build/verify/`
   coverage report of `main` are published on GitHub Pages by [`docs.yml`](.github/workflows/docs.yml) (in the settings
   of the repository: *Pages → Source: GitHub Actions*).
 
-GitHub Actions ([`ci.yml`](.github/workflows/ci.yml)) check every push and pull request: clang-format, the version, Debug
-and Release builds with the tests on GCC, Clang, Apple Clang, MSVC and clang-cl in C++20, C++23 and C++26 (also the
-oldest compilers and a shared library), the newest GCC and Clang in C++26, the module, the installation, clang-tidy, the
-sanitizers, ThreadSanitizer, the fuzzer, the benchmarks, the coverage minimums and the documentation.
+GitHub Actions ([`ci.yml`](.github/workflows/ci.yml)) check every push and pull request: clang-format, the version,
+Debug and Release builds with the tests on GCC, Clang, Apple Clang, MSVC and clang-cl in C++20 with C11, C++23 with C17
+and C++26 with C23 (also the oldest compilers and a shared library), the newest GCC and Clang in C++26 with C23, the
+module, the installation, clang-tidy, the sanitizers, ThreadSanitizer, the fuzzer, the benchmarks, the coverage minimums
+and the documentation.
 
 ### Versioning
 

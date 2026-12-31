@@ -117,6 +117,7 @@
       "name": "cpp20",
       "hidden": true,
       "cacheVariables": {
+        "CMAKE_C_STANDARD": "11",
         "CMAKE_CXX_STANDARD": "20"
       }
     },
@@ -124,6 +125,7 @@
       "name": "cpp23",
       "hidden": true,
       "cacheVariables": {
+        "CMAKE_C_STANDARD": "17",
         "CMAKE_CXX_STANDARD": "23"
       }
     },
@@ -131,6 +133,7 @@
       "name": "cpp26",
       "hidden": true,
       "cacheVariables": {
+        "CMAKE_C_STANDARD": "23",
         "CMAKE_CXX_STANDARD": "26"
       }
     },
@@ -138,6 +141,7 @@
       "name": "msvc-cpp26",
       "hidden": true,
       "cacheVariables": {
+        "CMAKE_C_STANDARD": "23",
         "CMAKE_CXX_STANDARD": "23",
         "CMAKE_PROJECT_tinypbrt_INCLUDE": "cmake/msvc_cxx26.cmake"
       }

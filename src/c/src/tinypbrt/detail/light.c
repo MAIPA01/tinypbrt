@@ -163,7 +163,7 @@ static tpbrt_result_t tpbrt_light_source_read_projection(tpbrt_light_source_proj
 	static const tpbrt_string_t FILE_NAME_STR = TPBRT_STRING_INIT("filename");
 
 	const tpbrt_spectrum_t i_default		  = TPBRT_SPECTRUM_BUILTIN_INIT(current_color_space_illuminant);
-	static const tpbrt_float_t FOV_DEFAULT	  = 90.0f;
+	_TPBRT_CONSTANT tpbrt_float_t FOV_DEFAULT = 90.0f;
 
 	tpbrt_result_t res						  = tpbrt_params_list_get_spectrum(params, I_STR, &i_default, &projection->i);
 		if (res != TPBRT_SUCCESS) { return res; }
@@ -186,19 +186,19 @@ static tpbrt_result_t tpbrt_light_source_read_spot(tpbrt_light_source_spot_param
   const tpbrt_params_list_t* const params, const tpbrt_spectrum_builtin_t current_color_space_illuminant) {
 		if (spot == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	static const tpbrt_string_t I_STR					= TPBRT_STRING_INIT("I");
-	static const tpbrt_string_t FROM_STR				= TPBRT_STRING_INIT("from");
-	static const tpbrt_string_t TO_STR					= TPBRT_STRING_INIT("to");
-	static const tpbrt_string_t CONE_ANGLE_STR			= TPBRT_STRING_INIT("coneangle");
-	static const tpbrt_string_t CONE_DELTA_ANGLE_STR	= TPBRT_STRING_INIT("conedeltaangle");
+	static const tpbrt_string_t I_STR					   = TPBRT_STRING_INIT("I");
+	static const tpbrt_string_t FROM_STR				   = TPBRT_STRING_INIT("from");
+	static const tpbrt_string_t TO_STR					   = TPBRT_STRING_INIT("to");
+	static const tpbrt_string_t CONE_ANGLE_STR			   = TPBRT_STRING_INIT("coneangle");
+	static const tpbrt_string_t CONE_DELTA_ANGLE_STR	   = TPBRT_STRING_INIT("conedeltaangle");
 
-	const tpbrt_spectrum_t i_default					= TPBRT_SPECTRUM_BUILTIN_INIT(current_color_space_illuminant);
-	static const tpbrt_vec3_t FROM_DEFAULT				= TPBRT_VEC3_INIT(0.0f, 0.0f, 0.0f);
-	static const tpbrt_vec3_t TO_DEFAULT				= TPBRT_VEC3_INIT(0.0f, 0.0f, 1.0f);
-	static const tpbrt_float_t CONE_ANGLE_DEFAULT		= 30.0f;
-	static const tpbrt_float_t CONE_DELTA_ANGLE_DEFAULT = 5.0f;
+	const tpbrt_spectrum_t i_default					   = TPBRT_SPECTRUM_BUILTIN_INIT(current_color_space_illuminant);
+	static const tpbrt_vec3_t FROM_DEFAULT				   = TPBRT_VEC3_INIT(0.0f, 0.0f, 0.0f);
+	static const tpbrt_vec3_t TO_DEFAULT				   = TPBRT_VEC3_INIT(0.0f, 0.0f, 1.0f);
+	_TPBRT_CONSTANT tpbrt_float_t CONE_ANGLE_DEFAULT	   = 30.0f;
+	_TPBRT_CONSTANT tpbrt_float_t CONE_DELTA_ANGLE_DEFAULT = 5.0f;
 
-	tpbrt_result_t res									= tpbrt_params_list_get_spectrum(params, I_STR, &i_default, &spot->i);
+	tpbrt_result_t res									   = tpbrt_params_list_get_spectrum(params, I_STR, &i_default, &spot->i);
 		if (res != TPBRT_SUCCESS) { return res; }
 
 	res = tpbrt_params_list_get_point(params, FROM_STR, FROM_DEFAULT, &spot->from);
@@ -239,7 +239,7 @@ tpbrt_result_t tpbrt_light_source_init(const tpbrt_string_t type_str, const tpbr
 	static const tpbrt_string_t ILLUMINANCE_STR = TPBRT_STRING_INIT("illuminance");
 	static const tpbrt_string_t SCALE_STR		= TPBRT_STRING_INIT("scale");
 
-	static const tpbrt_float_t SCALE_DEFAULT	= 1.0f;
+	_TPBRT_CONSTANT tpbrt_float_t SCALE_DEFAULT = 1.0f;
 
 	res = tpbrt_params_list_get_opt_float(params, POWER_STR, &light_source->power_illuminance);
 		if (res != TPBRT_SUCCESS) {
@@ -396,13 +396,13 @@ static tpbrt_result_t tpbrt_area_light_read_diffuse(tpbrt_area_light_diffuse_par
   const tpbrt_params_list_t* const params, const tpbrt_spectrum_builtin_t current_color_space_illuminant) {
 		if (diffuse == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	static const tpbrt_string_t FILE_NAME_STR	  = TPBRT_STRING_INIT("filename");
-	static const tpbrt_string_t L_STR			  = TPBRT_STRING_INIT("L");
-	static const tpbrt_string_t TWO_SIDED_STR	  = TPBRT_STRING_INIT("twosided");
+	static const tpbrt_string_t FILE_NAME_STR	   = TPBRT_STRING_INIT("filename");
+	static const tpbrt_string_t L_STR			   = TPBRT_STRING_INIT("L");
+	static const tpbrt_string_t TWO_SIDED_STR	   = TPBRT_STRING_INIT("twosided");
 
-	static const tpbrt_string_t FILE_NAME_DEFAULT = TPBRT_EMPTY_STRING_INIT;
-	const tpbrt_spectrum_t l_default			  = TPBRT_SPECTRUM_BUILTIN_INIT(current_color_space_illuminant);
-	static const tpbrt_bool_t TWO_SIDED_DEFAULT	  = TPBRT_FALSE;
+	static const tpbrt_string_t FILE_NAME_DEFAULT  = TPBRT_EMPTY_STRING_INIT;
+	const tpbrt_spectrum_t l_default			   = TPBRT_SPECTRUM_BUILTIN_INIT(current_color_space_illuminant);
+	_TPBRT_CONSTANT tpbrt_bool_t TWO_SIDED_DEFAULT = TPBRT_FALSE;
 
 	tpbrt_result_t res = tpbrt_params_list_get_string(params, FILE_NAME_STR, FILE_NAME_DEFAULT, &diffuse->file_name);
 		if (res != TPBRT_SUCCESS) { return res; }
@@ -430,15 +430,15 @@ tpbrt_result_t tpbrt_area_light_init(const tpbrt_string_t type_str, const tpbrt_
 			tpbrt_area_light_free(area_light);
 			return res;
 		}
-	area_light->type						 = area_light_type;
-	area_light->color_space					 = color_space;
+	area_light->type							= area_light_type;
+	area_light->color_space						= color_space;
 
-	static const tpbrt_string_t POWER_STR	 = TPBRT_STRING_INIT("power");
-	static const tpbrt_string_t SCALE_STR	 = TPBRT_STRING_INIT("scale");
+	static const tpbrt_string_t POWER_STR		= TPBRT_STRING_INIT("power");
+	static const tpbrt_string_t SCALE_STR		= TPBRT_STRING_INIT("scale");
 
-	static const tpbrt_float_t SCALE_DEFAULT = 1.0f;
+	_TPBRT_CONSTANT tpbrt_float_t SCALE_DEFAULT = 1.0f;
 
-	res										 = tpbrt_params_list_get_opt_float(params, POWER_STR, &area_light->power);
+	res											= tpbrt_params_list_get_opt_float(params, POWER_STR, &area_light->power);
 		if (res != TPBRT_SUCCESS) {
 			tpbrt_area_light_free(area_light);
 			return res;

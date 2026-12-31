@@ -111,12 +111,15 @@ the major version was increased.
 - Removed the result codes which are not returned anymore: `TPBRT_ERROR_DUPLICATE_PARAM_NAME` and
   `TPBRT_ERROR_INVALID_COORD_SYSTEM_NAME` (`tpbrt::result::DuplicateParamName` and `InvalidCoordSystemName`). The codes after
   them have lower numbers: use the names, not the numbers.
-- The files of the repository: the module is `src/module/tinypbrt.mpp`, the benchmarks are in `benchmarks/`, the Doxygen
+- The files of the repository: the module is `src/cpp/module/tinypbrt.mpp`, the benchmarks are in `benchmarks/`, the Doxygen
   configuration is the `Doxyfile` of the repository (was `docs/Doxyfile.in`), the presets are named
   `<platform>-<compiler>-<debug|release>-cpp<20|23|26>` and the checks (`linux-clang-coverage`, `linux-clang-tidy`, ...).
 
 ### Added
 
+- C17 and C23: the C library detects the standard like the C++ wrapper (C11 is the minimum) and uses `ckd_mul`,
+  `stdc_bit_floor`, `constexpr`, `[[nodiscard]]`, `static_assert` and `thread_local` of C23 where the compiler has them. The
+  API is the same in every standard. CI tests C11, C17 and C23 on every compiler.
 - `TPBRT_LOAD_OPTION_FLAG_IGNORE_ANIMATIONS` (`tpbrt::load_option_flag::IgnoreAnimations`): the end transforms are ignored,
   for renderers without motion blur.
 - `TPBRT_LOAD_OPTION_FLAG_NORMALIZE_NORMALS` (`tpbrt::load_option_flag::NormalizeNormals`): the normals of vertices have unit

@@ -3,6 +3,7 @@
 #include <tinypbrt/detail/image_internal.h>
 
 #include <tinypbrt/detail/common_internal.h>
+#include <tinypbrt/detail/math_internal.h>
 #include <tinypbrt/detail/memory_internal.h>
 
 #pragma region PFM
@@ -75,9 +76,11 @@ static tpbrt_result_t tpbrt_pfm_read_header(tpbrt_pfm_reader_t* const reader, tp
  * @ingroup image-private
  */
 static tpbrt_float_t tpbrt_pfm_read_float(const tpbrt_byte_t* const bytes, const tpbrt_bool_t little_endian) {
-	static const tpbrt_uint_t BITS_PER_BYTE = 8u;
+	_TPBRT_CONSTANT tpbrt_uint_t BITS_PER_BYTE = 8u;
 
 	// reading another member of a union reinterprets the bits in C
+	_TPBRT_STATIC_ASSERT(sizeof(tpbrt_uint_t) == sizeof(tpbrt_float_t), "a float has 32 bits");
+
 	union {
 		tpbrt_uint_t bits;
 		tpbrt_float_t value;
@@ -103,11 +106,14 @@ tpbrt_result_t tpbrt_image_decode_pfm(const tpbrt_byte_t* const data, const tpbr
 		if (res != TPBRT_SUCCESS) { return res; }
 
 	const tpbrt_size_t row_values = (tpbrt_size_t)out_image->width * out_image->channels;
-		if (row_values > SIZE_MAX / out_image->height / sizeof(tpbrt_float_t)) { return TPBRT_ERROR_INVALID_IMAGE; }
-	const tpbrt_size_t values = row_values * out_image->height;
-		if (size - reader.pos < values * sizeof(tpbrt_float_t)) { return TPBRT_ERROR_INVALID_IMAGE; }
+	tpbrt_size_t values			  = 0u;
+	tpbrt_size_t bytes			  = 0u;
+		if (tpbrt_size_mul(row_values, out_image->height, &values) == TPBRT_FALSE ||
+			tpbrt_size_mul(values, sizeof(tpbrt_float_t), &bytes) == TPBRT_FALSE || size - reader.pos < bytes) {
+			return TPBRT_ERROR_INVALID_IMAGE;
+		}
 
-	tpbrt_float_t* const pixels = tpbrt_malloc(values * sizeof(tpbrt_float_t));
+	tpbrt_float_t* const pixels = tpbrt_malloc(bytes);
 		if (pixels == TPBRT_NULL) { return TPBRT_ERROR_OUT_OF_MEMORY; }
 
 	// PFM stores rows from the bottom to the top
@@ -132,7 +138,7 @@ tpbrt_result_t tpbrt_image_decode_pfm(const tpbrt_byte_t* const data, const tpbr
  * @ingroup image-private
  */
 static tpbrt_bool_t tpbrt_image_is_exr(const tpbrt_byte_t* const data, const tpbrt_size_t size) {
-	static const tpbrt_byte_t MAGIC[] = { 0x76u, 0x2Fu, 0x31u, 0x01u };
+	_TPBRT_CONSTANT tpbrt_byte_t MAGIC[] = { 0x76u, 0x2Fu, 0x31u, 0x01u };
 	return size >= sizeof(MAGIC) && memcmp(data, MAGIC, sizeof(MAGIC)) == 0 ? TPBRT_TRUE : TPBRT_FALSE;
 }
 
@@ -141,7 +147,7 @@ static tpbrt_bool_t tpbrt_image_is_exr(const tpbrt_byte_t* const data, const tpb
  * @ingroup image-private
  */
 static tpbrt_bool_t tpbrt_image_is_pfm(const tpbrt_byte_t* const data, const tpbrt_size_t size) {
-	static const tpbrt_size_t MAGIC_SIZE = 3u;
+	_TPBRT_CONSTANT tpbrt_size_t MAGIC_SIZE = 3u;
 	return size >= MAGIC_SIZE && data[0] == 'P' && (data[1] == 'F' || data[1] == 'f') && isspace(data[2]) != 0 ? TPBRT_TRUE :
 																												 TPBRT_FALSE;
 }

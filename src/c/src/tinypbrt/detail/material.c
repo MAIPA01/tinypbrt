@@ -179,8 +179,8 @@ static tpbrt_result_t tpbrt_material_read_coated_diffuse(tpbrt_material_coated_d
 	static const tpbrt_texture_handle_t ALBEDO_DEFAULT		= TPBRT_TEXTURE_HANDLE_SPECTRUM_CONSTANT_INIT(0.0f);
 	static const tpbrt_texture_handle_t G_DEFAULT			= TPBRT_TEXTURE_HANDLE_SPECTRUM_CONSTANT_INIT(0.0f);
 	static const tpbrt_texture_handle_t ETA_DEFAULT			= TPBRT_TEXTURE_HANDLE_SPECTRUM_CONSTANT_INIT(1.5f);
-	static const tpbrt_uint_t MAX_DEPTH_DEFAULT				= 10u;
-	static const tpbrt_uint_t N_SAMPLES_DEFAULT				= 1u;
+	_TPBRT_CONSTANT tpbrt_uint_t MAX_DEPTH_DEFAULT			= 10u;
+	_TPBRT_CONSTANT tpbrt_uint_t N_SAMPLES_DEFAULT			= 1u;
 	static const tpbrt_texture_handle_t THICKNESS_DEFAULT	= TPBRT_TEXTURE_HANDLE_SPECTRUM_CONSTANT_INIT(0.01f);
 	static const tpbrt_texture_handle_t REFLECTANCE_DEFAULT = TPBRT_TEXTURE_HANDLE_SPECTRUM_CONSTANT_INIT(0.5f);
 
@@ -275,8 +275,8 @@ static tpbrt_result_t tpbrt_material_read_coated_conductor(tpbrt_material_coated
 
 	static const tpbrt_texture_handle_t ALBEDO_DEFAULT		  = TPBRT_TEXTURE_HANDLE_SPECTRUM_CONSTANT_INIT(0.0f);
 	static const tpbrt_texture_handle_t G_DEFAULT			  = TPBRT_TEXTURE_HANDLE_SPECTRUM_CONSTANT_INIT(0.0f);
-	static const tpbrt_uint_t MAX_DEPTH_DEFAULT				  = 10u;
-	static const tpbrt_uint_t N_SAMPLES_DEFAULT				  = 1u;
+	_TPBRT_CONSTANT tpbrt_uint_t MAX_DEPTH_DEFAULT			  = 10u;
+	_TPBRT_CONSTANT tpbrt_uint_t N_SAMPLES_DEFAULT			  = 1u;
 	static const tpbrt_texture_handle_t THICKNESS_DEFAULT	  = TPBRT_TEXTURE_HANDLE_SPECTRUM_CONSTANT_INIT(0.01f);
 
 	static const tpbrt_texture_handle_t INTERFACE_ETA_DEFAULT = TPBRT_TEXTURE_HANDLE_SPECTRUM_CONSTANT_INIT(1.5f);
@@ -695,7 +695,7 @@ static tpbrt_result_t tpbrt_material_read_subsurface(tpbrt_material_subsurface_p
 	static const tpbrt_texture_handle_t ETA_DEFAULT			= TPBRT_TEXTURE_HANDLE_SPECTRUM_CONSTANT_INIT(1.33f);
 	static const tpbrt_texture_handle_t G_DEFAULT			= TPBRT_TEXTURE_HANDLE_SPECTRUM_CONSTANT_INIT(0.0f);
 	static const tpbrt_texture_handle_t REFLECTANCE_DEFAULT = TPBRT_TEXTURE_HANDLE_INVALID_INIT;
-	static const tpbrt_float_t SCALE_DEFAULT				= 1.0f;
+	_TPBRT_CONSTANT tpbrt_float_t SCALE_DEFAULT				= 1.0f;
 
 	tpbrt_result_t res = tpbrt_material_read_bump_map(&subsurface->bump_map, params, textures);
 		if (res != TPBRT_SUCCESS) { return res; }

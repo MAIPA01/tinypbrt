@@ -46,17 +46,17 @@ static tpbrt_result_t tpbrt_load_settings_segments(const tpbrt_uint_t value, con
 static tpbrt_result_t tpbrt_load_settings_init_segments(const tpbrt_load_options_t* const src,
   tpbrt_load_settings_t* const settings) {
 	// curves: 0 stays 0, the default depends on the curve (its splitdepth, ribbon or tube)
-	static const tpbrt_uint_t PER_CURVE_DEFAULT = 0u;
-	static const tpbrt_uint_t CURVE_MIN			= 1u;
+	_TPBRT_CONSTANT tpbrt_uint_t PER_CURVE_DEFAULT = 0u;
+	_TPBRT_CONSTANT tpbrt_uint_t CURVE_MIN		   = 1u;
 	// around the axis of a quadric
-	static const tpbrt_uint_t AROUND_DEFAULT	= 32u;
-	static const tpbrt_uint_t AROUND_MIN		= 3u;
+	_TPBRT_CONSTANT tpbrt_uint_t AROUND_DEFAULT	   = 32u;
+	_TPBRT_CONSTANT tpbrt_uint_t AROUND_MIN		   = 3u;
 	// along a cylinder and between the radii of a disk
-	static const tpbrt_uint_t ALONG_DEFAULT		= 1u;
-	static const tpbrt_uint_t ALONG_MIN			= 1u;
+	_TPBRT_CONSTANT tpbrt_uint_t ALONG_DEFAULT	   = 1u;
+	_TPBRT_CONSTANT tpbrt_uint_t ALONG_MIN		   = 1u;
 	// from zmin to zmax of a sphere
-	static const tpbrt_uint_t SPHERE_V_DEFAULT	= 16u;
-	static const tpbrt_uint_t SPHERE_V_MIN		= 2u;
+	_TPBRT_CONSTANT tpbrt_uint_t SPHERE_V_DEFAULT  = 16u;
+	_TPBRT_CONSTANT tpbrt_uint_t SPHERE_V_MIN	   = 2u;
 
 	tpbrt_result_t res = tpbrt_load_settings_segments(TPBRT_LOAD_OPTIONS_GET(src, curve_segments), PER_CURVE_DEFAULT, CURVE_MIN,
 	  &settings->curve_segments);
@@ -97,9 +97,9 @@ static tpbrt_result_t tpbrt_load_settings_init_segments(const tpbrt_load_options
  */
 static tpbrt_result_t tpbrt_load_settings_init_texture_images(const tpbrt_load_options_t* const src,
   tpbrt_load_settings_t* const settings) {
-	static const tpbrt_uint_t DEFAULT_SIZE = 512u;
-	const tpbrt_uint_t width			   = TPBRT_LOAD_OPTIONS_GET(src, texture_image_width);
-	const tpbrt_uint_t height			   = TPBRT_LOAD_OPTIONS_GET(src, texture_image_height);
+	_TPBRT_CONSTANT tpbrt_uint_t DEFAULT_SIZE = 512u;
+	const tpbrt_uint_t width				  = TPBRT_LOAD_OPTIONS_GET(src, texture_image_width);
+	const tpbrt_uint_t height				  = TPBRT_LOAD_OPTIONS_GET(src, texture_image_height);
 		if (width > TPBRT_TEXTURE_IMAGE_MAX_SIZE || height > TPBRT_TEXTURE_IMAGE_MAX_SIZE) {
 			return TPBRT_ERROR_INVALID_LOAD_OPTIONS;
 		}

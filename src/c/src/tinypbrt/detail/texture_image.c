@@ -149,7 +149,7 @@ static tpbrt_bool_t tpbrt_texgen_uses_mapping(const tpbrt_texture_class_t tex_cl
  */
 static tpbrt_uint_t tpbrt_texgen_handles(const tpbrt_texture_t* const texture,
   const tpbrt_texture_handle_t* out_handles[TPBRT_TEXGEN_MAX_INPUTS]) {
-	static const tpbrt_uint_t CHECKERBOARD2_D = 2u;
+	_TPBRT_CONSTANT tpbrt_uint_t CHECKERBOARD2_D = 2u;
 		switch (texture->tex_class) {
 		case TPBRT_TEXTURE_CLASS_CONSTANT:	 out_handles[0] = &texture->as.constant.value; return 1u;
 			case TPBRT_TEXTURE_CLASS_BILERP: {
@@ -229,7 +229,7 @@ static tpbrt_result_t tpbrt_texgen_resolve_input(const tpbrt_texgen_t* const gen
  * @ingroup texture-image-private
  */
 static tpbrt_uint_t tpbrt_texgen_clamp_size(const tpbrt_float_t size) {
-	static const tpbrt_float_t MAX_SIZE = (tpbrt_float_t)TPBRT_TEXTURE_IMAGE_MAX_SIZE;
+	_TPBRT_CONSTANT tpbrt_float_t MAX_SIZE = (tpbrt_float_t)TPBRT_TEXTURE_IMAGE_MAX_SIZE;
 		if (!(size >= 1.0f)) { return 1u; }
 	return size >= MAX_SIZE ? TPBRT_TEXTURE_IMAGE_MAX_SIZE : (tpbrt_uint_t)ceilf(size);
 }
@@ -396,7 +396,7 @@ static void tpbrt_texgen_mark_inputs(const tpbrt_texgen_t* const gen) {
  * @ingroup texture-image-private
  */
 static tpbrt_result_t tpbrt_texgen_make_source(tpbrt_texgen_node_t* const node) {
-	static const tpbrt_uint_t RGBA				= 4u;
+	_TPBRT_CONSTANT tpbrt_uint_t RGBA			= 4u;
 	tpbrt_texgen_source_t* const source			= &node->source;
 	const tpbrt_image_t* const image			= source->image;
 	const tpbrt_texture_image_map_params_t* map = &node->texture->as.image_map;
@@ -471,9 +471,9 @@ static tpbrt_texgen_value_t tpbrt_texgen_lerp(const tpbrt_float_t w, const tpbrt
  * @ingroup texture-image-private
  */
 static tpbrt_float_t tpbrt_texgen_checker_integral(const tpbrt_float_t x) {
-	static const tpbrt_float_t TWO	= 2.0f;
-	static const tpbrt_float_t HALF = 0.5f;
-	const tpbrt_float_t y			= x / TWO - floorf(x / TWO) - HALF;
+	_TPBRT_CONSTANT tpbrt_float_t TWO  = 2.0f;
+	_TPBRT_CONSTANT tpbrt_float_t HALF = 0.5f;
+	const tpbrt_float_t y			   = x / TWO - floorf(x / TWO) - HALF;
 	return x / TWO + y * (1.0f - TWO * fabsf(y));
 }
 
@@ -483,7 +483,7 @@ static tpbrt_float_t tpbrt_texgen_checker_integral(const tpbrt_float_t x) {
  * @ingroup texture-image-private
  */
 static tpbrt_float_t tpbrt_texgen_checker_filtered(const tpbrt_float_t x, const tpbrt_float_t r) {
-	static const tpbrt_float_t TWO = 2.0f;
+	_TPBRT_CONSTANT tpbrt_float_t TWO = 2.0f;
 		if (floorf(x - r) == floorf(x + r)) {
 			// parity without converting to an integer, which large values would overflow
 			return fmodf(floorf(x), TWO) == 0.0f ? 1.0f : -1.0f;
@@ -500,12 +500,12 @@ static tpbrt_float_t tpbrt_texgen_checker_filtered(const tpbrt_float_t x, const 
  */
 static tpbrt_float_t tpbrt_texgen_checkerboard_weight(const tpbrt_texture_mapping_uv_params_t* const uv,
   const tpbrt_texgen_point_t* const point) {
-	static const tpbrt_float_t FILTER_SCALE = 1.5f;
-	static const tpbrt_float_t HALF			= 0.5f;
-	const tpbrt_float_t s					= uv->u_scale * point->u + uv->u_delta;
-	const tpbrt_float_t t					= uv->v_scale * point->v + uv->v_delta;
-	const tpbrt_float_t ds					= FILTER_SCALE * fabsf(uv->u_scale * point->du);
-	const tpbrt_float_t dt					= FILTER_SCALE * fabsf(uv->v_scale * point->dv);
+	_TPBRT_CONSTANT tpbrt_float_t FILTER_SCALE = 1.5f;
+	_TPBRT_CONSTANT tpbrt_float_t HALF		   = 0.5f;
+	const tpbrt_float_t s					   = uv->u_scale * point->u + uv->u_delta;
+	const tpbrt_float_t t					   = uv->v_scale * point->v + uv->v_delta;
+	const tpbrt_float_t ds					   = FILTER_SCALE * fabsf(uv->u_scale * point->du);
+	const tpbrt_float_t dt					   = FILTER_SCALE * fabsf(uv->v_scale * point->dv);
 	return HALF - HALF * tpbrt_texgen_checker_filtered(s, ds) * tpbrt_texgen_checker_filtered(t, dt);
 }
 
@@ -514,18 +514,18 @@ static tpbrt_float_t tpbrt_texgen_checkerboard_weight(const tpbrt_texture_mappin
  * @ingroup texture-image-private
  */
 static tpbrt_bool_t tpbrt_texgen_inside_dot(const tpbrt_float_t s, const tpbrt_float_t t) {
-	static const tpbrt_float_t RADIUS	 = 0.35f;
-	static const tpbrt_float_t MAX_SHIFT = 0.5f - 0.35f;
-	static const tpbrt_float_t HALF		 = 0.5f;
-	static const tpbrt_float_t Z		 = 0.5f;
+	_TPBRT_CONSTANT tpbrt_float_t RADIUS	= 0.35f;
+	_TPBRT_CONSTANT tpbrt_float_t MAX_SHIFT = 0.5f - 0.35f;
+	_TPBRT_CONSTANT tpbrt_float_t HALF		= 0.5f;
+	_TPBRT_CONSTANT tpbrt_float_t Z			= 0.5f;
 	// offsets of the noise lookups of pbrt-v4
-	static const tpbrt_float_t S_OFFSET1 = 1.5f;
-	static const tpbrt_float_t T_OFFSET1 = 2.8f;
-	static const tpbrt_float_t S_OFFSET2 = 4.5f;
-	static const tpbrt_float_t T_OFFSET2 = 9.8f;
+	_TPBRT_CONSTANT tpbrt_float_t S_OFFSET1 = 1.5f;
+	_TPBRT_CONSTANT tpbrt_float_t T_OFFSET1 = 2.8f;
+	_TPBRT_CONSTANT tpbrt_float_t S_OFFSET2 = 4.5f;
+	_TPBRT_CONSTANT tpbrt_float_t T_OFFSET2 = 9.8f;
 	// the cell indices are integers in pbrt-v4, converting back to float keeps them exact
-	const tpbrt_float_t s_cell			 = floorf(s + HALF);
-	const tpbrt_float_t t_cell			 = floorf(t + HALF);
+	const tpbrt_float_t s_cell				= floorf(s + HALF);
+	const tpbrt_float_t t_cell				= floorf(t + HALF);
 		if (tpbrt_noise(s_cell + HALF, t_cell + HALF, Z) <= 0.0f) { return TPBRT_FALSE; }
 
 	const tpbrt_float_t s_center = s_cell + MAX_SHIFT * tpbrt_noise(s_cell + S_OFFSET1, t_cell + T_OFFSET1, Z);
@@ -764,13 +764,12 @@ static tpbrt_result_t tpbrt_texgen_render(const tpbrt_texgen_t* const gen, const
   const tpbrt_uint_t height, tpbrt_image_t* const out_image) {
 	const tpbrt_texture_t* const texture = gen->nodes[idx].texture;
 	const tpbrt_uint_t channels			 = texture->type == TPBRT_TEXTURE_TYPE_SPECTRUM ? TPBRT_TEXGEN_CHANNELS : 1u;
-	// at most TPBRT_TEXTURE_IMAGE_MAX_SIZE^2 * 3 values, which fits in 32 bits, the bytes may not
+	// at most TPBRT_TEXTURE_IMAGE_MAX_SIZE^2 * 3 values, which fits in 32 bits
 	const tpbrt_size_t values			 = (tpbrt_size_t)width * height * channels;
-		if (values > SIZE_MAX / sizeof(tpbrt_float_t)) { return TPBRT_ERROR_OUT_OF_MEMORY; }
-	tpbrt_float_t* const pixels = tpbrt_malloc(values * sizeof(tpbrt_float_t));
+	tpbrt_float_t* const pixels			 = tpbrt_malloc_array(values, sizeof(tpbrt_float_t));
 		if (pixels == TPBRT_NULL) { return TPBRT_ERROR_OUT_OF_MEMORY; }
 
-	static const tpbrt_float_t PIXEL_CENTER = 0.5f;
+	_TPBRT_CONSTANT tpbrt_float_t PIXEL_CENTER = 0.5f;
 	tpbrt_texgen_point_t point;
 	point.du = 1.0f / (tpbrt_float_t)width;
 	point.dv = 1.0f / (tpbrt_float_t)height;

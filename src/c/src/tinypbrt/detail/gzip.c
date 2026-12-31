@@ -67,7 +67,7 @@ static uint32_t tpbrt_gzip_read_u32(const tpbrt_uchar_t* const bytes) {
  */
 static tpbrt_size_t tpbrt_gzip_skip_header(const tpbrt_uchar_t* const bytes, const tpbrt_size_t size) {
 	// gzip, compressed with deflate
-	static const tpbrt_uchar_t MAGIC[] = { 0x1Fu, 0x8Bu, 8u };
+	_TPBRT_CONSTANT tpbrt_uchar_t MAGIC[] = { 0x1Fu, 0x8Bu, 8u };
 		if (size < TPBRT_GZIP_HEADER_SIZE || memcmp(bytes, MAGIC, sizeof(MAGIC)) != 0) { return 0u; }
 
 	const tpbrt_uint_t flags = bytes[TPBRT_GZIP_FLAGS_OFFSET];
@@ -82,7 +82,7 @@ static tpbrt_size_t tpbrt_gzip_skip_header(const tpbrt_uchar_t* const bytes, con
 		}
 
 	// texts that end with '\0'
-	static const tpbrt_uint_t TEXTS[] = { TPBRT_GZIP_FLAG_NAME, TPBRT_GZIP_FLAG_COMMENT };
+	_TPBRT_CONSTANT tpbrt_uint_t TEXTS[] = { TPBRT_GZIP_FLAG_NAME, TPBRT_GZIP_FLAG_COMMENT };
 		for (tpbrt_size_t i = 0u; i < sizeof(TEXTS) / sizeof(TEXTS[0]); ++i) {
 				if ((flags & TEXTS[i]) == 0u) { continue; }
 			const tpbrt_uchar_t* const end = memchr(bytes + offset, 0, size - offset);
@@ -104,8 +104,8 @@ static tpbrt_size_t tpbrt_gzip_skip_header(const tpbrt_uchar_t* const bytes, con
 static uint32_t tpbrt_gzip_crc32(const tpbrt_uchar_t* const bytes, const tpbrt_size_t size) {
 	enum { TABLE_SIZE = 256, BYTE_BITS = 8 };
 
-	static const uint32_t POLYNOMIAL = 0xEDB88320u;
-	static const uint32_t BYTE_MASK	 = 0xFFu;
+	_TPBRT_CONSTANT uint32_t POLYNOMIAL = 0xEDB88320u;
+	_TPBRT_CONSTANT uint32_t BYTE_MASK	= 0xFFu;
 	uint32_t table[TABLE_SIZE];
 		for (uint32_t i = 0u; i < TABLE_SIZE; ++i) {
 			table[i] = i;

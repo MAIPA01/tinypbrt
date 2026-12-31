@@ -181,8 +181,8 @@ static tpbrt_bool_t tpbrt_decimal_read_exponent(const tpbrt_char_t** const curso
  */
 static tpbrt_double_t tpbrt_decimal_to_double(const tpbrt_decimal_t* const decimal) {
 	// 10^0 .. 10^22 są dokładnie reprezentowalne w double (szybka ścieżka Clingera)
-	static const tpbrt_double_t POW10[] = { 1e0, 1e1, 1e2, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 1e10, 1e11, 1e12, 1e13, 1e14, 1e15,
-		1e16, 1e17, 1e18, 1e19, 1e20, 1e21, 1e22 };
+	_TPBRT_CONSTANT tpbrt_double_t POW10[] = { 1e0, 1e1, 1e2, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 1e10, 1e11, 1e12, 1e13, 1e14,
+		1e15, 1e16, 1e17, 1e18, 1e19, 1e20, 1e21, 1e22 };
 
 	enum { MAX_FAST_EXPONENT = 22, MAX_EXACT_DIGITS = 15 };
 

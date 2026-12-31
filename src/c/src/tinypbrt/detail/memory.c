@@ -34,7 +34,7 @@ typedef union tpbrt_memory_header_t {
  * @brief Allocator of the current scope of this thread (TPBRT_NULL = malloc).
  * @ingroup memory-private
  */
-static TPBRT_THREAD_LOCAL const tpbrt_allocator_t* TPBRT_MEMORY_CURRENT = TPBRT_NULL;
+static _TPBRT_THREAD_LOCAL const tpbrt_allocator_t* TPBRT_MEMORY_CURRENT = TPBRT_NULL;
 
 void tpbrt_memory_scope_begin(const tpbrt_allocator_t* const allocator, tpbrt_memory_scope_t* const out_scope) {
 	out_scope->previous	 = TPBRT_MEMORY_CURRENT;
@@ -120,12 +120,14 @@ void* tpbrt_malloc(const tpbrt_size_t size) {
 	return tpbrt_memory_block_init(tpbrt_memory_allocate(allocator, bytes), bytes, allocator);
 }
 
-void* tpbrt_calloc(const tpbrt_size_t count, const tpbrt_size_t size) {
-		if (size != 0u && count > TPBRT_SIZE_MAX / size) { return TPBRT_NULL; }
+void* tpbrt_malloc_array(const tpbrt_size_t count, const tpbrt_size_t size) {
+	tpbrt_size_t bytes = 0u;
+	return tpbrt_size_mul(count, size, &bytes) == TPBRT_TRUE ? tpbrt_malloc(bytes) : TPBRT_NULL;
+}
 
-	const tpbrt_size_t bytes = tpbrt_memory_block_size(count * size);
-	void* const ptr			 = tpbrt_malloc(bytes);
-		if (ptr != TPBRT_NULL) { tpbrt_memory_zero(ptr, bytes); }
+void* tpbrt_calloc(const tpbrt_size_t count, const tpbrt_size_t size) {
+	void* const ptr = tpbrt_malloc_array(count, size);
+		if (ptr != TPBRT_NULL) { tpbrt_memory_zero(ptr, tpbrt_memory_block_size(count * size)); }
 	return ptr;
 }
 

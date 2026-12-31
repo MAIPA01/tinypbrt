@@ -65,9 +65,9 @@ static tpbrt_result_t tpbrt_sampler_read_pixel_samples(tpbrt_uint_t* const pixel
   const tpbrt_params_list_t* const params) {
 		if (pixel_samples == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	static const tpbrt_string_t PIXEL_SAMPLES_STR	= TPBRT_STRING_INIT("pixelsamples");
+	static const tpbrt_string_t PIXEL_SAMPLES_STR	   = TPBRT_STRING_INIT("pixelsamples");
 
-	static const tpbrt_uint_t PIXEL_SAMPLES_DEFAULT = 16u;
+	_TPBRT_CONSTANT tpbrt_uint_t PIXEL_SAMPLES_DEFAULT = 16u;
 
 	return tpbrt_params_list_get_uint(params, PIXEL_SAMPLES_STR, PIXEL_SAMPLES_DEFAULT, pixel_samples);
 }
@@ -136,9 +136,9 @@ static tpbrt_result_t tpbrt_sampler_read_independent(tpbrt_sampler_independent_p
   const tpbrt_params_list_t* const params) {
 		if (independent == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	static const tpbrt_string_t PIXEL_SAMPLES_STR	= TPBRT_STRING_INIT("pixelsamples");
+	static const tpbrt_string_t PIXEL_SAMPLES_STR	   = TPBRT_STRING_INIT("pixelsamples");
 
-	static const tpbrt_uint_t PIXEL_SAMPLES_DEFAULT = 4u;
+	_TPBRT_CONSTANT tpbrt_uint_t PIXEL_SAMPLES_DEFAULT = 4u;
 
 	return tpbrt_params_list_get_uint(params, PIXEL_SAMPLES_STR, PIXEL_SAMPLES_DEFAULT, &independent->pixel_samples);
 }
@@ -200,13 +200,13 @@ static tpbrt_result_t tpbrt_sampler_read_stratified(tpbrt_sampler_stratified_par
   const tpbrt_params_list_t* const params) {
 		if (stratified == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 
-	static const tpbrt_string_t JITTER_STR		= TPBRT_STRING_INIT("jitter");
-	static const tpbrt_string_t X_SAMPLES_STR	= TPBRT_STRING_INIT("xsamples");
-	static const tpbrt_string_t Y_SAMPLES_STR	= TPBRT_STRING_INIT("ysamples");
+	static const tpbrt_string_t JITTER_STR		   = TPBRT_STRING_INIT("jitter");
+	static const tpbrt_string_t X_SAMPLES_STR	   = TPBRT_STRING_INIT("xsamples");
+	static const tpbrt_string_t Y_SAMPLES_STR	   = TPBRT_STRING_INIT("ysamples");
 
-	static const tpbrt_bool_t JITTER_DEFAULT	= TPBRT_TRUE;
-	static const tpbrt_uint_t X_SAMPLES_DEFAULT = 4u;
-	static const tpbrt_uint_t Y_SAMPLES_DEFAULT = 4u;
+	_TPBRT_CONSTANT tpbrt_bool_t JITTER_DEFAULT	   = TPBRT_TRUE;
+	_TPBRT_CONSTANT tpbrt_uint_t X_SAMPLES_DEFAULT = 4u;
+	_TPBRT_CONSTANT tpbrt_uint_t Y_SAMPLES_DEFAULT = 4u;
 
 	tpbrt_bool_t jitter;
 	tpbrt_result_t res = tpbrt_params_list_get_bool(params, JITTER_STR, JITTER_DEFAULT, &jitter);
@@ -250,12 +250,12 @@ tpbrt_result_t tpbrt_sampler_init_default(tpbrt_sampler_t* const sampler) {
 		if (sampler == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 	tpbrt_memory_zero(sampler, sizeof(tpbrt_sampler_t));
 
-	static const tpbrt_uint_t PIXEL_SAMPLES_DEFAULT = 16u;
+	_TPBRT_CONSTANT tpbrt_uint_t PIXEL_SAMPLES_DEFAULT = 16u;
 
-	sampler->seed									= 0;
-	sampler->type									= TPBRT_SAMPLER_TYPE_Z_SOBOL;
-	sampler->as.z_sobol.pixel_samples				= PIXEL_SAMPLES_DEFAULT;
-	sampler->as.z_sobol.randomization				= TPBRT_SAMPLER_RANDOM_FAST_OWEN;
+	sampler->seed									   = 0;
+	sampler->type									   = TPBRT_SAMPLER_TYPE_Z_SOBOL;
+	sampler->as.z_sobol.pixel_samples				   = PIXEL_SAMPLES_DEFAULT;
+	sampler->as.z_sobol.randomization				   = TPBRT_SAMPLER_RANDOM_FAST_OWEN;
 
 	return TPBRT_SUCCESS;
 }
@@ -267,11 +267,11 @@ tpbrt_result_t tpbrt_sampler_init(const tpbrt_string_t type_str, const tpbrt_par
 		if (sampler == TPBRT_NULL) { return TPBRT_ERROR_INVALID_POINTER; }
 	tpbrt_memory_zero(sampler, sizeof(tpbrt_sampler_t));
 
-	static const tpbrt_string_t SEED_STR  = TPBRT_STRING_INIT("seed");
+	static const tpbrt_string_t SEED_STR	 = TPBRT_STRING_INIT("seed");
 
-	static const tpbrt_int_t SEED_DEFAULT = 0;
+	_TPBRT_CONSTANT tpbrt_int_t SEED_DEFAULT = 0;
 
-	tpbrt_result_t res					  = tpbrt_params_list_get_int(params, SEED_STR, SEED_DEFAULT, &sampler->seed);
+	tpbrt_result_t res						 = tpbrt_params_list_get_int(params, SEED_STR, SEED_DEFAULT, &sampler->seed);
 		if (res != TPBRT_SUCCESS) { return res; }
 
 	tpbrt_sampler_type_t type;
