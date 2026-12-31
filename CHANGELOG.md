@@ -58,6 +58,9 @@ the major version was increased.
   - the installed packages are in `lib/cmake/tinypbrt` and `lib/cmake/tinypbrt_cpp` (were in `cmake`), the interface of
     the module in `include/tinypbrt/module` (was `include/tinypbrt/modules`);
   - `TPBRT_DISABLE_ASSERT_ON_RELEASE` of an installed `tinypbrt_cpp` comes from the component `no_assert_on_release`.
+- The sources of the C library are in `src/c` and of the C++ wrapper in `src/cpp` (were together in `src/include` and
+  `src/src`). `#include <tinypbrt/...>`, the CMake targets and the installed files are the same; only a project which adds
+  the headers without the CMake targets needs the include directories `src/c/include` and `src/cpp/include`.
 - The oldest compilers of the C++ wrapper are GCC 13 and Clang 16 (C++20 and C++23), GCC 14 and Clang 17 (C++26).
 - Scenes which pbrt-v4 rejects fail: the end of the file inside a directive (e.g. an unclosed `[`) is
   `TPBRT_ERROR_UNEXPECTED_END_OF_FILE` and an `Attribute` with an unknown target `TPBRT_ERROR_INVALID_ATTRIBUTE_TARGET`.

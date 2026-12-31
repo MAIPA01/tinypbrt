@@ -8,8 +8,10 @@ OUTPUT_DIRECTORY       = build/docs
 CREATE_SUBDIRS         = YES
 ALLOW_UNICODE_NAMES    = YES
 FULL_PATH_NAMES        = YES
-STRIP_FROM_PATH        = src/include
-STRIP_FROM_INC_PATH    = src/include
+STRIP_FROM_PATH        = src/c/include \
+                         src/cpp/include
+STRIP_FROM_INC_PATH    = src/c/include \
+                         src/cpp/include
 JAVADOC_AUTOBRIEF      = YES
 TAB_SIZE               = 4
 MARKDOWN_SUPPORT       = YES
@@ -37,7 +39,8 @@ INPUT                  = README.md \
                          CHANGELOG.md \
                          THIRD_PARTY_NOTICES.md \
                          docs/pages \
-                         src/include
+                         src/c/include \
+                         src/cpp/include
 FILE_PATTERNS          = *.h \
                          *.hpp \
                          *.md
@@ -59,7 +62,8 @@ ENABLE_PREPROCESSING   = YES
 MACRO_EXPANSION        = YES
 EXPAND_ONLY_PREDEF     = YES
 SEARCH_INCLUDES        = YES
-INCLUDE_PATH           = src/include
+INCLUDE_PATH           = src/c/include \
+                         src/cpp/include
 PREDEFINED             = __cplusplus=202302L \
                          TPBRT_API= \
                          TPBRT_ANONYMOUS_UNION=union \

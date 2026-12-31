@@ -1,7 +1,7 @@
 include(GoogleTest)
 
 # region TINYPBRT_TARGETS
-# the tests check also internal functions of the parser (headers of src/src), so with a shared library they use its
+# the tests check also internal functions of the parser (headers of src/c/src), so with a shared library they use its
 # static copy; with TINYPBRT_INSTALL_TEST the installed (static) package (found in CMakeLists.txt)
 if(TINYPBRT_INSTALL_TEST)
 	set(TINYPBRT_TESTED tinypbrt::tinypbrt)
@@ -12,6 +12,7 @@ elseif(TARGET tinypbrt_static)
 	if(TARGET tinypbrt_cpp)
 		add_library(tinypbrt_cpp_tested INTERFACE)
 		target_link_libraries(tinypbrt_cpp_tested INTERFACE tinypbrt_static mstd::mstd)
+		target_include_directories(tinypbrt_cpp_tested INTERFACE ${PROJECT_SOURCE_DIR}/src/cpp/include)
 		# only the properties of the wrapper: $<TARGET_PROPERTY> would add TPBRT_SHARED_LIBS of the shared library
 		get_target_property(TINYPBRT_CPP_DEFINITIONS tinypbrt_cpp INTERFACE_COMPILE_DEFINITIONS)
 		get_target_property(TINYPBRT_CPP_OPTIONS tinypbrt_cpp INTERFACE_COMPILE_OPTIONS)
@@ -34,7 +35,7 @@ file(GLOB TINYPBRT_TEST_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/c/
 add_executable(tinypbrt-tests ${TINYPBRT_TEST_SOURCES} ${CMAKE_CURRENT_SOURCE_DIR}/test_environment.cpp)
 target_link_libraries(tinypbrt-tests PRIVATE ${TINYPBRT_TESTED} GTest::gtest_main)
 target_compile_features(tinypbrt-tests PRIVATE cxx_std_20)
-target_include_directories(tinypbrt-tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/src/src)
+target_include_directories(tinypbrt-tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/src/c/src)
 # clang-tidy does not read a PCH of another version of Clang, Clang has no coverage mapping of code from a PCH
 if(NOT TINYPBRT_ENABLE_CLANG_TIDY AND NOT TINYPBRT_BUILD_COVERAGE)
 	target_precompile_headers(tinypbrt-tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/pch.hpp)
@@ -58,7 +59,7 @@ if(DEFINED TINYPBRT_CPP_TESTED)
 	add_executable(tinypbrt-cpp-tests ${TINYPBRT_CPP_TEST_SOURCES} ${CMAKE_CURRENT_SOURCE_DIR}/test_environment.cpp)
 	target_link_libraries(tinypbrt-cpp-tests PRIVATE ${TINYPBRT_CPP_TESTED} GTest::gtest_main)
 	target_include_directories(tinypbrt-cpp-tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/cpp ${CMAKE_CURRENT_SOURCE_DIR}
-		${PROJECT_SOURCE_DIR}/src/src
+		${PROJECT_SOURCE_DIR}/src/c/src
 	)
 	target_compile_definitions(tinypbrt-cpp-tests PRIVATE
 		TINYPBRT_EXAMPLE_SCENES_DIR="${PROJECT_SOURCE_DIR}/examples/scenes" TINYPBRT_PROJECT_VERSION="${PROJECT_VERSION}"

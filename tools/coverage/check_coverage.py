@@ -43,7 +43,7 @@ def main():
                                          f'-ignore-filename-regex={IGNORE}', *objects],
                                         capture_output=True, text=True, check=True).stdout)
     kinds = ('lines', 'functions', 'branches', 'regions')
-    parts = {'Library': '', 'C++ wrapper': r'[\\/]detail[\\/]cpp[\\/]', 'C library': r'[\\/](src[\\/]src|detail)[\\/][^\\/]+\.[ch]$'}
+    parts = {'Library': '', 'C++ wrapper': r'[\\/]src[\\/]cpp[\\/]', 'C library': r'[\\/]src[\\/]c[\\/]'}
     values = {}
     for part, pattern in parts.items():
         files = [f for f in summary['data'][0]['files'] if re.search(pattern, f['filename'])]

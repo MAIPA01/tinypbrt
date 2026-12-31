@@ -16,7 +16,7 @@ set(TINYPBRT_TINYEXR_VERSION    "3.4.0")
 set(TINYPBRT_TINYEXR_PACKAGE    "" CACHE STRING "Package of an external tinyexr (find_package CONFIG), empty when the target comes from the parent project")
 set(TINYPBRT_TINYEXR_TARGET     "" CACHE STRING "Target of an external tinyexr v3")
 
-# sources of src/src/tinypbrt/detail that read image files, src/CMakeLists.txt leaves them out of the library
+# sources of src/c/src/tinypbrt/detail that read image files, src/CMakeLists.txt leaves them out of the library
 set(TINYPBRT_LOAD_IMAGES_SOURCES_REGEX "/image_(load|decode[a-z_]*)\\.c$")
 
 if (NOT TINYPBRT_ENABLE_LOAD_IMAGES)
@@ -61,7 +61,7 @@ endif()
 # endregion
 
 # reading image files: left out of the glob of src/CMakeLists.txt (TINYPBRT_LOAD_IMAGES_SOURCES_REGEX) and added here
-set(TINYPBRT_LOAD_IMAGES_DIR ${PROJECT_SOURCE_DIR}/src/src/tinypbrt/detail)
+set(TINYPBRT_LOAD_IMAGES_DIR ${PROJECT_SOURCE_DIR}/src/c/src/tinypbrt/detail)
 set(TINYPBRT_LOAD_IMAGES_SOURCES
         ${TINYPBRT_LOAD_IMAGES_DIR}/image_load.c
         ${TINYPBRT_LOAD_IMAGES_DIR}/image_decode.c

@@ -89,7 +89,7 @@ def step_gcc20(log, args):
 def step_module_interface(log, args):
     # the generator needs the headers of the downloaded dependencies
     run(log, ['cmake', '--preset', 'linux-gcc-debug-cpp20', f'-DCMAKE_CXX_COMPILER={GCC}', f'-DCMAKE_C_COMPILER={c_compiler(GCC)}'])
-    unchanged(log, ['src/module'], [sys.executable, 'tools/modules/generate_module.py', CLANG])
+    unchanged(log, ['src/cpp/module'], [sys.executable, 'tools/modules/generate_module.py', CLANG])
 
 
 def step_version(log, args):

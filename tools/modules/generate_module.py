@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generates the C++20 module interface unit of the C++ wrapper (src/module/tinypbrt.mpp): import tinypbrt;
+"""Generates the C++20 module interface unit of the C++ wrapper (src/cpp/module/tinypbrt.mpp): import tinypbrt;
 
 The names are taken from the clang AST of tinypbrt/tinypbrt.hpp: every declaration placed directly in namespace tpbrt
 (tpbrt::detail is internal). The C API and the macros (tpbrt_assert, TPBRT_*) are not exported, include their headers.
@@ -9,8 +9,8 @@ headers of mstd and fmt are taken from third_party or the MSTD_INCLUDE_DIR and F
 import glob, json, os, pathlib, re, shutil, subprocess, sys, tempfile, textwrap
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-INCLUDE = ROOT / 'src' / 'include'
-MODULE = ROOT / 'src' / 'module' / 'tinypbrt.mpp'
+INCLUDES = [ROOT / 'src' / 'c' / 'include', ROOT / 'src' / 'cpp' / 'include']
+MODULE = ROOT / 'src' / 'cpp' / 'module' / 'tinypbrt.mpp'
 # names of mstd used in the API of the wrapper (also exported by import mstd; when mstd is built with modules)
 MSTD_NAMES = ['expected', 'flags', 'mat', 'unexpected', 'uvec2', 'vec']
 
@@ -26,7 +26,7 @@ def public_names(clang):
     # only the declarations whose names contain tpbrt (the whole AST does not fit in memory as JSON): one JSON object
     # for every match, a namespace tpbrt with all its declarations
     args = [clang, '-std=c++20', '-fsyntax-only', '-Xclang', '-ast-dump=json', '-Xclang', '-ast-dump-filter=tpbrt',
-            f'-I{INCLUDE}', f'-I{first("FMT_INCLUDE_DIR", "third_party/fmt/*/include")}', src.name]
+            *(f'-I{include}' for include in INCLUDES), f'-I{first("FMT_INCLUDE_DIR", "third_party/fmt/*/include")}', src.name]
     args[1:1] = [f'-I{d}' for d in sorted(pathlib.Path(mstd).iterdir()) if d.is_dir()]
     dump = subprocess.run(args, capture_output=True, text=True, check=True).stdout
     decoder, space, pos, names = json.JSONDecoder(), re.compile(r'\s*'), 0, set()

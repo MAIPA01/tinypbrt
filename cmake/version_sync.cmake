@@ -8,7 +8,7 @@
 #   git tag `vx.y.z`            README text
 #   GIT_TAG vx.y.z              CPMAddPackage / FetchContent_Declare (GIT_TAG main or a commit hash is left alone)
 #   find_package(tinypbrt x.y   also find_package(tinypbrt_cpp x.y
-#   #define TPBRT_VERSION_MAJOR x   also MINOR and PATCH (src/include/tinypbrt/detail/version.h)
+#   #define TPBRT_VERSION_MAJOR x   also MINOR and PATCH (src/c/include/tinypbrt/detail/version.h)
 #
 # tools/update_version.py vx.y.z sets the version in project() and in all these files at once.
 #
@@ -24,7 +24,7 @@ include_guard(GLOBAL)
 set(TINYPBRT_VERSIONED_FILES
         README.md
         examples/cpm_project/CMakeLists.txt
-        src/include/tinypbrt/detail/version.h
+        src/c/include/tinypbrt/detail/version.h
 )
 
 function(tinypbrt_sync_version)

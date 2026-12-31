@@ -33,7 +33,7 @@ The format of the scene files is described in @ref pbrt_v4_format.
 | `tinypbrt/detail/cpp/assert.hpp`       | `tpbrt_assert` (mstd assert, off in release with `TPBRT_DISABLE_ASSERT_ON_RELEASE`)                         |
 | `tinypbrt/detail/cpp/fwd.hpp`          | forward declarations, scalar aliases (`tpbrt::byte_t` = `std::byte`) and constants                          |
 | `tinypbrt/detail/cpp/config.hpp`       | detection of the C++ standard (internal `_TPBRT_HAS_CXX20/23/26`): C++20 minimum, newer ones used inside |
-| `src/module/tinypbrt.mpp`              | `import tinypbrt;` (`TINYPBRT_BUILD_MODULES`, `tinypbrt::modules`): namespace `tpbrt` and the mstd types of the API |
+| `src/cpp/module/tinypbrt.mpp`          | `import tinypbrt;` (`TINYPBRT_BUILD_MODULES`, `tinypbrt::modules`): namespace `tpbrt` and the mstd types of the API |
 
 Every C struct has a view type of the same name without the `tpbrt_` prefix and `_t` suffix (`tpbrt_material_t` →
 `tpbrt::material`). Views do not own memory, they point into the scene and are valid as long as the scene lives.

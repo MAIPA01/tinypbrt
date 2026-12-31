@@ -231,7 +231,7 @@ jobs:
       - run: cmake -S . -B build -G Ninja -DCMAKE_C_COMPILER=clang-18 -DCMAKE_CXX_COMPILER=clang++-18 ${{ env.COMMON_OPTIONS }}
       - run: python3 tools/modules/generate_module.py clang++-18
       - name: Check
-        run: git diff --exit-code src/module || (echo "::error::run tools/modules/generate_module.py and commit src/module" && exit 1)
+        run: git diff --exit-code src/cpp/module || (echo "::error::run tools/modules/generate_module.py and commit src/cpp/module" && exit 1)
 
   install:
     name: install test (${{ matrix.modules == 'ON' && 'with modules' || 'without modules' }})

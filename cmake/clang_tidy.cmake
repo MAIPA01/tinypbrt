@@ -4,7 +4,7 @@ option(TINYPBRT_CLANG_TIDY_WARNINGS_AS_ERRORS "Treat clang-tidy warnings as erro
 
 # runs clang-tidy on every C++ source of TARGET while it is compiled (config: the nearest .clang-tidy file or CONFIG, e.g.
 # for generated sources outside the repository), headers of the wrapper are checked through the sources which include
-# them. The C code (the library, tests/c_api, C examples) is not checked: it keeps its own style (src/src/.clang-tidy).
+# them. The C code (the library, tests/c_api, C examples) is not checked: it keeps its own style (src/c/src/.clang-tidy).
 function(tinypbrt_enable_clang_tidy TARGET)
 	cmake_parse_arguments(PARSE_ARGV 1 CLANG_TIDY "" "CONFIG" "")
 	find_program(TINYPBRT_CLANG_TIDY_EXE NAMES clang-tidy REQUIRED)

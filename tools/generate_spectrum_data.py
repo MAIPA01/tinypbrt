@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generates src/src/tinypbrt/detail/spectrum_data.c from the pbrt-v4 sources.
+"""Generates src/c/src/tinypbrt/detail/spectrum_data.c from the pbrt-v4 sources.
 
 The spectral data (CIE 1931 color matching functions, standard illuminants, metals, glasses) and the RGB color spaces
 come from pbrt-v4 (https://github.com/mmp/pbrt-v4), Copyright(c) 1998-2020 Matt Pharr, Wenzel Jakob, and Greg Humphreys,
