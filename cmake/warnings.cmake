@@ -9,7 +9,8 @@ if(CMAKE_C_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC" OR MSVC)
 		# clang-cl always has a conforming preprocessor (the option is unused there, an error with /WX)
 		$<$<COMPILE_LANG_AND_ID:C,MSVC>:/Zc:preprocessor>
 		$<$<COMPILE_LANG_AND_ID:CXX,MSVC>:/Zc:preprocessor>
-		# Visual Studio 2022 also reports constants in the conditions of asserts
+		# Visual Studio 2022 also reports constants in the conditions of asserts and checks
+		$<$<AND:$<COMPILE_LANG_AND_ID:C,MSVC>,$<VERSION_LESS:$<C_COMPILER_VERSION>,19.50>>:/wd4127>
 		$<$<AND:$<COMPILE_LANG_AND_ID:CXX,MSVC>,$<VERSION_LESS:$<CXX_COMPILER_VERSION>,19.50>>:/wd4127>
 	)
 else()
