@@ -7,9 +7,9 @@ find_dependency(tinypbrt @PROJECT_VERSION@ EXACT CONFIG HINTS "${CMAKE_CURRENT_L
 # with tinypbrt or separately (TINYPBRT_MSTD_EXTERNAL)
 find_dependency(mstd @TINYPBRT_MSTD_VERSION@ CONFIG)
 
-if(NOT TARGET tinypbrt::tinypbrt_cpp)
+if(NOT TARGET tinypbrt::cpp)
 	include(${CMAKE_CURRENT_LIST_DIR}/tinypbrt_cppTargets.cmake)
-	target_link_libraries(tinypbrt::tinypbrt_cpp INTERFACE mstd::mstd)
+	target_link_libraries(tinypbrt::cpp INTERFACE mstd::mstd)
 endif()
 
 # no_assert_on_release: tinypbrt::no_assert_on_release (TPBRT_DISABLE_ASSERT_ON_RELEASE), modules: tinypbrt::modules from
@@ -38,7 +38,7 @@ foreach(_tinypbrt_cpp_component ${tinypbrt_cpp_FIND_COMPONENTS})
 				FILE_SET CXX_MODULES BASE_DIRS ${_tinypbrt_cpp_module_dir} FILES ${_tinypbrt_cpp_module_dir}/tinypbrt.mpp
 			)
 			target_compile_features(tinypbrt_modules PUBLIC cxx_std_20)
-			target_link_libraries(tinypbrt_modules PUBLIC tinypbrt::tinypbrt_cpp)
+			target_link_libraries(tinypbrt_modules PUBLIC tinypbrt::cpp)
 			set_target_properties(tinypbrt_modules PROPERTIES CXX_SCAN_FOR_MODULES ON)
 		endif()
 	else()

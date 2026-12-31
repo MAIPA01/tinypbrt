@@ -13,8 +13,8 @@ set(TINYPBRT_EXAMPLE_ARGS_lights ${TINYPBRT_EXAMPLE_SCENES}/forest.pbrt)
 set(TINYPBRT_EXAMPLE_ARGS_export_obj ${TINYPBRT_EXAMPLE_SCENES}/forest.pbrt ${CMAKE_CURRENT_BINARY_DIR}/forest.obj)
 
 set(TINYPBRT_EXAMPLE_C_LIBRARY tinypbrt::tinypbrt)
-if(TARGET tinypbrt::tinypbrt_cpp)
-	set(TINYPBRT_EXAMPLE_CPP_LIBRARY tinypbrt::tinypbrt_cpp)
+if(TARGET tinypbrt::cpp)
+	set(TINYPBRT_EXAMPLE_CPP_LIBRARY tinypbrt::cpp)
 endif()
 
 add_library(tinypbrt-example-utils STATIC ${CMAKE_CURRENT_SOURCE_DIR}/common/example_utils.c

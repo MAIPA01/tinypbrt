@@ -21,7 +21,7 @@ target_link_libraries(c-api PRIVATE tinypbrt::tinypbrt)
 add_test(NAME c-api COMMAND c-api)
 
 add_executable(cpp-wrapper main.cpp)
-target_link_libraries(cpp-wrapper PRIVATE tinypbrt::tinypbrt_cpp)
+target_link_libraries(cpp-wrapper PRIVATE tinypbrt::cpp)
 add_test(NAME cpp-wrapper COMMAND cpp-wrapper)
 
 if (TINYPBRT_TEST_MODULES)

@@ -52,6 +52,8 @@ the major version was increased.
     when tinypbrt is the top-level project), `TINYPBRT_SANITIZERS` (`TINYPBRT_ENABLE_SANITIZERS` is AddressSanitizer
     and UndefinedBehaviorSanitizer, `TINYPBRT_ENABLE_THREAD_SANITIZER` ThreadSanitizer),
     `TINYPBRT_DOCUMENTATION_OUTPUT_DIR` and `TINYPBRT_DOCUMENTATION_WARN_UNDOCUMENTED`;
+  - the target of the C++ wrapper: `tinypbrt::tinypbrt_cpp` → `tinypbrt::cpp`, also of the installed package
+    (`find_package(tinypbrt_cpp)` is the same);
   - targets: `coverage` → `coverage_report_tinypbrt-tests`, `docs` → `tinypbrt_docs`, `tinypbrt_cpp_header_check` →
     `tinypbrt_header_check` (also the C headers), `tinypbrt_clang_tidy_*` and `tinypbrt-sync-version` are removed
     (clang-tidy runs while building, `tools/update_version.py` sets the version);
@@ -59,7 +61,7 @@ the major version was increased.
     the module in `include/tinypbrt/module` (was `include/tinypbrt/modules`);
   - `TPBRT_DISABLE_ASSERT_ON_RELEASE` of an installed `tinypbrt_cpp` comes from the component `no_assert_on_release`.
 - The sources of the C library are in `src/c` and of the C++ wrapper in `src/cpp` (were together in `src/include` and
-  `src/src`). `#include <tinypbrt/...>`, the CMake targets and the installed files are the same; only a project which adds
+  `src/src`). `#include <tinypbrt/...>` and the installed files are the same; only a project which adds
   the headers without the CMake targets needs the include directories `src/c/include` and `src/cpp/include`.
 - The oldest compilers of the C++ wrapper are GCC 13 and Clang 16 (C++20 and C++23), GCC 14 and Clang 17 (C++26).
 - Scenes which pbrt-v4 rejects fail: the end of the file inside a directive (e.g. an unclosed `[`) is

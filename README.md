@@ -24,7 +24,7 @@ The repository has two libraries, and the C++ one is built on the C one:
 | Library | What it is | CMake target | Include | Names |
 |:--------|:-----------|:-------------|:--------|:------|
 | **tinypbrt** | the loader, C11/17/23, compiled (static or shared), no dependencies | `tinypbrt::tinypbrt` | `<tinypbrt/tinypbrt.h>` | `tpbrt_*`, `TPBRT_*` |
-| **tinypbrt_cpp** (optional) | C++20/23/26 wrapper of the C library: header-only, also a module | `tinypbrt::tinypbrt_cpp`, `tinypbrt::modules` | `<tinypbrt/tinypbrt.hpp>`, `import tinypbrt;` | namespace `tpbrt` |
+| **tinypbrt_cpp** (optional) | C++20/23/26 wrapper of the C library: header-only, also a module | `tinypbrt::cpp`, `tinypbrt::modules` | `<tinypbrt/tinypbrt.hpp>`, `import tinypbrt;` | namespace `tpbrt` |
 
 The C library is usable on its own from C or any language with a C FFI. The C++ wrapper follows the standard of the C++
 libraries of MAIPA01 (like [mstd](https://github.com/MAIPA01/mstd)): views over the C structures, RAII, `std::variant`,
@@ -127,7 +127,7 @@ only as far as the compiler implements it, the API is the same in every standard
 |:--|:--:|:--|
 | `TINYPBRT_DISABLE_ASSERT_ON_RELEASE` | `OFF` | turns the asserts of the C++ wrapper into `(void)0` in release builds (`NDEBUG`), define `TPBRT_DISABLE_ASSERT_ON_RELEASE` (component `no_assert_on_release` of the installed `tinypbrt_cpp`) |
 | `TINYPBRT_BUILD_SHARED` | `BUILD_SHARED_LIBS` | build tinypbrt as a shared library ([details](#static-or-shared-library)), `TPBRT_SHARED_LIBS` is defined for its users |
-| `TINYPBRT_BUILD_CPP_WRAPPER` | `ON` | provide the C++20 wrapper `tinypbrt::tinypbrt_cpp` ([details](#c-wrapper)) |
+| `TINYPBRT_BUILD_CPP_WRAPPER` | `ON` | provide the C++20 wrapper `tinypbrt::cpp` ([details](#c-wrapper)) |
 | `TINYPBRT_ENABLE_LOAD_IMAGES` | `OFF` | read images with stb_image and tinyexr ([details](#images)) |
 | `TINYPBRT_ENABLE_LOAD_GZIP` | `OFF` | read `.gz` scene files with the zlib of stb_image ([details](#compressed-scene-files)) |
 
@@ -164,7 +164,7 @@ project (e.g. `CMAKE_INTERPROCEDURAL_OPTIMIZATION`).
 
 ## Installation
 
-The CMake target is **`tinypbrt::tinypbrt`** for C and **`tinypbrt::tinypbrt_cpp`** for the C++20 wrapper (it links the C
+The CMake target is **`tinypbrt::tinypbrt`** for C and **`tinypbrt::cpp`** for the C++20 wrapper (it links the C
 library for you; disable it with `TINYPBRT_BUILD_CPP_WRAPPER=OFF`). Tests and examples are built only when tinypbrt is the
 top-level project, so adding it as a dependency builds just the library.
 
@@ -188,7 +188,7 @@ target_link_libraries(my_renderer PRIVATE tinypbrt::tinypbrt)
 
 # or, for C++20:
 # add_executable(my_renderer main.cpp)
-# target_link_libraries(my_renderer PRIVATE tinypbrt::tinypbrt_cpp)
+# target_link_libraries(my_renderer PRIVATE tinypbrt::cpp)
 ```
 
 `gh:MAIPA01/tinypbrt@v3.0.0` fetches the git tag `v3.0.0`. To follow a branch or pin a commit, or to pass options, use
@@ -253,7 +253,7 @@ target_link_libraries(my_renderer PRIVATE tinypbrt::tinypbrt)
 
 # C++ wrapper (finds tinypbrt and mstd by itself)
 find_package(tinypbrt_cpp 3.0 REQUIRED CONFIG)
-target_link_libraries(my_cpp_renderer PRIVATE tinypbrt::tinypbrt_cpp)
+target_link_libraries(my_cpp_renderer PRIVATE tinypbrt::cpp)
 
 # import tinypbrt; (the installed interface is compiled in this project: CMake 3.28+, Ninja or Visual Studio)
 find_package(tinypbrt_cpp 3.0 REQUIRED CONFIG COMPONENTS modules)
@@ -279,7 +279,7 @@ cmake --build mstd/build && cmake --install mstd/build --prefix /opt/mstd
 
 | Component | Target | Description |
 |:--|:--|:--|
-| `no_assert_on_release` | `tinypbrt::no_assert_on_release` | defines `TPBRT_DISABLE_ASSERT_ON_RELEASE` (link it with `tinypbrt::tinypbrt_cpp`) |
+| `no_assert_on_release` | `tinypbrt::no_assert_on_release` | defines `TPBRT_DISABLE_ASSERT_ON_RELEASE` (link it with `tinypbrt::cpp`) |
 | `modules` | `tinypbrt::modules` | `import tinypbrt;` from the installed interface (CMake 3.28+, Ninja or Visual Studio) |
 
 The package `tinypbrt` (the C library) has no components.
@@ -368,7 +368,7 @@ show the C API and then the wrapper.
 - **Texture images**: image maps with their `scale`, `invert`, mapping and wrap applied, and procedural textures
   (`checkerboard`, `dots`, `bilerp`, `mix`, ...) rendered with the formulas of pbrt-v4, ready to upload to a GPU
 - **Custom allocator** per scene, thread safe: every byte of the scene and of the loading goes through it
-- **C++20 wrapper** (`tinypbrt::tinypbrt_cpp`, header-only): RAII scene, zero-copy views, `std::variant` for every
+- **C++20 wrapper** (`tinypbrt::cpp`, header-only): RAII scene, zero-copy views, `std::variant` for every
   tagged union, ranges-compatible lists and `tpbrt::expected<T>` instead of output parameters - with the same performance
   as the C API; C++20, C++23 and C++26, also as a C++20 module (`import tinypbrt;`, `TINYPBRT_BUILD_MODULES`)
 
@@ -710,7 +710,7 @@ error (`TPBRT_ERROR_DUPLICATE_*`), like in pbrt-v4; `float` and `spectrum` textu
 
 ### C++ wrapper
 
-`#include <tinypbrt/tinypbrt.hpp>` and link `tinypbrt::tinypbrt_cpp` (C++20). The wrapper is header-only and adds no
+`#include <tinypbrt/tinypbrt.hpp>` and link `tinypbrt::cpp` (C++20). The wrapper is header-only and adds no
 copies: every type is a small view over the C structure, so it is as fast as the C API (see
 [Benchmarks](#benchmarks)).
 

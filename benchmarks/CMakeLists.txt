@@ -8,9 +8,9 @@ add_executable(tinypbrt-benchmarks ${CMAKE_CURRENT_SOURCE_DIR}/c_api_benchmarks.
 target_include_directories(tinypbrt-benchmarks PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(tinypbrt-benchmarks PRIVATE tinypbrt::tinypbrt benchmark::benchmark)
 target_compile_features(tinypbrt-benchmarks PRIVATE cxx_std_17)
-if(TARGET tinypbrt::tinypbrt_cpp)
+if(TARGET tinypbrt::cpp)
 	target_sources(tinypbrt-benchmarks PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/wrapper_benchmarks.cpp)
-	target_link_libraries(tinypbrt-benchmarks PRIVATE tinypbrt::tinypbrt_cpp)
+	target_link_libraries(tinypbrt-benchmarks PRIVATE tinypbrt::cpp)
 endif()
 tinypbrt_configure_program(tinypbrt-benchmarks)
 

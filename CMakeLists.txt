@@ -10,7 +10,7 @@ project(tinypbrt
 # region OPTIONS
 option(BUILD_SHARED_LIBS 					"Build shared libraries" 																	OFF)
 option(TINYPBRT_BUILD_SHARED 				"Build tinypbrt as a shared library" 														${BUILD_SHARED_LIBS})
-option(TINYPBRT_BUILD_CPP_WRAPPER 			"Build the C++20 wrapper (tinypbrt::tinypbrt_cpp)" 											ON)
+option(TINYPBRT_BUILD_CPP_WRAPPER 			"Build the C++20 wrapper (tinypbrt::cpp)" 											ON)
 option(TINYPBRT_BUILD_TESTS 				"Build tests" 																				${PROJECT_IS_TOP_LEVEL})
 option(TINYPBRT_BUILD_MODULES 				"Build the C++20 module of the wrapper (import tinypbrt;), requires CMake 3.28+ and Ninja or Visual Studio" OFF)
 option(TINYPBRT_BUILD_EXAMPLES 				"Build examples (run as tests with TINYPBRT_BUILD_TESTS)" 									${PROJECT_IS_TOP_LEVEL})
